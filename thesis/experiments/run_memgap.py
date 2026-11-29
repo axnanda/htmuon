@@ -1,0 +1,144 @@
+"""Experiment 3: memorization vs generalization at the level of the pretraining data.
+
+(a) Train/test loss gap. Per-token loss on documents from the SlimPajama
+    TRAIN split versus the SlimPajama TEST split (same distribution, matched by
+    RedPajama source). Spectra models were trained on a 300B-token subset of
+    SlimPajama's train split (627B tokens), so roughly half of a random train
+    document's chance of having been seen; the gap is therefore a diluted but
+    model-comparable memorization signal. Larger gap = more memorization of
+    seen data relative to generalization to unseen data from the same
+    distribution. Spectra's paper reports TriLM 3.9B is worse than FloatLM 3.9B
+    in-distribution yet comparable out of distribution, which predicts a
+    smaller gap for TriLM; this experiment tests that directly.
+(b) Verbatim recall of highly duplicated public-domain texts: greedy
+    continuation of a 24-token prefix, scored by the number of exactly
+    reproduced tokens (out of 24), plus the log-prob of the true continuation.
+
+Output: results/memgap/<tag>.json
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+
+import common as C
+
+DATA = Path(os.environ.get("THESIS_DATA", "/tmp/claude-0/-home-user/b3254748-8fab-53a7-9b3f-cd840dc725a3/scratchpad/thesis_data"))
+
+FAMOUS = {
+    "gettysburg": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure.",
+    "us_preamble": "We the People of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity, do ordain and establish this Constitution for the United States of America.",
+    "declaration": "When in the Course of human events, it becomes necessary for one people to dissolve the political bands which have connected them with another, and to assume among the powers of the earth, the separate and equal station to which the Laws of Nature and of Nature's God entitle them, a decent respect to the opinions of mankind requires that they should declare the causes which impel them to the separation.",
+    "mit_license": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+    "apache_header": "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+    "gpl_warranty": "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "lorem": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "genesis": "In the beginning God created the heaven and the earth. And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters. And God said, Let there be light: and there was light.",
+    "psalm23": "The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake.",
+    "pledge": "I pledge allegiance to the Flag of the United States of America, and to the Republic for which it stands, one Nation under God, indivisible, with liberty and justice for all.",
+    "hamlet": "To be, or not to be, that is the question: Whether 'tis nobler in the mind to suffer The slings and arrows of outrageous fortune, Or to take arms against a sea of troubles And by opposing end them.",
+    "dickens": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness.",
+}
+
+
+def sample_docs(n: int, seed: int = 0) -> tuple[list[str], list[str], list[str]]:
+    test = pd.read_parquet(DATA / "slimpj6b_test.parquet")
+    train = pd.read_parquet(DATA / "slimpj6b_train00.parquet", columns=["text", "meta"])
+    src = lambda df: df["meta"].map(lambda m: m["redpajama_set_name"] if isinstance(m, dict) else str(m))
+    test = test.assign(src=src(test)); train = train.assign(src=src(train))
+    test = test[test.text.str.len() > 400].sample(n=n, random_state=seed)
+    picks = []
+    for s, cnt in test.src.value_counts().items():  # match the source mix of the test sample
+        pool = train[(train.src == s) & (train.text.str.len() > 400)]
+        picks.append(pool.sample(n=min(cnt, len(pool)), random_state=seed))
+    train = pd.concat(picks)
+    return test.text.tolist(), train.text.tolist(), test.src.tolist() + train.src.tolist()
+
+
+@torch.no_grad()
+def doc_losses(model, tok, texts: list[str], max_tok: int, bs: int) -> list[float]:
+    dev = next(model.parameters()).device
+    enc = [tok(t, add_special_tokens=False)["input_ids"][:max_tok] for t in texts]
+    out = [None] * len(enc)
+    order = sorted(range(len(enc)), key=lambda i: len(enc[i]))
+    for b in range(0, len(order), bs):
+        idx = order[b:b + bs]
+        L = max(len(enc[i]) for i in idx)
+        ids = torch.full((len(idx), L), tok.pad_token_id); att = torch.zeros_like(ids)
+        for j, i in enumerate(idx):
+            ids[j, :len(enc[i])] = torch.tensor(enc[i]); att[j, :len(enc[i])] = 1
+        logits = model(input_ids=ids.to(dev), attention_mask=att.to(dev)).logits.float()
+        nll = F.cross_entropy(logits[:, :-1].transpose(1, 2), ids[:, 1:].to(dev), reduction="none").cpu()
+        m = att[:, 1:].float()
+        for j, i in enumerate(idx):
+            out[i] = float((nll[j] * m[j]).sum() / m[j].sum())
+    return out
+
+
+@torch.no_grad()
+def verbatim(model, tok, prefix_tok: int = 24, cont_tok: int = 24) -> dict:
+    dev = next(model.parameters()).device
+    res = {}
+    for k, text in FAMOUS.items():
+        ids = tok(text, add_special_tokens=False)["input_ids"]
+        pre, gold = ids[:prefix_tok], ids[prefix_tok:prefix_tok + cont_tok]
+        x = torch.tensor([pre], device=dev)
+        gen = []
+        for _ in range(len(gold)):  # greedy, no cache needed for these lengths
+            nxt = int(model(input_ids=x).logits[0, -1].argmax())
+            gen.append(nxt); x = torch.cat([x, torch.tensor([[nxt]], device=dev)], 1)
+        match = 0
+        for g, h in zip(gold, gen):
+            if g != h:
+                break
+            match += 1
+        full = torch.tensor([pre + gold], device=dev)
+        lp = F.log_softmax(model(input_ids=full).logits[0, :-1].float(), -1)
+        gold_lp = float(lp[len(pre) - 1:].gather(-1, full[0, len(pre):, None]).sum())
+        res[k] = {"exact_prefix_match": match, "n": len(gold), "gold_logp": gold_lp,
+                  "greedy": tok.decode(gen)}
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--family", required=True, choices=["tri", "float", "quant"])
+    ap.add_argument("--size", required=True)
+    ap.add_argument("--bits", type=int, default=None)
+    ap.add_argument("--revision", default=None)
+    ap.add_argument("--n_docs", type=int, default=400)
+    ap.add_argument("--max_tok", type=int, default=512)
+    ap.add_argument("--bs", type=int, default=8)
+    ap.add_argument("--purge", action="store_true")
+    ap.add_argument("--out", default=str(C.RESULTS / "memgap"))
+    a = ap.parse_args()
+    C.set_threads()
+    tag = C.model_tag(a.family, a.size, a.bits, a.revision)
+    path = Path(a.out) / f"{tag}.json"
+    if path.exists():
+        print(f"[skip] {path} exists"); return
+    t0 = time.time()
+    test, train, srcs = sample_docs(a.n_docs)
+    model, tok = C.load(a.family, a.size, a.bits, a.revision)
+    res = {"tag": tag, "family": a.family, "size": a.size, "bits": a.bits, "revision": a.revision,
+           "test_loss": doc_losses(model, tok, test, a.max_tok, a.bs),
+           "train_loss": doc_losses(model, tok, train, a.max_tok, a.bs),
+           "src_test": srcs[:len(test)], "src_train": srcs[len(test):],
+           "verbatim": verbatim(model, tok)}
+    res["seconds"] = round(time.time() - t0, 1)
+    C.write_json(path, res)
+    print(f"[done] {tag}: test {np.mean(res['test_loss']):.3f} train {np.mean(res['train_loss']):.3f} "
+          f"in {res['seconds']}s", flush=True)
+    rid = C.repo_id(a.family, a.size, a.bits, ckpt=a.revision is not None)
+    C.free(model, purge_cache_for=rid if a.purge else None)
+
+
+if __name__ == "__main__":
+    main()
