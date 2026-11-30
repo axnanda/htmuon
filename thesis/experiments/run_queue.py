@@ -60,11 +60,12 @@ def plan(name: str):
     J = []
     if name == "pilot_cpu":
         ca, ma = "--n_cf 1000 --n_nq 200 --bs 16", "--n_docs 250 --max_tok 256 --bs 8"
+        # (no arithmetic in the pilot: models <= 560M cannot add two-digit numbers even in base 10)
         for size in ["99M", "190M", "390M", "560M"]:
             for fam in ["float", "tri"]:
-                J += jobs_for_model(fam, size, conflict_args=ca, memgap_args=ma)
+                J += jobs_for_model(fam, size, conflict_args=ca, memgap_args=ma, arith=False)
         for bits in [4, 3]:  # post-training quantization: is it low bits, or training at low bits?
-            J += jobs_for_model("quant", "390M", bits, conflict_args=ca, memgap_args=ma)
+            J += jobs_for_model("quant", "390M", bits, conflict_args=ca, memgap_args=ma, arith=False)
         for tb in [10, 40, 80, 160, 280]:  # training dynamics, smallest pair
             for fam in ["float", "tri"]:
                 J += jobs_for_model(fam, "99M", revision=ckpt_rev(fam, tb),
