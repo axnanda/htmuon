@@ -119,9 +119,13 @@ def verbatim(model, tok, prefix_tok: int = 24, cont_tok: int = 24) -> dict:
             match += 1
         full = torch.tensor([pre + gold], device=dev)
         lp = F.log_softmax(model(input_ids=full).logits[0, :-1].float(), -1)
-        gold_lp = float(lp[len(pre) - 1:].gather(-1, full[0, len(pre):, None]).sum())
+        tok_lp = lp[len(pre) - 1:].gather(-1, full[0, len(pre):, None]).squeeze(-1)
+        tf_top1 = (lp[len(pre) - 1:].argmax(-1) == full[0, len(pre):])
+        gold_lp = float(tok_lp.sum())
         res[k] = {"exact_prefix_match": match, "n": len(gold), "gold_logp": gold_lp,
                   "gold_logp_per_tok": gold_lp / max(1, len(gold)),
+                  "tok_logp": [round(float(x), 4) for x in tok_lp],
+                  "tf_top1": [bool(x) for x in tf_top1],
                   "greedy": tok.decode(gen)}
     return res
 

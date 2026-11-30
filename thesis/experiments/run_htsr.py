@@ -76,8 +76,14 @@ def main():
         ev = s ** 2
         alpha, ks = powerlaw_alpha(ev)
         layer = int(name.split(".")[2]) if name.startswith("model.layers.") else -1
+        # control: alpha after absmean-ternarizing THIS matrix (TriLM's quantizer family). For a
+        # float model this separates "ternarization changes the ESD" from "ternary TRAINING
+        # learned different structure"; for TriLM it is (up to scale) the identity.
+        sc = W.abs().mean().clamp(min=1e-12)
+        Wt = (W / sc).round().clamp(-1, 1)
+        alpha_tern, _ = powerlaw_alpha((torch.linalg.svdvals(Wt).cpu().numpy()) ** 2)
         rows.append({"name": name, "layer": layer, "kind": name.split(".")[-1],
-                     "alpha": alpha, "ks": ks, "spectral_norm": float(s[0]),
+                     "alpha": alpha, "ks": ks, "alpha_ternarized": alpha_tern, "spectral_norm": float(s[0]),
                      "stable_rank": float((s ** 2).sum() / s[0] ** 2),
                      "frac_zero": float((W == 0).float().mean()),
                      "n_unique": int(min(torch.unique(W[:64]).numel(), 99))})

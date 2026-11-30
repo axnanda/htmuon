@@ -3,7 +3,9 @@
     python run_queue.py --plan pilot_cpu      # tonight: CPU, small models
     python run_queue.py --plan gpu_main       # tomorrow: one GPU, all sizes
     python run_queue.py --plan gpu_ckpts      # tomorrow: training dynamics
-    python run_queue.py --plan gpu_main --dry # list jobs and rough cost
+    python run_queue.py --plan gpu_jlens      # tomorrow: Jacobian lens, 560M + 1.1B pairs
+    python run_queue.py --plan gpu_synth_s0   # E7 (one seed; _s1, _s2 for the others)
+    python run_queue.py --plan gpu_main --dry # list jobs
 
 Every job writes results/<plan>/<exp>/<tag>.{json,csv} and is skipped if that file
 already exists, so the queue can be killed and restarted at any time. Model
@@ -22,8 +24,17 @@ import common as C
 
 HERE = Path(__file__).resolve().parent
 
-# token-aligned checkpoints: FloatLM steps are 2M tokens, TriLM steps 1M tokens
-CKPT_TOKENS_B = [10, 20, 40, 80, 120, 160, 200, 240, 280]
+# token-aligned checkpoints: FloatLM steps are 2M tokens, TriLM steps 1M tokens.
+# 140/160 and 190/200 bracket TriLM's recipe events (peak-LR drop at ~150B tokens,
+# weight-decay removal at ~200B; Spectra Sec. 3), so a change concentrated in
+# those intervals can be attributed to the schedule rather than to the format.
+CKPT_TOKENS_B = [10, 20, 40, 80, 120, 140, 160, 190, 200, 240, 280]
+TRILM_SCHEDULE_EVENTS_B = [150, 200]
+
+# E7 grid: (format, learning rate or None for the default) x width x seed.
+# fp at lr 2e-3 is the learning-rate control for the ternary runs.
+SYNTH_FORMATS = [("fp", None), ("fp", 2e-3), ("tern", None), ("int8", None)]
+SYNTH_WIDTHS = [128, 256, 512]
 
 
 def ckpt_rev(family: str, tokens_b: int) -> str:
@@ -67,6 +78,26 @@ def plan(name: str):
         for size in ["560M", "1.1B", "3.9B"]:
             for bits in [8, 6, 4, 3]:
                 J += jobs_for_model("quant", size, bits, conflict_args=ca, memgap_args=ma)
+    elif name == "gpu_jlens":
+        # fit a Jacobian lens per model, then re-score the conflict prompts through it
+        for size in ["560M", "1.1B"]:
+            for fam in ["float", "tri"]:
+                tag = C.model_tag(fam, size)
+                m = f"--family {fam} --size {size}"
+                J.append(("jlens", tag, f"fit_jlens.py {m} --n_prompts 120", "pt"))
+                J.append(("conflict", tag, f"run_conflict.py {m} --n_cf 2000 --n_nq 200 --bs 64 "
+                                           f"--jlens {{root}}/jlens/{tag}.pt", "json"))
+    elif name.startswith("gpu_synth"):
+        # gpu_synth = all seeds; gpu_synth_s0 / _s1 / _s2 = one seed each (run shards in parallel)
+        seeds = [int(name[-1])] if name[-2:-1] == "s" else [0, 1, 2]
+        for seed in seeds:
+            for fmt, lr in SYNTH_FORMATS:
+                for d in SYNTH_WIDTHS:
+                    tagx = f"_lr{lr:g}" if lr else ""
+                    run = f"{fmt}_N40000_d{d}_L6_s{seed}{tagx}"
+                    J.append(("synth", run, f"train_synth.py --fmt {fmt} --seed {seed} --people 40000 "
+                                            f"--d {d} --layers 6 --heads {max(2, d // 64)} --steps 20000"
+                                            + (f" --lr {lr:g} --tag {tagx}" if lr else ""), "json"))
     elif name == "gpu_ckpts":
         for size in ["1.1B", "3.9B"]:
             for tb in CKPT_TOKENS_B:
@@ -87,6 +118,11 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep downloaded weights")
     a = ap.parse_args()
     J = plan(a.plan)
+    if a.plan.startswith("gpu") and not a.dry:
+        import torch
+        assert torch.cuda.is_available(), (
+            "gpu plan but torch sees no CUDA device: check `nvidia-smi` and that torch's CUDA build "
+            "matches the driver (see setup_gpu.sh); refusing to run on CPU")
     # purge weights after the last job of each model
     last = {}
     for i, (_, tag, _, _) in enumerate(J):
@@ -100,8 +136,8 @@ def main():
             print("  ", j[2])
         return
     for i, (exp, tag, cmd, _ext) in todo:
-        cmd += f" --out {root / exp}"
-        if not a.keep and last[tag] == i:
+        cmd = cmd.replace("{root}", str(root)) + f" --out {root / exp}"
+        if not a.keep and last[tag] == i and exp != "synth":
             cmd += " --purge"
         t0 = time.time()
         print(f"[queue] start {exp} {tag}", flush=True)

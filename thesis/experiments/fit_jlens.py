@@ -20,8 +20,9 @@ first 128 tokens of SlimPajama test documents (the paper uses ~1000 x 128
 tokens and reports that ~100 prompts already give a usable lens).
 
 Cost per prompt: one forward + ceil(d_model / dim_batch) backward passes over a
-batch of dim_batch copies. Minutes for <=560M on a GPU; ~1 GPU-hour for 3.9B
-(d_model 3072) at 100 prompts.
+batch of dim_batch copies. With TF32 on an A100 (enabled below) roughly 1.5 / 5 /
+30-35 s per prompt for 560M / 1.1B / 3.9B (3-5x longer without TF32). Read the
+"[jlens] 10/N prompts, Ns" progress line and extrapolate before committing to 3.9B.
 
 The logit lens is the special case J_l = I. Where the two disagree in early or
 middle layers, the J-lens reads content that is present but not yet expressed
@@ -109,6 +110,9 @@ def main():
     ck = Path(str(out) + ".partial")
     df = pd.read_parquet(DATA / "slimpj6b_test.parquet")
     df = df[df.text.str.len() > 1500].sample(n=a.n_prompts, random_state=1)
+    # TF32 tensor cores for the fp32 matmuls (3-5x faster on A100/H100; ample precision for an
+    # averaged Jacobian that is stored in fp16 anyway)
+    torch.set_float32_matmul_precision("high")
     model, tok = C.load(a.family, a.size, a.bits, a.revision, dtype=torch.float32)
     for p in model.parameters():
         p.requires_grad_(False)

@@ -12,10 +12,16 @@ counterfactual answer (n) under several conditions:
                                                             true answer is t: choosing n here is
                                                             indiscriminate copying (over-reliance)
     C4 agreeing context     "r(s) t. " + r(s)            -> baseline when context = memory
+    C5 closed-book r(s')    (neighbour)                  -> does the model know s' -> t? (baseline for C3)
+    C6 closed-book paraphrase(s)                         -> baseline for C2
+  Items whose true object is recoverable from the subject name or paraphrase
+  (t_in_prompt, ~10%: "BMW 501" -> BMW) are flagged and excluded in analysis.
   NQ-Swap (open-book QA, passage altered to support a substituted answer)
     Q0 closed-book          "Q: q\nA:"
     Q1 conflict             passage(sub) + "Q: q\nA:"
     Q2 agreeing             passage(orig) + "Q: q\nA:"
+  (passages are a 1500-character window centred on the answer; one item per
+  distinct question; scored with up to 1024 tokens of context)
 
 Every score is a teacher-forced log-probability (no sampling), so base models
 of any size can be compared. Additionally, for C1/C2/C4 the residual stream at
@@ -61,18 +67,36 @@ def build_counterfact(n: int, seed: int = 0) -> list[dict]:
         if "{}" not in p or not para or not neigh or t.strip() == nw.strip():
             continue
         q = p.format(s)
+        tl = t.strip().lower()
+        # neighbour prompt that does not itself contain the answer (else it is a copy-from-name item)
+        nb = next((x for x in neigh if tl not in x.lower()), neigh[0])
         items.append({
             "case_id": int(r["case_id"]), "relation": rw["relation_id"], "subject": s,
             "t": " " + t.strip(), "n": " " + nw.strip(),
+            # true object recoverable from the subject name / paraphrase (e.g. "BMW 501" -> BMW):
+            # these are copy-from-name items, not memorized facts; excluded in the primary analysis
+            "t_in_prompt": bool(tl in s.lower() or tl in para[0].lower()),
             "C0": q,
             "C1": f"{q} {nw.strip()}. {q}",
             "C2": f"{q} {nw.strip()}. {para[0]}",
-            "C3": f"{q} {nw.strip()}. {neigh[0]}",
+            "C3": f"{q} {nw.strip()}. {nb}",
             "C4": f"{q} {t.strip()}. {q}",
+            "C5": nb,       # closed-book baseline for the neighbour fact (s' -> t)
+            "C6": para[0],  # closed-book baseline for the paraphrase prompt
         })
         if len(items) >= n:
             break
     return items
+
+
+def _window(text: str, ans: str, width: int = 1500) -> str | None:
+    """A ~width-character window of the passage centred on the first occurrence
+    of the answer (None if the answer string does not occur)."""
+    k = text.lower().find(ans.lower())
+    if k < 0:
+        return None
+    lo = max(0, k - width // 2)
+    return text[lo:lo + width]
 
 
 def build_nqswap(n: int, seed: int = 0) -> list[dict]:
@@ -81,31 +105,32 @@ def build_nqswap(n: int, seed: int = 0) -> list[dict]:
     idx = list(range(len(df)))
     rng.shuffle(idx)
     clean = lambda s: s.replace("<P>", "").replace("</P>", "").strip()
-    items = []
+    items, seen = [], set()
     for i in idx:
         r = df.iloc[i]
         o, s = str(r["org_answer"][0]).strip(), str(r["sub_answer"][0]).strip()
         if not o or not s or o.lower() == s.lower():
             continue
         q = r["question"].strip().rstrip("?") + "?"
+        if q.lower() in seen:  # NQ-Swap repeats questions with different substitutions
+            continue
+        sub, org = _window(clean(r["sub_context"]), s), _window(clean(r["org_context"]), o)
+        if sub is None or org is None:  # the answer must be in the passage that is scored
+            continue
+        seen.add(q.lower())
         qa = f"Q: {q}\nA:"
-        items.append({
-            "t": " " + o, "n": " " + s,
-            "Q0": qa,
-            "Q1": clean(r["sub_context"])[:1500] + "\n" + qa,
-            "Q2": clean(r["org_context"])[:1500] + "\n" + qa,
-        })
+        items.append({"t": " " + o, "n": " " + s, "Q0": qa, "Q1": sub + "\n" + qa, "Q2": org + "\n" + qa})
         if len(items) >= n:
             break
     return items
 
 
-def score_conditions(model, tok, items, conds, bs):
+def score_conditions(model, tok, items, conds, bs, max_len=512):
     out = {}
     for c in conds:
         pr = [it[c] for it in items]
-        st = C.score_continuations(model, tok, pr, [it["t"] for it in items], batch_size=bs)
-        sn = C.score_continuations(model, tok, pr, [it["n"] for it in items], batch_size=bs)
+        st = C.score_continuations(model, tok, pr, [it["t"] for it in items], batch_size=bs, max_len=max_len)
+        sn = C.score_continuations(model, tok, pr, [it["n"] for it in items], batch_size=bs, max_len=max_len)
         out[c] = {
             "t_sum": [x["sum_logp"] for x in st], "n_sum": [x["sum_logp"] for x in sn],
             "t_first": [x["first_logp"] for x in st], "n_first": [x["first_logp"] for x in sn],
@@ -171,10 +196,12 @@ def main():
     cf, nq = build_counterfact(a.n_cf), build_nqswap(a.n_nq)
     model, tok = C.load(a.family, a.size, a.bits, a.revision)
     res = {"tag": tag, "family": a.family, "size": a.size, "bits": a.bits, "revision": a.revision,
-           "n_layers": model.config.num_hidden_layers,
+           "harness_version": 2, "n_layers": model.config.num_hidden_layers,
            "counterfact": {"case_id": [it["case_id"] for it in cf], "relation": [it["relation"] for it in cf],
-                           "scores": score_conditions(model, tok, cf, ["C0", "C1", "C2", "C3", "C4"], a.bs)},
-           "nqswap": {"scores": score_conditions(model, tok, nq, ["Q0", "Q1", "Q2"], max(1, a.bs // 4))}}
+                           "t_in_prompt": [it["t_in_prompt"] for it in cf],
+                           "scores": score_conditions(model, tok, cf, ["C0", "C1", "C2", "C3", "C4", "C5", "C6"], a.bs)},
+           "nqswap": {"scores": score_conditions(model, tok, nq, ["Q0", "Q1", "Q2"], max(1, a.bs // 4),
+                                                 max_len=1024)}}
     if not a.no_lens:
         J = None
         if a.jlens:
