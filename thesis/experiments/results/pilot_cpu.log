@@ -24,3 +24,8 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [queue] ok memgap TriLM_99M 396s
 [queue] start htsr TriLM_99M
 [load] SpectraSuite/TriLM_99M_Unpacked@main on cpu torch.float32 in 2s
+[done] TriLM_99M: 112 matrices, median alpha 3.78 in 705s
+[queue] ok htsr TriLM_99M 707s
+[queue] start conflict FloatLM_190M
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[load] SpectraSuite/FloatLM_190M@main on cpu torch.float32 in 8s

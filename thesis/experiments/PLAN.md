@@ -98,7 +98,7 @@ memories give way to context. It would also be interesting in its own right.
 | E4 | `run_htsr.py` | per-layer ESD power-law α, stable rank, zero fraction | CPU-cheap |
 | E5 | `run_arith.py` | base-10 vs base-9 addition; how often the memorized base-10 sum wins in base 9 | cheap |
 | E6 | `run_queue.py --plan gpu_ckpts` | E1–E4 over 9 token-aligned checkpoints (10B → 280B tokens) for the 1.1B and 3.9B pairs | moderate (downloads) |
-| E7 | *optional*, see §7 | train small FP vs ternary models from scratch on synthetic biographies, with seeds; causal version of H1–H3 | ~$30–50 |
+| E7 | `train_synth.py`, see §7 | train small fp / int8 / ternary models from scratch on synthetic biographies, with seeds; causal version of H1–H3 | ~$6–15 |
 
 Design notes:
 
@@ -153,7 +153,7 @@ wall time, so after the first few models you can extrapolate the bill and drop s
 | J-lens, 560M + 1.1B pairs | 1–2 | $2–5 |
 | **core total** | **≈ 6–8** | **≈ $15–25** |
 | optional: J-lens for the 3.9B pair (64 prompts) | ~3 | ~$7 |
-| optional: E7 synthetic training, 2 formats × 3 seeds × 2 sizes | 15–25 | $30–50 |
+| optional: E7 synthetic training, 3 formats × 3 widths × 3 seeds | 3–6 | $6–15 |
 
 **What to look at first** (`results/gpu_main/summary.md`):
 
@@ -173,7 +173,27 @@ See `results/pilot_cpu/summary.md` (written by `python analyze.py pilot_cpu`). T
 99M–560M TriLM/FloatLM pairs, QuantLM 3/4-bit at 390M, and five token-aligned checkpoints of the 99M
 pair, with 1000 CounterFact facts and 200 NQ-Swap questions per model. It is far too small for
 conclusions; its purpose is to verify the pipeline end to end and to show which effects are large
-enough to see at small scale. A short reading is added below once the pilot has finished.
+enough to see at small scale.
+
+**First pair (99M, ~700 known facts each; directional only):**
+
+* The ternary model knows slightly fewer facts closed-book (67% vs 71%).
+* It switches to a conflicting context answer more often (CF 92% vs 88%). Within matched-confidence
+  bins this holds in three of four bins (e.g. 98% vs 93%) but reverses in the most confident bin
+  (80% vs 83%).
+* **But its leakage is higher** (66% vs 59%: the context answer is also given for a *different*
+  subject), so selectivity (paraphrase-following − leakage) is lower (0.11 vs 0.22). At this size
+  the extra context use looks like *less discriminating copying*, not better generalization. This is
+  exactly why the neighbour control is in the design, and it is the first thing to check at 1–4B.
+* Verbatim recall of famous texts is lower for ternary (15% vs 25% of tokens reproduced; per-token
+  log-prob −2.38 vs −1.63). This is consistent with weaker memorization.
+* The SlimPajama train-vs-test loss gap is indistinguishable from zero for both models. Spectra
+  trains on less than one epoch of a deduplicated corpus, so single-exposure documents leave little
+  trace. Treat the verbatim-recall test, extended to 30 texts, as the primary G1 measure. The loss
+  gap may only become visible at 2–4B.
+* No late-layer reversal at 99M: under the logit lens, context support rises monotonically to the
+  output. Whether the reversal Jin et al. report for large models *emerges with scale* in this suite,
+  and at the same scale for both formats, is itself a clean question for the GPU run.
 
 ## 7. Optional E7: a causal test with seeds (synthetic biographies)
 
@@ -191,8 +211,35 @@ seeds each. Evaluate during training:
 * **lens**: reversal on the same prompts.
 
 This removes every remaining confound (data, recipe, single seed) and lets you vary the format
-(fp, 8-bit, ternary, binary), data repetition and model size at will. Budget about 1–2 A100-hours
-per run. It is the natural follow-up if the Spectra results show a matched-prior difference.
+(fp, 8-bit, ternary), data repetition and model size at will. It is the natural follow-up if the
+Spectra results show a matched-prior difference.
+
+The script is `train_synth.py`, already written and smoke-tested on CPU. Two design points matter:
+
+* **The training data contains both routes to the answer.** It has closed-book QA for half the
+  people, *agreeing* context documents (a sentence about a known person, then the question, where
+  context = memory), and context documents about *novel* people (only copying works). At test time a
+  *conflicting* context reveals which route the model prefers. This is your thesis question with
+  every variable under control.
+* **Check `incontext` first.** It is the accuracy at answering from context for never-seen people.
+  The copy skill forms abruptly after a few thousand steps (induction-head-like). At toy CPU scale
+  (2M params, < 4k steps) it had *not* formed yet. Conflict numbers mean nothing until
+  `incontext` ≈ 1, so if it stays low, raise `--steps` or `--ctx_frac`.
+
+The capacity-limited regime is where formats should differ. Allen-Zhu & Li measure about 2 bits of
+knowledge per parameter. A person carries about 46 bits (6 attributes), so 10k people ≈ 0.5M bits:
+far below a 25M-param model's capacity, and the formats may then look the same. Sweep model width
+at fixed people so that the fp model is just above capacity and the ternary one just below:
+
+```bash
+for s in 0 1 2; do for f in fp tern int8; do for d in 128 256 512; do
+  python train_synth.py --fmt $f --seed $s --people 40000 --d $d --layers 6 --steps 20000
+done; done; done          # 27 runs; d=512 ≈ 15–20 min on an A100, d=128 a few minutes
+```
+
+Cost: roughly 3–6 A100-hours for the whole grid (about $6–15). Results go to `results/synth/`,
+one JSON per run with the full evaluation trajectory: recall, extract, incontext, CF, leak,
+CF at matched prior, and lens reversal.
 
 ## 8. How this fits the thesis
 
