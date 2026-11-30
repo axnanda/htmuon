@@ -214,7 +214,7 @@ def first_token_ids(tok, words: list[str]) -> torch.Tensor:
 def write_json(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, indent=1))
+    tmp.write_text(json.dumps(obj, separators=(",", ":")))
     os.replace(tmp, path)
 
 

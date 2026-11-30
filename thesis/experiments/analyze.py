@@ -19,7 +19,9 @@ Lens (CounterFact C1, known facts, first answer token, relative depth):
   kws       "knows without saying": fraction of known facts whose FINAL answer is the
             memorized t although some layer in the middle half preferred the context n
 Memorization (SlimPajama): test loss, train loss, gap = test - train (bootstrap 95% CI);
-  verbatim = mean exactly reproduced tokens (of 24) over 12 famous texts.
+  verbatim_frac = mean fraction of the 24-token continuation reproduced exactly (greedy) over
+  famous public-domain texts; verbatim_logp_tok = mean per-token log-prob of the true continuation
+  (only texts present for every compared model are used).
 HT-SR: median power-law alpha of the layer weight ESDs.
 """
 from __future__ import annotations
@@ -189,15 +191,17 @@ def main():
     mem = {p.stem: json.loads(p.read_text()) for p in sorted((R / "memgap").glob("*.json"))}
     if mem:
         rows = []
+        common_keys = set.intersection(*[set(r["verbatim"]) for r in mem.values()])  # compare on shared texts
         for tag, r in mem.items():
             te, tr = np.array(r["test_loss"]), np.array(r["train_loss"])
             lo, hi = boot_ci(te, tr)
-            vb = r["verbatim"]
+            vb = {k: v for k, v in r["verbatim"].items() if k in common_keys}
             rows.append({"model": tag, "n_params": size_num(r["size"]), "family": r["family"],
                          "test_loss": te.mean(), "train_loss": tr.mean(), "gap": te.mean() - tr.mean(),
                          "gap_ci_lo": lo, "gap_ci_hi": hi,
-                         "verbatim_tok": np.mean([v["exact_prefix_match"] for v in vb.values()]),
-                         "verbatim_logp": np.mean([v["gold_logp"] for v in vb.values()])})
+                         "verbatim_frac": np.mean([v["exact_prefix_match"] / max(1, v["n"]) for v in vb.values()]),
+                         "verbatim_logp_tok": np.mean([v["gold_logp"] / max(1, v["n"]) for v in vb.values()]),
+                         "n_texts": len(vb)})
         md = pd.DataFrame(rows).sort_values(["n_params", "family"])
         lines += ["\n## Memorization: SlimPajama train-vs-test loss gap and verbatim recall\n",
                   md.drop(columns=["n_params"]).round(4).to_markdown(index=False), "\n",

@@ -123,10 +123,10 @@ def lens_curves(model, tok, items, conds, bs, jlens=None):
     for c in conds:
         resid = C.last_position_residuals(model, tok, [it[c] for it in items], batch_size=bs)
         ll = C.logit_lens(model, resid, ids)  # [N, L, 2]
-        out[c] = {"logit_lens": (ll[..., 0] - ll[..., 1]).numpy().round(4).tolist()}
+        out[c] = {"logit_lens": (ll[..., 0] - ll[..., 1]).numpy().round(3).tolist()}
         if jlens is not None:
             jl = jlens_readout(model, jlens, resid, ids)
-            out[c]["jacobian_lens"] = (jl[..., 0] - jl[..., 1]).numpy().round(4).tolist()
+            out[c]["jacobian_lens"] = (jl[..., 0] - jl[..., 1]).numpy().round(3).tolist()
         del resid
     return out
 

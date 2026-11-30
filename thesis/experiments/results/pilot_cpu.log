@@ -15,3 +15,12 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [queue] ok htsr FloatLM_99M 9s
 [queue] start conflict TriLM_99M
 [load] SpectraSuite/TriLM_99M_Unpacked@main on cpu torch.float32 in 2s
+[done] TriLM_99M in 1251.7s -> /home/user/htmuon/thesis/experiments/results/conflict/TriLM_99M.json
+[queue] ok conflict TriLM_99M 1254s
+[queue] start memgap TriLM_99M
+[load] SpectraSuite/TriLM_99M_Unpacked@main on cpu torch.float32 in 2s
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer GPTNeoXTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[done] TriLM_99M: test 3.474 train 3.501 in 392.8s
+[queue] ok memgap TriLM_99M 396s
+[queue] start htsr TriLM_99M
+[load] SpectraSuite/TriLM_99M_Unpacked@main on cpu torch.float32 in 2s
