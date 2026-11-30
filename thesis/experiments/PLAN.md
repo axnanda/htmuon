@@ -79,10 +79,12 @@ means for knowledge conflicts or for the dual-track mechanism.
   TriLM. Fewer facts are "known but not said": the context answer is clearly ahead at a middle layer,
   but the output reverts to memory. This is measured against an agreeing-context noise floor, with
   both the logit lens and the Jacobian lens.
-* **H4 (QAT vs PTQ)** QuantLM behaves like a noisier FloatLM, not like TriLM. If so, the effect comes
-  from *training under* the constraint, not from low precision per se.
-* **H5 (dynamics)** The reversal and any TriLM/FloatLM divergence emerge at an identifiable point in
-  training that is not one of TriLM's schedule events.
+* **H4 (QAT vs PTQ)** QuantLM and TernPTQ (FloatLM ternarized after training) behave like damaged
+  FloatLMs, not like TriLM. If so, the effect comes from *training under* the constraint, not from
+  low precision per se. TriLM vs TernPTQ at identical 1.58 bits is the decisive comparison.
+* **H5 (dynamics)** Within TriLM (Spectra checkpoints) and fp vs ternary (E7), the reversal and the
+  selectivity of context use emerge at identifiable points in training that are not TriLM's
+  schedule events.
 * **H6 (HT-SR)** The late-layer exponent α tracks reversal strength across sizes, families and
   checkpoints. Control: α of the *ternarized* FloatLM weights separates "ternarizing changes the
   spectrum" from "ternary training learned a different structure".
@@ -99,7 +101,7 @@ A negative on any of these is still a thesis result. The pilot already suggests 
 | E3 | `run_memgap.py` | verbatim recall of 30 public-domain texts (per-token data saved); SlimPajama train vs test loss per document |
 | E4 | `run_htsr.py` | per-layer ESD power-law α, α after ternarizing (control), stable rank, zero fraction |
 | E5 | `run_arith.py` | base-10 vs base-9 addition, greedy exact match; how often the base-10 sum is given in base 9 |
-| E6 | `--plan gpu_ckpts` | E1–E4 over 11 token-aligned checkpoints (10B → 280B) for the 1.1B and 3.9B pairs |
+| E6 | `--plan gpu_ckpts` | E1–E4 over 11 TriLM checkpoints (10B → 280B tokens) at 1.1B and 3.9B (FloatLM checkpoints are unusable, §6) |
 | E7 | `train_synth.py`, `--plan gpu_synth_s{0,1,2}` | from-scratch fp / int8 / ternary models on synthetic biographies, 3 seeds, 3 widths, LR control (§7) |
 
 Notes:
@@ -126,9 +128,9 @@ cd htmuon/thesis/experiments
 bash setup_gpu.sh && source env.sh      # fails loudly if torch cannot see the GPU; never upgrades torch blindly
 python run_queue.py --plan gpu_main --dry | head        # lists the jobs
 
-# 1) core sweep: all 9 sizes x {FloatLM, TriLM} + QuantLM 3/4/6/8-bit at 560M, 1.1B, 3.9B (E1-E5)
+# 1) core sweep: all 9 sizes x {FloatLM, TriLM, TernPTQ} + QuantLM 3/4/6/8-bit at 560M, 1.1B, 3.9B (E1-E5)
 nohup python run_queue.py --plan gpu_main   > results/gpu_main.log   2>&1 &
-# 2) training dynamics in parallel (own HF cache, so the two queues never delete each other's weights)
+# 2) TriLM training dynamics in parallel (own HF cache, so the two queues never delete each other's weights)
 HF_HOME=$PWD/hf_ckpts nohup python run_queue.py --plan gpu_ckpts > results/gpu_ckpts.log 2>&1 &
 # 3) once (1) is past 1.1B: Jacobian lens for the 560M and 1.1B pairs (fit, then re-score)
 HF_HOME=$PWD/hf_jlens nohup python run_queue.py --plan gpu_jlens > results/gpu_jlens.log 2>&1 &
@@ -148,8 +150,8 @@ For the J-lens, the `[jlens] 10/120 prompts, Ns` line gives the rate per model.
 | block | GPU hours | ≈ cost |
 |---|---|---|
 | setup + downloads | 0.5 | $1 |
-| `gpu_main` (18 models + 12 QuantLMs) | 3–4 | $6–10 |
-| `gpu_ckpts` (44 checkpoints, 1.1B + 3.9B) | 2–3 | $4–8 |
+| `gpu_main` (18 models + 12 QuantLMs + 9 TernPTQ) | 4–5 | $8–12 |
+| `gpu_ckpts` (22 TriLM checkpoints, 1.1B + 3.9B) | 1–1.5 | $2–4 |
 | `gpu_jlens` (560M + 1.1B pairs) | 0.5–1 | $1–3 |
 | **core total** | **≈ 6–9** | **≈ $12–25** |
 | E7, 36 small runs (3 shards in parallel) | 4–8 | $8–20 |
@@ -168,30 +170,65 @@ For the J-lens, the `[jlens] 10/120 prompts, Ns` line gives the rate per model.
 
 ## 6. Pilot results (CPU, 29–30 Nov)
 
-The pilot used the 99M–560M pairs, QuantLM 3/4-bit at 390M, and five 99M checkpoints, with 1000
-CounterFact facts and 200 NQ-Swap questions per model. The 99M–390M conflict files were produced
-*before* the review fixes, so they lack the neighbour/paraphrase baselines; they are re-run with the
-fixed harness at the end of the pilot. Current reading, with the corrected analysis (first-token
-decisions, copy-from-name items removed, paired McNemar on both-known items):
+Coverage: the 99M–560M TriLM/FloatLM pairs, QuantLM 3/4-bit at 390M, five TriLM 99M checkpoints and
+(running at the time of writing) TernPTQ at 99M–560M. Each model gets 1000 CounterFact facts (≈ 894
+after removing copy-from-name items) and 200 NQ-Swap questions, all with the fixed harness. Full
+tables: `results/pilot_cpu/summary.md`. Paired results on the facts both models know, with exact
+McNemar tests, in percentage points (ternary/quantized minus FloatLM):
 
-* **Verbatim memorization: ternary is clearly lower at every size.** Per-token log-prob of the true
-  continuation of famous texts is −2.38 vs −1.63 (99M), −1.96 vs −0.68 (190M), and −1.22 vs −0.21
-  (390M), and the gap *widens* with size. Supports the "memorizes less" half of H1, at equal
-  parameters (not yet at equal loss).
-* **Context-following: no consistent advantage.** 99M: ternary follows the conflicting context more
-  (+5.9 points, p < 0.001). 190M: −3.3 (p = 0.07). 390M: −2.0 (n.s.). Paraphrased questions show no
-  difference at any size.
-* **Leakage looks higher for ternary** (+9.8 points at 99M, +6.7 at 390M, both p ≤ 0.001), but these
-  pre-fix files have no neighbour baseline, so this may only reflect weaker neighbour knowledge.
-  The re-run settles it.
-* **The late-layer reversal appears from 190M on**, in both formats; "knows without saying" is
-  measurable above its noise floor.
-* **The SlimPajama train/test gap is not measurable at these sizes** (less than one epoch on a
-  deduplicated corpus). Verbatim recall is the primary G1 measure.
+| pair | follows conflicting context (C1) | … on paraphrased question (C2) | leaks to unrelated subject (C3) |
+|---|---|---|---|
+| TriLM vs FloatLM 99M | +5.9 (p < .001) | −1.0 (n.s.) | **+10.2 (p < .001)** |
+| TriLM vs FloatLM 190M | −3.3 (p = .07) | −4.6 (p = .03) | +0.7 (n.s.) |
+| TriLM vs FloatLM 390M | −2.0 (n.s.) | +0.2 (n.s.) | +5.0 (p = .03) |
+| TriLM vs FloatLM 560M | +0.2 (n.s.) | −0.8 (n.s.) | −0.6 (n.s.) |
+| QuantLM 4-bit vs FloatLM 390M | +1.4 (n.s.) | −2.2 (n.s.) | +1.9 (n.s.) |
+| QuantLM 3-bit vs FloatLM 390M | −1.2 (n.s.) | −0.7 (n.s.) | **+16.6 (p < .001)** |
 
-Directional summary: *ternary models memorize less, but at these sizes they do not use context more
-appropriately.* If that holds at 1–4B with the baselines in place, it splits "generalizes better"
-into two parts that come apart, which is a sharper thesis finding than either half alone.
+Reading (directional; one training run per configuration, small models):
+
+* **Memorization: ternary is much lower, and the gap is stable or widening with size.** Per-token
+  log-prob of the true continuation of famous texts, TriLM vs FloatLM: −2.38 vs −1.63 (99M), −1.96 vs
+  −0.68 (190M), −1.22 vs −0.21 (390M), −0.87 vs −0.11 (560M). Post-training quantization also
+  destroys it (390M: 4-bit −0.89, 3-bit −2.99), so this tracks *effective bits*, whether trained in
+  or imposed afterwards. Supports the "memorizes less" half of H1, at equal parameters; equal-loss
+  matching needs the 1–4B models.
+* **Context use: no general advantage for ternary.** Once the baselines are in place, the
+  ternary/float difference in context-following shrinks to near zero from 190M up. At 99M the
+  ternary model is more context-driven but *indiscriminately* so (+10 points leakage). So at these
+  sizes, "memorizes less" does **not** come with "uses context more appropriately". That would be a
+  substantive negative for the naive version of the hypothesis, and the GPU run tests whether it
+  holds at 1–4B.
+* **Post-training vs trained-in low precision differ in kind (H4).** 3-bit PTQ leaves
+  context-following intact but sharply increases leakage (+16.6 points). TriLM at even fewer bits
+  (1.58) does not show this at 390M–560M. Damage done *after* training appears to hit selectivity;
+  training under the constraint does not. TernPTQ (same 1.58 bits as TriLM, ternarized after
+  training) is the decisive comparison.
+* **HT-SR: trained-ternary weights are heavier-tailed than fp weights.** The median power-law α is
+  ≈ 3.7–3.9 for TriLM vs ≈ 4.0 for FloatLM. Ternarizing the FloatLM weights *raises* α (≈ 4.56–4.77),
+  so the heavier tails are not a by-product of ternary values: they are structure that ternary
+  training learned. The depth profile is also reversed: TriLM's α rises with depth, FloatLM's falls.
+* **Training dynamics (TriLM 99M, 10B → 280B tokens).** Closed-book knowledge is flat (≈ 0.63) from
+  10B tokens on. Leakage falls (0.71 → 0.65) and selectivity rises (0.02 → 0.16) through training.
+  The model keeps learning *when* to use context long after it has stopped acquiring facts.
+* **Not measurable at these sizes:** the SlimPajama train/test gap (less than one epoch on a
+  deduplicated corpus) and arithmetic (models ≤ 560M cannot add even in base 10).
+
+### Finding: Spectra's FloatLM checkpoints are not float
+
+The FloatLM `*_Unpacked_ckpts` repos (checked at 99M, 1.1B and 3.9B, including the last step) hold
+linear-layer weights with **exactly three distinct values per matrix**, close to absmean
+ternarization of the float weights at that step. Embeddings, norms and the LM head are intact; the
+*final* FloatLM repos are genuine fp16. Loaded as-is, a "FloatLM checkpoint" is a naively ternarized
+FloatLM: closed-book knowledge drops to chance (0.48) and the model barely uses context. So:
+
+* there is **no fp16 training trajectory** in Spectra. The checkpoint plan is TriLM-only, and
+  float-vs-ternary training dynamics come from E7;
+* anyone using these checkpoints as fp16 trajectories would draw wrong conclusions. This is worth
+  reporting upstream (an issue at github.com/NolanoOrg/SpectraSuite); I have *not* posted anything;
+* it suggests a cleaner H4 arm, **TernPTQ**: the final FloatLM ternarized at load with the same
+  absmean rule (`--family ternptq`). It is now part of the pilot and of `gpu_main` at all 9 sizes.
+  TriLM vs TernPTQ is trained-ternary vs ternarized-afterwards at the same 1.58 bits.
 
 ## 7. E7: a causal test with seeds (synthetic biographies)
 
