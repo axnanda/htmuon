@@ -79,8 +79,10 @@ def plan(name: str):
         for size in ["560M", "1.1B", "3.9B"]:
             for bits in [8, 6, 4, 3]:
                 J += jobs_for_model("quant", size, bits, conflict_args=ca, memgap_args=ma)
-        for size in C.SIZES:  # FloatLM ternarized after training: same 1.58 bits as TriLM, but PTQ
-            J += jobs_for_model("ternptq", size, conflict_args=ca, memgap_args=ma)
+        # FloatLM ternarized after training collapses to chance at 99M-560M (pilot); keep it only as a
+        # cheap negative control at two larger sizes (conflict + verbatim recall), not a full arm
+        for size in ["1.1B", "3.9B"]:
+            J += jobs_for_model("ternptq", size, conflict_args=ca, memgap_args=ma, htsr=False, arith=False)
     elif name == "gpu_jlens":
         # fit a Jacobian lens per model, then re-score the conflict prompts through it
         for size in ["560M", "1.1B"]:
