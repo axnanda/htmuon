@@ -30,7 +30,8 @@ RESULTS = Path(__file__).resolve().parent / "results"
 def repo_id(family: str, size: str, bits: int | None = None, ckpt: bool = False) -> str:
     """Hugging Face repo for a Spectra model.
 
-    family: "tri" (TriLM), "float" (FloatLM) or "quant" (QuantLM, needs bits).
+    family: "tri" (TriLM), "float" (FloatLM), "quant" (QuantLM, needs bits) or
+    "ternptq" (FloatLM ternarized after training at load time; see load()).
     ckpt=True gives the repo holding intermediate checkpoints (one git branch
     per step, e.g. revision="step50000").
     """
@@ -43,7 +44,7 @@ def repo_id(family: str, size: str, bits: int | None = None, ckpt: bool = False)
         raise ValueError("checkpoints exist only for tri/float")
     if family == "tri":
         return f"SpectraSuite/TriLM_{size}_Unpacked"
-    if family == "float":
+    if family in ("float", "ternptq"):
         return f"SpectraSuite/FloatLM_{size}"
     if family == "quant":
         s = CKPT_SIZE_NAME.get(size, size)
@@ -52,7 +53,7 @@ def repo_id(family: str, size: str, bits: int | None = None, ckpt: bool = False)
 
 
 def model_tag(family: str, size: str, bits: int | None = None, revision: str | None = None) -> str:
-    t = {"tri": "TriLM", "float": "FloatLM", "quant": f"QuantLM{bits}"}[family] + "_" + size
+    t = {"tri": "TriLM", "float": "FloatLM", "quant": f"QuantLM{bits}", "ternptq": "TernPTQ"}[family] + "_" + size
     return t + (f"@{revision}" if revision else "")
 
 
@@ -72,11 +73,29 @@ def load(family: str, size: str, bits: int | None = None, revision: str | None =
     t0 = time.time()
     tok = AutoTokenizer.from_pretrained(rid, revision=revision)
     model = AutoModelForCausalLM.from_pretrained(rid, revision=revision, dtype=dtype)
+    if family == "ternptq":
+        ternarize_(model)
     model.to(dev).eval()
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
     print(f"[load] {rid}@{revision or 'main'} on {dev} {dtype} in {time.time()-t0:.0f}s", flush=True)
     return model, tok
+
+
+@torch.no_grad()
+def ternarize_(model) -> None:
+    """Post-training ternarization of every Linear layer inside the transformer
+    blocks with the absmean quantizer used by BitNet b1.58 / TriLM:
+    W <- clip(round(W / mean|W|), -1, 1) * mean|W| (one scale per matrix).
+    Embeddings, norms and lm_head stay as they are, as in TriLM. This is the
+    "ternarized after training" (PTQ) counterpart of TriLM's "trained ternary"
+    (QAT). (Note: Spectra's released FloatLM *_Unpacked_ckpts repos contain
+    weights already ternarized in roughly this way, not fp16 checkpoints.)"""
+    for name, mod in model.named_modules():
+        if isinstance(mod, torch.nn.Linear) and name.startswith("model.layers."):
+            W = mod.weight.data.float()
+            sc = W.abs().mean().clamp(min=1e-12)
+            mod.weight.data.copy_(((W / sc).round().clamp(-1, 1) * sc).to(mod.weight.dtype))
 
 
 def free(model=None, purge_cache_for: str | None = None):

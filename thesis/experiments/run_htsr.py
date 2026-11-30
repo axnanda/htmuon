@@ -52,7 +52,7 @@ def powerlaw_alpha(ev: np.ndarray, xmin_quantile_grid=np.linspace(0.5, 0.95, 19)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--family", required=True, choices=["tri", "float", "quant"])
+    ap.add_argument("--family", required=True, choices=["tri", "float", "quant", "ternptq"])
     ap.add_argument("--size", required=True)
     ap.add_argument("--bits", type=int, default=None)
     ap.add_argument("--revision", default=None)

@@ -66,11 +66,11 @@ def plan(name: str):
                 J += jobs_for_model(fam, size, conflict_args=ca, memgap_args=ma, arith=False)
         for bits in [4, 3]:  # post-training quantization: is it low bits, or training at low bits?
             J += jobs_for_model("quant", "390M", bits, conflict_args=ca, memgap_args=ma, arith=False)
-        for tb in [10, 40, 80, 160, 280]:  # training dynamics, smallest pair
-            for fam in ["float", "tri"]:
-                J += jobs_for_model(fam, "99M", revision=ckpt_rev(fam, tb),
-                                    conflict_args="--n_cf 600 --n_nq 100 --bs 16", memgap=False,
-                                    arith=False)
+        for tb in [10, 40, 80, 160, 280]:  # training dynamics: TriLM only (see TernPTQ note below)
+            J += jobs_for_model("tri", "99M", revision=ckpt_rev("tri", tb),
+                                conflict_args="--n_cf 600 --n_nq 100 --bs 16", memgap=False, arith=False)
+        for size in ["99M", "190M", "390M", "560M"]:  # FloatLM ternarized after training (PTQ) vs TriLM (QAT)
+            J += jobs_for_model("ternptq", size, conflict_args=ca, memgap_args=ma, arith=False)
     elif name == "gpu_main":
         ca, ma = "--n_cf 4000 --n_nq 1500 --bs 64", "--n_docs 2000 --max_tok 1024 --bs 16"
         for size in C.SIZES:
@@ -79,6 +79,8 @@ def plan(name: str):
         for size in ["560M", "1.1B", "3.9B"]:
             for bits in [8, 6, 4, 3]:
                 J += jobs_for_model("quant", size, bits, conflict_args=ca, memgap_args=ma)
+        for size in C.SIZES:  # FloatLM ternarized after training: same 1.58 bits as TriLM, but PTQ
+            J += jobs_for_model("ternptq", size, conflict_args=ca, memgap_args=ma)
     elif name == "gpu_jlens":
         # fit a Jacobian lens per model, then re-score the conflict prompts through it
         for size in ["560M", "1.1B"]:
@@ -100,9 +102,12 @@ def plan(name: str):
                                             f"--d {d} --layers 6 --heads {max(2, d // 64)} --steps 20000"
                                             + (f" --lr {lr:g} --tag {tagx}" if lr else ""), "json"))
     elif name == "gpu_ckpts":
+        # TriLM only: Spectra's FloatLM *_Unpacked_ckpts repos contain TERNARIZED weights (3 distinct
+        # values per matrix; checked at 99M, 1.1B, 3.9B), so no fp16 training checkpoints exist.
+        # Float-vs-ternary training dynamics come from E7 (train_synth.py) instead.
         for size in ["1.1B", "3.9B"]:
             for tb in CKPT_TOKENS_B:
-                for fam in ["float", "tri"]:
+                for fam in ["tri"]:
                     J += jobs_for_model(fam, size, revision=ckpt_rev(fam, tb),
                                         conflict_args="--n_cf 2000 --n_nq 500 --bs 64",
                                         memgap_args="--n_docs 1000 --max_tok 1024 --bs 16",

@@ -32,7 +32,9 @@ LENS (CounterFact C1, known facts, first answer token, logit lens; _jl = Jacobia
                  the fraction where n was > 1 nat ahead at some middle-half layer under the
                  conflict but NOT under the agreeing context C4
   kws_floor      fraction of items where n is > 1 nat ahead mid-network even under C4
-PAIRS. Each TriLM / QuantLM is compared with the FloatLM of the same size on the
+Families: float (FloatLM), tri (TriLM, trained ternary), quant (QuantLM, GPTQ
+  post-training 3-8 bit), ternptq (FloatLM ternarized after training, absmean).
+PAIRS. Each TriLM / QuantLM / TernPTQ is compared with the FloatLM of the same size on the
   items BOTH know, within fixed bins of closed-book confidence (mean of the two
   models' C0 log-odds; edges 0,1,2,4,8,inf nats), with exact McNemar tests on the
   discordant items. Rows for CF (C1), CF_para (C2) and leak (C3).
@@ -60,7 +62,7 @@ R = C.RESULTS / PLAN
 FIGS = R / "figs"
 TH = 1.0          # nats, threshold for "clearly ahead" in the lens metrics
 EDGES = [0, 1, 2, 4, 8, np.inf]
-BITS = {"float": 16, "tri": 1.58}
+BITS = {"float": 16, "tri": 1.58, "ternptq": 1.58}
 SCHEDULE_NOTE = ("TriLM recipe events: peak-LR drop at ~150B tokens, weight decay removed at ~200B "
                  "(dotted lines); attribute changes inside 140->160B or 190->200B to the schedule, "
                  "not to the format.")
@@ -339,9 +341,10 @@ def analyze_plan(lines: list):
             mets = [m for m in ["know", "CF", "CF_para", "leak", "leak_raw", "select", "kws"] if m in final]
             fig, ax = plt.subplots(1, len(mets), figsize=(3.6 * len(mets), 3.4))
             for k, met in enumerate(mets):
-                for fam, mk in [("float", "o-"), ("tri", "s--")]:
+                for fam, mk in [("float", "o-"), ("tri", "s--"), ("ternptq", "^:")]:
                     f = final[final.family == fam]
-                    ax[k].plot(f.n_params, f[met], mk, label=fam)
+                    if len(f):
+                        ax[k].plot(f.n_params, f[met], mk, label=fam)
                 q = final[final.family == "quant"]
                 if len(q):
                     ax[k].scatter(q.n_params, q[met], marker="x", c="k", label="quant")
