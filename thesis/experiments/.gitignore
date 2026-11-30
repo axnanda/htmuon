@@ -4,3 +4,4 @@ data/
 env.sh
 results/jlens/*.pt
 results/jlens/*.partial
+results/*.log
