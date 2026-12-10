@@ -1,0 +1,9 @@
+# constraints — log (checkpoint at fleet spin-down, 2026-12-10)
+
+**Merge-ready for `sol.cpp`: nothing** (no solver change was made). Additive tooling only, all on `claude/cf2291a-constraints`:
+- `gen.cpp`: new families 20–39 (`genConstraints`, one dispatch line in `main`, ids 0–12 untouched). `20+s` = structure s with random hidden order, B = hidden cost × U(1.0,1.3); `30+s` = same structure around the exact Smith order, B = min cost × (1+eps), eps ∈ {0, 5e-4, 5e-3, 2e-2}[seed%4]. s: 0 pinned mix, 1 windows width 1–3, 2 role windows, 3 chains, 4 layered DAG, 5 out/in-tree, 6 dense DAG (M ≤ 5000), 7 bipartite before/after, 8 two-position windows, 9 mixture.
+- `constraints/brute.cpp` (exact optimum by enumeration, N ≤ 12; reproduces both samples: 14.0714859, 0.1836316), `constraints/fuzz.sh BIN COUNT MAXN TL "FAMS"`, `constraints/mkinstc.sh` (→ `instc/`, 120 instances, N ∈ {60,200,500}), `constraints/benchc.sh`, `constraints/runv.sh` (keeps `VERB=1` stderr).
+- Baseline on this container (4 cores, P=4, TL=4.6): big 965.910 · pinned 742.544 · tight 348.622 (matches the coordinator's reference).
+- Fuzz baseline vs brute force, TL=0.2, N ≤ 9: families 0–12 → 400/400 optimal; families 20–39 → 2000/2000 optimal, 0 invalid, 0 infeasible. So no connectivity hole and no EDF/phase-0 failure shows up at tiny N.
+- Baseline on `instc` (120 instances, TL=4.6, default seed): total 3683.638, 0 zero/invalid. No long-run reference yet, so gaps per family are **not measured**.
+- Not started (ideas only, untested): mid/large-N gap vs long multi-seed runs per family; "drag" move (agent + its descendants in range); exact-integer deterministic polish at the end of phase 0 (phase-0 T_min ≈ 2e-10·B cannot resolve near-tie Smith pairs when B = exact minimum cost); Lagrangian / strategic oscillation instead of the hard wall on binding budgets.
