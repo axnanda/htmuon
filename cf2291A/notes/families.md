@@ -1,0 +1,10 @@
+# families — log (checkpoint at fleet spin-down, 2026-12-10; work stopped early, charter NOT finished)
+- Merge-ready for `sol.cpp`: nothing. No solver change was made or tested.
+- Baseline on this container (SEED=1, P=4, TL=4.6): main 1954.52 · small 1662.18 · tight 348.69 · pinned 742.52 (matches BRIEF reference; `big` not run separately).
+- Code (all in `cf2291A/families/`): `genfam.h` parametric generator with presets 40–79 (groups A uniform core, B single-term, C tight budget, D structured S/R, E cost structure, F workflow constraints, G combined); `pgen.cpp` CLI (`pgen SEED N FAM key=value…`, `pgen list`); `feat.cpp` instance features + score decomposition (`feat INST [OUT]`, `feat -h`).
+- `gen.cpp`: 2-line hook dispatching fam ≥ 40 to `genfam.h`; families 0–12 verified byte-identical on one instance only (`./gen 0 30 0` == inst/f0_n30.txt).
+- UNTESTED: presets 40–79 only compile and list; no instance from them was generated, scored or checked for feasibility. `mkinst2.sh`, the ≈150-instance suite, the sensitivity map, the mixture fit to 36.56 and the probe plan were not started.
+- Web search (codeforces.com itself unreachable): contest = "The 2026 ICPC Online Challenge 2 powered by Huawei", blog entry 159049, runs 2026-12-08 11:00 UTC → 2026-12-22 10:59 UTC; no public test-generation details found beyond the statement; an earlier CLIST snapshot showed top-3 912.23 / 911.61 / 911.46.
+- Decomposition of baseline points on N=500 synthetic instances (`feat`): cost factor 0.39–0.56, quality 0.66–0.97, risk factor 0.75–0.98; e.g. f0_n500 43.80 = 0.922·0.516·0.921, f3_n500 28.15 (cost/B 0.92), t7_n500 15.14 (cost/B 1.0).
+- Reasoning only, not measured: BRIEF says plain SA is within 0.3–0.5 % of heat-bath on `big`, which is the same size as the leaderboard top-20 spread, so that spread does not by itself show the hidden tests are small or saturated.
+- Suggested probe priorities (not built): per-test N, per-test points, TL 1.15 vs 4.6 sensitivity, Smith-cost/B, M and pinned fraction — `feat` defines these quantities.

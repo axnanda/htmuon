@@ -1,9 +1,11 @@
 // Instance generator (guessed families). usage: gen seed N family
 #include <bits/stdc++.h>
+#include "families/genfam.h"   // families >= 40 (parametric presets, see families/README.md)
 using namespace std;
 typedef long long ll;
 int main(int argc, char **argv) {
     int seed = atoi(argv[1]), n = atoi(argv[2]), fam = atoi(argv[3]);
+    if (fam >= 40) return genfam::genFamilyMain(seed, n, fam);
     mt19937_64 rng(seed * 1000003ULL + n * 131 + fam);
     auto U = [&](double a, double b) { return uniform_real_distribution<double>(a, b)(rng); };
     auto UI = [&](ll a, ll b) { return uniform_int_distribution<ll>(a, b)(rng); };
