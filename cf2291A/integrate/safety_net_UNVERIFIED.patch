@@ -1,0 +1,60 @@
+diff --git a/cf2291A/sol.cpp b/cf2291A/sol.cpp
+index ea5f745..3a49fae 100644
+--- a/cf2291A/sol.cpp
++++ b/cf2291A/sol.cpp
+@@ -14,6 +14,15 @@ static int cq[4 * MAXN]; static char cOri[4 * MAXN]; static double cF[4 * MAXN],
+ static int lo[MAXN], hi[MAXN];
+ static vector<int> succ[MAXN], pred[MAXN];
+ static bitset<MAXN> reach[MAXN], anc[MAXN];
++// ---- output safety net: original (untightened) windows and edges, exact re-validation of every order we may print ----
++static int lo0[MAXN], hi0[MAXN], mE0; static vector<int> eU0, eV0;
++static bool validOrder(const int *q) { // q[1..n], 0-based agent ids; same rules as the official scorer
++    static int ps[MAXN]; for (int i = 0; i < n; i++) ps[i] = 0;
++    for (int x = 1; x <= n; x++) { int a = q[x]; if (a < 0 || a >= n || ps[a]) return false; if (x < lo0[a] || x > hi0[a]) return false; ps[a] = x; }
++    for (int e = 0; e < mE0; e++) if (ps[eU0[e]] >= ps[eV0[e]]) return false;
++    ll ctx = L0, c = 0; for (int x = 1; x <= n; x++) { int a = q[x]; c += PIv[a] * ctx + POUTv[a] * Ov[a]; ctx += Ov[a]; }
++    return c <= B;
++}
+ 
+ // state
+ static int p[MAXN + 2], pos[MAXN];
+@@ -90,8 +99,9 @@ int main(int argc, char **argv) {
+     for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) W[i * ST + j].r = (float)readReal();
+     int m = (int)readInt();
+     vector<vector<int>> rs0(n), rp0(n);
+-    for (int e = 0; e < m; e++) { int u = (int)readInt() - 1, v = (int)readInt() - 1; rs0[u].push_back(v); rp0[v].push_back(u); }
+-    for (int i = 0; i < n; i++) { lo[i] = (int)readInt(); hi[i] = (int)readInt(); }
++    mE0 = m; eU0.resize(m); eV0.resize(m);
++    for (int e = 0; e < m; e++) { int u = (int)readInt() - 1, v = (int)readInt() - 1; rs0[u].push_back(v); rp0[v].push_back(u); eU0[e] = u; eV0[e] = v; }
++    for (int i = 0; i < n; i++) { lo[i] = (int)readInt(); hi[i] = (int)readInt(); lo0[i] = lo[i]; hi0[i] = hi[i]; }
+     if (n == 1) { printf("1\n"); return 0; }
+     // topo order
+     vector<int> topo; { vector<int> deg(n); for (int i = 0; i < n; i++) deg[i] = rp0[i].size(); for (int i = 0; i < n; i++) if (!deg[i]) topo.push_back(i);
+@@ -149,6 +159,7 @@ int main(int argc, char **argv) {
+     };
+     consider();
+     static int fallbackP[MAXN + 2]; memcpy(fallbackP, p, sizeof(int) * (n + 2));
++    static int safeP[MAXN + 2]; bool haveSafe = false; double safeF = -1e300; int lastSafe = -1; // last best order that passed validOrder()
+ 
+     // temperature calibration: typical edge delta in log units
+     double invB = 1.0 / (double)B;
+@@ -218,6 +229,8 @@ int main(int argc, char **argv) {
+                 SA_START = tnow; SA_DUR = (TL - (SA_START - T_START)) / runsLeft; if (SA_DUR < 0.01) break; el = 0; lastReb = 0;
+             }
+             T = T0 * pow(T1 / T0, el);
++            if ((int)(el * 20) != lastSafe) { lastSafe = (int)(el * 20);
++                if (haveBest && bestF != safeF) { safeF = bestF; if (validOrder(bestP)) { memcpy(safeP, bestP, sizeof(int) * (n + 2)); haveSafe = true; } else if (verbose) fprintf(stderr, "INVALID-BEST at el=%.3f\n", el); } }
+             invQG = 1.0 / (Qsum + curG + 1e-6);
+             { bool nf = n >= fastN && Qsum + curG > (fast ? 6000.0 : 8000.0);
+               if (nf && !fast) { fast = true; rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
+@@ -719,6 +732,10 @@ int main(int argc, char **argv) {
+     if (verbose) fprintf(stderr, "rebuilds=%lld\n", nRebuild);
+     if (verbose) fprintf(stderr, "iters=%lld acc=%lld best=%.6f pts=%.6f feasible=%d\n", iters, acc, bestF, haveBest ? 100 * exp(bestF) / (Qsum + 100.0 * (n - 1)) : 0.0, (int)haveBest);
+     int *outP = haveBest ? bestP : minCP;
++    if (!validOrder(outP)) { // cannot happen unless there is a bookkeeping bug; a stale valid order beats a zero
++        if (verbose) fprintf(stderr, "INVALID-BEST at end (haveBest=%d haveSafe=%d)\n", (int)haveBest, (int)haveSafe);
++        if (haveSafe) outP = safeP; else if (haveStart && validOrder(startP)) outP = startP;
++    }
+     string out; for (int x = 1; x <= n; x++) { out += to_string(outP[x] + 1); out += x == n ? '\n' : ' '; }
+     fwrite(out.data(), 1, out.size(), stdout);
+     return 0;
