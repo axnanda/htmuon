@@ -30,6 +30,29 @@ static float exptab[2048];
 static float V[MAXN * ST], VT[MAXN * ST], eV[MAXN + 2];
 static double POd[MAXN + 3], PPd[MAXN + 3];
 
+#ifdef INSTR
+#include <x86intrin.h>
+enum { IC_HOP, IC_HB1, IC_HB2, IC_HB3, IC_HBL, IC_HS, IC_NB, IC_BLK, IC_CY, IC_SW, IC_RV, IC_OVH, IC_N };
+static const char *I_name[IC_N] = {"hop", "hb1", "hb2", "hb3", "hbL", "hswap", "nbblk", "rblk", "cyc3", "swap", "rev", "ovh"};
+static const int I_PH = 10, I_DB = 10;
+static ull I_time[IC_N][I_PH], I_last; static ll I_prop[IC_N][I_PH], I_acc[IC_N][I_PH], I_best[IC_N][I_PH], I_scan[IC_N][I_PH], I_ncs[IC_N][I_PH], I_dist[IC_N][I_PH][I_DB], I_up[IC_N][I_PH];
+static double I_dFp[IC_N][I_PH], I_dFn[IC_N][I_PH], I_pst[IC_N][I_PH], I_prevF, I_bestF = -1e300, I_T[I_PH], I_F[I_PH], I_BF[I_PH];
+static int I_cls = IC_OVH, I_ph = 0;
+static inline int I_db(int d) { if (d < 0) d = -d; int b = 0; while (d > 1 && b < I_DB - 1) { d >>= 1; b++; } return b; }
+#define ITICK() { ull t_ = __rdtsc(); I_time[I_cls][I_ph] += t_ - I_last; I_last = t_; I_cls = IC_OVH; }
+#define IBEG(c) { I_cls = (c); I_prop[I_cls][I_ph]++; }
+#define ISCAN(k) { I_scan[I_cls][I_ph] += (k); }
+#define INC(k, pst) { I_ncs[I_cls][I_ph] += (k); I_pst[I_cls][I_ph] += (pst); }
+#define IACC(d) { double f_ = scoreOf(curG, curE, curC) - (curC > B ? 1e3 : 0); double d_ = f_ - I_prevF; I_prevF = f_; I_acc[I_cls][I_ph]++; if (d_ > 0) { I_dFp[I_cls][I_ph] += d_; I_up[I_cls][I_ph]++; } else I_dFn[I_cls][I_ph] += d_; \
+    I_dist[I_cls][I_ph][I_db(d)]++; if (f_ > I_bestF) { I_bestF = f_; I_best[I_cls][I_ph]++; } }
+#else
+#define ITICK()
+#define IBEG(c)
+#define ISCAN(k)
+#define INC(k, pst)
+#define IACC(d)
+#endif
+
 static double now() { return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count(); }
 
 // ---------- input ----------
@@ -188,10 +211,14 @@ int main(int argc, char **argv) {
     static int naR[MAXN + 2], naL[MAXN + 2], tmpP[MAXN + 2];
     ll nRebuild = 0; ll maxIt = 0; if (getenv("MAXIT")) maxIt = atoll(getenv("MAXIT"));
     ll iters = 0, acc = 0;
+#ifdef INSTR
+    I_prevF = scoreOf(curG, curE, curC) - (curC > B ? 1e3 : 0); I_last = __rdtsc();
+#endif
     double SA_START = now(); double SA_DUR = TL - (SA_START - T_START); if (SA_DUR < 0.05) SA_DUR = 0.05;
     SA_DUR /= runsLeft;
     static float tmpS[MAXN + 2], tmpR[MAXN + 2];
     int pCy = 20; if (getenv("PCY")) pCy = atoi(getenv("PCY"));
+    double tq = 0.0, tqEnd = 0.125; if (getenv("TQ")) tq = atof(getenv("TQ")); if (getenv("TQE")) tqEnd = atof(getenv("TQE")); // final quench: last tq of the run cools T1 -> T1*tqEnd
     const int pBlockEnd = 100 - pSw - pRv - pCy; // [0,pNb) nb-guided, [pNb,pBlockEnd) random block, then swap, then reverse
     while (true) {
         if (phase0) {
@@ -217,7 +244,10 @@ int main(int argc, char **argv) {
                 fast = n >= fastN && Qsum + curG > 8000.0; { rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
                 SA_START = tnow; SA_DUR = (TL - (SA_START - T_START)) / runsLeft; if (SA_DUR < 0.01) break; el = 0; lastReb = 0;
             }
-            T = T0 * pow(T1 / T0, el);
+            if (tq > 0 && el > 1.0 - tq) T = T1 * pow(tqEnd, (el - (1.0 - tq)) / tq); else T = T0 * pow(T1 / T0, el / (1.0 - tq));
+#ifdef INSTR
+            { int ph_ = (int)(el * I_PH); if (ph_ > I_PH - 1) ph_ = I_PH - 1; if (ph_ < 0) ph_ = 0; I_ph = ph_; I_T[ph_] = T; I_F[ph_] = scoreOf(curG, curE, curC); I_BF[ph_] = bestF; }
+#endif
             invQG = 1.0 / (Qsum + curG + 1e-6);
             { bool nf = n >= fastN && Qsum + curG > (fast ? 6000.0 : 8000.0);
               if (nf && !fast) { fast = true; rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
@@ -226,6 +256,7 @@ int main(int argc, char **argv) {
         }
         iters++;
         body:;
+        ITICK();
         ull r = rnd();
         int typ = (int)((r & 0xffff) * 100 >> 16); r >>= 16;
         double thr = T * logtab[r & 0xffff]; r >>= 16;
@@ -234,6 +265,7 @@ int main(int argc, char **argv) {
         int lenSel = 1 + (int)(r & 3); if (lenSel == 4) lenSel = 1; if (lenMax > 3 && (r >> 2 & 3) == 0) lenSel = 1 + rnk(lenMax); if (lenSel > n - 1) lenSel = 1;
         if (typ2 < pHB && lenSel == 1 && useSkip && (int)(r >> 8 & 127) < skipRate) {
             // ---- heat-bath single-element insertion that hops over elements unable to shift ----
+            IBEG(IC_HOP);
             int a = 1 + rnk(n); int x = p[a];
             int succMin = n + 1, predMax = 0;
             for (int s : succ[x]) { int ps = pos[s]; if (ps < succMin) succMin = ps; }
@@ -246,6 +278,7 @@ int main(int argc, char **argv) {
                 int qmax = min(min(n, succMin - 1), hi[x]);
                 int h = a, prevH = p[a - 1], nsk = 0; double Ls = 0, Eq = (double)eV[a - 1] + eV[a], jump = 0, skO = 0, skP = 0, skE = 0;
                 double bo = POd[a + 1], bp = PPd[a + 1];
+                ISCAN(max(0, qmax - a));
                 for (int q = a + 1; q <= qmax; q++) {
                     Eq += eV[q]; int m = p[q];
                     bool can = lo[m] <= h;
@@ -264,6 +297,7 @@ int main(int argc, char **argv) {
                 int qmin = max(max(1, predMax + 1), lo[x]);
                 int h = a, nextH = p[a + 1], nsk = 0; double Rs = 0, Eq = (double)eV[a - 1] + eV[a], jump = 0, skO = 0, skP = 0, skE = 0;
                 double bo = POd[a], bp = PPd[a];
+                ISCAN(max(0, a - qmin));
                 for (int q = a - 1; q >= qmin; q--) {
                     Eq += eV[q - 1]; int m = p[q];
                     bool can = hi[m] >= h;
@@ -278,10 +312,14 @@ int main(int argc, char **argv) {
                     if (dF > cut) { cq[nc] = h; cF[nc] = dF; nc++; }
                 }
             }
-            if (nc == 0) continue;
+            if (nc == 0) { INC(0, 1.0); continue; }
             double mx = 0; for (int c = 0; c < nc; c++) if (cF[c] > mx) mx = cF[c];
             double invT = 1.0 / T; double tot = mx * invT >= 15.9 ? 0.0 : (double)exptab[(int)(mx * invT * 128.0)];
+#ifdef INSTR
+            double st_ = tot;
+#endif
             for (int c = 0; c < nc; c++) { double z = (mx - cF[c]) * invT; cF[c] = z >= 15.9 ? 0.0 : (double)exptab[(int)(z * 128.0)]; tot += cF[c]; }
+            INC(nc, st_ / tot);
             double u = (double)(rnd() >> 11) * (1.0 / 9007199254740992.0) * tot;
             int ch = -1; for (int c = 0; c < nc; c++) { u -= cF[c]; if (u < 0) { ch = c; break; } }
             if (ch < 0) continue;
@@ -298,12 +336,14 @@ int main(int argc, char **argv) {
             for (int t = i; t < k; t++) { int v = tmpP[t]; p[t] = v; pos[v] = t; sl[t] = t - lo[v]; sr[t] = hi[v] - t; PO[t + 1] = PO[t] + Ov[v]; PP[t + 1] = PP[t] + PIv[v]; POd[t + 1] = (double)PO[t + 1]; PPd[t + 1] = (double)PP[t + 1]; }
             for (int t = i - 1; t < k; t++) { int u1 = p[t], u2 = p[t + 1]; SR w = W[u1 * ST + u2]; eS[t] = w.s; eR[t] = w.r; eV[t] = V[u1 * ST + u2]; newG += w.s; newE += w.r; }
             curG += newG - oldG; curE += newE - oldE; curC += dC;
+            IACC(h - a);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
             continue;
         }
         if (fast && typ2 < pHB) {
             // ---- heat-bath segment insertion, linearized fast scan ----
             int len = lenSel;
+            IBEG(len <= 3 ? IC_HB1 + len - 1 : IC_HBL);
             int a = 1 + rnk(n - len + 1);
             int fN = p[a], lN = p[a + len - 1], prevN = p[a - 1], nextN = p[a + len];
             int mSr = 1 << 30, mSl = 1 << 30, succMin = n + 1, predMax = 0, mSrR = 1 << 30, mSlR = 1 << 30;
@@ -345,6 +385,7 @@ int main(int argc, char **argv) {
                   bool blocked = false; for (int q = a + len; q < qstart && q <= qmax; q++) if (sl[q] < len) { blocked = true; break; }
                   if (!blocked) for (int q = qstart; q <= qmax; q++) {
                     if (sl[q] < len) break;
+                    ISCAN(1);
                     double ct = (POd[q + 1] - bo) * aP - (PPd[q + 1] - bp) * bO;
                     double dF = bV + ((double)rowT[p[q]] + row[p[q + 1]] - eV[q]) - ct;
                     if (hard) { if (ct + iCt > slackB && !overNow) continue; } else if (ct + iCt > slackB || overNow) dF -= (ct + iCt > slackB ? PEN * (ct + iCt - slackB) + 1e-3 : 0.0) - penCur;
@@ -356,16 +397,21 @@ int main(int argc, char **argv) {
                   bool blocked = false; for (int q = a - 2; q > qstart && q >= qmin; q--) if (sr[q + 1] < len) { blocked = true; break; }
                   if (!blocked) for (int q = qstart; q >= qmin; q--) {
                     if (sr[q + 1] < len) break;
+                    ISCAN(1);
                     double ct = (bp - PPd[q + 1]) * bO - (bo - POd[q + 1]) * aP;
                     double dF = bV + ((double)rowT[p[q]] + row[p[q + 1]] - eV[q]) - ct;
                     if (hard) { if (ct + iCt > slackB && !overNow) continue; } else if (ct + iCt > slackB || overNow) dF -= (ct + iCt > slackB ? PEN * (ct + iCt - slackB) + 1e-3 : 0.0) - penCur;
                     if (dF > cut) { cq[nc] = q; cF[nc] = dF; cOri[nc] = ori; nc++; }
                   } }
             }
-            if (nc == 0) continue;
+            if (nc == 0) { INC(0, 1.0); continue; }
             double mx = 0; for (int c = 0; c < nc; c++) if (cF[c] > mx) mx = cF[c];
             double invT = 1.0 / T; double tot = mx * invT >= 15.9 ? 0.0 : (double)exptab[(int)(mx * invT * 128.0)];
+#ifdef INSTR
+            double st_ = tot;
+#endif
             for (int c = 0; c < nc; c++) { double z = (mx - cF[c]) * invT; cF[c] = z >= 15.9 ? 0.0 : (double)exptab[(int)(z * 128.0)]; tot += cF[c]; }
+            INC(nc, st_ / tot);
             double u = (double)(rnd() >> 11) * (1.0 / 9007199254740992.0) * tot;
             int ch = -1; for (int c = 0; c < nc; c++) { u -= cF[c]; if (u < 0) { ch = c; break; } }
             if (ch < 0) continue;
@@ -396,12 +442,14 @@ int main(int argc, char **argv) {
             if (i - 1 != s0 - 1) setE(i - 1);
             if (k - 1 != s0 + len - 1) setE(k - 1);
             curG += newG - oldG; curE += newE - oldE; curC += dC;
+            IACC(q >= a + len ? q - (a + len - 1) : q <= a - 2 ? q - (a - 1) : 0);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
             continue;
         }
         if (typ2 < pHB) {
             // ---- heat-bath segment insertion ----
             int len = lenSel;
+            IBEG(len <= 3 ? IC_HB1 + len - 1 : IC_HBL);
             int a = 1 + rnk(n - len + 1);
             int D = n; if (hbD > 0 && (int)rnk(100) >= hbFull) D = hbD;
             bool nbMode = (int)rnk(100) < pNH; if (nbMode) D = nearD;
@@ -443,6 +491,7 @@ int main(int argc, char **argv) {
                   ll bo = PO[a + len], bp = PP[a + len];
                   for (int q = a + len; q <= qmax; q++) {
                     if (sl[q] < len) break;
+                    ISCAN(1);
                     if (q - (a + len - 1) < -rSl) continue;
                     SR w1 = rowT[p[q]], w2 = row[p[q + 1]];
                     double dG = bG + w1.s + w2.s - eS[q], dE = bE + w1.r + w2.r - eR[q];
@@ -455,6 +504,7 @@ int main(int argc, char **argv) {
                   ll bo = PO[a], bp = PP[a];
                   for (int q = a - 2; q >= qmin; q--) {
                     if (sr[q + 1] < len) break;
+                    ISCAN(1);
                     if (a - 1 - q < -rSr) continue;
                     SR w1 = rowT[p[q]], w2 = row[p[q + 1]];
                     double dG = bG + w1.s + w2.s - eS[q], dE = bE + w1.r + w2.r - eR[q];
@@ -489,10 +539,14 @@ int main(int argc, char **argv) {
                     }
                 }
             }
-            if (nc == 0) continue;
+            if (nc == 0) { INC(0, 1.0); continue; }
             double mx = 0; for (int c = 0; c < nc; c++) if (cF[c] > mx) mx = cF[c];
             double invT = 1.0 / T; double tot = mx * invT >= 15.9 ? 0.0 : (double)exptab[(int)(mx * invT * 128.0)]; // stay option
+#ifdef INSTR
+            double st_ = tot;
+#endif
             for (int c = 0; c < nc; c++) { double z = (mx - cF[c]) * invT; cF[c] = z >= 15.9 ? 0.0 : (double)exptab[(int)(z * 128.0)]; tot += cF[c]; }
+            INC(nc, st_ / tot);
             double u = (double)(rnd() >> 11) * (1.0 / 9007199254740992.0) * tot;
             int ch = -1; for (int c = 0; c < nc; c++) { u -= cF[c]; if (u < 0) { ch = c; break; } }
             if (ch < 0) continue;
@@ -514,18 +568,21 @@ int main(int argc, char **argv) {
             { SR w = W[p[i - 1] * ST + p[i]]; eS[i - 1] = w.s; eR[i - 1] = w.r; w = W[p[k - 1] * ST + p[k]]; eS[k - 1] = w.s; eR[k - 1] = w.r; }
             syncFast(i, k);
             curG += cG[ch]; curE += cE[ch]; curC += cC[ch];
+            IACC(q >= a + len ? q - (a + len - 1) : q <= a - 2 ? q - (a - 1) : 0);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
             continue;
         }
 
         if (typ2 < pHB + pHS) {
             // ---- heat-bath swap ----
+            IBEG(IC_HS);
             int a = 1 + rnk(n); int x = p[a];
             int D = n; if (hbD > 0 && (int)rnk(100) >= hbFull) D = hbD;
             int succMin = n + 1, predMax = 0;
             for (int s : succ[x]) { int ps = pos[s]; if (ps < succMin) succMin = ps; }
             for (int s : pred[x]) { int ps = pos[s]; if (ps > predMax) predMax = ps; }
             int bhi = min(min(n, succMin - 1), a + min(sr[a], D)), blo = max(max(1, predMax + 1), a - min(sl[a], D));
+            ISCAN(max(0, bhi - a - 1) + max(0, a - 1 - blo));
             bool overNow = curC > B; double penCur = penOf(curC);
             int nc = 0; double cut = -14.0 * T;
             const SR *rA = W + p[a - 1] * ST, *rB = WT + p[a + 1] * ST, *rC = WT + x * ST, *rD = W + x * ST;
@@ -555,10 +612,14 @@ int main(int argc, char **argv) {
                 if (dF > cut) { bool ok = true; for (int s : succ[y]) if (pos[s] <= a) { ok = false; break; }
                     if (ok) { cq[nc] = b; cF[nc] = dF; cG[nc] = dG; cE[nc] = dE; cC[nc] = dC; nc++; } }
             }
-            if (nc == 0) continue;
+            if (nc == 0) { INC(0, 1.0); continue; }
             double mx = 0; for (int c = 0; c < nc; c++) if (cF[c] > mx) mx = cF[c];
             double invT = 1.0 / T; double tot = mx * invT >= 15.9 ? 0.0 : (double)exptab[(int)(mx * invT * 128.0)];
+#ifdef INSTR
+            double st_ = tot;
+#endif
             for (int c = 0; c < nc; c++) { double z = (mx - cF[c]) * invT; cF[c] = z >= 15.9 ? 0.0 : (double)exptab[(int)(z * 128.0)]; tot += cF[c]; }
+            INC(nc, st_ / tot);
             double u = (double)(rnd() >> 11) * (1.0 / 9007199254740992.0) * tot;
             int ch = -1; for (int c = 0; c < nc; c++) { u -= cF[c]; if (u < 0) { ch = c; break; } }
             if (ch < 0) continue;
@@ -569,12 +630,14 @@ int main(int argc, char **argv) {
             for (int t = 0; t < 2; t++) { int c0 = t ? b : a; for (int e = c0 - 1; e <= c0; e++) { SR w = W[p[e] * ST + p[e + 1]]; eS[e] = w.s; eR[e] = w.r; eV[e] = V[p[e] * ST + p[e + 1]]; } }
             { int l1 = min(a, b), l2 = max(a, b); ll dO = Ov[p[l1]] - Ov[p[l2]], dP = PIv[p[l1]] - PIv[p[l2]]; for (int t = l1 + 1; t <= l2; t++) { PO[t] += dO; PP[t] += dP; } for (int t = l1 + 1; t <= l2; t++) { POd[t] = (double)PO[t]; PPd[t] = (double)PP[t]; } }
             curG += cG[ch]; curE += cE[ch]; curC += cC[ch];
+            IACC(b - a);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
             continue;
         }
         int i, j, k; // block swap [i,j) [j,k)
         if (typ < pBlockEnd) {
             if (typ < pNb && KN > 0) {
+                IBEG(IC_NB);
                 int x = rnk(n); int len = 1 + (int)(r & 3); if (len == 4) len = 1; r >>= 2;
                 int a = pos[x];
                 if (r & 1) { // want x -> y (y successor of x)
@@ -591,6 +654,7 @@ int main(int argc, char **argv) {
                 }
                 if (!(i < j && j < k)) continue;
             } else {
+                IBEG(IC_BLK);
                 int la = 1 + (int)(r & 3); if (la == 4) la = 1; r >>= 2;
                 int lb; if (la >= n) continue;
                 if ((int)rnk(100) < pLong) lb = 1 + rnk(n - la); else lb = 1 + rnk(Dshort);
@@ -626,8 +690,10 @@ int main(int argc, char **argv) {
             for (int x = i; x < k; x++) { int a = p[x]; pos[a] = x; sl[x] = x - lo[a]; sr[x] = hi[a] - x; PO[x + 1] = PO[x] + Ov[a]; PP[x + 1] = PP[x] + PIv[a]; }
             syncFast(i, k);
             curG += dG; curE += dE; curC = nC;
+            IACC(max(la, lb));
             if (dF > 0 || curC <= B) { if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } } }
         } else if (typ < pBlockEnd + pCy) {
+            IBEG(IC_CY);
             int D1 = (int)rnk(100) < 2 * pLong ? n : Dshort;
             int a = 1 + rnk(n), b = a + 1 + rnk(D1), c = b + 1 + rnk(D1);
             if (c > n) continue;
@@ -659,8 +725,10 @@ int main(int argc, char **argv) {
             for (int t = a + 1; t <= c; t++) { PO[t] = PO[t - 1] + Ov[p[t - 1]]; PP[t] = PP[t - 1] + PIv[p[t - 1]]; }
             syncFast(a, c + 1);
             curG += dG; curE += dE; curC = nC;
+            IACC(c - a);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
         } else if (typ < pBlockEnd + pCy + pSw) {
+            IBEG(IC_SW);
             int a = 1 + rnk(n), b;
             if ((int)rnk(100) < 2 * pLong) b = 1 + rnk(n); else { b = a + 2 + rnk(Dshort); }
             if (a > b) swap(a, b);
@@ -687,8 +755,10 @@ int main(int argc, char **argv) {
             for (int t = a + 1; t <= b; t++) { PO[t] += dO; PP[t] += dP; }
             syncFast(a, b + 1);
             curG += dG; curE += dE; curC = nC;
+            IACC(b - a);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
         } else {
+            IBEG(IC_RV);
             int L = 3 + rnk(4); if (L > n) continue;
             int i = 1 + rnk(n - L + 1), k = i + L; // reverse [i,k)
             bool ok = true;
@@ -712,9 +782,26 @@ int main(int argc, char **argv) {
             for (int x = i - 1; x < k; x++) { SR w = W[p[x] * ST + p[x + 1]]; eS[x] = w.s; eR[x] = w.r; }
             syncFast(i, k);
             curG += dG; curE += dE; curC = nC;
+            IACC(L);
             if (curC <= B) { double f = scoreOf(curG, curE, curC); if (f > bestF) { bestF = f; haveBest = true; memcpy(bestP, p, sizeof(int) * (n + 2)); } }
         }
     }
+#ifdef INSTR
+    {
+        ull tt = 0; for (int c = 0; c < IC_N; c++) for (int h = 0; h < I_PH; h++) tt += I_time[c][h];
+        fprintf(stderr, "INSTR n=%d iters=%lld acc=%lld\n", n, iters, acc);
+        for (int h = 0; h < I_PH; h++) {
+            ull th = 0; for (int c = 0; c < IC_N; c++) th += I_time[c][h];
+            fprintf(stderr, "PH %d T=%.3e F=%.6f bestF=%.6f time%%=%.1f\n", h, I_T[h], I_F[h], I_BF[h], 100.0 * th / tt);
+            for (int c = 0; c < IC_N; c++) { if (!I_prop[c][h] && !I_time[c][h]) continue;
+                double pr = (double)max(1LL, I_prop[c][h]), ac = (double)max(1LL, I_acc[c][h]);
+                fprintf(stderr, "  %-6s t%%=%5.1f prop=%9lld cyc/prop=%7.0f scan=%6.1f nc=%6.2f pstay=%.4f acc%%=%7.3f up%%=%7.3f dF+=%.3e dF-=%.3e best=%5lld dist:", I_name[c], 100.0 * I_time[c][h] / max((ull)1, th), I_prop[c][h], I_time[c][h] / pr,
+                        I_scan[c][h] / pr, I_ncs[c][h] / pr, I_pst[c][h] / pr, 100.0 * I_acc[c][h] / pr, 100.0 * I_up[c][h] / pr, I_dFp[c][h], I_dFn[c][h], I_best[c][h]);
+                for (int d = 0; d < I_DB; d++) fprintf(stderr, " %.0f", 1000.0 * I_dist[c][h][d] / ac);
+                fprintf(stderr, "\n"); }
+        }
+    }
+#endif
     if (verbose) { double g = curG, e = curE; ll c = curC; rebuildAll(); fprintf(stderr, "drift G %.4f E %.5f C %lld\n", g - curG, e - curE, c - curC); }
     if (verbose) fprintf(stderr, "rebuilds=%lld\n", nRebuild);
     if (verbose) fprintf(stderr, "iters=%lld acc=%lld best=%.6f pts=%.6f feasible=%d\n", iters, acc, bestF, haveBest ? 100 * exp(bestF) / (Qsum + 100.0 * (n - 1)) : 0.0, (int)haveBest);
