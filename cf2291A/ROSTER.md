@@ -1,5 +1,11 @@
 # Fleet roster (topic → session id → branch)
 
+> **Status: fleet spun down on 2026-12-10 ~22:10 UTC at the owner's request, about 12–18 minutes after launch.**
+> All 19 sessions below are archived (do not message them). Each agent pushed a work-in-progress checkpoint to its
+> branch with a status header in `cf2291A/notes/<topic>.md`. Nothing was merge-ready: `sol.cpp` on the baseline
+> branch is still the only verified solver. The `anneal`, `midn` and `moves` branches contain modified, unverified
+> copies of `sol.cpp` (extra knobs / instrumentation).
+
 Coordinator: `session_0127FuAP3xhcD2bR3TyygkFU` (baseline branch `claude/ecstatic-knuth-o41fzi`)
 
 | topic | session id | branch |
