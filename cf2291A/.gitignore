@@ -10,3 +10,6 @@ gen
 scorer
 *.out
 *.err
+instc/
+constraints/brute
+constraints/fuzzbad/
