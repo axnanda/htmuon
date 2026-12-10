@@ -11,3 +11,4 @@ scorer
 *.out
 *.err
 instm/
+midn/best/
