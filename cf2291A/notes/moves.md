@@ -38,3 +38,14 @@ Branch `claude/cf2291a-moves`. Machine: 4 cores (Xeon 2.1 GHz), all timing runs 
 * Metropolis classes at N=500: acceptance in decile 0 is 3.0 % (nb-block), 3.9 % (random block), 0.5 % (3-cycle), 1.7 % (swap),
   1.2 % (reverse) and essentially 0 from decile 3 on; they set a new best ≤ 11 times in a run (heat-bath classes: ≈1000 times).
 * Accepted insertion distances: median ≈ 16–32 positions in the hot phase, 8–32 in the late phase; hswap likewise.
+
+### 2026-12-10 checkpoint at fleet spin-down (work stopped here)
+
+* Merge-ready: nothing. `sol.cpp` on this branch = baseline + `-DINSTR` instrumentation (macros empty by default) + `TQ`/`TQE`
+  knob (default `TQ=0` = unchanged schedule). Default behaviour is identical to the baseline.
+* Unfinished A/B (slow cool + final quench: main anneal ends at `T1·T1M`, last `TQ` of the run cools on to `T1·T1M·TQE`),
+  `big`, **SEED=1 only, one run each — not verified** (seed noise ±0.3): base 965.924 · `T1M=8 TQ=0.15` 965.743 ·
+  `T1M=4 TQ=0.15` 966.735. Seed 2 and the `T1M=8 TQ=0.3` / `T1M=16 TQ=0.2 TQE=0.0625` variants were cut off.
+* Not started (planned next): linearised hswap scan (it costs 30 % of the time), ablation of hswap / Metropolis classes per
+  set, lazy "stay" cache (skip the scan with the cached stay probability, invalidate on changed adjacent edges), and a
+  deterministic final descent from the best order (f4_n500 ends 0.2 % below its own best-so-far state).
