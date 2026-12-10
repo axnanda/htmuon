@@ -1,0 +1,3 @@
+# build artifacts of the lns lab (rebuild: g++ -O2 -std=c++17 -o lns/lab lns/lab.cpp)
+lab
+lab_*
