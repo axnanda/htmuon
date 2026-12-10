@@ -193,6 +193,30 @@ int main(int argc, char **argv) {
     static float tmpS[MAXN + 2], tmpR[MAXN + 2];
     int pCy = 20; if (getenv("PCY")) pCy = atoi(getenv("PCY"));
     const int pBlockEnd = 100 - pSw - pRv - pCy; // [0,pNb) nb-guided, [pNb,pBlockEnd) random block, then swap, then reverse
+    // ---- anneal: schedule knobs (defaults = geometric T0 -> T1) ----
+    // SQ=q    : T^-q linear in elapsed fraction (q=0 geometric, q=-1 linear in T, q=1 linear in 1/T)
+    // KNOTS="e0:t0,e1:t1,..." : piecewise-geometric schedule, T/base = t_k at elapsed fraction e_k (overrides T0M/T1M/SQ)
+    // TRACE=k : every k time checks print interval statistics to stderr
+    double schedQ = 0; if (getenv("SQ")) schedQ = atof(getenv("SQ"));
+    int nKnot = 0; double knotE[24], knotLT[24];
+    bool knotRB[24]; int curKnot = 0;   // "e:t!" = restore the best order when this knot is reached
+    if (getenv("KNOTS")) { const char *ks = getenv("KNOTS"); while (*ks && nKnot < 24) { char *e1; double e = strtod(ks, &e1); if (e1 == ks || *e1 != ':') break; ks = e1 + 1; double t = strtod(ks, &e1); if (e1 == ks) break; ks = e1; if (t < 1e-12) t = 1e-12; knotE[nKnot] = e; knotLT[nKnot] = log(t * base); knotRB[nKnot] = false; if (*ks == '!') { knotRB[nKnot] = true; ks++; } nKnot++; if (*ks == ',') ks++; } }
+    auto loadState = [&](const int *src) {
+        memcpy(p, src, sizeof(int) * (n + 2)); rebuildAll();
+        for (int x = 0; x <= n; x++) eV[x] = V[p[x] * ST + p[x + 1]];
+        for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; }
+    };
+    auto schedT = [&](double el) -> double {
+        if (nKnot >= 2) { int k = 0; while (k + 2 < nKnot && el >= knotE[k + 1]) k++;
+            if (k != curKnot) { for (int j = curKnot + 1; j <= k; j++) if (knotRB[j] && haveBest) { loadState(bestP); break; } curKnot = k; }
+            double w = (el - knotE[k]) / max(1e-12, knotE[k + 1] - knotE[k]); if (w < 0) w = 0; if (w > 1) w = 1; return exp(knotLT[k] + w * (knotLT[k + 1] - knotLT[k])); }
+        if (schedQ != 0) { double a = pow(T0, -schedQ), b = pow(T1, -schedQ); return pow(a + (b - a) * el, -1.0 / schedQ); }
+        return T0 * pow(T1 / T0, el);
+    };
+    int traceEvery = 0; if (getenv("TRACE")) traceEvery = atoi(getenv("TRACE"));
+    // MAXITRUNS=1: with MAXIT, split the iteration budget over the restarts (default: MAXIT = one single run)
+    bool maxItRuns = getenv("MAXITRUNS") && atoi(getenv("MAXITRUNS")) != 0; ll itRun0 = 0; ll maxItRun = maxItRuns ? max(1LL, maxIt / max(1, runsLeft)) : maxIt;
+    ll trN = 0, trAcc0 = 0, trIt0 = 0; double trS = 0, trS2 = 0, trF0 = 0; int trCnt = 0;
     while (true) {
         if (phase0) {
             if (curC < minC) { minC = curC; if (curC <= B || (iters & 63) == 0) memcpy(minCP, p, sizeof(int) * (n + 2)); }
@@ -203,21 +227,28 @@ int main(int argc, char **argv) {
                 if (verbose) fprintf(stderr, "phase0 done at %.3fs iters=%lld\n", SA_START - T_START, iters);
             } else if ((iters & 255) == 0) {
                 double t = now(); if (t - T_START > TL) break;
-                double ph = fmod(t - P0_START, cyc) / cyc; T = Tc0 * pow(1e-4, ph);
+                double ph = fmod(t - P0_START, cyc) / cyc; if (maxIt > 0) { double ci = n >= 200 ? 6e5 : 2e5; ph = fmod((double)iters, ci) / ci; } T = Tc0 * pow(1e-4, ph);
                 iters++; goto body;
             } else { iters++; goto body; }
         }
         if ((iters & 255) == 0) {
             double tnow = now();
-            double el = maxIt > 0 ? (double)iters / (double)maxIt : (tnow - SA_START) / SA_DUR;
+            double el = maxIt > 0 ? (double)(iters - itRun0) / (double)maxItRun : (tnow - SA_START) / SA_DUR;
             if (el >= 1.0) {
-                runsLeft--; if (runsLeft <= 0 || maxIt > 0) break;
+                runsLeft--; if (runsLeft <= 0 || (maxIt > 0 && !maxItRuns)) break;
+                itRun0 = iters;
                 if (!haveStart) break;
                 memcpy(p, startP, sizeof(int) * (n + 2)); rebuildAll(); invQG = 1.0 / (Qsum + curG + 1e-6);
                 fast = n >= fastN && Qsum + curG > 8000.0; { rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
-                SA_START = tnow; SA_DUR = (TL - (SA_START - T_START)) / runsLeft; if (SA_DUR < 0.01) break; el = 0; lastReb = 0;
+                SA_START = tnow; SA_DUR = (TL - (SA_START - T_START)) / runsLeft; if (SA_DUR < 0.01) break; el = 0; lastReb = 0; curKnot = 0;
             }
-            T = T0 * pow(T1 / T0, el);
+            T = schedT(el);
+            if (traceEvery) {
+                double f = scoreOf(curG, curE, curC); if (trN == 0) trF0 = f; f -= trF0; trS += f; trS2 += f * f; trN++;
+                if (++trCnt >= traceEvery) { double mu = trS / trN, var = trS2 / trN - mu * mu;
+                    fprintf(stderr, "TR el=%.4f T=%.4e Tb=%.5f meanF=%.6f sdF=%.3e acc=%.5f bestF=%.6f curF=%.6f CB=%.5f it=%lld\n", el, T, T / base, mu + trF0, sqrt(max(0.0, var)), (double)(acc - trAcc0) / max(1LL, iters - trIt0), bestF, f + trF0, (double)curC / (double)B, iters);
+                    trCnt = 0; trN = 0; trS = trS2 = 0; trAcc0 = acc; trIt0 = iters; }
+            }
             invQG = 1.0 / (Qsum + curG + 1e-6);
             { bool nf = n >= fastN && Qsum + curG > (fast ? 6000.0 : 8000.0);
               if (nf && !fast) { fast = true; rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
