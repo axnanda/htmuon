@@ -10,3 +10,4 @@ gen
 scorer
 *.out
 *.err
+instm/
