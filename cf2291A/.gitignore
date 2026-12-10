@@ -1,0 +1,12 @@
+inst/
+inst2/
+inst3/
+insts/
+out/
+stress/
+sol
+sol_*
+gen
+scorer
+*.out
+*.err
