@@ -2,3 +2,4 @@ fsol
 runs/
 *.snap
 __pycache__/
+runs_*.log
