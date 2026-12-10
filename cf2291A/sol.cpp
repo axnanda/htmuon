@@ -179,6 +179,32 @@ int main(int argc, char **argv) {
     int lastReb = 0;
     double rebTh = 0.02; if (getenv("REBTH")) rebTh = atof(getenv("REBTH"));
     int runsLeft = n <= 40 ? 8 : n <= 70 ? 5 : n <= 110 ? 3 : n <= 160 ? 2 : 1; if (getenv("RUNS")) runsLeft = atoi(getenv("RUNS"));
+    // ---- stage plan (midn): a run is a list of annealing stages; default = RUNS independent full anneals from the start order ----
+    // from: 0 = start order, 1 = best-so-far, 2 = best scout state; [tb,te] temperature range; w = share of the remaining time
+    struct Stage { int from; double tb, te, w; int scout; };
+    static Stage plan[128]; int nPlan = 0, curSt = 0;
+    {
+        int nsc = 1; if (getenv("NSC")) nsc = atoi(getenv("NSC"));           // scouts per run (>=2: successive halving)
+        double xmid = 0.35; if (getenv("XMID")) xmid = atof(getenv("XMID")); // scouts anneal T0 -> T0*(T1/T0)^xmid
+        double fw = 1.0; if (getenv("FW")) fw = atof(getenv("FW"));          // time weight multiplier of the finalist stage
+        int nrh = 0; if (getenv("NRH")) nrh = atoi(getenv("NRH"));           // reheat stages from the best-so-far
+        double rh0 = 0.2; if (getenv("RH0")) rh0 = atof(getenv("RH0"));      // reheat start temperature (multiple of T0)
+        double rhw = 0.5; if (getenv("RHW")) rhw = atof(getenv("RHW"));      // time weight of one reheat stage (a full run = 1)
+        double qn = 0.0; if (getenv("QNCH")) qn = atof(getenv("QNCH"));      // weight of a final T~0 quench from the best-so-far
+        if (runsLeft < 1) runsLeft = 1; if (runsLeft > 30) runsLeft = 30; if (nsc > 16) nsc = 16; if (nrh > 30) nrh = 30;
+        for (int r = 0; r < runsLeft; r++) {
+            if (nsc >= 2) { double Tm = T0 * pow(T1 / T0, xmid);
+                for (int sc = 0; sc < nsc; sc++) plan[nPlan++] = {0, T0, Tm, xmid, 1};
+                plan[nPlan++] = {2, Tm, T1, (1.0 - xmid) * fw, 0};
+            } else plan[nPlan++] = {0, T0, T1, 1.0, 0};
+        }
+        for (int h = 0; h < nrh; h++) plan[nPlan++] = {1, T0 * rh0, T1, rhw, 0};
+        if (qn > 0) plan[nPlan++] = {1, T1 * 1e-3, T1 * 1e-3, qn, 0};
+    }
+    auto wRem = [&](int i) { double w = 0; for (int j = i; j < nPlan; j++) w += plan[j].w; return w; };
+    static int scoutP[MAXN + 2]; double scoutF = -1e300; bool haveScout = false; double scS = 0; ll scN = 0;
+    bool trace = getenv("TRACE") != nullptr; int scSel = 0; if (getenv("SCSEL")) scSel = atoi(getenv("SCSEL"));
+    ll stIt0 = 0;
     static int startP[MAXN + 2]; bool haveStart = false;
     if (curC <= B) { memcpy(startP, p, sizeof(int) * (n + 2)); haveStart = true; }
     auto syncFast = [&](int i, int k) { for (int x = i - 1; x < k; x++) eV[x] = V[p[x] * ST + p[x + 1]]; for (int x = i; x < k; x++) { POd[x + 1] = (double)PO[x + 1]; PPd[x + 1] = (double)PP[x + 1]; } };
@@ -189,7 +215,7 @@ int main(int argc, char **argv) {
     ll nRebuild = 0; ll maxIt = 0; if (getenv("MAXIT")) maxIt = atoll(getenv("MAXIT"));
     ll iters = 0, acc = 0;
     double SA_START = now(); double SA_DUR = TL - (SA_START - T_START); if (SA_DUR < 0.05) SA_DUR = 0.05;
-    SA_DUR /= runsLeft;
+    SA_DUR *= plan[0].w / wRem(0);
     static float tmpS[MAXN + 2], tmpR[MAXN + 2];
     int pCy = 20; if (getenv("PCY")) pCy = atoi(getenv("PCY"));
     const int pBlockEnd = 100 - pSw - pRv - pCy; // [0,pNb) nb-guided, [pNb,pBlockEnd) random block, then swap, then reverse
@@ -199,7 +225,7 @@ int main(int argc, char **argv) {
             if (curC <= B) {
                 phase0 = false; gm = 1.0; SA_START = now(); SA_DUR = TL - (SA_START - T_START); if (SA_DUR < 0.02) SA_DUR = 0.02;
                 invQG = 1.0 / (Qsum + curG + 1e-6); rebuildV(); consider(); T = T0;
-                memcpy(startP, p, sizeof(int) * (n + 2)); haveStart = true; SA_DUR /= runsLeft; lastReb = 0;
+                memcpy(startP, p, sizeof(int) * (n + 2)); haveStart = true; SA_DUR *= plan[0].w / wRem(0); lastReb = 0; stIt0 = iters;
                 if (verbose) fprintf(stderr, "phase0 done at %.3fs iters=%lld\n", SA_START - T_START, iters);
             } else if ((iters & 255) == 0) {
                 double t = now(); if (t - T_START > TL) break;
@@ -209,15 +235,29 @@ int main(int argc, char **argv) {
         }
         if ((iters & 255) == 0) {
             double tnow = now();
-            double el = maxIt > 0 ? (double)iters / (double)maxIt : (tnow - SA_START) / SA_DUR;
-            if (el >= 1.0) {
-                runsLeft--; if (runsLeft <= 0 || maxIt > 0) break;
-                if (!haveStart) break;
-                memcpy(p, startP, sizeof(int) * (n + 2)); rebuildAll(); invQG = 1.0 / (Qsum + curG + 1e-6);
-                fast = n >= fastN && Qsum + curG > 8000.0; { rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
-                SA_START = tnow; SA_DUR = (TL - (SA_START - T_START)) / runsLeft; if (SA_DUR < 0.01) break; el = 0; lastReb = 0;
+            double el = maxIt > 0 ? (double)(iters - stIt0) / ((double)maxIt * plan[curSt].w / wRem(0)) : (tnow - SA_START) / SA_DUR;
+            if (plan[curSt].scout || trace) {
+                double fc = scoreOf(curG, curE, curC);
+                if (trace) { static double trS = 0; static ll trN = 0; trS += fc; trN++;
+                    if ((int)(el * 20) != lastReb) { fprintf(stderr, "TR %d %.4f %.6e %.7f %.7f %.7f\n", curSt, el, T, trS / trN, fc, bestF); trS = 0; trN = 0; } }
+                if (el >= 0.75) { scS += fc; scN++; }
             }
-            T = T0 * pow(T1 / T0, el);
+            if (el >= 1.0) {
+                if (plan[curSt].scout) { // keep the most promising scout state
+                    double f = scSel == 1 ? scoreOf(curG, curE, curC) : scN > 0 ? scS / scN : scoreOf(curG, curE, curC);
+                    if (curC <= B && (!haveScout || f > scoutF)) { scoutF = f; haveScout = true; memcpy(scoutP, p, sizeof(int) * (n + 2)); }
+                }
+                scS = 0; scN = 0;
+                curSt++; if (curSt >= nPlan) break;
+                if (!haveStart) break;
+                const Stage &sg = plan[curSt];
+                const int *src = sg.from == 2 && haveScout ? scoutP : sg.from == 1 && haveBest ? bestP : startP;
+                if (sg.from == 2) { haveScout = false; scoutF = -1e300; }
+                memcpy(p, src, sizeof(int) * (n + 2)); rebuildAll(); invQG = 1.0 / (Qsum + curG + 1e-6);
+                fast = n >= fastN && Qsum + curG > 8000.0; { rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
+                SA_START = tnow; SA_DUR = (TL - (SA_START - T_START)) * sg.w / wRem(curSt); if (SA_DUR < 0.002 && maxIt == 0) break; el = 0; lastReb = 0; stIt0 = iters;
+            }
+            T = plan[curSt].tb * pow(plan[curSt].te / plan[curSt].tb, el);
             invQG = 1.0 / (Qsum + curG + 1e-6);
             { bool nf = n >= fastN && Qsum + curG > (fast ? 6000.0 : 8000.0);
               if (nf && !fast) { fast = true; rebuildV(); for (int x = 0; x <= n + 1; x++) { POd[x] = (double)PO[x]; PPd[x] = (double)PP[x]; } }
