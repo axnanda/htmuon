@@ -1,5 +1,9 @@
-"""Runs the review tests of this directory:  OMP_NUM_THREADS=1 python3 tests/review_data-metrics/run.py [name filter]"""
+"""Runs the review tests of this directory:  OMP_NUM_THREADS=1 python3 tests/review_data-metrics/run.py [name filter]
+
+What a test prints is shown only if the test fails."""
+import contextlib
 import importlib
+import io
 import pathlib
 import sys
 import time
@@ -21,12 +25,14 @@ for path in sorted(here.glob('test_*.py')):
             continue
         count += 1
         tick = time.time()
+        printed = io.StringIO()
         try:
-            function()
+            with contextlib.redirect_stdout(printed):
+                function()
             print(f'PASS  {full_name}  ({time.time() - tick:.1f} s)', flush=True)
         except Exception:
             failed.append(full_name)
-            print(f'FAIL  {full_name}', flush=True)
+            print(f'FAIL  {full_name}\n{printed.getvalue()}', flush=True)
             traceback.print_exc()
 print(f'{count - len(failed)} passed, {len(failed)} failed')
 sys.exit(1 if failed else 0)
