@@ -207,3 +207,29 @@ def test_training_rollout_is_the_inference_loop_on_its_self_fed_steps():
         assert len(seen) == k
         for t, (latent, logit) in enumerate(seen):
             assert (latent - z_loop[:, t]).abs().max() < 1e-9 and (logit - done_loop[:, t]).abs().max() < 1e-9
+
+
+def test_sigreg_directions_are_resampled_for_every_step_and_trajectory():
+    """256 unit directions per SIGReg value, three values per step, no direction matrix used twice."""
+    steps = 4
+    drawn = []
+    randn = torch.randn
+
+    def spy(*shape, **kwargs):
+        out = randn(*shape, **kwargs)
+        if kwargs.get('generator') is not None and torch.is_grad_enabled():     # training, not the dev log
+            drawn.append(out)
+        return out
+
+    torch.randn = spy
+    try:
+        with tempfile.TemporaryDirectory() as out:
+            train.run(config('lat_dec', out, steps))
+            first_run = list(drawn)
+            train.run(config('stepjepa', out, steps))
+    finally:
+        torch.randn = randn
+    assert len(first_run) == 3 * steps and all(u.shape == (256, 128) for u in drawn)
+    assert all(not torch.equal(a, b) for i, a in enumerate(first_run) for b in first_run[:i])
+    # the control arm projects on the same directions as stepjepa
+    assert all(torch.equal(a, b) for a, b in zip(first_run, drawn[3 * steps:]))
