@@ -1,4 +1,4 @@
-"""Schedules, and end-to-end smoke runs of train.py and of the test evaluation."""
+"""Schedules, the run order of the sweep, and end-to-end smoke runs of train.py and of the test evaluation."""
 import json
 import math
 import os
@@ -8,6 +8,7 @@ import torch
 
 import evaluate
 import relchain as rc
+import sweep
 import train
 from evaluate import METRICS
 from model import ARMS, LATENT_ARMS
@@ -41,6 +42,18 @@ def test_schedules():
     lam = [train.jepa_weight(step, cfg) for step in range(cfg['steps'])]
     assert (lam[0], lam[375], lam[750], lam[-1]) == (0.0, 0.5, 1.0, 1.0)  # ramp over the first 25%
     assert abs(lam[150] - 0.2) < 1e-12
+
+
+def test_sweep_order():
+    """SPEC.md 10.3: all seeds of the cheap arms, then the Priority-1 latent arms seed by seed (stepjepa
+    first), then Priority 2 in table order."""
+    seeds = [0, 1, 2]
+    order = sweep.run_order(ARMS, seeds)
+    assert order[:9] == [(arm, seed) for arm in ('direct', 'cot_hard', 'loop_node') for seed in seeds]
+    assert order[9:15] == [(arm, seed) for seed in seeds for arm in ('stepjepa', 'lat_dec')]
+    assert order[15:] == [(arm, seed) for arm in ARMS[5:] for seed in seeds]
+    assert sorted(order) == sorted((arm, seed) for arm in ARMS for seed in seeds)
+    assert sweep.run_order(('lat_dec', 'direct'), [1, 0]) == [('direct', 1), ('direct', 0), ('lat_dec', 1), ('lat_dec', 0)]
 
 
 def finite(value):

@@ -2,7 +2,8 @@
 
 Runs start in the order of SPEC.md 10.3: all seeds of the cheap arms, then the Priority-1 latent arms seed
 by seed, then the Priority-2 arms in table order. A run whose result file exists is skipped, so the sweep
-can be stopped and started again at any point. Options it does not know are passed on to train.py.
+can be stopped and started again at any point. Options it does not know are passed on to train.py; a
+changed configuration needs its own --out directory, because an existing result is never recomputed.
 
     python sweep.py --out results/main --arms direct cot_hard loop_node
     python sweep.py --out results/main --arms stepjepa --seeds 0

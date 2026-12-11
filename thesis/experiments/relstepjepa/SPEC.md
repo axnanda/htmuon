@@ -576,7 +576,93 @@ means the architect's own inline run summarised in §10.2.
 
 ## 12. Implementation notes
 
-None yet. (Implementers and fixers record behaviour-changing choices here.)
+(Implementers and fixers record behaviour-changing choices here.)
+
+**First build.** `relchain.py` (generator), `model.py` (backbone and roles), `objectives.py` (the loss of
+every arm), `train.py` (one run: training and dev evaluation), `evaluate.py` (inference and metrics; run as
+a script it is the test evaluation of §7), `sweep.py` (starts runs in the order of §10.3, skips finished
+ones), `tests/`. pytest is not installed on this machine; the tests are plain functions and run with
+`OMP_NUM_THREADS=1 python tests/run.py`.
+
+Nothing in §2–§7 turned out to be impossible. Where the text is silent, these readings were taken:
+
+1. *Head 0 has no query or key projection.* With one allowed key its weight is 1 whatever they are, so
+   `q` and `k` of a layer cover heads 1–3 only (190,016 parameters per layer). In heads 0–1 a non-row
+   token receives its own value.
+2. *Role masks are block structure, not mask tensors.* A block that is attended to but does not attend
+   back (rows; committed latents in `P`; latents in `D` and `R`) is run once for the per-layer keys and
+   values of its two global heads, and the tokens that read it run against that context. The last layer
+   of such a block computes keys and values only. `tests/reference.py` holds the plain version (one joint
+   forward per database with explicit masks). In double precision the two routes agree to 1e-9 in the
+   outputs of every role and in the parameter gradients of the predictor (`M = 2`, several transitions
+   per database), and the loss of every arm, with its parameter gradients, is checked against a
+   per-example recomputation on the plain version.
+3. *Summed terms.* "Base-pass value plus final-rollout value" is taken literally for `L_JEPA`, `L_pdec`
+   and `L_done`: each value is a mean over all transitions `t = 1..k`, so step 1, where the final rollout
+   equals the base pass, counts in both. SIGReg draws 256 fresh directions for each of the three
+   trajectories. `lat_ans` has one rollout, so its `L_done` is a single mean. A term an arm does not use
+   is not computed, and `stepjepa_nodec` and `lat_ans` have no decoder modules.
+4. *Schedules and seeds.* At optimizer step `i` (from 0): learning rate `1e-3·(i+1)/150` for `i < 150`,
+   then cosine to 0; `λ_J = min(1, i/750)`. Both are fractions of the step count and scale with `--steps`.
+   Seed streams: training batches `[0, seed]`, dev sets `[1, k]`, test sets `[2, k]`, round counts of
+   `loop_node` `[3, seed]`; `torch.manual_seed(seed)` for the initialisation and a separate generator with
+   the same seed for the SIGReg directions. For one seed every arm sees the same training batches.
+5. *Dev log.* Every 250 steps and at the last step, on the first 100 dev examples of each depth. Arms with
+   a JEPA term also log at steps 375 and 750 (`λ_J` = 0.5 and 1.0), for the ramp check of §10.3. A
+   non-finite loss stops the run and is recorded (`diverged_step`).
+6. *Evaluation.* A rollout always runs `T_max` steps and the halting step is the first with
+   `p_done > 0.5`, which gives the same result as stopping there (tested). Per-hop diagnostics and both
+   participation ratios are stored for every evaluated depth, not only `k = 12`. Latent health is pooled
+   over all evaluated depths; its SIGReg value uses fixed directions and is stored with its sample size,
+   on which its scale depends. The linear probes are multinomial logistic regressions (L-BFGS, L2 1e-4) on
+   the two concatenated slots, fitted on the first half of the examples of each depth and scored on the
+   second half. They run in the final dev evaluation only, so the periodic log of `stepjepa_nodec` and
+   `lat_ans` has ranks and SIGReg values but no read-back accuracy. For `lat_ans` the collapse criterion
+   uses the probes and the rank of its predicted latents. The re-rooted queries run under the standard
+   budget (`T_max = 16`, 14 rounds) on the extended databases as well, because they are compared with
+   in-distribution numbers obtained under that budget. `evaluate.py` does not read the test sets again
+   for a run whose test file exists.
+7. *Resuming.* A run whose result file exists is skipped, whatever configuration is asked for, so a
+   changed configuration (the doubled step count, for example) needs its own `--out` directory. An
+   interrupted run starts again from step 0; there are no mid-run checkpoints, so stopping a sweep loses
+   at most the runs in progress.
+8. *Options for the changes §10.3 allows:* `--steps 6000`, `--ramp_frac 0.5`, `--s_ro 2`; and
+   `--sigreg_times_n` for the optional rescaled-SIGReg check of §11.
+
+**Backbone passes per example at inference** follow from `mean_steps` (the halting step) in the result
+files: `direct` one pass of 4 layers (`direct_x2`: of 8); `loop_node` `n` passes of one layer; `cot_hard`
+one row pass and one single-token pass per step; the latent arms one row pass, one encoder pass, three
+predictor block passes per step (committed tokens once, drafts `M = 2` times) and one readout pass.
+
+**Measured cost** (one thread, batch 64; seconds per step cover batch generation, forward, backward, clip
+and AdamW, with one other single-threaded process running; the last column is a complete 3,000-step run
+with its dev logs, where one was made):
+
+| arm | parameters | s per step | complete run |
+|---|---|---|---|
+| `direct` | 773,008 | 0.098 | 305 s and 309 s |
+| `loop_node` | 202,960 | 0.160 | 479 s |
+| `cot_hard` | 785,762 | 0.100 | 329 s |
+| `lat_dec` | 820,467 | 0.536 | not run |
+| `stepjepa` | 820,467 | 0.541 | 1,788 s |
+| `direct_x2` | 1,533,072 | 0.197 | not run |
+| `stepjepa_nodec` | 807,697 | 0.378 | not run |
+| `stepjepa_nosig` | 820,467 | 0.518 | not run |
+| `lat_ans` | 807,697 | 0.264 | not run |
+
+At batch 128 `stepjepa` takes 0.96 s per step and `direct` 0.19 s, so the 0.1 s target of the
+implementation brief cannot be met, as §10.1 says. In one `stepjepa` step about half of the time is matrix
+products of the token passes and 3% is SIGReg. The test evaluation of one run (11 sets of 1,000 examples
+and the re-rooted control) took 18 s for `direct`, 48 s for `cot_hard`, 85 s for `loop_node` and 226 s for
+`stepjepa`, measured on stand-in sets from a throwaway stream with two other processes running. No model
+has been evaluated on the test stream.
+
+The complete runs in the table are the implementer's sanity runs (seed 0, and seed 1 of `direct`), made in
+a scratch directory with the dev set only. They are not pilot runs and left no result files in the project;
+the delivered code reproduces the logged losses of the `stepjepa` run (checked on its first 100 steps).
+`cot_hard` and `loop_node` passed the trained gate on dev. `direct` passed with seed 1 and failed with
+seed 0 (100 / 100 / 24 / 7% at `k` = 1–4). `stepjepa` seed 0 failed: chance at every depth after 3,000
+steps, with gold reconstruction at 99.5% or more in every field from step 750 on.
 
 ## 13. Orchestrator notes (binding; added after the design review, before any project code)
 
