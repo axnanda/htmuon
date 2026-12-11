@@ -215,6 +215,13 @@ def test_inference_uses_only_the_database_and_the_query():
         assert 'pred' in blind
         for name in blind:
             assert torch.equal(first[name], second[name]), (arm, name)
+        # the true depth reaches only the oracle and the diagnostics: declared one hop shallower, the
+        # primary prediction and the halting step stay the same
+        shallow = replace(b, depth=b.depth - 1, states=b.states[:, :k], chain=b.chain[:, :k])
+        with torch.no_grad():
+            third = infer(model, shallow, T_MAX, ROUNDS)
+        for name in {'pred', 'halt', 'by_round'} & first.keys():
+            assert torch.equal(first[name], third[name]), (arm, name)
         if arm in LATENT_ARMS:
             # and the step-wise arms do read s_0
             states = b.states.clone()
