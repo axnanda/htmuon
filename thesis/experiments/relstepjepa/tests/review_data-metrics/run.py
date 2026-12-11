@@ -1,0 +1,32 @@
+"""Runs the review tests of this directory:  OMP_NUM_THREADS=1 python3 tests/review_data-metrics/run.py [name filter]"""
+import importlib
+import pathlib
+import sys
+import time
+import traceback
+
+import torch
+
+here = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(here), str(here.parents[1])]
+torch.set_num_threads(1)
+
+name_filter = sys.argv[1] if len(sys.argv) > 1 else ''
+failed, count = [], 0
+for path in sorted(here.glob('test_*.py')):
+    module = importlib.import_module(path.stem)
+    for name, function in vars(module).items():
+        full_name = f'{path.name}::{name}'
+        if not name.startswith('test_') or not callable(function) or name_filter not in full_name:
+            continue
+        count += 1
+        tick = time.time()
+        try:
+            function()
+            print(f'PASS  {full_name}  ({time.time() - tick:.1f} s)', flush=True)
+        except Exception:
+            failed.append(full_name)
+            print(f'FAIL  {full_name}', flush=True)
+            traceback.print_exc()
+print(f'{count - len(failed)} passed, {len(failed)} failed')
+sys.exit(1 if failed else 0)
