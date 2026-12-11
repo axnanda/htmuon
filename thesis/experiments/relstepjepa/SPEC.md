@@ -678,3 +678,45 @@ steps, with gold reconstruction at 99.5% or more in every field from step 750 on
    The sweep runner must therefore take the arms in §6 order and be safe to stop at any time.
 3. **Result files.** One JSON per (arm, seed) for training (config, dev history, wall-clock, parameter
    count) and one per (arm, seed) for the test evaluation, so partial sweeps can be analysed.
+
+4. **Step count: 6,000 for every arm, fixed before the pilot (2026-12-11).** This is the one doubling that
+   §10.3 allows, taken before the pilot instead of after a 3,000-step pilot stage. Warmup (300 steps) and the
+   `λ_J` ramp (1,500 steps) keep their fractions. Evidence, all of it dev accuracy at training depths on
+   seed 0 or 1, from runs into scratch directories with the code as it stood before the review fixes
+   (commit `24a4825`):
+   - 3,000 steps (the implementer's sanity runs): `stepjepa` seed 0 fails the trained gate
+     (8 / 7 / 7 / 7% at `k` = 1–4, chance is 6.25%), and so does `direct` seed 0 (100 / 100 / 24 / 7%);
+     `direct` seed 1, `cot_hard` seed 0 and `loop_node` seed 0 pass. A 3,000-step pilot stage would
+     therefore end in the doubling that §10.3 prescribes, so it is skipped.
+   - 6,000 steps (the orchestrator's exploratory run): `stepjepa` seed 0 passes the trained gate
+     (100 / 100 / 100 / 100% at `k` = 1–4 on the full dev set; halting exact at every dev depth). Its dev
+     accuracy at training depths stayed at chance until about step 3,300: by then the next row's `sig`,
+     `val` and `stop` were decoded correctly from the predicted latents and the accumulator was not. It left
+     chance near step 3,500 and was at or above 96% at every training depth from step 5,000 on (log
+     subset). Gold-step reconstruction at `λ_J = 1.0` (step 1,500) was 100 / 100 / 99.97 / 100% for
+     `sig` / `val` / `acc` / `stop`, so the ramp check of §10.3 would pass. (The log also shows dev depths
+     7 and 9, at 97.6% and 94.4%; they played no part in this decision.)
+   No further increase of the step count follows, whatever the pilot shows (§10.3: at most one doubling);
+   §8 says how untrained seeds are treated. Priority 1 at 6,000 steps costs about 7.5 core-hours.
+   Longer runs made after the registered analysis, if any, are exploratory and are reported as such.
+
+5. **Runs started before the end of the code review.** To use processor time that is idle while the review
+   runs, the orchestrator starts the Priority-1 runs at the 6,000-step configuration with the code as it
+   stands before the review fixes (an exact copy of the code of commit `24a4825`), in the order of §10.3,
+   into `results/pre_review_6000/`. The two exploratory seed-0 runs of item 4 (`stepjepa`, `lat_dec`; same
+   code, same configuration) are placed there too. This rule is written after the exploratory `stepjepa` run
+   had finished and been read (its dev numbers are quoted in item 4), while the exploratory `lat_dec` run
+   was still in progress (its dev log had been read up to step 4,250), and before any other 6,000-step run
+   was started. A pre-review run becomes a final run only if the reviewed code reproduces it:
+   (a) no change made after commit `24a4825` can alter, at any step, the numbers the arm computes in
+       training (data stream, initial values, forward pass, loss, optimizer, schedule), judged by reading
+       the differences, and confirmed by rerunning the first 500 steps of the arm on seed 0 with the reviewed
+       code and finding every logged loss term and both dev log lines (steps 250 and 500) equal to the
+       printed precision; and
+   (b) if the code of a dev metric reported in the training JSON changed, the final dev metrics, the trained
+       gate and the collapse flag are recomputed from the saved checkpoint with the reviewed code (if the dev
+       history that the ramp check reads is affected, seed 0 of `stepjepa` is rerun instead).
+   The decision is taken per arm. Runs of an arm that fails (a), or about which there is any doubt, are moved
+   to `results/discarded_pre_review/` and rerun with the reviewed code. Adopted runs are moved to
+   `results/main/` and listed as such in the protocol record of §10.3. Test sets are read only by the
+   evaluation script, after the freeze, with the reviewed code, for adopted and new runs alike.
