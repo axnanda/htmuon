@@ -12,7 +12,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from relchain import FIELDS, N_SIG, N_VAL
+from relchain import N_SIG, N_VAL
 
 ARMS = ('direct', 'loop_node', 'cot_hard', 'lat_dec', 'stepjepa',               # priority 1
         'direct_x2', 'stepjepa_nodec', 'stepjepa_nosig', 'lat_ans')             # priority 2

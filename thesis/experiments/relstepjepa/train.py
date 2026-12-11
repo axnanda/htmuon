@@ -46,6 +46,18 @@ def jepa_weight(step, cfg):
     return min(1.0, step / (cfg['ramp_frac'] * cfg['steps']))
 
 
+def dev_summary(metrics):
+    """One log line: primary accuracy by depth and, for latent arms, the latent health."""
+    text = 'acc by depth ' + ' '.join(f'{k}:{100 * m["acc"]:.0f}' for k, m in metrics['depth'].items())
+    health = metrics['health'] or {}
+    for name in ('gold_dec', 'probe'):
+        if name in health:
+            text += f' | {name} ' + ' '.join(f'{field}:{100 * a:.0f}' for field, a in health[name].items())
+    if health:
+        text += ' | rank ' + ' '.join(f'{kind} {health[f"rank_{kind}"]:.1f}' for kind in ('gold', 'pred') if f'rank_{kind}' in health)
+    return text
+
+
 def run(cfg):
     arm, seed, steps = cfg['arm'], cfg['seed'], cfg['steps']
     stem = os.path.join(cfg['out'], f'{arm}_s{seed}')
@@ -97,13 +109,13 @@ def run(cfg):
             mean = {name: sum(w[name] for w in window) / len(window) for name in window[0]}
             history['train'].append({'step': done, 'lr': lr, 'lam_j': lam_j, **mean})
             window = []
-            print(f'step {done:5d}  loss {mean["loss"]:.4f}  {train_seconds / done:.3f} s/step', flush=True)
+            parts = ' '.join(f'{name} {value:.3f}' for name, value in mean.items() if name != 'loss')
+            print(f'step {done:5d}  loss {mean["loss"]:.4f}  ({parts})  {train_seconds / done:.3f} s/step', flush=True)
         if done in eval_steps:
             subset = {k: data.take(slice(0, cfg['dev_log_n'])) for k, data in dev.items()}
             entry = {'step': done, 'lam_j': jepa_weight(done, cfg), **evaluate(model, subset, **STANDARD)}
             history['dev'].append(entry)
-            print(f'  dev {done:5d}  acc by depth ' + ' '.join(
-                f'{k}:{100 * m["acc"]:.0f}' for k, m in entry['depth'].items()), flush=True)
+            print(f'  dev {done:5d}  {dev_summary(entry)}', flush=True)
 
     final = evaluate(model, {k: data.take(slice(0, cfg['dev_n'])) for k, data in dev.items()}, **STANDARD, probes=True)
     result = {
@@ -122,6 +134,7 @@ def run(cfg):
     with open(stem + '.json.tmp', 'w') as f:
         json.dump(result, f, indent=1)
     os.replace(stem + '.json.tmp', stem + '.json')
+    print(f'  dev final  {dev_summary(final)}')
     print(f'{arm} seed {seed}: trained gate {result["trained"]}, collapsed {result["collapsed"]}, '
           f'{result["seconds"]:.0f} s', flush=True)
     return result

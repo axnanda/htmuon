@@ -1,9 +1,13 @@
 """Inference procedures and metrics (SPEC.md sections 5 to 7) against per-example sequential loops on
 the naive reference."""
+import os
+import tempfile
+
 import numpy as np
 import torch
 import torch.nn.functional as F
 
+import evaluate as evaluation
 import reference
 import relchain as rc
 from evaluate import (METRICS, depth_metrics, evaluate, first_true, infer, is_collapsed, participation_ratio,
@@ -214,3 +218,29 @@ def test_gate_collapse_and_pooling():
     assert is_collapsed({**good, 'gold_dec': {**good['gold_dec'], 'acc': 0.98}})
     assert is_collapsed({'probe': {**good['gold_dec'], 'sig': 0.5}, 'rank_pred': 25.0})
     assert not is_collapsed({'probe': good['gold_dec'], 'rank_pred': 25.0})
+
+
+def test_budgets_of_the_test_evaluation():
+    """14 rounds and T_max 16; 24 and 24 on the extended sets; the re-rooted queries (depths 1-4 inside
+    the far and extended databases) run under the standard budget. Uses stand-in sets, not the test stream."""
+    calls = []
+    real_evaluate, real_test_sets = evaluation.evaluate, rc.test_sets
+
+    def spy(model, sets, **budget):
+        calls.append((tuple(sets), budget))
+        return real_evaluate(model, sets, **budget)
+
+    evaluation.evaluate = spy
+    rc.test_sets = lambda: rc.fixed_sets(9, sum(rc.TEST_DEPTHS.values(), ()), 4)
+    try:
+        with tempfile.TemporaryDirectory() as out:
+            config = dict(d=128, layers=4, heads=4, mlp_ratio=4, K=2, M=2)
+            torch.save({'model': make('loop_node').float().state_dict(), 'config': config}, os.path.join(out, 'loop_node_s0.pt'))
+            result = evaluation.evaluate_on_test('loop_node', 0, out)
+    finally:
+        evaluation.evaluate, rc.test_sets = real_evaluate, real_test_sets
+    standard, extended, rerooted = {'t_max': 16, 'rounds': 14}, {'t_max': 24, 'rounds': 24}, ((1, 2, 3, 4), {'t_max': 16, 'rounds': 14})
+    assert calls == [((1, 2, 3, 4), standard), ((5, 6), standard), ((8, 10, 12), standard), rerooted, rerooted, rerooted,
+                     ((16, 20), extended), rerooted, rerooted]
+    assert len(result['depth']['12']['acc_by_round']) == 14 and len(result['depth']['20']['acc_by_round']) == 24
+    assert result['rerooted']['20']['3']['n'] == 4 and set(result['rerooted']['20']) == {'1', '2', '3', '4'}

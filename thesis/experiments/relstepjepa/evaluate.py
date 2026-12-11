@@ -236,11 +236,12 @@ def evaluate_on_test(arm, seed, out):
         per_depth.update(metrics['depth'])
         health[group] = metrics['health']
         if group in ('far', 'ext'):
-            # Re-rooted control: walks of training depth j inside the far and extended databases.
+            # Re-rooted control: walks of training depth j inside the far and extended databases, under
+            # the standard budget, as the in-distribution numbers they are compared with.
             for k in depths:
                 queries = {j: relchain.reroot(tests[k], j) for j in TRAIN_DEPTHS}
                 rerooted[str(k)] = {j: {name: m[name] for name in ('n', 'acc', 'acc_oracle', 'halt_exact')}
-                                    for j, m in evaluate(model, queries, **budget)['depth'].items()}
+                                    for j, m in evaluate(model, queries, **STANDARD)['depth'].items()}
 
     result = {
         'arm': arm, 'seed': seed, 'config': cfg,

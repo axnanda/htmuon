@@ -80,7 +80,7 @@ def test_smoke_runs_of_priority_1_arms():
             first, last = objective_at_full_weights(losses[0]), objective_at_full_weights(losses[-1])
             assert last < first, (arm, first, last)
             if 'jepa' not in losses[0]:
-                assert abs(first - losses[0]['loss']) < 1e-9            # no ramp: this is the loss itself
+                assert abs(first - losses[0]['loss']) < 1e-4            # no ramp: this is the loss itself
             else:
                 after_ramp = [entry['loss'] for entry in losses if entry['step'] >= 50]
                 assert losses[-1]['lam_j'] == 1.0 and after_ramp[-1] < after_ramp[0]

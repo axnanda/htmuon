@@ -1,9 +1,11 @@
 """Runs the test suite without pytest:  OMP_NUM_THREADS=1 python tests/run.py [name filter]
 
 Every function called test_* in tests/test_*.py is run; the optional argument keeps only the tests whose
-"file::function" name contains it.
+"file::function" name contains it. What a test prints is shown only if the test fails.
 """
+import contextlib
 import importlib
+import io
 import pathlib
 import sys
 import time
@@ -21,12 +23,14 @@ for path in sorted(pathlib.Path(__file__).parent.glob('test_*.py')):
             continue
         count += 1
         tick = time.time()
+        printed = io.StringIO()
         try:
-            function()
+            with contextlib.redirect_stdout(printed):
+                function()
             print(f'PASS  {full_name}  ({time.time() - tick:.1f} s)', flush=True)
         except Exception:
             failed.append(full_name)
-            print(f'FAIL  {full_name}', flush=True)
+            print(f'FAIL  {full_name}\n{printed.getvalue()}', flush=True)
             traceback.print_exc()
 print(f'{count - len(failed)} passed, {len(failed)} failed in {time.time() - start:.0f} s')
 sys.exit(1 if failed else 0)
