@@ -1,0 +1,3162 @@
+{
+ "arm": "direct",
+ "seed": 2,
+ "config": {
+  "d": 128,
+  "layers": 4,
+  "heads": 4,
+  "mlp_ratio": 4,
+  "K": 2,
+  "M": 2,
+  "s_ro": 3,
+  "batch": 64,
+  "steps": 6000,
+  "lr": 0.001,
+  "betas": [
+   0.9,
+   0.999
+  ],
+  "weight_decay": 0.01,
+  "clip": 2.0,
+  "warmup_frac": 0.05,
+  "ramp_frac": 0.25,
+  "sigreg_times_n": false,
+  "loop_rounds": [
+   5,
+   8
+  ],
+  "eval_every": 250,
+  "log_every": 50,
+  "dev_log_n": 100,
+  "dev_n": 500,
+  "arm": "direct",
+  "seed": 2,
+  "out": "/home/user/htmuon/thesis/experiments/relstepjepa/results/pre_review_6000"
+ },
+ "params": 773008,
+ "seconds": 695.5586888790131,
+ "train_seconds": 685.0539059638977,
+ "steps_per_sec": 8.758434843981751,
+ "diverged_step": null,
+ "history": {
+  "train": [
+   {
+    "step": 50,
+    "lr": 0.0001666666666666667,
+    "lam_j": 0.03266666666666666,
+    "loss": 2.8553380012512206,
+    "ans": 2.8553380012512206
+   },
+   {
+    "step": 100,
+    "lr": 0.0003333333333333334,
+    "lam_j": 0.066,
+    "loss": 2.7887086248397828,
+    "ans": 2.7887086248397828
+   },
+   {
+    "step": 150,
+    "lr": 0.0005,
+    "lam_j": 0.09933333333333333,
+    "loss": 2.7792790794372557,
+    "ans": 2.7792790794372557
+   },
+   {
+    "step": 200,
+    "lr": 0.0006666666666666668,
+    "lam_j": 0.13266666666666665,
+    "loss": 2.7782998085021973,
+    "ans": 2.7782998085021973
+   },
+   {
+    "step": 250,
+    "lr": 0.0008333333333333334,
+    "lam_j": 0.166,
+    "loss": 2.7788049173355103,
+    "ans": 2.7788049173355103
+   },
+   {
+    "step": 300,
+    "lr": 0.001,
+    "lam_j": 0.19933333333333333,
+    "loss": 2.7777874660491944,
+    "ans": 2.7777874660491944
+   },
+   {
+    "step": 350,
+    "lr": 0.000999817670976436,
+    "lam_j": 0.23266666666666666,
+    "loss": 2.7770708656311034,
+    "ans": 2.7770708656311034
+   },
+   {
+    "step": 400,
+    "lr": 0.0009992558633793213,
+    "lam_j": 0.266,
+    "loss": 2.77792875289917,
+    "ans": 2.77792875289917
+   },
+   {
+    "step": 450,
+    "lr": 0.0009983149278940525,
+    "lam_j": 0.29933333333333334,
+    "loss": 2.775531153678894,
+    "ans": 2.775531153678894
+   },
+   {
+    "step": 500,
+    "lr": 0.0009969955790538174,
+    "lam_j": 0.33266666666666667,
+    "loss": 2.7759296321868896,
+    "ans": 2.7759296321868896
+   },
+   {
+    "step": 550,
+    "lr": 0.0009952988187535885,
+    "lam_j": 0.366,
+    "loss": 2.7763708591461183,
+    "ans": 2.7763708591461183
+   },
+   {
+    "step": 600,
+    "lr": 0.0009932259354892984,
+    "lam_j": 0.3993333333333333,
+    "loss": 2.7760456085205076,
+    "ans": 2.7760456085205076
+   },
+   {
+    "step": 650,
+    "lr": 0.000990778503379374,
+    "lam_j": 0.43266666666666664,
+    "loss": 2.7759011936187745,
+    "ans": 2.7759011936187745
+   },
+   {
+    "step": 700,
+    "lr": 0.0009879583809693738,
+    "lam_j": 0.466,
+    "loss": 2.775255308151245,
+    "ans": 2.775255308151245
+   },
+   {
+    "step": 750,
+    "lr": 0.0009847677098206332,
+    "lam_j": 0.49933333333333335,
+    "loss": 2.774722695350647,
+    "ans": 2.774722695350647
+   },
+   {
+    "step": 800,
+    "lr": 0.0009812089128839938,
+    "lam_j": 0.5326666666666666,
+    "loss": 2.7708252668380737,
+    "ans": 2.7708252668380737
+   },
+   {
+    "step": 850,
+    "lr": 0.000977284692659849,
+    "lam_j": 0.566,
+    "loss": 2.4394875264167784,
+    "ans": 2.4394875264167784
+   },
+   {
+    "step": 900,
+    "lr": 0.0009729980291459018,
+    "lam_j": 0.5993333333333334,
+    "loss": 1.5369329738616944,
+    "ans": 1.5369329738616944
+   },
+   {
+    "step": 950,
+    "lr": 0.0009683521775741975,
+    "lam_j": 0.6326666666666667,
+    "loss": 1.385449664592743,
+    "ans": 1.385449664592743
+   },
+   {
+    "step": 1000,
+    "lr": 0.000963350665939146,
+    "lam_j": 0.666,
+    "loss": 1.3877604269981385,
+    "ans": 1.3877604269981385
+   },
+   {
+    "step": 1050,
+    "lr": 0.0009579972923184121,
+    "lam_j": 0.6993333333333334,
+    "loss": 1.3882850980758668,
+    "ans": 1.3882850980758668
+   },
+   {
+    "step": 1100,
+    "lr": 0.0009522961219887092,
+    "lam_j": 0.7326666666666667,
+    "loss": 1.3840300703048707,
+    "ans": 1.3840300703048707
+   },
+   {
+    "step": 1150,
+    "lr": 0.0009462514843386845,
+    "lam_j": 0.766,
+    "loss": 1.3847029876708985,
+    "ans": 1.3847029876708985
+   },
+   {
+    "step": 1200,
+    "lr": 0.0009398679695812429,
+    "lam_j": 0.7993333333333333,
+    "loss": 1.3882053923606872,
+    "ans": 1.3882053923606872
+   },
+   {
+    "step": 1250,
+    "lr": 0.0009331504252678036,
+    "lam_j": 0.8326666666666667,
+    "loss": 1.382642982006073,
+    "ans": 1.382642982006073
+   },
+   {
+    "step": 1300,
+    "lr": 0.0009261039526071373,
+    "lam_j": 0.866,
+    "loss": 1.3876073241233826,
+    "ans": 1.3876073241233826
+   },
+   {
+    "step": 1350,
+    "lr": 0.0009187339025915802,
+    "lam_j": 0.8993333333333333,
+    "loss": 1.377625229358673,
+    "ans": 1.377625229358673
+   },
+   {
+    "step": 1400,
+    "lr": 0.0009110458719335658,
+    "lam_j": 0.9326666666666666,
+    "loss": 1.3891776871681214,
+    "ans": 1.3891776871681214
+   },
+   {
+    "step": 1450,
+    "lr": 0.0009030456988155596,
+    "lam_j": 0.966,
+    "loss": 1.391343321800232,
+    "ans": 1.391343321800232
+   },
+   {
+    "step": 1500,
+    "lr": 0.0008947394584566257,
+    "lam_j": 0.9993333333333333,
+    "loss": 1.3896579003334046,
+    "ans": 1.3896579003334046
+   },
+   {
+    "step": 1550,
+    "lr": 0.0008861334584989908,
+    "lam_j": 1.0,
+    "loss": 1.385135703086853,
+    "ans": 1.385135703086853
+   },
+   {
+    "step": 1600,
+    "lr": 0.0008772342342181095,
+    "lam_j": 1.0,
+    "loss": 1.3786886072158813,
+    "ans": 1.3786886072158813
+   },
+   {
+    "step": 1650,
+    "lr": 0.0008680485435598672,
+    "lam_j": 1.0,
+    "loss": 1.3871926617622377,
+    "ans": 1.3871926617622377
+   },
+   {
+    "step": 1700,
+    "lr": 0.0008585833620086918,
+    "lam_j": 1.0,
+    "loss": 1.3817087197303772,
+    "ans": 1.3817087197303772
+   },
+   {
+    "step": 1750,
+    "lr": 0.0008488458772904683,
+    "lam_j": 1.0,
+    "loss": 1.3876140856742858,
+    "ans": 1.3876140856742858
+   },
+   {
+    "step": 1800,
+    "lr": 0.0008388434839142813,
+    "lam_j": 1.0,
+    "loss": 1.376460542678833,
+    "ans": 1.376460542678833
+   },
+   {
+    "step": 1850,
+    "lr": 0.0008285837775571277,
+    "lam_j": 1.0,
+    "loss": 1.2018399882316588,
+    "ans": 1.2018399882316588
+   },
+   {
+    "step": 1900,
+    "lr": 0.0008180745492958675,
+    "lam_j": 1.0,
+    "loss": 0.8941832625865936,
+    "ans": 0.8941832625865936
+   },
+   {
+    "step": 1950,
+    "lr": 0.0008073237796907882,
+    "lam_j": 1.0,
+    "loss": 0.6372987878322601,
+    "ans": 0.6372987878322601
+   },
+   {
+    "step": 2000,
+    "lr": 0.0007963396327252812,
+    "lam_j": 1.0,
+    "loss": 0.6357937705516815,
+    "ans": 0.6357937705516815
+   },
+   {
+    "step": 2050,
+    "lr": 0.0007851304496062255,
+    "lam_j": 1.0,
+    "loss": 0.6400986039638519,
+    "ans": 0.6400986039638519
+   },
+   {
+    "step": 2100,
+    "lr": 0.000773704742429794,
+    "lam_j": 1.0,
+    "loss": 0.6326789832115174,
+    "ans": 0.6326789832115174
+   },
+   {
+    "step": 2150,
+    "lr": 0.0007620711877174865,
+    "lam_j": 1.0,
+    "loss": 0.6241058397293091,
+    "ans": 0.6241058397293091
+   },
+   {
+    "step": 2200,
+    "lr": 0.000750238619827301,
+    "lam_j": 1.0,
+    "loss": 0.6307192814350128,
+    "ans": 0.6307192814350128
+   },
+   {
+    "step": 2250,
+    "lr": 0.0007382160242450468,
+    "lam_j": 1.0,
+    "loss": 0.6334263491630554,
+    "ans": 0.6334263491630554
+   },
+   {
+    "step": 2300,
+    "lr": 0.0007260125307608929,
+    "lam_j": 1.0,
+    "loss": 0.6307136923074722,
+    "ans": 0.6307136923074722
+   },
+   {
+    "step": 2350,
+    "lr": 0.0007136374065363334,
+    "lam_j": 1.0,
+    "loss": 0.6398865723609924,
+    "ans": 0.6398865723609924
+   },
+   {
+    "step": 2400,
+    "lr": 0.000701100049066835,
+    "lam_j": 1.0,
+    "loss": 0.6352390015125274,
+    "ans": 0.6352390015125274
+   },
+   {
+    "step": 2450,
+    "lr": 0.0006884099790455113,
+    "lam_j": 1.0,
+    "loss": 0.6096798622608185,
+    "ans": 0.6096798622608185
+   },
+   {
+    "step": 2500,
+    "lr": 0.0006755768331332424,
+    "lam_j": 1.0,
+    "loss": 0.5300760382413864,
+    "ans": 0.5300760382413864
+   },
+   {
+    "step": 2550,
+    "lr": 0.0006626103566407295,
+    "lam_j": 1.0,
+    "loss": 0.29236908972263337,
+    "ans": 0.29236908972263337
+   },
+   {
+    "step": 2600,
+    "lr": 0.0006495203961280433,
+    "lam_j": 1.0,
+    "loss": 0.22661834239959716,
+    "ans": 0.22661834239959716
+   },
+   {
+    "step": 2650,
+    "lr": 0.0006363168919272846,
+    "lam_j": 1.0,
+    "loss": 0.209254489839077,
+    "ans": 0.209254489839077
+   },
+   {
+    "step": 2700,
+    "lr": 0.0006230098705940353,
+    "lam_j": 1.0,
+    "loss": 0.2001283723115921,
+    "ans": 0.2001283723115921
+   },
+   {
+    "step": 2750,
+    "lr": 0.0006096094372933337,
+    "lam_j": 1.0,
+    "loss": 0.18450942367315293,
+    "ans": 0.18450942367315293
+   },
+   {
+    "step": 2800,
+    "lr": 0.0005961257681259536,
+    "lam_j": 1.0,
+    "loss": 0.13111668333411217,
+    "ans": 0.13111668333411217
+   },
+   {
+    "step": 2850,
+    "lr": 0.0005825691024008161,
+    "lam_j": 1.0,
+    "loss": 0.05376907277852297,
+    "ans": 0.05376907277852297
+   },
+   {
+    "step": 2900,
+    "lr": 0.0005689497348594035,
+    "lam_j": 1.0,
+    "loss": 0.0127023942489177,
+    "ans": 0.0127023942489177
+   },
+   {
+    "step": 2950,
+    "lr": 0.0005552780078580756,
+    "lam_j": 1.0,
+    "loss": 0.005545247890986502,
+    "ans": 0.005545247890986502
+   },
+   {
+    "step": 3000,
+    "lr": 0.0005415643035142309,
+    "lam_j": 1.0,
+    "loss": 0.0032866159407421948,
+    "ans": 0.0032866159407421948
+   },
+   {
+    "step": 3050,
+    "lr": 0.0005278190358222721,
+    "lam_j": 1.0,
+    "loss": 0.0025305787054821847,
+    "ans": 0.0025305787054821847
+   },
+   {
+    "step": 3100,
+    "lr": 0.0005140526427453645,
+    "lam_j": 1.0,
+    "loss": 0.002116121577564627,
+    "ans": 0.002116121577564627
+   },
+   {
+    "step": 3150,
+    "lr": 0.0005002755782889943,
+    "lam_j": 1.0,
+    "loss": 0.0018028141814284027,
+    "ans": 0.0018028141814284027
+   },
+   {
+    "step": 3200,
+    "lr": 0.0004864983045623434,
+    "lam_j": 1.0,
+    "loss": 0.0015103435516357422,
+    "ans": 0.0015103435516357422
+   },
+   {
+    "step": 3250,
+    "lr": 0.00047273128383351024,
+    "lam_j": 1.0,
+    "loss": 0.0013777063065208495,
+    "ans": 0.0013777063065208495
+   },
+   {
+    "step": 3300,
+    "lr": 0.0004589849705846111,
+    "lam_j": 1.0,
+    "loss": 0.0012705551413819194,
+    "ans": 0.0012705551413819194
+   },
+   {
+    "step": 3350,
+    "lr": 0.0004452698035727929,
+    "lam_j": 1.0,
+    "loss": 0.0011158838728442789,
+    "ans": 0.0011158838728442789
+   },
+   {
+    "step": 3400,
+    "lr": 0.0004315961979031874,
+    "lam_j": 1.0,
+    "loss": 0.0010104122955817728,
+    "ans": 0.0010104122955817728
+   },
+   {
+    "step": 3450,
+    "lr": 0.00041797453711982756,
+    "lam_j": 1.0,
+    "loss": 0.0009517681854777038,
+    "ans": 0.0009517681854777038
+   },
+   {
+    "step": 3500,
+    "lr": 0.00040441516532052917,
+    "lam_j": 1.0,
+    "loss": 0.0008842988940887153,
+    "ans": 0.0008842988940887153
+   },
+   {
+    "step": 3550,
+    "lr": 0.0003909283793017288,
+    "lam_j": 1.0,
+    "loss": 0.0008185088250320404,
+    "ans": 0.0008185088250320404
+   },
+   {
+    "step": 3600,
+    "lr": 0.0003775244207392409,
+    "lam_j": 1.0,
+    "loss": 0.0007707086892332882,
+    "ans": 0.0007707086892332882
+   },
+   {
+    "step": 3650,
+    "lr": 0.0003642134684108737,
+    "lam_j": 1.0,
+    "loss": 0.0007091753894928843,
+    "ans": 0.0007091753894928843
+   },
+   {
+    "step": 3700,
+    "lr": 0.00035100563046680766,
+    "lam_j": 1.0,
+    "loss": 0.0006926725851371885,
+    "ans": 0.0006926725851371885
+   },
+   {
+    "step": 3750,
+    "lr": 0.00033791093675360873,
+    "lam_j": 1.0,
+    "loss": 0.0006546891538891941,
+    "ans": 0.0006546891538891941
+   },
+   {
+    "step": 3800,
+    "lr": 0.0003249393311977037,
+    "lam_j": 1.0,
+    "loss": 0.0006237253558356315,
+    "ans": 0.0006237253558356315
+   },
+   {
+    "step": 3850,
+    "lr": 0.00031210066425410154,
+    "lam_j": 1.0,
+    "loss": 0.0005902565532596781,
+    "ans": 0.0005902565532596781
+   },
+   {
+    "step": 3900,
+    "lr": 0.0002994046854260975,
+    "lam_j": 1.0,
+    "loss": 0.0005572574370307847,
+    "ans": 0.0005572574370307847
+   },
+   {
+    "step": 3950,
+    "lr": 0.00028686103586163605,
+    "lam_j": 1.0,
+    "loss": 0.0005396565579576418,
+    "ans": 0.0005396565579576418
+   },
+   {
+    "step": 4000,
+    "lr": 0.00027447924103195974,
+    "lam_j": 1.0,
+    "loss": 0.0005119929974898696,
+    "ans": 0.0005119929974898696
+   },
+   {
+    "step": 4050,
+    "lr": 0.0002622687034980988,
+    "lam_j": 1.0,
+    "loss": 0.0004955907905241474,
+    "ans": 0.0004955907905241474
+   },
+   {
+    "step": 4100,
+    "lr": 0.0002502386957707001,
+    "lam_j": 1.0,
+    "loss": 0.0004741444834508002,
+    "ans": 0.0004741444834508002
+   },
+   {
+    "step": 4150,
+    "lr": 0.0002383983532686108,
+    "lam_j": 1.0,
+    "loss": 0.0004673568636644632,
+    "ans": 0.0004673568636644632
+   },
+   {
+    "step": 4200,
+    "lr": 0.00022675666738157185,
+    "lam_j": 1.0,
+    "loss": 0.00045762288151308895,
+    "ans": 0.00045762288151308895
+   },
+   {
+    "step": 4250,
+    "lr": 0.00021532247864228084,
+    "lam_j": 1.0,
+    "loss": 0.00043658523354679347,
+    "ans": 0.00043658523354679347
+   },
+   {
+    "step": 4300,
+    "lr": 0.00020410447001301753,
+    "lam_j": 1.0,
+    "loss": 0.00042664607055485247,
+    "ans": 0.00042664607055485247
+   },
+   {
+    "step": 4350,
+    "lr": 0.00019311116029192276,
+    "lam_j": 1.0,
+    "loss": 0.0004216711095068604,
+    "ans": 0.0004216711095068604
+   },
+   {
+    "step": 4400,
+    "lr": 0.00018235089764394408,
+    "lam_j": 1.0,
+    "loss": 0.00041792895004618915,
+    "ans": 0.00041792895004618915
+   },
+   {
+    "step": 4450,
+    "lr": 0.0001718318532613556,
+    "lam_j": 1.0,
+    "loss": 0.0003931873041437939,
+    "ans": 0.0003931873041437939
+   },
+   {
+    "step": 4500,
+    "lr": 0.0001615620151586697,
+    "lam_j": 1.0,
+    "loss": 0.0003988539555575699,
+    "ans": 0.0003988539555575699
+   },
+   {
+    "step": 4550,
+    "lr": 0.00015154918210665165,
+    "lam_j": 1.0,
+    "loss": 0.00038093081035185607,
+    "ans": 0.00038093081035185607
+   },
+   {
+    "step": 4600,
+    "lr": 0.00014180095771004154,
+    "lam_j": 1.0,
+    "loss": 0.0003664237505290657,
+    "ans": 0.0003664237505290657
+   },
+   {
+    "step": 4650,
+    "lr": 0.00013232474463348472,
+    "lam_j": 1.0,
+    "loss": 0.0003726085921516642,
+    "ans": 0.0003726085921516642
+   },
+   {
+    "step": 4700,
+    "lr": 0.00012312773898005174,
+    "lam_j": 1.0,
+    "loss": 0.00036845374677795916,
+    "ans": 0.00036845374677795916
+   },
+   {
+    "step": 4750,
+    "lr": 0.00011421692482661854,
+    "lam_j": 1.0,
+    "loss": 0.00036136978305876253,
+    "ans": 0.00036136978305876253
+   },
+   {
+    "step": 4800,
+    "lr": 0.00010559906892025744,
+    "lam_j": 1.0,
+    "loss": 0.0003449612559052184,
+    "ans": 0.0003449612559052184
+   },
+   {
+    "step": 4850,
+    "lr": 9.728071553966339e-05,
+    "lam_j": 1.0,
+    "loss": 0.00034178923873696477,
+    "ans": 0.00034178923873696477
+   },
+   {
+    "step": 4900,
+    "lr": 8.926818152552191e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003331908417749219,
+    "ans": 0.0003331908417749219
+   },
+   {
+    "step": 4950,
+    "lr": 8.156755148358764e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003415972407674417,
+    "ans": 0.0003415972407674417
+   },
+   {
+    "step": 5000,
+    "lr": 7.418467316412158e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003249742917250842,
+    "ans": 0.0003249742917250842
+   },
+   {
+    "step": 5050,
+    "lr": 6.712515302119076e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003186335228383541,
+    "ans": 0.0003186335228383541
+   },
+   {
+    "step": 5100,
+    "lr": 6.039435195520604e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003166767675429583,
+    "ans": 0.0003166767675429583
+   },
+   {
+    "step": 5150,
+    "lr": 5.399738124192999e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003263162734219804,
+    "ans": 0.0003263162734219804
+   },
+   {
+    "step": 5200,
+    "lr": 4.7939098651045235e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003087633373797871,
+    "ans": 0.0003087633373797871
+   },
+   {
+    "step": 5250,
+    "lr": 4.2224104757233264e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003126817772863433,
+    "ans": 0.0003126817772863433
+   },
+   {
+    "step": 5300,
+    "lr": 3.685673944656176e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003028108537546359,
+    "ans": 0.0003028108537546359
+   },
+   {
+    "step": 5350,
+    "lr": 3.1841078620836684e-05,
+    "lam_j": 1.0,
+    "loss": 0.00030857078789267686,
+    "ans": 0.00030857078789267686
+   },
+   {
+    "step": 5400,
+    "lr": 2.718093110241976e-05,
+    "lam_j": 1.0,
+    "loss": 0.0002999774506315589,
+    "ans": 0.0002999774506315589
+   },
+   {
+    "step": 5450,
+    "lr": 2.287983574186153e-05,
+    "lam_j": 1.0,
+    "loss": 0.0003052653555641882,
+    "ans": 0.0003052653555641882
+   },
+   {
+    "step": 5500,
+    "lr": 1.894105873054913e-05,
+    "lam_j": 1.0,
+    "loss": 0.00029680804669624195,
+    "ans": 0.00029680804669624195
+   },
+   {
+    "step": 5550,
+    "lr": 1.5367591120405256e-05,
+    "lam_j": 1.0,
+    "loss": 0.0002909768544486724,
+    "ans": 0.0002909768544486724
+   },
+   {
+    "step": 5600,
+    "lr": 1.2162146552526399e-05,
+    "lam_j": 1.0,
+    "loss": 0.0002989974376396276,
+    "ans": 0.0002989974376396276
+   },
+   {
+    "step": 5650,
+    "lr": 9.327159196481083e-06,
+    "lam_j": 1.0,
+    "loss": 0.000297919221338816,
+    "ans": 0.000297919221338816
+   },
+   {
+    "step": 5700,
+    "lr": 6.864781901836259e-06,
+    "lam_j": 1.0,
+    "loss": 0.0003027648068382405,
+    "ans": 0.0003027648068382405
+   },
+   {
+    "step": 5750,
+    "lr": 4.776884563313267e-06,
+    "lam_j": 1.0,
+    "loss": 0.00029702884698053824,
+    "ans": 0.00029702884698053824
+   },
+   {
+    "step": 5800,
+    "lr": 3.065052700816251e-06,
+    "lam_j": 1.0,
+    "loss": 0.00030048691318370404,
+    "ans": 0.00030048691318370404
+   },
+   {
+    "step": 5850,
+    "lr": 1.7305862554105046e-06,
+    "lam_j": 1.0,
+    "loss": 0.0003049552469747141,
+    "ans": 0.0003049552469747141
+   },
+   {
+    "step": 5900,
+    "lr": 7.744986021656075e-07,
+    "lam_j": 1.0,
+    "loss": 0.0003029936659731902,
+    "ans": 0.0003029936659731902
+   },
+   {
+    "step": 5950,
+    "lr": 1.97515780612445e-07,
+    "lam_j": 1.0,
+    "loss": 0.00029610626021167266,
+    "ans": 0.00029610626021167266
+   },
+   {
+    "step": 6000,
+    "lr": 7.594339912486703e-11,
+    "lam_j": 1.0,
+    "loss": 0.0003031980840023607,
+    "ans": 0.0003031980840023607
+   }
+  ],
+  "dev": [
+   {
+    "step": 250,
+    "lam_j": 0.16666666666666666,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 0.11,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 500,
+    "lam_j": 0.3333333333333333,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 0.11,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.03,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.05,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.03,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 750,
+    "lam_j": 0.5,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 1000,
+    "lam_j": 0.6666666666666666,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.05,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 1250,
+    "lam_j": 0.8333333333333334,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.01,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 1500,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.05,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.05,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.05,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 1750,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 2000,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 2250,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.02,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.01,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.03,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 2500,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 0.62,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.1,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.06,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 2750,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 0.28,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.1,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 3000,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.02,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 3250,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.07,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.03,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 3500,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 3750,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 4000,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 4250,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 4500,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 4750,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 5000,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 5250,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 5500,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 5750,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.09,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   },
+   {
+    "step": 6000,
+    "lam_j": 1.0,
+    "depth": {
+     "1": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "2": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "3": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "4": {
+      "n": 100,
+      "acc": 1.0,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "7": {
+      "n": 100,
+      "acc": 0.08,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     },
+     "9": {
+      "n": 100,
+      "acc": 0.04,
+      "acc_oracle": null,
+      "halt_exact": null,
+      "mean_steps": null,
+      "hop_acc_gold": null,
+      "hop_acc_loop": null,
+      "hop_cos_gold": null,
+      "hop_cos_loop": null,
+      "rank_gold": null,
+      "rank_pred": null,
+      "acc_by_round": null
+     }
+    },
+    "health": null
+   }
+  ]
+ },
+ "dev": {
+  "depth": {
+   "1": {
+    "n": 500,
+    "acc": 1.0,
+    "acc_oracle": null,
+    "halt_exact": null,
+    "mean_steps": null,
+    "hop_acc_gold": null,
+    "hop_acc_loop": null,
+    "hop_cos_gold": null,
+    "hop_cos_loop": null,
+    "rank_gold": null,
+    "rank_pred": null,
+    "acc_by_round": null
+   },
+   "2": {
+    "n": 500,
+    "acc": 1.0,
+    "acc_oracle": null,
+    "halt_exact": null,
+    "mean_steps": null,
+    "hop_acc_gold": null,
+    "hop_acc_loop": null,
+    "hop_cos_gold": null,
+    "hop_cos_loop": null,
+    "rank_gold": null,
+    "rank_pred": null,
+    "acc_by_round": null
+   },
+   "3": {
+    "n": 500,
+    "acc": 1.0,
+    "acc_oracle": null,
+    "halt_exact": null,
+    "mean_steps": null,
+    "hop_acc_gold": null,
+    "hop_acc_loop": null,
+    "hop_cos_gold": null,
+    "hop_cos_loop": null,
+    "rank_gold": null,
+    "rank_pred": null,
+    "acc_by_round": null
+   },
+   "4": {
+    "n": 500,
+    "acc": 1.0,
+    "acc_oracle": null,
+    "halt_exact": null,
+    "mean_steps": null,
+    "hop_acc_gold": null,
+    "hop_acc_loop": null,
+    "hop_cos_gold": null,
+    "hop_cos_loop": null,
+    "rank_gold": null,
+    "rank_pred": null,
+    "acc_by_round": null
+   },
+   "7": {
+    "n": 500,
+    "acc": 0.084,
+    "acc_oracle": null,
+    "halt_exact": null,
+    "mean_steps": null,
+    "hop_acc_gold": null,
+    "hop_acc_loop": null,
+    "hop_cos_gold": null,
+    "hop_cos_loop": null,
+    "rank_gold": null,
+    "rank_pred": null,
+    "acc_by_round": null
+   },
+   "9": {
+    "n": 500,
+    "acc": 0.06,
+    "acc_oracle": null,
+    "halt_exact": null,
+    "mean_steps": null,
+    "hop_acc_gold": null,
+    "hop_acc_loop": null,
+    "hop_cos_gold": null,
+    "hop_cos_loop": null,
+    "rank_gold": null,
+    "rank_pred": null,
+    "acc_by_round": null
+   }
+  },
+  "health": null
+ },
+ "trained": true,
+ "collapsed": null
+}
