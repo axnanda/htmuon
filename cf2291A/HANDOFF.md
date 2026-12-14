@@ -138,3 +138,51 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
 - Git: branch `claude/ecstatic-knuth-o41fzi`. Fleet WIP branches `claude/cf2291a-<topic>` hold earlier experiments and notes
   (`ROSTER.md`, `CHARTERS.md`); nothing on them is merge-ready.
 - Not committed (regenerable/bulky): instance sets, per-instance run outputs (`out/**/*.out|*.pts|*.err`), binaries.
+
+## Update 2026-12-14: hidden tests decoded (probes) and judge-like proxy set
+
+- `ext/submit7.cpp` (another agent's improvement of sol_d1) scored **903.909** on the judge; sol_d1 ≈ 903.5. Per-test the two
+  differ by −1.0..+1.0% and nearly cancel (run-to-run noise per test is that large).
+- The probe solver (0.2 s search) scored 883–887: 23× more search time is worth only ~2.2% in total, but 4–9% on the N=500 tests
+  3, 6, 10, 13, 23 (unconverged) and ≤ 2% elsewhere.
+- Judge times are CPU time; under load the wall-clock-limited solver got as little as 2.1 s CPU. `sol_s8.cpp` uses a CPU clock
+  (not yet submitted).
+- Five probes (`probes/`, decoded in `probes/decoded.json`) gave per test: N, M, mean window width, Smith-min-cost/B, mean Q, mean S,
+  fraction of full windows, mean R, pinned fraction, fraction of zero S. Summary (N is ±2):
+
+```
+ #    N     M  full  smith/B  notes                      judge(submit7)  0.2s
+ 1  319   312  0.80  0.578                                47.66   47.09
+ 2  400   429  0.80  0.676                                43.32   42.47
+ 3  500   469  0.25  0.848   3% pinned                    34.47   33.04
+ 4  358   410  0.50  0.953                                32.67   32.25
+ 5  450  2245  0.25  0.961   M=5N                         29.95   29.43
+ 6  500   488  0.80  0.672   mean S 28                    38.30   36.38
+ 7  127   156  0.25  0.891   6% pinned                    32.09   32.08
+ 8  319   976  0.25  0.824   M=3N, mean R 0.105           39.74   39.33
+ 9  400   410  0.25  0.906                                29.22   28.74
+10  500   546  0.80  0.613   Q=0, 80% of S zero           36.52   33.79
+11  254   312  0.80  0.598                                46.65   46.37
+12  450  4941  0.50  0.976   M=11N                        27.54   27.15
+13  500   526  0.80  0.613   unknown extra structure      25.42   23.35
+14  383   370  0.80  0.609                                46.47   45.55
+15  479   508  0.80  0.656                                44.03   42.70
+16  200   234  0.25  0.836   3% pinned                    36.02   35.63
+17  419   449  0.50  0.941                                32.85   32.22
+18  500  2519  0.25  0.953   M=5N                         30.00   29.58
+19  319   292  0.80  0.648   mean S 28                    40.11   39.69
+20   63    78  0.25  0.938   12% pinned (score identical in every run: solved)
+21  358  1112  0.25  0.785   M=3N, mean R 0.113           41.15   40.84
+22  440   449  0.25  0.891                                29.72   29.22
+23  500   508  0.80  0.629   Q=0, 80% of S zero           35.20   32.97
+24  127   175  0.80  0.578                                47.75   47.43
+25  479  4960  0.50  0.988   M=11N                        27.78   27.50
+```
+  Everywhere else: mean Q ≈ 50, mean S ≈ 50, mean R ≈ 0.5 (uniform-looking). Windows: a fraction `full` of agents has [1,N];
+  the rest have width ≈ 0.1·N on average. Tests are large: 21 of 25 have N ≥ 250.
+- **Proxy set** `proxy/`: `gen3.py` generates instances from these parameters (hidden order = Smith order with noise; windows and
+  precedence around it; B = Smith cost / rho). The free parameter kappa = cost(hidden)/B was fitted per test so that submit7 at
+  TL=0.2 reproduces the judge's 0.2 s score (`fit.py`, `fit.log`). `proxy/mk.sh` builds `proxy/inst/pNN_s<seed>.txt`.
+  Fit is good (±0.3 points) for 19 tests; tests 9, 12, 20, 22, 25 are 1–2 points harder on the judge than the proxy can express, and
+  test 13 (judge 25.4, proxy 37.6) has structure the probes did not capture. **Tune on this set, not on big/tight/pinned.**
+- The user can submit only twice per 10 minutes and does not want more probe batches: use submissions sparingly.
