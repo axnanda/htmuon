@@ -160,6 +160,22 @@ def test_loop_node_rounds_in_training_and_evaluation():
 
 # ---- training rollout and inference ----
 
+def predictions_during(model, call):
+    """The (latents, halting logits) returned by every call of model.predict made while call() runs."""
+    outputs, predict = [], model.predict
+
+    def spy(rows, db, z_prev):
+        outputs.append(predict(rows, db, z_prev))
+        return outputs[-1]
+
+    model.predict = spy
+    try:
+        call()
+    finally:
+        del model.predict                               # back to the method of the class
+    return outputs
+
+
 def test_training_rollout_is_the_inference_loop_on_its_self_fed_steps():
     """With S_ro = 3 the final rollout of training reaches step t <= 3 from z_0 by its own predictions
     alone, which is what inference does: latents and halting logits agree with the closed loop of
@@ -167,21 +183,10 @@ def test_training_rollout_is_the_inference_loop_on_its_self_fed_steps():
     The rollout of lat_ans is the inference loop at every step."""
     k = 4
     b = rc.sample(np.random.default_rng(5), np.full(6, k))
-    captured = {}
 
     def closed_loop(model):
-        predict = model.predict
-
-        def spy(rows, db, z_prev):
-            out = predict(rows, db, z_prev)
-            captured.setdefault('loop', []).append(out)
-            return out
-
-        model.predict = spy
-        captured.pop('loop', None)
-        infer(model, b, t_max=k, rounds=None)
-        model.predict = predict
-        latents, logits = zip(*captured['loop'][:k])    # the first k calls are the closed loop
+        calls = predictions_during(model, lambda: infer(model, b, t_max=k, rounds=None))
+        latents, logits = zip(*calls[:k])               # the first k calls are the closed loop
         return torch.stack(latents, 1), torch.stack(logits, 1)
 
     with torch.no_grad():
@@ -199,14 +204,13 @@ def test_training_rollout_is_the_inference_loop_on_its_self_fed_steps():
         torch.manual_seed(0)
         model = RelModel('lat_ans').double()
         z_loop, done_loop = closed_loop(model)
-        seen = []
-        predict = model.predict
-        model.predict = lambda rows, db, z_prev: seen.append(predict(rows, db, z_prev)) or seen[-1]
-        lat_ans_loss(model, b)
-        assert len(seen) == k
-        for t, (latent, logit) in enumerate(seen):
+        rollout = predictions_during(model, lambda: lat_ans_loss(model, b))
+        assert len(rollout) == k
+        for t, (latent, logit) in enumerate(rollout):
             assert (latent - z_loop[:, t]).abs().max() < 1e-9 and (logit - done_loop[:, t]).abs().max() < 1e-9
 
+
+# ---- SIGReg directions ----
 
 def test_sigreg_directions_are_resampled_for_every_step_and_trajectory():
     """256 unit directions per SIGReg value, three values per step, no direction matrix used twice."""
