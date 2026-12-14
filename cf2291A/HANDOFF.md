@@ -199,3 +199,10 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
 - `sol_n1.cpp` (prototype: pick the agent to scan by stale move-probability, tournament of 8) raised accepted short moves 2-3x
   per scan and gave -0.05% +/- 0.06 on `proxy/inst`: more local events do not help.
 - Round 5 (running): assignment large-neighbourhood (`sol_x1.cpp`) and a lean O(1)-delta Metropolis engine (`sol_y1.cpp`).
+- Round 5 results (both negative): the assignment neighbourhood (remove k non-adjacent agents, reinsert by Hungarian; tool
+  `out/x1/asg.cpp`) finds 0.000-0.016% on finished solutions, so they are assignment-optimal too. A lean O(1)-delta Metropolis
+  engine (`sol_y1.cpp`, env LEAN=1; 28-36M proposals/s) loses to the heat-bath engine on all 50 proxy instances, -0.99%.
+- Time curve of `sol_s8` on the 16-file subset: 1.15 s -0.85%, 4.6 s 0, 18.4 s +0.57%; tight-budget family at 300 s only
+  +0.1..0.5%. Two independent 4.6 s runs share only ~31% of their edges (mean displacement ~30 positions): very many
+  near-equal local optima. Moving one agent anywhere costs less than one good edge for 75% of (agent, position) pairs.
+- Open: recombination of independent runs; whatever the leaders do on the loose N=400-500 tests (they must gain ~2% there).
