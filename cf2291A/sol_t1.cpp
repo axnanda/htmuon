@@ -428,20 +428,9 @@ sort(tmp.begin(),tmp.end());for(int k=0;k<KN;k++)nbP[i*KN+k]=k<(int)tmp.size()?t
 }
 }
 int KE=8;if(getenv("KE"))KE=atoi(getenv("KE"));KE=max(1,min(KE,n-1));
-int pEO=7;if(getenv("PEO"))pEO=atoi(getenv("PEO"));
+int pEO=7;
 int eoL=12;if(getenv("EOL"))eoL=atoi(getenv("EOL"));
 vector<int>eoS(n*KE),eoP(n*KE);
-{
-double ub=0;for(int i=0;i<n;i++){float mx=0;for(int j=0;j<n;j++)mx=max(mx,W[i*ST+j].s);ub+=mx;}
-double qg=Qsum+0.9*ub+1e-9;
-vector<pair<float,int>>tmp;
-for(int i=0;i<n;i++){
-tmp.clear();for(int j=0;j<n;j++)if(j!=i&&!reach[j][i])tmp.push_back({-(float)(W[i*ST+j].s/qg-0.002*W[i*ST+j].r),j});
-sort(tmp.begin(),tmp.end());for(int k=0;k<KE;k++)eoS[i*KE+k]=k<(int)tmp.size()?tmp[k].second:-1;
-tmp.clear();for(int j=0;j<n;j++)if(j!=i&&!reach[i][j])tmp.push_back({-(float)(W[j*ST+i].s/qg-0.002*W[j*ST+i].r),j});
-sort(tmp.begin(),tmp.end());for(int k=0;k<KE;k++)eoP[i*KE+k]=k<(int)tmp.size()?tmp[k].second:-1;
-}
-}
 ll eoIt=0,eoAcc=0;
 static int bestP[MAXN+2];double bestF=-1e300;bool haveBest=false;
 auto consider=[&](){
@@ -527,6 +516,19 @@ dependencies+=int(succ[i].size());
 }
 bool openRoute=restricted*12<=n&&pinned*100<=n&&dependencies*4<3*n;
 bool mixed=restricted*2<=n&&dependencies*2<3*n&&pinned*25<=n;
+if(!openRoute)pEO=0;if(getenv("PEO"))pEO=atoi(getenv("PEO"));
+if(pEO){
+double ub=0;for(int i=0;i<n;i++){float mx=0;for(int j=0;j<n;j++)mx=max(mx,W[i*ST+j].s);ub+=mx;}
+double qg=Qsum+0.9*ub+1e-9;
+vector<pair<float,int>>tmp;
+for(int i=0;i<n;i++){
+tmp.clear();for(int j=0;j<n;j++)if(j!=i&&!reach[j][i])tmp.push_back({-(float)(W[i*ST+j].s/qg-0.002*W[i*ST+j].r),j});
+sort(tmp.begin(),tmp.end());for(int k=0;k<KE;k++)eoS[i*KE+k]=k<(int)tmp.size()?tmp[k].second:-1;
+tmp.clear();for(int j=0;j<n;j++)if(j!=i&&!reach[i][j])tmp.push_back({-(float)(W[j*ST+i].s/qg-0.002*W[j*ST+i].r),j});
+sort(tmp.begin(),tmp.end());for(int k=0;k<KE;k++)eoP[i*KE+k]=k<(int)tmp.size()?tmp[k].second:-1;
+}
+}
+
 int tries=param("TRY",n<75?0:openRoute?24:mixed?9:0);
 int tryMax=param("TRYMAX",openRoute?min(64,n/6):16);
 int tryFreq=param("TFREQ",openRoute?81:56);
@@ -646,7 +648,7 @@ ull r=rnd();
 int typ=(int)((r&0xffff)*100>>16);r>>=16;
 double thr=T*logtab[r&0xffff];r>>=16;
 int typ2=(int)rnk(100);
-if(pEO&&!phase0){
+if(pEO&&fast&&!phase0){
 for(int t=pEO;t>0;t--){
 eoIt++;
 ull e=rnd();

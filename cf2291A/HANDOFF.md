@@ -186,3 +186,16 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
   Fit is good (±0.3 points) for 19 tests; tests 9, 12, 20, 22, 25 are 1–2 points harder on the judge than the proxy can express, and
   test 13 (judge 25.4, proxy 37.6) has structure the probes did not capture. **Tune on this set, not on big/tight/pinned.**
 - The user can submit only twice per 10 minutes and does not want more probe batches: use submissions sparingly.
+
+## Update 2026-12-14 (later): round 4 results and the size of the remaining headroom
+
+- Round 4 (robustness + search on the old proxy): no score gain. `sol_r1.cpp` = `sol_s8.cpp` + a `chainWindows` start (fixes
+  invalid output on exact-budget chain+window instances, 12/1800 -> 0/3000) + wall slack 0.25 s. It is the safest file, same score.
+  `sol_t1.cpp` (edge-driven or-opt, active only on unconstrained instances) and `sol_t2.cpp` (optional reset-to-best) give
+  nothing on `proxy/inst`. All parameter sweeps were flat; details in `out/t1`, `out/t2`.
+- **Headroom measured:** `sol_s8` with TL=300 instead of 4.6 scores +0.9% (p02), +1.3% (p06), +1.7% (p10), +0.76% (p15)
+  (`out/long/`). 4x time gives +0.22%. So ~1.2% better orders exist (the size of the gap to first place), but this annealer
+  needs 65x the time to find them. The 4.6 s results are local optima for all 2-block exchanges and segment DP.
+- `sol_n1.cpp` (prototype: pick the agent to scan by stale move-probability, tournament of 8) raised accepted short moves 2-3x
+  per scan and gave -0.05% +/- 0.06 on `proxy/inst`: more local events do not help.
+- Round 5 (running): assignment large-neighbourhood (`sol_x1.cpp`) and a lean O(1)-delta Metropolis engine (`sol_y1.cpp`).
