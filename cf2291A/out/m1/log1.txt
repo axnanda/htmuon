@@ -1,0 +1,8 @@
+s1 a2 r_big_a2_s1 total=969.3640285091 zero_or_invalid=0
+s1 mA r_big_mA_s1 total=969.2919229524 zero_or_invalid=0
+s1 mC r_big_mC_s1 total=969.9935239895 zero_or_invalid=0
+s1 mC6 r_big_mC6_s1 total=969.8633217509 zero_or_invalid=0
+s2 a2 r_big_a2_s2 total=969.2984208038 zero_or_invalid=0
+s2 mA r_big_mA_s2 total=969.6706899746 zero_or_invalid=0
+s2 mC r_big_mC_s2 total=969.8413173404 zero_or_invalid=0
+s2 mC6 r_big_mC6_s2 total=969.6969002923 zero_or_invalid=0

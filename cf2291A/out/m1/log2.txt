@@ -1,0 +1,14 @@
+s1 mC r_big_mC_s1 total=969.7746326476 zero_or_invalid=0
+s1 a02 r_big_a02_s1 total=969.6364680547 zero_or_invalid=0
+s1 a05 r_big_a05_s1 total=970.1743217670 zero_or_invalid=0
+s1 a1lo r_big_a1lo_s1 total=969.7032335210 zero_or_invalid=0
+s1 a1hi r_big_a1hi_s1 total=970.1274619509 zero_or_invalid=0
+s1 q0 r_big_q0_s1 total=969.7982907654 zero_or_invalid=0
+s1 q6 r_big_q6_s1 total=969.7573039760 zero_or_invalid=0
+s2 mC r_big_mC_s2 total=970.1449744140 zero_or_invalid=0
+s2 a02 r_big_a02_s2 total=969.2027060437 zero_or_invalid=0
+s2 a05 r_big_a05_s2 total=969.7678816962 zero_or_invalid=0
+s2 a1lo r_big_a1lo_s2 total=969.5633733894 zero_or_invalid=0
+s2 a1hi r_big_a1hi_s2 total=970.1879727688 zero_or_invalid=0
+s2 q0 r_big_q0_s2 total=969.9750014240 zero_or_invalid=0
+s2 q6 r_big_q6_s2 total=969.5923214377 zero_or_invalid=0

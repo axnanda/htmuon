@@ -1,0 +1,15 @@
+s3 a2 r_big_a2_s3 total=969.1815022042 zero_or_invalid=0
+s3 mA r_big_mA_s3 total=968.9833807314 zero_or_invalid=0
+s3 mC r_big_mC_s3 total=969.9199390192 zero_or_invalid=0
+s3 a1hi r_big_a1hi_s3 total=970.5158966785 zero_or_invalid=0
+s3 a1h8 r_big_a1h8_s3 total=969.6237630439 zero_or_invalid=0
+s4 a2 r_big_a2_s4 total=969.0696576663 zero_or_invalid=0
+s4 mA r_big_mA_s4 total=969.4328763420 zero_or_invalid=0
+s4 mC r_big_mC_s4 total=969.6942152218 zero_or_invalid=0
+s4 a1hi r_big_a1hi_s4 total=970.1684439614 zero_or_invalid=0
+s4 a1h8 r_big_a1h8_s4 total=969.5016992931 zero_or_invalid=0
+s5 a2 r_big_a2_s5 total=969.2071320216 zero_or_invalid=0
+s5 mA r_big_mA_s5 total=969.1522515305 zero_or_invalid=0
+s5 mC r_big_mC_s5 total=969.7175254647 zero_or_invalid=0
+s5 a1hi r_big_a1hi_s5 total=969.8812876638 zero_or_invalid=0
+s5 a1h8 r_big_a1h8_s5 total=969.3141512154 zero_or_invalid=0

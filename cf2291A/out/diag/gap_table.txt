@@ -1,0 +1,266 @@
+family                    N   mean4.6    min4.6       ref    gap% refsrc
+c_longchain_b100        500    0.0000    0.0000   12.2790 100.000 OPT
+c_longchain_b100        300    0.0000    0.0000   12.2900 100.000 OPT
+c_longchain_b100        150    0.0000    0.0000   12.3174 100.000 OPT
+c_longchain_b100         80    0.0000    0.0000   12.3657 100.000 OPT
+c_chain_b1005           500    0.0000    0.0000   12.2852 100.000 OPT
+c_chain_b1005           300    0.0000    0.0000   12.2961 100.000 OPT
+c_chain_b1005           150    0.0000    0.0000   12.3235 100.000 OPT
+c_chain_b1005            80    0.0000    0.0000   12.3719 100.000 OPT
+c_chain_b100            500    0.0000    0.0000   12.2790 100.000 OPT
+c_chain_b100            300    0.0000    0.0000   12.2900 100.000 OPT
+c_chain_b100            150    0.0000    0.0000   12.3174 100.000 OPT
+c_chain_b100             80    0.0000    0.0000   12.3657 100.000 OPT
+g_binplant_d2_q0        300    9.6990    9.6990  100.0000  90.301 OPT
+g_sparse3_q0_nocost      80   25.0891   24.7115   61.3282  59.090 ref_t3e12 (no known opt)
+g_sparse3_q0             80   56.8792   56.8479   61.2583   7.149 ref_t003 (no known opt)
+g_sparse3_q0_nocost     150   60.5095   60.3544   62.8849   3.777 ref_t003 (no known opt)
+g_binplant_d2_q0        500   96.8938   96.3928  100.0000   3.106 OPT
+r_binplant_d3           500   32.6193   32.4562   33.3778   2.273 OPT
+g_plant90_q0            500   97.8559   97.7202  100.0000   2.144 OPT
+m_bin_q0                150   42.2000   42.1594   43.1106   2.112 ref_tl20_len30 (no known opt)
+m_bin_q0                500   43.5277   43.4471   44.2601   1.655 ref_tl20_len30 (no known opt)
+m_q0_sparse3            500   15.7502   15.7257   16.0108   1.628 ref_tl20_len30 (no known opt)
+m_fewhuge               500   40.2674   40.1755   40.9082   1.566 ref_tl20_len30 (no known opt)
+g_sparse3_q0            500   60.1198   60.0016   61.0540   1.530 ref_tl20_len30 (no known opt)
+g_plant99_q0            500   98.4969   98.4107  100.0000   1.503 OPT
+m_pinconst              500   39.9101   39.8725   40.5051   1.469 ref_tl20_len30 (no known opt)
+g_plant90_q0            300   98.5732   98.5642  100.0000   1.427 OPT
+m_Oprop                 500   33.5152   33.5041   33.9899   1.397 ref_tl20_len30 (no known opt)
+g_plant99_q0            300   98.7105   98.5697  100.0000   1.289 OPT
+m_q0                    500   38.1125   38.0996   38.5916   1.242 ref_tl20_len30 (no known opt)
+m_q0_sparse3            300   17.5594   17.4970   17.7770   1.224 ref_tl20_len30 (no known opt)
+m_b3                    500   61.6833   61.5827   62.4349   1.204 ref_tl20_len30 (no known opt)
+m_bin_q0                300   43.4405   43.1930   43.9509   1.161 k46_len30 (no known opt)
+m_chains25              500   33.1970   33.0663   33.5867   1.160 ref_tl20_s11 (no known opt)
+g_sparse3_q0_nocost     500   59.2003   59.1504   59.8951   1.160 ref_tl20_len30 (no known opt)
+m_q100                  500   40.0922   40.0276   40.5564   1.144 ref_tl20_len30 (no known opt)
+g_plant90_q0            150   98.9000   98.8957  100.0000   1.100 OPT
+g_plant99_q0            150   98.9266   98.8697  100.0000   1.073 OPT
+g_binplant_d2_q0        150   98.9933   98.6577  100.0000   1.007 OPT
+m_fewhuge               300   41.1121   41.0948   41.5277   1.001 ref_tl20_len30 (no known opt)
+c_chain_b110            300   13.3254   13.3247   13.4596   0.997 OPT
+r_binplant_d3           300   33.0752   33.0752   33.4076   0.995 OPT
+g_plant90_q100          500   99.0128   98.9770  100.0000   0.987 OPT
+m_base                  500   39.3215   39.3119   39.7059   0.968 ref_tl20_len30 (no known opt)
+m_plant_cost            500   30.5828   30.5532   30.8764   0.951 ref_tl20_len30 (no known opt)
+m_anti                  500   43.7337   43.7103   44.1448   0.931 ref_tl20_len30 (no known opt)
+m_pinconst              300   40.4664   40.4469   40.8430   0.922 ref_tl20_len30 (no known opt)
+m_Oprop                 300   34.0301   33.9943   34.3245   0.858 ref_tl20_len30 (no known opt)
+r_plant                 500   33.0982   33.0974   33.3778   0.838 OPT
+m_q0_sparse3_b102       500    9.5737    9.5599    9.6508   0.800 ref_tl20_len30 (no known opt)
+m_tightB                500   31.7916   31.7289   32.0438   0.787 ref_tl20_len30 (no known opt)
+m_base                  300   40.1297   40.0432   40.4354   0.756 ref_tl20_len30 (no known opt)
+m_bin_q0                 80   41.1710   40.8576   41.4843   0.755 r46 (no known opt)
+m_Oprop                 150   34.5006   34.4911   34.7612   0.750 ref_tl20_len30 (no known opt)
+m_wide                  500   35.0125   34.9855   35.2712   0.733 ref_tl20_s11 (no known opt)
+c_chain_b110             30   13.6376   13.5403   13.7349   0.709 OPT
+g_sparse3_q0            300   60.0768   60.0547   60.4731   0.655 ref_tl20_len30 (no known opt)
+g_sparse3_q0_nocost     300   61.1509   61.0373   61.5488   0.646 ref_tl20_len30 (no known opt)
+g_plant90_q100          300   99.3653   99.3624  100.0000   0.635 OPT
+m_tightB                300   32.4310   32.4160   32.6344   0.624 k46_len30 (no known opt)
+g_plant99_q0             80   99.3849   99.3498  100.0000   0.615 OPT
+c_chain_b110            500   13.3652   13.3543   13.4476   0.613 OPT
+m_fewhuge               150   41.3389   41.3291   41.5882   0.600 ref_tl20_len30 (no known opt)
+m_q100                  300   41.1102   41.0359   41.3470   0.573 ref_tl20_len30 (no known opt)
+m_b3                    300   63.2280   63.1505   63.5735   0.543 ref_tl20_s11 (no known opt)
+m_q0                    300   39.1319   39.1003   39.3452   0.542 ref_tl20_len30 (no known opt)
+m_pinned50              500   26.9601   26.9430   27.1057   0.537 ref_tl20_s11 (no known opt)
+g_unif_q0               150   98.2061   98.1847   98.6710   0.471 ref_tl20_len30 (no known opt)
+r_unif                  500   32.9783   32.9660   33.1341   0.470 ref_tl20_len30 (no known opt)
+m_q0                    150   39.8634   39.8236   40.0477   0.460 ref_tl20_len30 (no known opt)
+g_unif_q0               500   97.5197   97.5165   97.9509   0.440 ref_tl20_len30 (no known opt)
+r_unif_cost             500   29.8040   29.8034   29.9334   0.432 ref_tl20_len30 (no known opt)
+g_banded                500   99.5826   99.4992  100.0000   0.417 OPT
+m_wide                  300   35.0366   34.9843   35.1769   0.399 ref_tl20_s11 (no known opt)
+g_unif_q50              150   98.6417   98.6219   99.0368   0.399 ref_tl20_len30 (no known opt)
+m_q0_sparse3             80   20.6024   20.5545   20.6848   0.399 k46_len30 (no known opt)
+g_clustered             500   90.7533   90.7351   91.1158   0.398 ref_tl20_len30 (no known opt)
+m_pinconst              150   41.3237   41.2971   41.4794   0.375 ref_tl20_len30 (no known opt)
+m_anti                  300   43.9198   43.9013   44.0848   0.374 ref_tl20_s11 (no known opt)
+g_plant10_q0            500   99.6377   99.6364  100.0000   0.362 OPT
+m_q0_sparse3_b102       150   11.7924   11.7680   11.8326   0.339 ref_tl20_s11 (no known opt)
+g_unif_q0               300   98.2505   98.2205   98.5790   0.333 k46_len30 (no known opt)
+g_unif_q0                80   97.6320   97.6279   97.9540   0.329 k46_len30 (no known opt)
+g_unif_q50              500   97.9598   97.9416   98.2740   0.320 ref_tl20_len30 (no known opt)
+g_plant90_q100          150   99.6871   99.6792  100.0000   0.313 OPT
+m_q0_sparse3_b102       300   10.7104   10.7043   10.7436   0.310 ref_tl20_len30 (no known opt)
+m_q100                  150   41.2305   41.1634   41.3557   0.303 ref_tl20_len30 (no known opt)
+r_plant                 300   33.3070   33.2742   33.4076   0.301 OPT
+g_binplant_d8_q0        500   99.6994   99.5992  100.0000   0.301 OPT
+m_Oprop                  80   34.6688   34.6557   34.7721   0.297 k46_len30 (no known opt)
+g_clustered             300   91.6633   91.6551   91.9326   0.293 ref_tl20_len30 (no known opt)
+m_b3                    150   64.0513   63.9262   64.2384   0.291 ref_tl20_len30 (no known opt)
+m_wide                  150   35.3513   35.3227   35.4544   0.291 ref_tl20_len30 (no known opt)
+g_unif_q100             150   98.9918   98.9840   99.2798   0.290 ref_tl20_len30 (no known opt)
+m_fewhuge                80   42.3845   42.3752   42.4993   0.270 k46_len30 (no known opt)
+m_base                  150   40.5976   40.5590   40.7071   0.269 ref_tl20_len30 (no known opt)
+m_e5000                 500   33.2744   33.2638   33.3629   0.265 ref_tl20_len30 (no known opt)
+g_clustered             150   92.5755   92.5652   92.8172   0.260 ref_tl20_len30 (no known opt)
+m_tightB                150   32.9395   32.9102   33.0245   0.258 ref_tl20_len30 (no known opt)
+m_plant_cost            300   33.1500   33.0971   33.2321   0.247 ref_tl20_len30 (no known opt)
+g_unif_q100             500   98.2786   98.2427   98.5070   0.232 ref_tl20_len30 (no known opt)
+g_unif_q50               80   98.5440   98.5321   98.7709   0.230 k46_len30 (no known opt)
+g_unif_q50              300   98.6485   98.6468   98.8739   0.228 ref_tl20_len30 (no known opt)
+m_pinned50              150   30.3413   30.3337   30.4083   0.220 ref_tl20_s11 (no known opt)
+g_unif_q100             300   98.8432   98.8400   99.0568   0.216 ref_tl20_len30 (no known opt)
+g_plant90_q0             80   99.7939   99.5878  100.0000   0.206 OPT
+r_unif                  300   33.1540   33.1485   33.2206   0.200 ref_tl20_len30 (no known opt)
+r_binplant_d3           150   33.4152   33.4152   33.4821   0.200 OPT
+g_clustered              80   93.2149   93.1807   93.3943   0.192 k46_len30 (no known opt)
+g_sparse3_q0            150   61.1732   61.0674   61.2894   0.190 ref_tl20_s11 (no known opt)
+r_unif                  150   33.3087   33.3068   33.3669   0.174 ref_tl20_len30 (no known opt)
+m_b3                     80   63.8510   63.7559   63.9610   0.172 k46_len30 (no known opt)
+m_pinned50              300   28.4592   28.4182   28.5078   0.171 ref_tl20_s11 (no known opt)
+m_anti                   80   43.4256   43.3943   43.4988   0.168 k46_len30 (no known opt)
+m_plant_cost            150   35.8075   35.7553   35.8674   0.167 k46_len30 (no known opt)
+g_unif_q100              80   98.5945   98.5618   98.7516   0.159 k46_len30 (no known opt)
+m_q0_sparse3            150   17.8857   17.8572   17.9141   0.159 r46 (no known opt)
+m_anti                  150   43.9038   43.8739   43.9721   0.155 ref_tl20_s11 (no known opt)
+c_chain_b110            150   13.4690   13.4571   13.4896   0.153 OPT
+m_corr                  150   33.4168   33.4120   33.4649   0.144 ref_tl20_len30 (no known opt)
+r_unif_cost             300   30.1279   30.1203   30.1712   0.144 ref_tl20_len30 (no known opt)
+m_tightB                 80   32.9958   32.9784   33.0332   0.113 k46_len30 (no known opt)
+m_chains25              300   33.6600   33.6304   33.6896   0.088 r46 (no known opt)
+g_plant90_q100           80   99.9158   99.8315  100.0000   0.084 OPT
+m_corr                   80   37.5059   37.5052   37.5359   0.080 ref_tl10_s11 (no known opt)
+m_chains25              150   33.7301   33.7196   33.7565   0.078 ref_tl20_len30 (no known opt)
+m_q0_sparse3_b102        80   12.1742   12.1659   12.1825   0.068 ref_t02 (no known opt)
+m_q0                     80   39.7249   39.6984   39.7515   0.067 r46 (no known opt)
+m_e5000                 300   32.1227   32.1018   32.1435   0.065 r46 (no known opt)
+r_unif_cost             150   30.3000   30.2866   30.3196   0.065 ref_tl20_len30 (no known opt)
+m_base                   80   40.6859   40.6788   40.7106   0.061 k46_len30 (no known opt)
+r_unif                   80   33.4931   33.4916   33.5128   0.059 k46_len30 (no known opt)
+m_pinned50               80   32.2598   32.2457   32.2739   0.044 ref_tl10_s11 (no known opt)
+c_chain_b110             80   13.5367   13.5367   13.5425   0.043 OPT
+m_pinconst               80   41.4956   41.4825   41.5100   0.035 ref_tl10_s11 (no known opt)
+m_narrow3               300   24.6658   24.6644   24.6737   0.032 ref_tl20_len30 (no known opt)
+m_q100                   80   41.5875   41.5804   41.5946   0.017 r46 (no known opt)
+c_prec_b100             500   12.7058   12.7058   12.7079   0.016 k46_len30 (no known opt)
+m_corr                  300   25.3116   25.3111   25.3144   0.011 ref_tl20_s11 (no known opt)
+g_lowrank               500   53.7539   53.7532   53.7593   0.010 ref_tl20_s11 (no known opt)
+c_prec_b100             300   12.5369   12.5358   12.5379   0.008 r46 (no known opt)
+g_lowrank               150   52.9224   52.9182   52.9266   0.008 r46 (no known opt)
+c_win_b100              150   12.9670   12.9664   12.9680   0.008 ref_tl20_len30 (no known opt)
+g_unif_q50               30   96.7440   96.7440   96.7496   0.006 ref_tl10_s11 (no known opt)
+g_lowrank               300   53.2437   53.2434   53.2468   0.006 k46_len30 (no known opt)
+c_win_b100              500   13.0495   13.0492   13.0502   0.006 k46_len30 (no known opt)
+c_win_b100              300   12.9753   12.9746   12.9759   0.005 r46 (no known opt)
+m_allcons               500   21.1433   21.1428   21.1438   0.002 r46 (no known opt)
+g_lowrank                80   60.1244   60.1238   60.1258   0.002 ref_tl10_s11 (no known opt)
+m_wide                   80   35.7738   35.7738   35.7746   0.002 k46_len30 (no known opt)
+r_unif_cost              80   30.6099   30.6095   30.6102   0.001 ref_tl10_s11 (no known opt)
+m_corr                  500   18.7694   18.7694   18.7695   0.000 r46 (no known opt)
+g_lowrank                30   60.0479   60.0479   60.0480   0.000 r46 (no known opt)
+r_unif_cost              30   30.5800   30.5800   30.5800   0.000 ref_tl10_s11 (no known opt)
+r_unif                   30   34.0027   34.0027   34.0027   0.000 ref_tl10_s11 (no known opt)
+r_plant                 150   33.4821   33.4821   33.4821   0.000 OPT
+r_plant                  80   33.6134   33.6134   33.6134   0.000 OPT
+r_plant                  30   34.0909   34.0909   34.0909   0.000 OPT
+r_binplant_d3            80   33.6134   33.6134   33.6134   0.000 OPT
+r_binplant_d3            30   34.0909   34.0909   34.0909   0.000 OPT
+r_binplant_d10          500   33.3778   33.3778   33.3778   0.000 OPT
+r_binplant_d10          300   33.4076   33.4076   33.4076   0.000 OPT
+r_binplant_d10          150   33.4821   33.4821   33.4821   0.000 OPT
+r_binplant_d10           80   33.6134   33.6134   33.6134   0.000 OPT
+r_binplant_d10           30   34.0909   34.0909   34.0909   0.000 OPT
+m_wide                   30   35.2062   35.2062   35.2062   0.000 ref_tl10_s11 (no known opt)
+m_tightB                 30   33.5243   33.5243   33.5243   0.000 ref_tl10_s11 (no known opt)
+m_q100                   30   41.1941   41.1941   41.1941   0.000 ref_tl10_s11 (no known opt)
+m_q0_sparse3_b102        30   12.2614   12.2614   12.2614   0.000 ref_t02 (no known opt)
+m_q0_sparse3             30   22.0320   22.0320   22.0320   0.000 ref_t02 (no known opt)
+m_q0                     30   39.2111   39.2111   39.2111   0.000 ref_tl10_s11 (no known opt)
+m_plant_smith_q0        500   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith_q0        300   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith_q0        150   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith_q0         80   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith_q0         30   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith           500   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith           300   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith           150   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith            80   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_smith            30   38.5821   38.5821   38.5821   0.000 OPT
+m_plant_cost             80   39.7642   39.7642   39.7642   0.000 ref_tl10_s11 (no known opt)
+m_plant_cost             30   41.7013   41.7013   41.7013   0.000 ref_tl10_s11 (no known opt)
+m_pinned50               30   30.5003   30.5003   30.5003   0.000 ref_tl10_s11 (no known opt)
+m_pinconst               30   41.4907   41.4907   41.4907   0.000 ref_tl10_s11 (no known opt)
+m_narrow3               500   21.5476   21.5476   21.5476   0.000 ref_tl20_s11 (no known opt)
+m_narrow3               150   28.1001   28.1001   28.1001   0.000 ref_tl20_s11 (no known opt)
+m_narrow3                80   29.9852   29.9852   29.9852   0.000 ref_tl10_s11 (no known opt)
+m_narrow3                30   32.7728   32.7728   32.7728   0.000 ref_tl10_s11 (no known opt)
+m_fewhuge                30   43.1929   43.1929   43.1929   0.000 ref_tl10_s11 (no known opt)
+m_e5000                 150   30.2804   30.2804   30.2804   0.000 ref_tl20_s11 (no known opt)
+m_e5000                  80   30.7106   30.7106   30.7106   0.000 ref_tl10_s11 (no known opt)
+m_e5000                  30   32.1009   32.1009   32.1009   0.000 ref_tl10_s11 (no known opt)
+m_corr                   30   40.5230   40.5230   40.5230   0.000 ref_tl10_s11 (no known opt)
+m_chains25               80   33.3855   33.3855   33.3855   0.000 ref_tl10_s11 (no known opt)
+m_chains25               30   26.9937   26.9937   26.9937   0.000 ref_tl10_s11 (no known opt)
+m_bin_q0                 30   35.4605   35.4605   35.4605   0.000 ref_t02 (no known opt)
+m_base                   30   40.9145   40.9145   40.9145   0.000 ref_tl10_s11 (no known opt)
+m_b3                     30   64.2926   64.2926   64.2926   0.000 ref_tl10_s11 (no known opt)
+m_anti                   30   42.4075   42.4075   42.4075   0.000 ref_tl10_s11 (no known opt)
+m_allcons               300   23.7990   23.7990   23.7990   0.000 ref_tl20_s11 (no known opt)
+m_allcons               150   26.6220   26.6220   26.6220   0.000 ref_tl20_s11 (no known opt)
+m_allcons                80   29.2812   29.2812   29.2812   0.000 ref_tl10_s11 (no known opt)
+m_allcons                30   30.8099   30.8099   30.8099   0.000 ref_tl10_s11 (no known opt)
+m_Oprop                  30   34.5508   34.5508   34.5508   0.000 ref_tl10_s11 (no known opt)
+g_unif_q100              30   97.6714   97.6714   97.6714   0.000 ref_tl10_s11 (no known opt)
+g_unif_q0                30   94.4272   94.4272   94.4272   0.000 ref_tl10_s11 (no known opt)
+g_sparse3_q0_nocost      30   64.2322   64.2322   64.2322   0.000 ref_t02 (no known opt)
+g_sparse3_q0             30   66.5833   66.5833   66.5833   0.000 ref_t02 (no known opt)
+g_plant99_q0             30  100.0000  100.0000  100.0000   0.000 OPT
+g_plant90_q100           30  100.0000  100.0000  100.0000   0.000 OPT
+g_plant90_q0             30  100.0000  100.0000  100.0000   0.000 OPT
+g_plant10_q0            300  100.0000  100.0000  100.0000   0.000 OPT
+g_plant10_q0            150  100.0000  100.0000  100.0000   0.000 OPT
+g_plant10_q0             80  100.0000  100.0000  100.0000   0.000 OPT
+g_plant10_q0             30  100.0000  100.0000  100.0000   0.000 OPT
+g_clustered              30   94.1106   94.1106   94.1106   0.000 ref_tl10_s11 (no known opt)
+g_binplant_d8_q0        300  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d8_q0        150  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d8_q0         80  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d8_q0         30  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d30_q0       500  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d30_q0       300  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d30_q0       150  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d30_q0        80  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d30_q0        30  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d2_q0         80  100.0000  100.0000  100.0000   0.000 OPT
+g_binplant_d2_q0         30  100.0000  100.0000  100.0000   0.000 OPT
+g_banded                300  100.0000  100.0000  100.0000   0.000 OPT
+g_banded                150  100.0000  100.0000  100.0000   0.000 OPT
+g_banded                 80  100.0000  100.0000  100.0000   0.000 OPT
+g_banded                 30  100.0000  100.0000  100.0000   0.000 OPT
+c_zeroO_b102            500   12.5222   12.5222   12.5222   0.000 OPT
+c_zeroO_b102            300   12.5333   12.5333   12.5333   0.000 OPT
+c_zeroO_b102            150   12.5613   12.5613   12.5613   0.000 OPT
+c_zeroO_b102             80   12.6106   12.6106   12.6106   0.000 OPT
+c_zeroO_b102             30   12.7897   12.7897   12.7897   0.000 OPT
+c_win_b100               80   12.8402   12.8402   12.8402   0.000 ref_tl10_s11 (no known opt)
+c_win_b100               30   12.8792   12.8792   12.8792   0.000 ref_tl10_s11 (no known opt)
+c_prec_b100             150   12.3669   12.3669   12.3669   0.000 ref_tl20_s11 (no known opt)
+c_prec_b100              80   12.4591   12.4591   12.4591   0.000 ref_tl10_s11 (no known opt)
+c_prec_b100              30   12.8968   12.8968   12.8968   0.000 ref_tl10_s11 (no known opt)
+c_longchain_b100         30   12.5413   12.5413   12.5413   0.000 OPT
+c_chain_b1005            30   12.5476   12.5476   12.5476   0.000 OPT
+c_chain_b100             30   12.5413   12.5413   12.5413   0.000 OPT
+c_b300                  500   23.9163   23.9163   23.9163   0.000 OPT
+c_b300                  300   23.9376   23.9376   23.9376   0.000 OPT
+c_b300                  150   23.9910   23.9910   23.9910   0.000 OPT
+c_b300                   80   24.0851   24.0851   24.0851   0.000 OPT
+c_b300                   30   24.4272   24.4272   24.4272   0.000 OPT
+c_b120                  500   14.5059   14.5059   14.5059   0.000 OPT
+c_b120                  300   14.5189   14.5189   14.5189   0.000 OPT
+c_b120                  150   14.5513   14.5513   14.5513   0.000 OPT
+c_b120                   80   14.6083   14.6083   14.6083   0.000 OPT
+c_b120                   30   14.8158   14.8158   14.8158   0.000 OPT
+c_b102                  500   12.5222   12.5222   12.5222   0.000 OPT
+c_b102                  300   12.5333   12.5333   12.5333   0.000 OPT
+c_b102                  150   12.5613   12.5613   12.5613   0.000 OPT
+c_b102                   80   12.6106   12.6106   12.6106   0.000 OPT
+c_b102                   30   12.7897   12.7897   12.7897   0.000 OPT
+c_b100                  500   12.2790   12.2790   12.2790   0.000 OPT
+c_b100                  300   12.2900   12.2900   12.2900   0.000 OPT
+c_b100                  150   12.3174   12.3174   12.3174   0.000 OPT
+c_b100                   80   12.3657   12.3657   12.3657   0.000 OPT
+c_b100                   30   12.5413   12.5413   12.5413   0.000 OPT

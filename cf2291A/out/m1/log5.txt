@@ -1,0 +1,19 @@
+s6 base r_big_base_s6 total=966.0013426724 zero_or_invalid=0
+s6 a2 r_big_a2_s6 total=968.9225702473 zero_or_invalid=0
+s6 b2 r_big_b2_s6 total=968.9550616429 zero_or_invalid=0
+s6 m1 r_big_m1_s6 total=969.9207187241 zero_or_invalid=0
+s7 base r_big_base_s7 total=965.8579124585 zero_or_invalid=0
+s7 a2 r_big_a2_s7 total=969.4162050598 zero_or_invalid=0
+s7 b2 r_big_b2_s7 total=968.0254001813 zero_or_invalid=0
+s7 m1 r_big_m1_s7 total=970.4140517827 zero_or_invalid=0
+s8 base r_big_base_s8 total=965.9148582365 zero_or_invalid=0
+s8 a2 r_big_a2_s8 total=969.5711844158 zero_or_invalid=0
+s8 b2 r_big_b2_s8 total=968.4912028897 zero_or_invalid=0
+s8 m1 r_big_m1_s8 total=969.8545111466 zero_or_invalid=0
+tight a2 v_tight_a2 instances=16 total=348.7242594559 zero_or_invalid=0 
+tight b2 v_tight_b2 instances=16 total=348.7467932243 zero_or_invalid=0 
+tight m1 v_tight_m1 instances=16 total=348.8033197883 zero_or_invalid=0 
+pinned a2 v_pinned_a2 instances=24 total=742.8697325579 zero_or_invalid=0 
+pinned b2 v_pinned_b2 instances=24 total=742.8400778539 zero_or_invalid=0 
+pinned m1 v_pinned_m1 instances=24 total=743.0213035411 zero_or_invalid=0 
+DONE

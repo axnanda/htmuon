@@ -1,0 +1,5 @@
+s1 a2 instances=49 total=1662.3961398694 zero_or_invalid=0
+s1 nomu instances=49 total=1662.2558150481 zero_or_invalid=0
+s2 a2 instances=49 total=1662.2703833297 zero_or_invalid=0
+s2 nomu instances=49 total=1662.3964685071 zero_or_invalid=0
+DONE

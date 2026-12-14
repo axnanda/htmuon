@@ -1,0 +1,46 @@
+# worst instances (gap >= 1.0% of reference), sol_b2 at TL=4.6, mean of 2 seeds; files in out/diag/inst/<family>_n<N>.txt (+ .opt/.optpts where optimum known)
+family                    N   mean4.6    min4.6       ref    gap% refsrc
+c_longchain_b100        500    0.0000    0.0000   12.2790 100.000 OPT
+c_longchain_b100        300    0.0000    0.0000   12.2900 100.000 OPT
+c_longchain_b100        150    0.0000    0.0000   12.3174 100.000 OPT
+c_longchain_b100         80    0.0000    0.0000   12.3657 100.000 OPT
+c_chain_b1005           500    0.0000    0.0000   12.2852 100.000 OPT
+c_chain_b1005           300    0.0000    0.0000   12.2961 100.000 OPT
+c_chain_b1005           150    0.0000    0.0000   12.3235 100.000 OPT
+c_chain_b1005            80    0.0000    0.0000   12.3719 100.000 OPT
+c_chain_b100            500    0.0000    0.0000   12.2790 100.000 OPT
+c_chain_b100            300    0.0000    0.0000   12.2900 100.000 OPT
+c_chain_b100            150    0.0000    0.0000   12.3174 100.000 OPT
+c_chain_b100             80    0.0000    0.0000   12.3657 100.000 OPT
+g_binplant_d2_q0        300    9.6990    9.6990  100.0000  90.301 OPT
+g_sparse3_q0_nocost      80   25.0891   24.7115   61.3282  59.090 ref_t3e12 (no known opt)
+g_sparse3_q0             80   56.8792   56.8479   61.2583   7.149 ref_t003 (no known opt)
+g_sparse3_q0_nocost     150   60.5095   60.3544   62.8849   3.777 ref_t003 (no known opt)
+g_binplant_d2_q0        500   96.8938   96.3928  100.0000   3.106 OPT
+r_binplant_d3           500   32.6193   32.4562   33.3778   2.273 OPT
+g_plant90_q0            500   97.8559   97.7202  100.0000   2.144 OPT
+m_bin_q0                150   42.2000   42.1594   43.1106   2.112 ref_tl20_len30 (no known opt)
+m_bin_q0                500   43.5277   43.4471   44.2601   1.655 ref_tl20_len30 (no known opt)
+m_q0_sparse3            500   15.7502   15.7257   16.0108   1.628 ref_tl20_len30 (no known opt)
+m_fewhuge               500   40.2674   40.1755   40.9082   1.566 ref_tl20_len30 (no known opt)
+g_sparse3_q0            500   60.1198   60.0016   61.0540   1.530 ref_tl20_len30 (no known opt)
+g_plant99_q0            500   98.4969   98.4107  100.0000   1.503 OPT
+m_pinconst              500   39.9101   39.8725   40.5051   1.469 ref_tl20_len30 (no known opt)
+g_plant90_q0            300   98.5732   98.5642  100.0000   1.427 OPT
+m_Oprop                 500   33.5152   33.5041   33.9899   1.397 ref_tl20_len30 (no known opt)
+g_plant99_q0            300   98.7105   98.5697  100.0000   1.289 OPT
+m_q0                    500   38.1125   38.0996   38.5916   1.242 ref_tl20_len30 (no known opt)
+m_q0_sparse3            300   17.5594   17.4970   17.7770   1.224 ref_tl20_len30 (no known opt)
+m_b3                    500   61.6833   61.5827   62.4349   1.204 ref_tl20_len30 (no known opt)
+m_bin_q0                300   43.4405   43.1930   43.9509   1.161 k46_len30 (no known opt)
+m_chains25              500   33.1970   33.0663   33.5867   1.160 ref_tl20_s11 (no known opt)
+g_sparse3_q0_nocost     500   59.2003   59.1504   59.8951   1.160 ref_tl20_len30 (no known opt)
+m_q100                  500   40.0922   40.0276   40.5564   1.144 ref_tl20_len30 (no known opt)
+g_plant90_q0            150   98.9000   98.8957  100.0000   1.100 OPT
+g_plant99_q0            150   98.9266   98.8697  100.0000   1.073 OPT
+g_binplant_d2_q0        150   98.9933   98.6577  100.0000   1.007 OPT
+m_fewhuge               300   41.1121   41.0948   41.5277   1.001 ref_tl20_len30 (no known opt)
+
+# causes (see final report): A = no segment moves longer than 3 (LENMAX=3): phase-0/cost search stuck under chain precedence, planted-path fragments cannot be merged;
+# B = temperature scale base = MAD(S)/(Q+G_initial)+0.002*MAD(R): infinite/too hot when Q=0 and initial G ~ 0, too cold for sparse/binary matrices; C = plain convergence at N>=300 (partly A)
+# repro: python3 out/diag/gen2.py out/diag/inst ; CORES=2,3 P=2 ./benchp.sh out/diag/b2 out/diag/r46_s0 out/diag/inst/*.txt ; python3 out/diag/tab.py ; python3 out/diag/fam.py

@@ -1,0 +1,13 @@
+ZERO/INVALID: out/diag/inst/c_chain_b1005_n150.txt
+ZERO/INVALID: out/diag/inst/c_chain_b1005_n300.txt
+ZERO/INVALID: out/diag/inst/c_chain_b1005_n500.txt
+ZERO/INVALID: out/diag/inst/c_chain_b1005_n80.txt
+ZERO/INVALID: out/diag/inst/c_chain_b100_n150.txt
+ZERO/INVALID: out/diag/inst/c_chain_b100_n300.txt
+ZERO/INVALID: out/diag/inst/c_chain_b100_n500.txt
+ZERO/INVALID: out/diag/inst/c_chain_b100_n80.txt
+ZERO/INVALID: out/diag/inst/c_longchain_b100_n150.txt
+ZERO/INVALID: out/diag/inst/c_longchain_b100_n300.txt
+ZERO/INVALID: out/diag/inst/c_longchain_b100_n500.txt
+ZERO/INVALID: out/diag/inst/c_longchain_b100_n80.txt
+r46_s0 instances=265 total=11992.4181695900 zero_or_invalid=12

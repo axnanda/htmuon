@@ -1,0 +1,140 @@
+# CF 2291A — handoff for the next agent
+
+Problem: Codeforces 2291A "Multi-Agent Collaboration Routing" (heuristic, 5 s, 256 MB). Full statement in `PROBLEM.md`,
+working brief in `BRIEF.md`. Score per test = 100·(Q+G)/U·exp(−Cost/B)·exp(−0.002·E); invalid order = 0.
+Leaderboard = sum over 25 preliminary tests (final: 100 tests, 4 siblings per preliminary test with the same N and family).
+**Only the last submission with a positive score counts**, so always resubmit the best solver last.
+
+## Scores on the real judge
+
+| submission | file | total (25 tests) | notes |
+|---|---|---|---|
+| 1 | `sol.cpp` | **897.07** | all tests 4437–4640 ms, 6 MB |
+| 2 (latest, 2026-12-14) | `sol_submit.cpp` (= `sol_d1.cpp` minified) | **≈ 903.46** | 24 of 25 lines were pasted; test 25 missing, its old value 27.67 assumed |
+
+Leaderboard at the time: 1st 914.013, 20th ≈ 911.28. Gap to first ≈ 10.5 points (1.2%).
+
+Latest judge result per test (points, time) with change vs `sol.cpp`:
+
+```
+ #   new        old        diff    time
+ 1   47.6230    47.3135   +0.310   4609ms
+ 2   43.4838    43.2110   +0.273   4484ms
+ 3   34.1149    33.9137   +0.201   4093ms
+ 4   32.8363    32.5022   +0.334   4562ms
+ 5   29.9180    29.7470   +0.171   4093ms
+ 6   38.2204    37.7501   +0.470   4265ms
+ 7   32.0887    32.0909   -0.002   4093ms
+ 8   39.7237    39.6638   +0.060   3843ms
+ 9   29.1578    29.0712   +0.087   4218ms
+10   36.5951    35.4289   +1.166   2812ms   <-- +3.3%, and stopped early
+11   46.7000    46.5031   +0.197   4156ms
+12   27.4378    27.4384   -0.001   3937ms
+13   25.3977    25.3285   +0.069   3984ms
+14   46.2738    45.9493   +0.325   4109ms
+15   43.8181    43.1173   +0.701   4562ms
+16   36.0217    35.8758   +0.146   4078ms
+17   32.9584    32.7527   +0.206   2078ms   <-- stopped early
+18   30.0249    29.7575   +0.267   4156ms
+19   40.2331    40.1968   +0.036   4359ms
+20   29.2809    29.2809   +0.000   4484ms   (identical: probably already optimal or fully constrained)
+21   41.0300    41.0165   +0.014   4500ms
+22   29.7126    29.5545   +0.158   4562ms
+23   35.5579    34.2953   +1.263   4531ms   <-- +3.7%
+24   47.5882    47.6453   -0.057   4171ms
+25   (not pasted)  27.6653
+```
+
+### Open leads, most promising first
+
+1. **The new solver stops early on the judge.** `sol.cpp` used 4.4–4.6 s on every test; `sol_submit.cpp` used 2.1 s (test 17), 2.8 s (test 10)
+   and 3.8–4.2 s on many others, although it is set to run 4.6 s wall (`TL`, `steady_clock`). Not investigated. Candidates: some exit
+   path in the new code (phase 0 / restart loop `runsLeft` / `SA_DUR` < threshold break, line ~437 of `sol_d1.cpp`), or the judge
+   reporting CPU time while the clock differs. Using the full time is free points. Reproduce first with MinGW + wine if possible.
+2. Tests 10 and 23 jumped +3.3% / +3.7% with the new fixes, so the hidden set *does* contain instances the old solver handled badly
+   (likely sparse/zero-Q gain matrices or long-block structure, see diagnosis below). More of the same kind of family-specific
+   fixes may pay off on other tests.
+3. Remaining convergence gap at large N: 26× more time gains only ~0.9% at N=500, outputs are already optimal within any 10-wide
+   window → the gap is global structure. Untested ideas: or-opt moves driven by per-agent candidate lists of best
+   successors/predecessors (block-swap cost delta is O(1): sumO(A)·sumPin(B) − sumO(B)·sumPin(A)), block exchange, Sidney
+   decomposition for chain precedence with tight budgets.
+4. Hidden test sizes are unknown. `probe_n.cpp` (= `sol.cpp` + memory ballast of N/4 MB) reveals N per test: N ≈ (MB − 6) × 4.
+   Never submitted. Costs one submission; resubmit the best solver afterwards.
+5. A robustness pass on `sol_d1.cpp` (edge inputs, overflow, Windows timing, brute-force validity on tiny N) was started but died on
+   a usage limit; it has never been done for the new solver. One invalid test costs ~35 points.
+
+## Approach (what the solver does)
+
+`sol_d1.cpp` (readable, 78 KB) → `sol_submit.cpp` (same code, comments/indentation stripped, 64,458 bytes; Codeforces source limit 64 KB).
+
+- Objective maximized: F = ln(Q+G) − Cost/B − 0.002·E. Cost = const + Σ_{i before j} O_i·pin_j (Smith-rule structure) — kept exactly in
+  64-bit integers; budget is checked exactly.
+- Initial order: earliest-deadline-first respecting windows and precedence.
+- **Phase 0** (only if the initial order is over budget): cost-only annealing until feasible. Since `sol_d1` it moves blocks of any
+  length on a log-uniform scale up to N−1 (`P0LEN`); with blocks ≤ 3 it got stuck 0.5–2.4% above the minimum on exact-minimum budgets
+  with chain precedence and returned an invalid order.
+- **Main simulated annealing** on the permutation, hard constraints never violated (windows, precedence), budget as a hard wall
+  (relaxed during search by up to 50·T/μ, exact at the end; best order only recorded when exactly feasible):
+  - heat-bath (Gibbs) segment insertion: pick a segment (length 1–3 normally, up to 30 with an adaptive share `LENMAX`, `RHOREF`,
+    `RHOPOW`), scan all legal insertion gaps with a linearized float matrix and sample one by Boltzmann weight; AVX2 scan
+    (runtime `__builtin_cpu_supports` check, scalar fallback);
+  - heat-bath swap (linearized AVX2 scan for N ≥ 100), hop insertion, plain Metropolis moves;
+  - "tournament" segment choice: worse of two random positions by boundary edge value (`TOURP`, `TOURK`);
+  - linearized matrix rebuilt on drift; exact re-evaluation for the chosen move.
+- **Temperature:** base = spread(S)/(Q+G) + 0.002·spread(R), spread = max(MAD, 0.75·std) (`SDK`), Q+G floored at
+  0.5·(Q + Σ row max S) (`GFLOOR`) — fixes Q=0 / sparse / binary matrices where the old base was 1e9 or ~0.
+  N ≥ 200: acceptance-rate feedback controller (target acceptance 3% → 0.4%, `ADA`, `A0`, `A1`), final short quench from best.
+  N < 200: geometric schedule with restarts (8/5/3/2/1 runs for N ≤ 40/70/110/160/else).
+- **Budget multiplier μ ≥ 1** on Cost/B when slack to the budget is small (`MUR`, `ZLO`, `ZHI`, `MUMAX`) — escapes budget-binding traps.
+- Wall clock: `TL` default 4.6 s from program start. All knobs are env vars (`getenv`); `SEED`, `MAXIT` (deterministic iteration cap),
+  `VERB`.
+
+### History of variants (all sources in this folder)
+
+| file | change | measured (local) |
+|---|---|---|
+| `sol.cpp` | baseline, judge 897.07 | big set 965.8 |
+| `sol_a1.cpp` | AVX2 insertion/swap scans, 1.3–1.6× throughput | +1.0 on big |
+| `sol_a2.cpp` | a1 + tournament + schedule tweak | +2.3..3.1 over a1 |
+| `sol_b1.cpp` | acceptance-rate controller N ≥ 200 | +2.5 over sol |
+| `sol_b2.cpp` | b1 + budget multiplier / relaxed wall | big neutral; fixes 9–20% traps on budget-binding instances |
+| `sol_m1.cpp` | merge of a2 + b1 + b2, A1 retuned to 0.004 | big +4.1 over sol (≈ +0.43%) |
+| `sol_d1.cpp` | m1 + phase-0 any-length blocks + adaptive long segments + temperature-base fix | diag suite 12305 vs 11992 for b2, 12 invalid → 0; big neutral |
+| `sol_submit.cpp` | d1 minified (byte-identical output at fixed MAXIT) | judge ≈ 903.46 |
+| `sol_e1.cpp` | untouched copy of d1 (a search agent died before editing it) | — |
+
+### Diagnosis suite (`out/diag/`)
+
+`gen2.py OUTDIR [family-substring] [N,...]` deterministically regenerates 53 controlled families × N ∈ {30,80,150,300,500} = 265
+instances (gain-only, risk-only, cost-only with B at 1.0/1.02/1.2/3× of the minimum, planted Hamiltonian paths, sparse/binary S,
+Q=0/Q=100, chains, windows, pinned agents, …). `.opt`/`.optpts` hold known optima where they exist by construction.
+`gap_table.txt`, `family_table.txt`, `worst.txt` give the 4.6 s gap to best-known/optimum per instance for `sol_b2`.
+Findings: three causes (short segments only, wrong temperature base, plain convergence at N ≥ 300) — the first two fixed in `sol_d1`.
+Largest remaining gaps with `sol_d1`: m_chains25_n500 0.97%, g_plant99_q0_n500 0.82%.
+
+What did **not** help: longer runs alone, reheating/multiple cycles at large N, exact DP polish of 6–10-wide windows (outputs already
+window-optimal), controller below N=200, LENMAX ≥ 100, soft budget penalty (invalid outputs), fixed long-segment share (hurts constrained
+instances). Details in `notes/` on the fleet branches and in the workflow logs under `out/*/log*.txt`.
+
+## How to work here
+
+```bash
+cd cf2291A
+g++ -O2 -std=c++20 -o scorer local_scorer.cpp     # official-style local scorer: ./scorer INPUT OUTPUT
+g++ -O2 -o gen gen.cpp && ./mkinst.sh             # regenerates inst/ inst2/ inst3/ insts/ (git-ignored, deterministic)
+python3 out/diag/gen2.py out/diag/inst            # regenerates the 265-instance diagnosis suite
+g++ -O2 -std=c++20 -o sol_d1bin sol_d1.cpp
+CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big small tight pinned all, or file list
+```
+
+- Benchmark noise: ±0.8 on `big` (28 instances, ≈970) between sessions — compare only back-to-back paired runs, ≥ 2 seeds.
+- Validity gate before any submission: zero_or_invalid = 0 on tight, pinned, small, diag; samples `s1.txt`+`s2.txt` total
+  14.2551175793; wall ≤ 4.62 s at N=500; compiles with `x86_64-w64-mingw32-g++ -O2 -std=c++20`.
+- Minify for submission (must stay < 65536 bytes):
+  `g++ -fpreprocessed -dD -E -P sol_d1.cpp | sed -E 's/^[ \t]+//; s/[ \t]+$//' | grep -v '^$'`, then join non-preprocessor
+  lines (keep `#` lines and `\` macro continuations on their own lines) — see commit 6e8282d; then check output is byte-identical
+  to the readable build at a fixed `MAXIT`.
+- Submit as **GNU G++20 13.2 (64 bit, winlibs)**.
+- Git: branch `claude/ecstatic-knuth-o41fzi`. Fleet WIP branches `claude/cf2291a-<topic>` hold earlier experiments and notes
+  (`ROSTER.md`, `CHARTERS.md`); nothing on them is merge-ready.
+- Not committed (regenerable/bulky): instance sets, per-instance run outputs (`out/**/*.out|*.pts|*.err`), binaries.

@@ -1,0 +1,4 @@
+ZERO/INVALID: out/diag/inst/c_longchain_b100_n500.txt
+diag_d1_s1 instances=265 total=12293.0436955775 zero_or_invalid=1
+ZERO/INVALID: out/diag/inst/c_longchain_b100_n500.txt
+diag_d1_s2 instances=265 total=12294.3206420472 zero_or_invalid=1

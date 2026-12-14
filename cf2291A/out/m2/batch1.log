@@ -1,0 +1,11 @@
+base_s1 instances=35 total=1264.2328279579 zero_or_invalid=0
+adan100_s1 instances=35 total=1263.8548276357 zero_or_invalid=0
+runs1_s1 instances=35 total=1264.4765969295 zero_or_invalid=0
+runs2_s1 instances=35 total=1264.7288260468 zero_or_invalid=0
+ad100r1_s1 instances=35 total=1264.0672129950 zero_or_invalid=0
+base_s2 instances=35 total=1264.2247441263 zero_or_invalid=0
+adan100_s2 instances=35 total=1263.9799919514 zero_or_invalid=0
+runs1_s2 instances=35 total=1264.0269845859 zero_or_invalid=0
+runs2_s2 instances=35 total=1264.1514167766 zero_or_invalid=0
+ad100r1_s2 instances=35 total=1264.1131363677 zero_or_invalid=0
+ALLDONE

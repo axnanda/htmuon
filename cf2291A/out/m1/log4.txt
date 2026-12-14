@@ -1,0 +1,8 @@
+s1 d small instances=49 total=1662.2707077598 zero_or_invalid=0 | mid instances=28 total=988.8711567668 zero_or_invalid=0
+s1 adaAll small instances=49 total=1662.3572575017 zero_or_invalid=0 | mid instances=28 total=988.8119824974 zero_or_invalid=0
+s1 ada100 small instances=49 total=1662.4024096752 zero_or_invalid=0 | mid instances=28 total=988.8663018116 zero_or_invalid=0
+s1 notour small instances=49 total=1662.0921669076 zero_or_invalid=0 | mid instances=28 total=988.7676878018 zero_or_invalid=0
+s2 d small instances=49 total=1662.2079377939 zero_or_invalid=0 | mid instances=28 total=988.7534813447 zero_or_invalid=0
+s2 adaAll small instances=49 total=1662.4185731623 zero_or_invalid=0 | mid instances=28 total=989.0575980891 zero_or_invalid=0
+s2 ada100 small instances=49 total=1662.4152702853 zero_or_invalid=0 | mid instances=28 total=988.9598344001 zero_or_invalid=0
+s2 notour small instances=49 total=1662.4257027407 zero_or_invalid=0 | mid instances=28 total=988.9139128941 zero_or_invalid=0

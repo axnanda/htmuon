@@ -1,0 +1,4 @@
+big_d1_s1 instances=28 total=969.7860038140 zero_or_invalid=0
+U_d1_s1 instances=28 total=1306.5077453512 zero_or_invalid=0
+big_d1_s2 instances=28 total=970.5941915960 zero_or_invalid=0
+U_d1_s2 instances=28 total=1306.7094296323 zero_or_invalid=0

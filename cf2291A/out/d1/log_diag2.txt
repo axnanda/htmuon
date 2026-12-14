@@ -1,0 +1,2 @@
+F_diag_d1_s1 instances=265 total=12305.9360672887 zero_or_invalid=0
+F_diag_d1_s2 instances=265 total=12304.6495426912 zero_or_invalid=0

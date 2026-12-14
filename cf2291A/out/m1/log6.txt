@@ -1,0 +1,9 @@
+bi a2 v_bi_a2 instances=48 total=1258.6649366659 zero_or_invalid=0 
+bi b2 v_bi_b2 instances=48 total=1258.1276010065 zero_or_invalid=0 
+bi m1 v_bi_m1 instances=48 total=1260.0330127410 zero_or_invalid=0 
+bs a2 v_bs_a2 instances=62 total=1681.6377307379 zero_or_invalid=0 
+bs b2 v_bs_b2 instances=62 total=1682.5479207167 zero_or_invalid=0 
+bs m1 v_bs_m1 instances=62 total=1682.6842561421 zero_or_invalid=0 
+small a2 v_small_a2 instances=49 total=1662.5735808277 zero_or_invalid=0 
+small m1 v_small_m1 instances=49 total=1662.2616628077 zero_or_invalid=0 
+DONE
