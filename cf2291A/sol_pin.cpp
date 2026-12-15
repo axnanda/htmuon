@@ -383,8 +383,8 @@ for(int i=0;i<n;i++)for(int j=0;j<n;j++)W[i*ST+j].r=(float)readReal();
 int m=(int)readInt();
 vector<vector<int>>rs0(n),rp0(n);
 for(int e=0;e<m;e++){int u=(int)readInt()-1,v=(int)readInt()-1;rs0[u].push_back(v);rp0[v].push_back(u);}
-int npin=0;static int cId[MAXN+2],cLo[MAXN+2],cHi[MAXN+2],nCo=0;{static char pa[MAXN+2];for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();if(lo[i]==hi[i]){npin++;pa[lo[i]]=1;}}
-cLo[0]=1;for(int x=1;x<=n;x++){if(pa[x]){cHi[nCo]=x-1;nCo++;cLo[nCo]=x+1;}cId[x]=nCo;}cHi[nCo]=n;nCo++;}
+int npin=0;static int cId[MAXN+2],nCo=0;{static char pa[MAXN+2];for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();if(lo[i]==hi[i]){npin++;pa[lo[i]]=1;}}
+for(int x=1;x<=n;x++){if(pa[x])nCo++;cId[x]=nCo;}nCo++;}
 if(n==1){printf("1\n");return 0;}
 vector<int>topo;{vector<int>deg(n);for(int i=0;i<n;i++)deg[i]=rp0[i].size();for(int i=0;i<n;i++)if(!deg[i])topo.push_back(i);
 for(size_t h=0;h<topo.size();h++)for(int v:rs0[topo[h]])if(--deg[v]==0)topo.push_back(v);}
@@ -541,6 +541,11 @@ if(curC<=B){memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;}
 auto syncFast=[&](int i,int k){for(int x=i;x<k;x++)pl[x]=lab[p[x]];for(int x=i-1;x<k;x++)eV[x]=V[pl[x]*ST+pl[x+1]];for(int x=i;x<k;x++){POd[x+1]=(double)PO[x+1];PPd[x+1]=(double)PP[x+1];}};
 bool useSkip=true;if(getenv("SKIP"))useSkip=atoi(getenv("SKIP"))!=0;
 int skipRate=26;{int tight=0;for(int i=0;i<n;i++)if(hi[i]-lo[i]<=3)tight++;if(tight*50>=n)skipRate=128;}
+// pinned instances (>=2% agents with l=r, n>=150): the agents-to-compartments assignment is the slow variable. No scalar skip
+// insertions (throughput), more heat-bath swaps, and swap candidates in another compartment sampled at xkC*T (2 -> 1 by el=0.9)
+bool pinF=npin*50>=n&&nCo>=2&&n>=150;if(getenv("PINF"))pinF=atoi(getenv("PINF"))!=0;
+double xk=pinF?2:1,xkC=1;int xkD=1;if(getenv("XK"))xk=atof(getenv("XK"));if(getenv("XKD"))xkD=atoi(getenv("XKD"));bool xkOn=pinF&&xk>1;
+if(pinF){skipRate=0;pHS=getenv("PHS")?atoi(getenv("PHS")):24;}
 if(getenv("SKIPRATE"))skipRate=atoi(getenv("SKIPRATE"));
 static int naR[MAXN+2],naL[MAXN+2],tmpP[MAXN+2];
 ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));
@@ -570,10 +575,6 @@ const int pBlockEnd=100-pSw-pRv-pCy;
 int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=.13;GB=.3*base;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
-// pinned instances (>=2% agents with l=r): cross-pin exchange move between adjacent compartments
-double xk=param("XK",1),xkC=1;int xkD=(int)param("XKD",0);bool xkOn=npin*50>=n&&nCo>=2&&xk>1;
-bool xrOn=npin*50>=n&&nCo>=2;if(getenv("XRON"))xrOn=atoi(getenv("XRON"))!=0;int xrRate=(int)param("XRRATE",20);bool xrChk=getenv("XRCHK")!=nullptr;ll xrAcc=0;
-static int xLm[MAXN+2],xRm[MAXN+2];static double xFL[MAXN+2],xFR[MAXN+2];
 while(true){
 if(phase0){
 if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
@@ -656,52 +657,6 @@ double thr=T*logtab[r&0xffff];r>>=16;
 int typ2=(int)rnk(100);
 int lenSel=1+(int)(r&3);if(lenSel==4)lenSel=1;if(lenMax>3&&(int)(r>>23&511)<pLq)lenSel=1+rnk(lenMax);if(phase0&&p0Len>3&&(r>>2&3)==0){int L=4<<rnk(p0Lev);if(L>p0Len)L=p0Len;lenSel=1+rnk(L);}
 if(lenSel>n-1)lenSel=1;
-if(xrOn&&(int)rnk(1000)<xrRate){
-// cross-pin exchange (pinned instances): u (left compartment) <-> w (adjacent right compartment), each re-inserted by heat-bath
-int a=startAt(1);if(lo[p[a]]==hi[p[a]])continue;int c0=cId[a],cl,cr;if(rnd()&1){cl=c0;cr=c0+1;}else{cl=c0-1;cr=c0;}
-if(cl<0||cr>=nCo)continue;int Llo=cLo[cl],Lhi=cHi[cl],Rlo=cLo[cr],Rhi=cHi[cr];if(Llo>Lhi||Rlo>Rhi)continue;
-int pu,pw;if(cl==c0){pu=a;pw=Rlo+rnk(Rhi-Rlo+1);}else{pw=a;pu=Llo+rnk(Lhi-Llo+1);}
-int u=p[pu],w=p[pw];if(reach[u][w]||lo[u]==hi[u]||lo[w]==hi[w])continue;
-bool bad=false;for(int s:succ[u]){int ps=pos[s];if(ps>pu&&ps<Rlo){bad=true;break;}}if(bad)continue;
-for(int s:pred[w]){int ps=pos[s];if(ps>Lhi&&ps<pw){bad=true;break;}}if(bad)continue;
-int nL=Lhi-Llo+1,nR=Rhi-Rlo+1,mu=pu-Llo,mw=pw-Rlo,k=0;
-k=0;xLm[k++]=p[Llo-1];for(int x=Llo;x<=Lhi;x++)if(x!=pu)xLm[k++]=p[x];xLm[k++]=p[Lhi+1];
-k=0;xRm[k++]=p[Rlo-1];for(int x=Rlo;x<=Rhi;x++)if(x!=pw)xRm[k++]=p[x];xRm[k++]=p[Rhi+1];
-int iLo=mu,iHi=mu,jLo=mw,jHi=mw;while(iLo>0&&sr[Llo+iLo-1]>=1)iLo--;while(iHi<nL-1&&sl[Llo+iHi+1]>=1)iHi++;
-while(jLo>0&&sr[Rlo+jLo-1]>=1)jLo--;while(jHi<nR-1&&sl[Rlo+jHi+1]>=1)jHi++;
-iLo=max(iLo,lo[w]-Llo);iHi=min(iHi,hi[w]-Llo);jLo=max(jLo,lo[u]-Rlo);jHi=min(jHi,hi[u]-Rlo);
-for(int s:pred[w]){int ps=pos[s];if(ps>=Llo&&ps<=Lhi&&ps!=pu)iLo=max(iLo,ps-Llo-(ps>pu)+1);}
-for(int s:succ[u]){int ps=pos[s];if(ps>=Rlo&&ps<=Rhi&&ps!=pw)jHi=min(jHi,ps-Rlo-(ps>pw));}
-if(iLo>iHi||jLo>jHi)continue;
-const int lw=lab[w],lu=lab[u];const double Ow=(double)Ov[w],Pw=(double)PIv[w],Ou=(double)Ov[u],Pu=(double)PIv[u];
-double oA=POd[Lhi+1]-POd[pu+1],pA=PPd[Lhi+1]-PPd[pu+1],oP=POd[Rlo]-POd[Lhi+1],pP=PPd[Rlo]-PPd[Lhi+1],oB=POd[pw]-POd[Rlo],pB=PPd[pw]-PPd[Rlo];
-double cst=-(Pu*(oA+oP)-Ou*(pA+pP)+Ow*(pB+pP)-Pw*(oB+oP)+Ow*Pu-Ou*Pw)*invB;
-for(int x=Llo-1;x<=Lhi;x++)cst-=eV[x];for(int x=Rlo-1;x<=Rhi;x++)cst-=eV[x];
-for(int t=0;t<nL;t++)cst+=V[lab[xLm[t]]*ST+lab[xLm[t+1]]];for(int t=0;t<nR;t++)cst+=V[lab[xRm[t]]*ST+lab[xRm[t+1]]];
-double so=0,sp=0,mL=-1e300,mR=-1e300;
-for(int t=nL-1;t>=0;t--){if(t<=iHi&&t>=iLo){int z0=lab[xLm[t]],z1=lab[xLm[t+1]];xFL[t]=V[z0*ST+lw]+V[lw*ST+z1]-V[z0*ST+z1]-(Ow*sp-Pw*so)*invB;if(xFL[t]>mL)mL=xFL[t];}
-if(t>=1){so+=(double)Ov[xLm[t]];sp+=(double)PIv[xLm[t]];}}
-so=0;sp=0;
-for(int t=0;t<nR;t++){if(t>=1){so+=(double)Ov[xRm[t]];sp+=(double)PIv[xRm[t]];}
-if(t<=jHi&&t>=jLo){int z0=lab[xRm[t]],z1=lab[xRm[t+1]];xFR[t]=V[z0*ST+lu]+V[lu*ST+z1]-V[z0*ST+z1]-(Pu*so-Ou*sp)*invB;if(xFR[t]>mR)mR=xFR[t];}}
-double iT=1.0/T,zl=0,zr=0;for(int t=iLo;t<=iHi;t++)zl+=exp((xFL[t]-mL)*iT);for(int t=jLo;t<=jHi;t++)zr+=exp((xFR[t]-mR)*iT);
-double lz=(cst+mL+mR)*iT+log(zl)+log(zr),u01=(double)(rnd()>>11)*(1.0/9007199254740992.0);
-if(lz<-30||u01*(1+exp(min(lz,30.0)))<1)continue;
-double v=u01*0+(double)(rnd()>>11)*(1.0/9007199254740992.0)*zl;int ii=iLo;for(;ii<iHi;ii++){v-=exp((xFL[ii]-mL)*iT);if(v<0)break;}
-v=(double)(rnd()>>11)*(1.0/9007199254740992.0)*zr;int jj=jLo;for(;jj<jHi;jj++){v-=exp((xFR[jj]-mR)*iT);if(v<0)break;}
-static int nw[MAXN+2];k=Llo;for(int t=1;t<=ii;t++)nw[k++]=xLm[t];nw[k++]=w;for(int t=ii+1;t<nL;t++)nw[k++]=xLm[t];
-for(int x=Lhi+1;x<Rlo;x++)nw[x]=p[x];k=Rlo;for(int t=1;t<=jj;t++)nw[k++]=xRm[t];nw[k++]=u;for(int t=jj+1;t<nR;t++)nw[k++]=xRm[t];
-ll oc=0,nc2=0,ro=PO[Llo],rn=PO[Llo];for(int x=Llo;x<=Rhi;x++){oc+=PIv[p[x]]*ro;ro+=Ov[p[x]];nc2+=PIv[nw[x]]*rn;rn+=Ov[nw[x]];}
-ll dC=nc2-oc;bool overNow=curC>Bw;if(hard&&!overNow&&curC+dC>Bw)continue;
-acc++;xrAcc++;
-double oG=0,oE=0;for(int x=Llo-1;x<=Rhi;x++){oG+=eS[x];oE+=eR[x];}
-for(int x=Llo;x<=Rhi;x++){int q=nw[x];p[x]=q;pl[x]=lab[q];pos[q]=x;sl[x]=x-lo[q];sr[x]=hi[q]-x;PO[x+1]=PO[x]+Ov[q];PP[x+1]=PP[x]+PIv[q];POd[x+1]=(double)PO[x+1];PPd[x+1]=(double)PP[x+1];}
-double nG=0,nE=0;for(int x=Llo-1;x<=Rhi;x++){int u1=p[x],u2=p[x+1];SR ww=W[u1*ST+u2];eS[x]=ww.s;eR[x]=ww.r;eV[x]=V[lab[u1]*ST+lab[u2]];nG+=ww.s;nE+=ww.r;}
-curG+=nG-oG;curE+=nE-oE;curC+=dC;
-if(xrChk){double f0;ll cc0;if(!evaluateOrder(p,f0,cc0)||cc0!=curC){fprintf(stderr,"XR INVALID cl=%d cr=%d i=%d j=%d cc0=%lld curC=%lld\n",cl,cr,ii,jj,cc0,curC);exit(1);}}
-if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
-continue;
-}
 if(typ2<pHB&&lenSel==1&&useSkip&&(int)(r>>8&127)<skipRate){
 int a=startAt(1);
 if(tourHop&&(int)(r>>16&127)<tourP){int a2=startAt(1);if(eV[a2-1]+eV[a2]<eV[a-1]+eV[a])a=a2;}
@@ -1167,7 +1122,7 @@ if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;m
 }
 if(verbose){double g=curG,e=curE;ll c=curC;rebuildAll();fprintf(stderr,"drift G %.4f E %.5f C %lld\n",g-curG,e-curE,c-curC);}
 if(verbose){int bad=0;for(int x=0;x<=n+1;x++)if(pl[x]!=lab[p[x]])bad++;for(int x=0;x<=n;x++)if(eV[x]!=V[pl[x]*ST+pl[x+1]])bad++;for(int x=-PADV;x<n+2+PADV;x++)if((x<0||x>n+1)&&(p[x]!=n||pl[x]!=n))bad++;fprintf(stderr,"layout mismatches=%d\n",bad);}
-if(verbose)fprintf(stderr,"rebuilds=%lld\n",nRebuild);if(verbose)fprintf(stderr,"xr on=%d accepted=%lld npin=%d compartments=%d\n",(int)xrOn,xrAcc,npin,nCo);
+if(verbose)fprintf(stderr,"rebuilds=%lld\n",nRebuild);
 if(verbose&&!haveBest)fprintf(stderr,"phase0 FAILED minC/B=%.9f excess=%lld\n",(double)minC/(double)B,minC-B);
 if(verbose)fprintf(stderr,"iters=%lld acc=%lld best=%.6f pts=%.6f feasible=%d\n",iters,acc,bestF,haveBest?100*exp(bestF)/(Qsum+100.0*(n-1)):0.0,(int)haveBest);
 int*outP=haveBest?bestP:minCP;
