@@ -19,3 +19,8 @@ Instances are git-ignored (regenerate with `../mkfam.sh`).
 | j420_t99 | local precedence: M=3N, span 0.06 | 420 1260 0.25 0.95 1.0 span=0.06 seed=20 | 0.99 |
 | k479_t99 | local precedence: M=11N, span 0.3 | 479 4960 0.50 0.988 1.0 span=0.3 seed=21 | 0.99 |
 | i450_t99 | local precedence: M=11N, span 0.15 (precedence-dominated control) | 450 4941 0.50 0.976 1.0 span=0.15 seed=19 | 0.99 |
+
+Further sets (also regenerable, `../mkcliff.sh`): `../cliff/` (16 instances, min feasible / B = 0.999–0.9998 on the bases above; the
+selection set for sol_bb1's cliff mode) and `../conf/` (24 instances from 8 fresh bases B1–B8 incl. span-0.3 p12/p25 structures and
+an N=319 loose base, each at 0.999 / 0.9995 / 0.9998; the confirmation set). `../px/` holds the span-0.15/0.2/0.3 variants of
+p12/p25 (`proxy/gen3.py ... span=X seed=1`).
