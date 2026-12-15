@@ -21,3 +21,9 @@
 - 43-47% of HB proposals have no candidate within dF > -14T; the rest mostly pick "stay"; ~2% move.
 - controller keeps T/base ~0.2 constant from el 0.05 to 0.87 (acceptance falls naturally with the target).
 - best-so-far: p08 plateaus at el~0.5; p03/p03q still improving at 0.85.
+
+## 300 s (65x) vs 4.6 s, g4 SEED=1
+p03 +0.92/+1.03 (60 s +0.59/+0.85); p03q +2.17 (60 s +1.54); p04 +0.58; p08 +0.20 (60 s +0.18: saturated); p16 +0.15; p16q +0.50;
+p17 +0.48 (60 s +0.61); p21 +0.17 (60 s +0.16: saturated).
+=> tests 8, 16, 21 are converged within ~0.2% of what this annealer reaches with unlimited time; p03q (judge test 3 has 3.3% pinned)
+   has by far the most headroom. Long-run gains on p03/p04/p17/p03q are mostly lower R/e (and some S/e); on p08/p21 S/e up, R/e up.
