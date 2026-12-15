@@ -1,0 +1,42 @@
+# fleet/v3: proxy-v3 generator search for the judge's loose tests 2/6/10/19/23 (WORK IN PROGRESS)
+
+Split with syn (claude/fleet-sa2 fleet/syn):
+- syn: row/column-additive S/R, discrete value grids, S-R correlation.
+- loo (this directory): low-rank/cluster structure, heavy-tailed/skewed O/pin, planted route, symmetric S, and the
+  hypothesis-agnostic harness.
+
+## Harness
+`fit.py NAME --extra "knobs" [--per "T:knobs"] [--tests ...] [--controls ...] [--iseeds] [--rseeds] [--tl1]`
+1. Generates instances with `gen6.py` (v2 spec of each test + knobs).
+2. Runs the four judge-measured solvers concurrently on cores 0-3: sol, d1 at its judge CPU time (D1MS), submit7 and g4.
+   With `--tl1` it also runs g4 at TL=1.0.
+3. Compares with the judge (`judge.py`), per test:
+   - (a) g4 score and S/edge, R/edge buckets;
+   - (b) lineage d_X = 100 ln(X/g4), with z against one-instance/one-run noise estimated from the samples;
+   - (c) the 1.0 → 4.6 s gain (when the judge value is known).
+`gen6.py` = v2's gen5 + marginal-preserving latent structure (`lr`, `cl`, `sym`, `ad`, `plant`, `plantr`, R-side
+variants, `cSR`, `OP=pow`): the latent Gaussian is mapped through each test's own S/R marginal, so v2's marginals stay
+exact.
+
+## Results so far (targets 2/6/10/19/23; 2 instance seeds × 2 run seeds; lineage chi² over the 15 target terms)
+| structure | chi² lineage (b) | chi² (a) | d1 vs g4 (2/6/10/19/23), judge ≈ +0.03/+0.37/+0.01/+0.08/+0.02 |
+|---|---|---|---|
+| v2 (none) | ≈ 407 | ≈ 4 | −0.76 / −1.17 / −1.81 / −1.35 / −1.88 |
+| cl=8:0.5 | 327 | 43 (S/edge falls below the bucket) | −0.85 / −1.65 / −1.77 / −1.03 / −1.49 |
+| lr=2:0.5 | 476 | 632 | −0.52 / −1.23 / −1.99 / −0.85 / −1.43 |
+| sym=0.7 | 245 | 8 | −0.66 / −1.04 / −2.03 / −0.67 / −1.73 |
+| plant=1.0:1 (hidden-order route) | 180 | 7 | −0.48 / −1.16 / −2.40 / −0.63 / −2.16 |
+| plant=1.5:1 / 2.0:1 / 1.0:3 | 241 / 322 / 253 | 19 / 40 / 65 | similar |
+| OP=pow:3 | 448 | 85 | −0.81 / −1.04 / −2.55 / −0.68 / −1.55 |
+| plant 3-4 + lowered S marginal (tests 6, 19) | 84-643 | > 800 (g4 leaves the route; S/edge 66-76 vs bucket 79-81) | ≈ −1 |
+
+- Controls 1/11/15 match (|z| ≤ 1.6); 14 is partly off (sol z −3.2, s7 −2.2).
+- None of these structures brings d1 level with g4. On the judge, d1 ≈ g4 on all five targets.
+- The judge's short-time profile matches v2 (syn: 0.2 s probe), but its 4.6 s solver differences vanish. This points to
+  saturation of the judge instances before 4.6 s. Target (c) (judge g4 at TL=1.0) will test it directly; that list was
+  requested from the coordinator.
+- Probe evidence for grids (passed to syn): the probed fraction of S entries equal to exactly 0 is quantized by the
+  judge's timer (about 0.39% steps).
+  - Tests 2, 6, 14: two steps above the floor, about 0.8% zeros (consistent with integer-valued S: 1/101 ≈ 1%).
+  - Test 19: one step.
+  - Tests 1, 11, 15: at the floor (continuous).
