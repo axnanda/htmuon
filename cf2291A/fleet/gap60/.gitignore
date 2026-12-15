@@ -14,3 +14,8 @@ jobs_*.txt
 __pycache__/
 *.o
 ab/
+gx7
+gx8
+gx9
+gxa
+gx*.cpp

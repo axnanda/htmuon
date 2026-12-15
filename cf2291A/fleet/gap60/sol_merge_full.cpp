@@ -458,16 +458,6 @@ for(int u=0;u<n;u++){bitset<MAXN>ds;for(int v:rs0[u])ds[v]=1;
 for(int v:rs0[u])if(!(ds&anc[v]).any()){succ[u].push_back(v);pred[v].push_back(u);}}
 for(int t=0;t<n;t++){int v=topo[t];lo[v]=max(lo[v],(int)anc[v].count()+1);for(int u:rp0[v])lo[v]=max(lo[v],lo[u]+1);}
 for(int t=n-1;t>=0;t--){int u=topo[t];hi[u]=min(hi[u],n-(int)reach[u].count());for(int v:rs0[u])hi[u]=min(hi[u],hi[v]-1);}
-static int lo0[MAXN],hi0[MAXN];for(int i=0;i<n;i++){lo0[i]=lo[i];hi0[i]=hi[i];}
-static int gperm[MAXN+2],gpos[MAXN];bool haveGuide=false;
-if(getenv("GUIDE")){FILE*gf=fopen(getenv("GUIDE"),"r");if(gf){int ok=1;for(int k=1;k<=n;k++){int v;if(fscanf(gf,"%d",&v)!=1){ok=0;break;}gperm[k]=v-1;gpos[v-1]=k;}fclose(gf);haveGuide=ok;}}
-if(haveGuide){
- if(getenv("RESTK")){int K=atoi(getenv("RESTK"));for(int i=0;i<n;i++){lo[i]=max(lo[i],gpos[i]-K);hi[i]=min(hi[i],gpos[i]+K);}}
- if(getenv("PINLO")){int a=atoi(getenv("PINLO")),b=atoi(getenv("PINHI"));for(int k=a;k<=b&&k<=n;k++){int v=gperm[k];lo[v]=hi[v]=k;}}
- if(getenv("PINSET")){FILE*pf=fopen(getenv("PINSET"),"r");int v;while(pf&&fscanf(pf,"%d",&v)==1){v--;lo[v]=hi[v]=gpos[v];}if(pf)fclose(pf);}
- for(int t=0;t<n;t++){int v=topo[t];for(int u:rp0[v])lo[v]=max(lo[v],lo[u]+1);}
- for(int t=n-1;t>=0;t--){int u=topo[t];for(int v:rs0[u])hi[u]=min(hi[u],hi[v]-1);}
-}
 {for(int i=0;i<MAXN*KSL;i++){sPP[i]=16384;pPP[i]=-16384;}
 int mxd=0;for(int u=0;u<n;u++)mxd=max(mxd,(int)max(succ[u].size(),pred[u].size()));
 kSl=mxd<=8?8:16;if(getenv("KSL"))kSl=atoi(getenv("KSL"))==8&&mxd<=8?8:16;
@@ -491,7 +481,6 @@ if(best<0){for(int i=0;i<n;i++)if(!done[i]&&deg[i]==0){if(best<0||hi[i]<hi[best]
 done[best]=1;p[k]=best;for(int v:succ[best])deg[v]--;
 }
 }
-if(getenv("INIT")){FILE*f=fopen(getenv("INIT"),"r");if(f){for(int k=1;k<=n;k++){int v;if(fscanf(f,"%d",&v)==1)p[k]=v-1;}fclose(f);}}
 for(int j=0;j<=n;j++){W[n*ST+j].s=W[n*ST+j].r=0;W[j*ST+n].s=W[j*ST+n].r=0;}
 for(int i=0;i<=n;i++)for(int j=0;j<=n;j++)WT[j*ST+i]=W[i*ST+j];
 Ov[n]=0;PIv[n]=0;lo[n]=0;hi[n]=n+1;
@@ -549,7 +538,7 @@ double stop=now()+min(0.06,0.035*TL);
 if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();
 if(verbose)fprintf(stderr,"startup %.4f pts=%.6f\n",now()-T_START,haveBest?100*exp(bestF)/(Qsum+100*(n-1)):0.);
 }
-const double invB0=1.0/(double)B;double invB=invB0,mu=1.0;double lamC=getenv("LAMC")?atof(getenv("LAMC")):1.0;
+const double invB0=1.0/(double)B;double invB=invB0,mu=1.0;
 double muR=0.002,zLo=3.0,zHi=10.0,muMax=1e4;if(getenv("MUR"))muR=atof(getenv("MUR"));if(getenv("ZLO"))zLo=atof(getenv("ZLO"));if(getenv("ZHI"))zHi=atof(getenv("ZHI"));if(getenv("MUMAX"))muMax=atof(getenv("MUMAX"));
 ll Bw=B;double wallW=50.0;if(getenv("WALL"))wallW=atof(getenv("WALL"));
 double base=0;double sdK=0.75;if(getenv("SDK"))sdK=atof(getenv("SDK"));double gFloor=0.5;if(getenv("GFLOOR"))gFloor=atof(getenv("GFLOOR"));
@@ -590,36 +579,26 @@ bool simd=__builtin_cpu_supports("avx2");if(getenv("SIMD"))simd=simd&&atoi(geten
 bool phase0=hard&&curC>B;double gm=phase0?0.0:1.0;
 double P0_START=now();ll minC=curC;static int minCP[MAXN+2];memcpy(minCP,p,sizeof(int)*(n+2));
 double Tc0=0.5/((double)n*n),cyc=n>=200?0.25:0.08;if(getenv("TC0"))Tc0*=atof(getenv("TC0"));
-static double tfzA=-1,tfzB=-1,tfar=1.0,tfarI=1.0,tfS=0,tfE=1;static int farD=15;static bool tfOn=false;
-static double flQ=-1,flA=0,flS=0,flM=0.3,flE=0.6,flQc=-1;static float flTmp[MAXN+2];
-static vector<int>efU,efV;static vector<float>efW;
-static bool geOn=false;double geB=0,geEnd=0.87,geFrac=1.0;unsigned geSeed=1;static char geSel[MAXN+2];
 static int gn[MAXN+1],cand[MAXN+1];static float gw[MAXN+1],ema[MAXN+1];bool glueOn=false;float GB=0;
 double maxSabs=0,maxRabs=0;for(int i=0;i<=n;i++)for(int j=0;j<=n;j++){maxSabs=max(maxSabs,fabs((double)W[i*ST+j].s));maxRabs=max(maxRabs,fabs((double)W[i*ST+j].r));}
 auto rebuildV=[&](){
 invV=invQG;
 float iv=(float)invV,rm=0.002f;if(phase0){iv=0;rm=0;}
-float flo=-1e30f,fla=(float)flA;if(flQc>0&&!phase0){int c=0;for(int x=1;x<n;x++){SR w=W[p[x]*ST+p[x+1]];flTmp[c++]=w.s*iv-rm*w.r;}int k=(int)(flQc*(c-1));nth_element(flTmp,flTmp+k,flTmp+c);flo=flTmp[k];}
 if(relabel){for(int x=1;x<=n;x++){lab[p[x]]=x-1;labInv[x-1]=p[x];}}else for(int i=0;i<n;i++)lab[i]=labInv[i]=i;
 lab[n]=labInv[n]=n;
 for(int x=0;x<=n+1;x++)pl[x]=lab[p[x]];
-for(int i=0;i<=n;i++){const SR*w=W+labInv[i]*ST,*wt=WT+labInv[i]*ST;float*v=V+i*ST,*vt=VT+i*ST;for(int j=0;j<=n;j++){int c=labInv[j];float a1=w[c].s*iv-rm*w[c].r,a2=wt[c].s*iv-rm*wt[c].r;if(a1<flo)a1=flo+fla*(a1-flo);if(a2<flo)a2=flo+fla*(a2-flo);v[j]=a1;vt[j]=a2;}}
+for(int i=0;i<=n;i++){const SR*w=W+labInv[i]*ST,*wt=WT+labInv[i]*ST;float*v=V+i*ST,*vt=VT+i*ST;for(int j=0;j<=n;j++){int c=labInv[j];v[j]=w[c].s*iv-rm*w[c].r;vt[j]=wt[c].s*iv-rm*wt[c].r;}}
 if(glueOn)for(int u=0;u<n;u++)if(gn[u]>=0){float b=GB*gw[u];V[lab[u]*ST+lab[gn[u]]]+=b;VT[lab[gn[u]]*ST+lab[u]]+=b;}
-if(geOn)for(size_t k=0;k<efU.size();k++){int u=efU[k],v=efV[k];float b=(float)(geB*efW[k]);V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}
-if(geOn&&haveGuide)for(int k=1;k<n;k++)if(geSel[k]){int u=gperm[k],v=gperm[k+1];float b=(float)geB;V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}
 for(int x=0;x<=n;x++)eV[x]=V[pl[x]*ST+pl[x+1]];
-vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(geOn?geB:0.0))*1.001f+1e-30f;
+vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0))*1.001f+1e-30f;
 };
-if(getenv("EDGEF")&&getenv("GEB")){FILE*f=fopen(getenv("EDGEF"),"r");int u,v;float w;while(f&&fscanf(f,"%d %d %f",&u,&v,&w)==3){efU.push_back(u-1);efV.push_back(v-1);efW.push_back(w);}if(f)fclose(f);geB=atof(getenv("GEB"))*base;if(getenv("GEEND"))geEnd=atof(getenv("GEEND"));geOn=geB>0;}
-if(haveGuide&&getenv("GEB")){geB=atof(getenv("GEB"))*base;if(getenv("GEEND"))geEnd=atof(getenv("GEEND"));if(getenv("GEFRAC"))geFrac=atof(getenv("GEFRAC"));if(getenv("GESEED"))geSeed=atoi(getenv("GESEED"));
- for(int k=1;k<n;k++){unsigned h=(unsigned)k*2654435761u^geSeed*40503u;h^=h>>13;h*=2246822519u;h^=h>>16;geSel[k]=(h&0xffffff)<geFrac*16777216.0;}geOn=geB>0;}
 {rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}}
 int lastReb=0;
 auto param=[](const char*key,double val){return getenv(key)?atof(getenv(key)):val;};
 int restricted=0,pinned=0,dependencies=0;
 for(int i=0;i<n;i++){
-restricted+=hi0[i]-lo0[i]+1<.70*n;
-pinned+=hi0[i]-lo0[i]<=3;
+restricted+=hi[i]-lo[i]+1<.70*n;
+pinned+=hi[i]-lo[i]<=3;
 dependencies+=int(succ[i].size());
 }
 bool openRoute=restricted*12<=n&&pinned*100<=n&&dependencies*4<3*n;
@@ -661,7 +640,7 @@ static int startP[MAXN+2];bool haveStart=false;
 if(curC<=B){memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;}
 auto syncFast=[&](int i,int k){for(int x=i;x<k;x++)pl[x]=lab[p[x]];for(int x=i-1;x<k;x++)eV[x]=V[pl[x]*ST+pl[x+1]];for(int x=i;x<k;x++){POd[x+1]=(double)PO[x+1];PPd[x+1]=(double)PP[x+1];POf[x+1]=(float)PO[x+1];PPf[x+1]=(float)PP[x+1];}};
 int skMin=7;if(getenv("SKMIN"))skMin=atoi(getenv("SKMIN"));bool useSkip=!scanDef;if(getenv("SKIP"))useSkip=atoi(getenv("SKIP"))!=0;
-int skipRate=26;{int tight=0;for(int i=0;i<n;i++)if(hi0[i]-lo0[i]<=3)tight++;if(tight*50>=n)skipRate=128;}
+int skipRate=26;{int tight=0;for(int i=0;i<n;i++)if(hi[i]-lo[i]<=3)tight++;if(tight*50>=n)skipRate=128;}
 if(getenv("SKIPRATE"))skipRate=atoi(getenv("SKIPRATE"));
 static int naR[MAXN+2],naL[MAXN+2],tmpP[MAXN+2];
 ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));
@@ -684,7 +663,7 @@ double adA0=0.03,adA1=0.004,adG=0.1,adHi=2.0,adHi1=16.0,adLo=0.1,adLo1=0.5;ll ad
 // mid family: hotter early acceptance target (cools 0.26->0.20 base by mid-run instead of a flat 0.20), no Metropolis
 // moves and no skip moves unless >= 5% of windows are tight (both ~0 productive here; the time goes to the AVX2 heat-bath
 // moves), memory bonus kept to 0.94 of the schedule.
-if(midF){adA0=0.07;if(!getenv("PHB"))pHB=82;if(!getenv("PHS"))pHS=18;{int t=0;for(int i=0;i<n;i++)t+=hi0[i]-lo0[i]<=3;if(!getenv("SKIPRATE")&&t*20<n)skipRate=0;}}
+if(midF){adA0=0.07;if(!getenv("PHB"))pHB=82;if(!getenv("PHS"))pHS=18;{int t=0;for(int i=0;i<n;i++)t+=hi[i]-lo[i]<=3;if(!getenv("SKIPRATE")&&t*20<n)skipRate=0;}}
 if(getenv("A0"))adA0=atof(getenv("A0"));if(getenv("A1"))adA1=atof(getenv("A1"));if(getenv("AG"))adG=atof(getenv("AG"));
 if(getenv("AHI"))adHi=atof(getenv("AHI"));if(getenv("AHI1"))adHi1=atof(getenv("AHI1"));if(getenv("ALO"))adLo=atof(getenv("ALO"));if(getenv("ALO1"))adLo1=atof(getenv("ALO1"));if(getenv("AWIN"))adWin=atoll(getenv("AWIN"));
 const double T0c=T0/(n>=200?t0Big:1.0)*(getenv("ADAT0")?atof(getenv("ADAT0")):1.0);
@@ -692,13 +671,9 @@ const int pBlockEnd=100-pSw-pRv-pCy;int pBx=getenv("PBX")?atoi(getenv("PBX")):(n
 // soft backbone: each agent tracks one candidate successor and an exponential moving presence of that edge
 // (sampled 200 times per run); edges with presence >= 0.4 get a graded bonus (up to 0.3*base) in the annealer's
 // value matrix from 10% of the schedule on, refreshed every 5%, removed for the final 13%.
-double elOff=getenv("ELOFF")?atof(getenv("ELOFF")):0.0,tad0=getenv("TAD0")?atof(getenv("TAD0")):-1;
-if(getenv("FLQ")){flQ=atof(getenv("FLQ"));if(getenv("FLA"))flA=atof(getenv("FLA"));if(getenv("FLM"))flM=atof(getenv("FLM"));if(getenv("FLS"))flS=atof(getenv("FLS"));if(getenv("FLE"))flE=atof(getenv("FLE"));}
-if(getenv("TFZA")){tfzA=atof(getenv("TFZA"));tfzB=atof(getenv("TFZB"));}if(getenv("TFAR")){tfar=atof(getenv("TFAR"));tfarI=1.0/tfar;if(getenv("FARD"))farD=atoi(getenv("FARD"));if(getenv("TFS"))tfS=atof(getenv("TFS"));if(getenv("TFE"))tfE=atof(getenv("TFE"));}
-int gS=n>=200&&haveStart,lastEma=-1;const char*snapP=getenv("SNAP");int snapLast=-1,snapK=getenv("SNAPK")?atoi(getenv("SNAPK")):20;
+int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
-if(getenv("INIT")&&getenv("MEMF")){FILE*f=fopen(getenv("INIT"),"r");if(f){int v;for(int k=0;k<n;k++)if(fscanf(f,"%d",&v)!=1)break;double a1,a2,a5;long long a3,a4;if(fscanf(f,"%lf %lf %lld %lld %lf",&a1,&a2,&a3,&a4,&a5)==5){for(int u=0;u<n;u++){int c;float e;if(fscanf(f,"%d %f",&c,&e)!=2)break;cand[u]=c;ema[u]=e;}if(gS){gE2=.1;while(gE2<elOff)gE2+=.05;}lastEma=(int)(elOff*200);}fclose(f);}}
 while(true){
 if(phase0){
 if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
@@ -715,7 +690,7 @@ iters++;goto body;
 }
 if((iters&255)==0){
 double tnow=now();
-double el=elOff+(1.0-elOff)*(maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR);
+double el=maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR;
 if(el>=1.0){
 runsLeft--;if(runsLeft<=0||maxIt>0)break;
 if(!haveStart)break;
@@ -733,21 +708,17 @@ glueOn=true;rebuildV();gE2+=.05;
 }else gS=0;
 }
 if(glueOn&&el>1.0-fU){glueOn=false;rebuildV();}
-if(geOn&&el>=geEnd){geOn=false;rebuildV();}
-tfOn=tfar!=1.0&&el>=tfS&&el<tfE;
-if(flQ>0){double q=el<flS?-1:(el<flM?flQ:(el<flE?flQ*(flE-el)/(flE-flM):-1));if(fabs(q-flQc)>=0.01||(q<0&&flQc>0)){flQc=q;rebuildV();}}
-if(snapP&&(int)(el*snapK)!=snapLast&&el<1.0){snapLast=(int)(el*snapK);char fn[512];snprintf(fn,512,"%s_%03d.txt",snapP,snapLast);FILE*sf=fopen(fn,"w");if(sf){for(int x=1;x<=n;x++)fprintf(sf,"%d ",p[x]+1);fprintf(sf,"\n%.9f %.9f %lld %lld %.6f\n",curG,curE,curC,iters,T/base);for(int u=0;u<n;u++)fprintf(sf,"%d %.4f ",cand[u],ema[u]);fprintf(sf,"\n");fclose(sf);}}
 if(!ada){
 if(fqOn&&!fqDone&&el>1.0-qFrac){fqDone=true;if(curC>B&&haveBest){memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}}}
 if(qFrac>0){double Te=T1*tEndM;T=el<1.0-qFrac?T0*pow(Te/T0,el/(1.0-qFrac)):Te*pow(T1/Te,(el-(1.0-qFrac))/qFrac);}
 else T=T0*pow(T1/T0,el);
 }else{
-if(adIt<0||iters<adIt){adIt=iters;adAcc=acc;Tad=tad0>0?tad0*base:T0c;tad0=-1;}
+if(adIt<0||iters<adIt){adIt=iters;adAcc=acc;Tad=T0c;}
 else if(iters-adIt>=adWin){
 double rate=(double)(acc-adAcc)/(double)(iters-adIt);if(rate<1e-5)rate=1e-5;
 double tgt=adA0*pow(adA1/adA0,el);
 double st=adG*log(tgt/rate);if(st>0.1)st=0.1;if(st<-0.1)st=-0.1;
-if(!(el>=tfzA&&el<tfzB))Tad*=exp(st);adIt=iters;adAcc=acc;
+Tad*=exp(st);adIt=iters;adAcc=acc;
 }
 double thi=T0c*adHi*pow(T1*adHi1/(T0c*adHi),el),tlo=T0c*adLo*pow(T1*adLo1/(T0c*adLo),el);
 if(Tad>thi)Tad=thi;if(Tad<tlo)Tad=tlo;
@@ -761,7 +732,7 @@ if(verbose&&(int)(el*20)!=dbgLast){dbgLast=(int)(el*20);fprintf(stderr,"  short 
 if(muR>0&&hard){
 if(fqDone&&fqMu)mu=1.0;else{double z=(double)(B-curC)*invB0*mu/T;
 if(z<zLo){mu*=1.0+muR;if(mu>muMax)mu=muMax;}else if(z>zHi&&mu>1.0){mu/=1.0+muR;if(mu<1.0)mu=1.0;}}
-invB=invB0*mu*lamC*(lamL>0&&mu<=1.0&&el<lamE?exp(el<lamP?lamL:lamL*(lamE-el)/(lamE-lamP)):1.0);
+invB=invB0*mu*(lamL>0&&mu<=1.0&&el<lamE?exp(el<lamP?lamL:lamL*(lamE-el)/(lamE-lamP)):1.0);
 if(wallW>0){double ex=wallW*T/mu;if(ex>0.05)ex=0.05;ll w=B+(ll)(ex*(double)B);if((ada&&qDone)||fqDone)w=B;if(w<curC)w=curC;Bw=w;}}
 if(lsAda&&lenMax>3&&(iters&16383)==0){
 for(int t=0;t<2;t++){lsEP[t]=lsEP[t]*lsDecay+(double)(lsP[t]-lsPw[t]);lsEA[t]=lsEA[t]*lsDecay+(double)(lsA[t]-lsAw[t]);lsPw[t]=lsP[t];lsAw[t]=lsA[t];}
@@ -861,7 +832,6 @@ if(dF>cut){cq[nc]=h;cF[nc]=dF;nc++;}
 }
 }
 if(nc==0)continue;
-if(tfOn)for(int c=0;c<nc;c++){int d=cq[c]>a?cq[c]-a:a-cq[c];if(d>farD)cF[c]*=tfarI;}
 int ch=sampleHB(nc,invTc,simd);
 if(ch<0)continue;
 int h=cq[ch];int i,k;
@@ -944,7 +914,6 @@ if(dF>cut){cq[nc]=q;cF[nc]=dF;nc++;}
 }}
 }
 if(nc==0)continue;
-if(tfOn)for(int c=0;c<nc;c++){int d=cq[c]>a?cq[c]-a:a-cq[c];if(d>farD)cF[c]*=tfarI;}
 int ch=sampleHB(nc,invTc,simd);
 if(ch<0)continue;
 int q=cq[ch],ori=ch>=ncO0;
@@ -1040,7 +1009,6 @@ if(dF>cut){cq[nc]=q;cF[nc]=dF;cOri[nc]=ori;cG[nc]=dG;cE[nc]=dE;cC[nc]=dC;nc++;}
 }}
 }
 if(nc==0)continue;
-if(tfOn)for(int c=0;c<nc;c++){int d=cq[c]>a?cq[c]-a:a-cq[c];if(d>farD)cF[c]*=tfarI;}
 int ch=sampleHB(nc,invTc,simd);
 if(ch<0)continue;
 int q=cq[ch],ori=cOri[ch];
@@ -1084,7 +1052,6 @@ for(int c=0;c<nR;c++){int y=p[cq[c]];bool ok=true;for(int s:pred[y])if(pos[s]>=a
 for(int c=nR;c<nc;c++){int y=p[cq[c]];bool ok=true;for(int s:succ[y])if(pos[s]<=a){ok=false;break;}if(ok){cq[w]=cq[c];cF[w]=cF[c];w++;}}
 nc=w;}
 if(nc==0)continue;
-if(tfOn)for(int c=0;c<nc;c++){int d=cq[c]>a?cq[c]-a:a-cq[c];if(d>farD)cF[c]*=tfarI;}
 ch=sampleHB(nc,invTc,simd);
 if(ch<0)continue;
 int b=cq[ch],y=p[b];
@@ -1313,7 +1280,7 @@ if(verbose){int bad=0;for(int x=0;x<=n+1;x++)if(pl[x]!=lab[p[x]])bad++;for(int x
 if(verbose)fprintf(stderr,"rebuilds=%lld\n",nRebuild);
 if(verbose&&!haveBest)fprintf(stderr,"phase0 FAILED minC/B=%.9f excess=%lld\n",(double)minC/(double)B,minC-B);
 if(verbose)fprintf(stderr,"iters=%lld acc=%lld best=%.6f pts=%.6f feasible=%d\n",iters,acc,bestF,haveBest?100*exp(bestF)/(Qsum+100.0*(n-1)):0.0,(int)haveBest);
-int*outP=haveBest?bestP:minCP;if(getenv("OUTCUR")&&curC<=B)outP=p;
+int*outP=haveBest?bestP:minCP;
 double verified;ll actual;
 if(verbose&&(!evaluateOrder(outP,verified,actual)||actual>B))
 fprintf(stderr,"No feasible result found\n");
