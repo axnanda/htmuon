@@ -571,6 +571,7 @@ int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=.13;GB=.3*base;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 // pinned instances (>=2% agents with l=r): cross-pin exchange move between adjacent compartments
+double xk=param("XK",1),xkC=1;int xkD=(int)param("XKD",0);bool xkOn=npin*50>=n&&nCo>=2&&xk>1;
 bool xrOn=npin*50>=n&&nCo>=2;if(getenv("XRON"))xrOn=atoi(getenv("XRON"))!=0;int xrRate=(int)param("XRRATE",20);bool xrChk=getenv("XRCHK")!=nullptr;ll xrAcc=0;
 static int xLm[MAXN+2],xRm[MAXN+2];static double xFL[MAXN+2],xFR[MAXN+2];
 while(true){
@@ -621,6 +622,7 @@ Tad*=exp(st);adIt=iters;adAcc=acc;
 double thi=T0c*adHi*pow(T1*adHi1/(T0c*adHi),el),tlo=T0c*adLo*pow(T1*adLo1/(T0c*adLo),el);
 if(Tad>thi)Tad=thi;if(Tad<tlo)Tad=tlo;
 T=Tad;
+if(xkOn)xkC=xkD?1+(xk-1)*max(0.0,1-el/0.9):xk;
 if(qF>0&&el>1.0-qF){
 if(!qDone){qDone=true;if(haveBest){memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}}}
 T=Tad*qM;
@@ -974,7 +976,7 @@ for(int c=0;c<nR;c++){int y=p[cq[c]];bool ok=true;for(int s:pred[y])if(pos[s]>=a
 for(int c=nR;c<nc;c++){int y=p[cq[c]];bool ok=true;for(int s:succ[y])if(pos[s]<=a){ok=false;break;}if(ok){cq[w]=cq[c];cF[w]=cF[c];w++;}}
 nc=w;}
 if(nc==0)continue;
-ch=sampleHB(nc,1.0/T,simd);
+if(xkOn&&xkC>1.0){double f=1.0/xkC;int ca=cId[a];for(int c=0;c<nc;c++)if(cId[cq[c]]!=ca)cF[c]*=f;}ch=sampleHB(nc,1.0/T,simd);
 if(ch<0)continue;
 int b=cq[ch],y=p[b];
 SR w1=rA[y],w2=rB[y],w3=rC[p[b-1]],w4=rD[p[b+1]];
@@ -1011,7 +1013,7 @@ if(dF>cut){bool ok=true;for(int s:succ[y])if(pos[s]<=a){ok=false;break;}
 if(ok){cq[nc]=b;cF[nc]=dF;cG[nc]=dG;cE[nc]=dE;cC[nc]=dC;nc++;}}
 }
 if(nc==0)continue;
-ch=sampleHB(nc,1.0/T,simd);
+if(xkOn&&xkC>1.0){double f=1.0/xkC;int ca=cId[a];for(int c=0;c<nc;c++)if(cId[cq[c]]!=ca)cF[c]*=f;}ch=sampleHB(nc,1.0/T,simd);
 if(ch<0)continue;
 }
 acc++;
