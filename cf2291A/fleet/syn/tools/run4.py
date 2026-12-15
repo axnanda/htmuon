@@ -21,7 +21,7 @@ for seed in seeds:
         binname=v if not v.startswith('probe') else 's8'
         env=dict(os.environ,TL=str(tl),SEED=str(seed))
         o=f'{out}/o/{b}_{seed}_{v}.out'
-        ps.append((v,o,subprocess.Popen(['taskset','-c',str(k%4),f'{SP}/bin2/{binname}'],stdin=open(f),stdout=open(o,'w'),stderr=subprocess.DEVNULL,env=env)))
+        ps.append((v,o,subprocess.Popen(['taskset','-c',str((k+int(os.environ.get('CORE_OFF','0')))%4),f'{SP}/bin2/{binname}'],stdin=open(f),stdout=open(o,'w'),stderr=subprocess.DEVNULL,env=env)))
     for v,o,p in ps: p.wait()
     for v,o,p in ps:
         r=subprocess.run([SC,f,o],capture_output=True,text=True).stdout

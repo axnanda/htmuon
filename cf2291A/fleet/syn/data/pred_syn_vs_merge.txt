@@ -1,0 +1,7 @@
+sol_syn vs sol_merge (100*ln ratio), concurrent pairs, TL 4.6, seeds 1-6
+v1 test 06: mean -0.707% se 0.112  (n=12, wins 1)
+v1 test 19: mean -0.488% se 0.057  (n=12, wins 0)
+v2 test 06: mean -0.868% se 0.067  (n=24, wins 0)
+v2 test 19: mean -0.475% se 0.061  (n=24, wins 0)
+v1 tests 6+19 pooled: -0.598% se 0.066 (n=24)
+v2 tests 6+19 pooled: -0.672% se 0.053 (n=48)
