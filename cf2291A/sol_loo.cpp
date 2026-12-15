@@ -390,7 +390,9 @@ for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();}
 int fullW=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)fullW++;
 ll smithC=0;{vector<int>id(n);for(int i=0;i<n;i++)id[i]=i;stable_sort(id.begin(),id.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
 ll ctx=L0;for(int i:id){smithC+=PIv[i]*ctx+POUTv[i]*Ov[i];ctx+=Ov[i];}}
-bool looseF=n>=350&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;if(getenv("LAMG"))looseF=atoi(getenv("LAMG"))!=0;
+bool looseF=n>=350&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;
+if(looseF){double a1=0,b1=0,a2=0,b2=0,ab=0;int c=0;for(int i=0;i<n;i++)for(int k=1;k<=8;k++){int j=(i+k*37)%n;if(j==i)continue;double s=W[i*ST+j].s,r=W[i*ST+j].r;a1+=s;b1+=r;a2+=s*s;b2+=r*r;ab+=s*r;c++;}
+double vs=a2/c-(a1/c)*(a1/c),vr=b2/c-(b1/c)*(b1/c),cv=ab/c-(a1/c)*(b1/c);if(vs>0&&vr>0&&cv/sqrt(vs*vr)>0.15)looseF=false;if(getenv("VERB"))fprintf(stderr,"loose gate: corrSR=%.3f\n",vs>0&&vr>0?cv/sqrt(vs*vr):0.0);}if(getenv("LAMG"))looseF=atoi(getenv("LAMG"))!=0;
 double lamL=looseF?log(getenv("LAM0")?atof(getenv("LAM0")):1.5):0.0,lamP=0.4,lamE=0.8;if(getenv("LAMP"))lamP=atof(getenv("LAMP"));if(getenv("LAME"))lamE=atof(getenv("LAME"));
 if(n==1){printf("1\n");return 0;}
 vector<int>topo;{vector<int>deg(n);for(int i=0;i<n;i++)deg[i]=rp0[i].size();for(int i=0;i<n;i++)if(!deg[i])topo.push_back(i);
