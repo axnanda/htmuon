@@ -34,3 +34,7 @@
 #   13 log-uniform O and pin (S, R uniform)       : 45.4, S/e 90 (the cost landscape is not what limits 13)
 # Pending the sprobe3 run: 6/19 tail and latent flag; R floor (RB) on the generic tests, which decides whether
 # v2's R bands are real; O/pin shape; decimals.
+#
+# Headroom on the test-13 copula stand-in (gen4 S=corr:0.97, seeds 1,2; sol_g4): 4.6 s 25.59 / 25.19,
+# 18.4 s 25.65 / 25.24 (+0.22%), 60 s 25.67 / 25.27 (+0.30%). Converged like px13's (refuted) A/R/N families:
+# test 13 is still not where the missing points are.
