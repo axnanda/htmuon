@@ -29,3 +29,6 @@ t25b0|./mid_v1|TL=2.5|1 2|m32
 t25a07|./mid_v1|TL=2.5 A0=0.07|1 2|m32
 h_ge2_02|./mid_v1|A0=0.07 GE2=0.2|1 2|m32
 fg4|./g4bin||11 12 13|m32f
+a0_07|./mid_v1|A0=0.07|3 4|m32
+h_nomet|./mid_v1|A0=0.07 PHB=82 PHS=18|3 4|m32
+h_nomet86|./mid_v1|A0=0.07 PHB=86 PHS=14|1 2|m32
