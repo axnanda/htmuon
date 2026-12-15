@@ -1,0 +1,4 @@
+inst/
+runs/
+*.txt
+g4_cc
