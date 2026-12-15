@@ -563,7 +563,7 @@ double adA0=0.03,adA1=0.004,adG=0.1,adHi=2.0,adHi1=16.0,adLo=0.1,adLo1=0.5;ll ad
 if(getenv("A0"))adA0=atof(getenv("A0"));if(getenv("A1"))adA1=atof(getenv("A1"));if(getenv("AG"))adG=atof(getenv("AG"));
 if(getenv("AHI"))adHi=atof(getenv("AHI"));if(getenv("AHI1"))adHi1=atof(getenv("AHI1"));if(getenv("ALO"))adLo=atof(getenv("ALO"));if(getenv("ALO1"))adLo1=atof(getenv("ALO1"));if(getenv("AWIN"))adWin=atoll(getenv("AWIN"));
 const double T0c=T0/(n>=200?t0Big:1.0)*(getenv("ADAT0")?atof(getenv("ADAT0")):1.0);
-int sch=(int)param("SCH",0);double cR0=param("CR0",0.3),cR1=param("CR1",0.006),cB=param("CB",1.7);double grdF=param("GRD",0.0);bool gDone=false;
+int sch=(int)param("SCH",0);double lamS=param("LAMS",1.0),curTgt=1.0,bRho=param("BRHO",0.0);double cR0=param("CR0",0.3),cR1=param("CR1",0.006),cB=param("CB",1.7);double grdF=param("GRD",0.0);bool gDone=false;
 const int pBlockEnd=100-pSw-pRv-pCy;
 // soft backbone: each agent tracks one candidate successor and an exponential moving presence of that edge
 // (sampled 200 times per run); edges with presence >= 0.4 get a graded bonus (up to 0.3*base) in the annealer's
@@ -595,10 +595,17 @@ memcpy(p,startP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);
 fast=n>=fastN&&Qsum+curG>8000.0;{rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}}
 SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;lastReb=0;adIt=-1;qDone=false;pLq=pLq0;for(int t=0;t<2;t++)lsEP[t]=lsEA[t]=0;
 }
+{static int pqN=(int)param("PQN",0),pqDone=0;static double pqA=param("PQA",0.3),pqB=param("PQB",0.85);static ll pqM=(ll)param("PQM",30000),pqIt0=0;static bool pqOn=false,pqGlue=false,pqK=param("PQK",0)!=0;static double pqT=0;static int pqP[MAXN+2];
+if(pqOn){
+if(iters-pqIt0>=pqM){pqOn=false;if(!pqK)memcpy(p,pqP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);glueOn=pqGlue;rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}T=pqT;adIt=iters;adAcc=acc;}
+else{T=base*1e-9;goto pqSkip;}
+}else if(pqN>0&&pqDone<pqN&&el>=pqA+(pqB-pqA)*(pqDone+0.5)/pqN&&!(ada&&qDone)){
+pqDone++;pqOn=true;pqIt0=iters;pqT=T;pqGlue=glueOn;memcpy(pqP,p,sizeof(int)*(n+2));if(glueOn){glueOn=false;rebuildV();}T=base*1e-9;goto pqSkip;}
+}
 if(gS&&(int)(el*200)!=lastEma){lastEma=(int)(el*200);
 for(int x=1;x<n;x++){int u=p[x],v=p[x+1];if(cand[u]==v)ema[u]=ema[u]*.9f+.1f;else{ema[u]*=.9f;if(ema[u]<.15f){cand[u]=v;ema[u]=.1f;}}}
 ema[p[n]]*=.9f;}
-if(gS&&el>=gE2&&el<1.0-fU){
+if(gS&&el>=gE2&&el<1.0-fU&&(bRho<=0||curTgt<=bRho)){
 if(fast){
 for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}
 glueOn=true;rebuildV();gE2+=.05;
@@ -612,7 +619,7 @@ else T=T0*pow(T1/T0,el);
 if(adIt<0||iters<adIt){adIt=iters;adAcc=acc;Tad=T0c;}
 else if(iters-adIt>=adWin){
 double rate=(double)(acc-adAcc)/(double)(iters-adIt);if(rate<1e-5)rate=1e-5;
-double tgt=sch==1?pow(pow(cR0,-cB)+(pow(cR1,-cB)-pow(cR0,-cB))*el,-1.0/cB):adA0*pow(adA1/adA0,el);
+double tgt=sch==1?pow(pow(cR0,-cB)+(pow(cR1,-cB)-pow(cR0,-cB))*el,-1.0/cB):sch==2?lamS*(el<0.15?0.44+0.56*pow(560.0,-el/0.15):el<0.65?0.44:0.44*pow(440.0,-(el-0.65)/0.35)):adA0*pow(adA1/adA0,el);curTgt=tgt;
 double st=adG*log(tgt/rate);if(st>0.1)st=0.1;if(st<-0.1)st=-0.1;
 Tad*=exp(st);adIt=iters;adAcc=acc;
 }
@@ -626,7 +633,7 @@ T=Tad*qM;
 }
 if(grdF>0&&el>1.0-grdF){if(!gDone){gDone=true;gSweep=true;tourP=0;tries=0;if(haveBest){memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}}}T=base*1e-9;}
 {static int trLast=-1;static ll trIt=0,trAcc=0;static int trK=getenv("TRACE")?atoi(getenv("TRACE")):0;
-if(trK>0&&(int)(el*trK)!=trLast){trLast=(int)(el*trK);fprintf(stderr,"TR %.4f %.4f %.6f %.6f %.6f %d %.4f\n",el,T/base,(double)(acc-trAcc)/max(1LL,iters-trIt),scoreOf(curG,curE,curC),bestF,(int)glueOn,now()-T_START);trIt=iters;trAcc=acc;}}
+if(trK>0&&(int)(el*trK)!=trLast){trLast=(int)(el*trK);static int trS[MAXN+1];static bool trHave=false;int chg=0;for(int x=1;x<=n;x++){int u=p[x],v=p[x+1];if(trHave&&trS[u]!=v)chg++;trS[u]=v;}double tov=trHave?(double)chg/n:-1;trHave=true;fprintf(stderr,"TR %.4f %.4f %.6f %.6f %.6f %d %.4f %.4f\n",el,T/base,(double)(acc-trAcc)/max(1LL,iters-trIt),scoreOf(curG,curE,curC),bestF,(int)glueOn,now()-T_START,tov);trIt=iters;trAcc=acc;}}
 if(verbose&&(int)(el*20)!=dbgLast){dbgLast=(int)(el*20);fprintf(stderr,"  short %lld/%lld=%.4f long %lld/%lld=%.4f pL=%.3f\n",lsA[0]-lsA0[0],lsP[0]-lsP0[0],(double)(lsA[0]-lsA0[0])/max(1LL,lsP[0]-lsP0[0]),lsA[1]-lsA0[1],lsP[1]-lsP0[1],(double)(lsA[1]-lsA0[1])/max(1LL,lsP[1]-lsP0[1]),pLq/512.0);for(int t=0;t<2;t++){lsP0[t]=lsP[t];lsA0[t]=lsA[t];}fprintf(stderr,"el=%.2f T/base=%.4f accRate=%.4f cur=%.5f best=%.5f mu=%.3f slack=%.5f\n",el,T/base,(double)(acc-dbgAcc)/max(1LL,iters-dbgIt),scoreOf(curG,curE,curC),bestF,mu,(double)(B-curC)*invB0);dbgAcc=acc;dbgIt=iters;}
 if(muR>0&&hard){
 double z=(double)(B-curC)*invB0*mu/T;
@@ -641,6 +648,7 @@ double f=pow(rho/rhoRef,rhoPow);if(f>1.0)f=1.0;if(f<pLmin)f=pLmin;
 pLq=(int)(pLq0*f+0.5);if(pLq<1)pLq=1;
 }
 }
+pqSkip:;
 invQG=1.0/(Qsum+curG+1e-6);
 {bool nf=n>=fastN&&Qsum+curG>(fast?6000.0:8000.0);
 if(nf&&!fast){fast=true;rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}}
