@@ -465,8 +465,12 @@ if(verbose)fprintf(stderr,"startup %.4f pts=%.6f\n",now()-T_START,haveBest?100*e
 }
 const double invB0=1.0/(double)B;double invB=invB0,mu=1.0;
 double muR=0.002,zLo=3.0,zHi=10.0,muMax=1e4;if(getenv("MUR"))muR=atof(getenv("MUR"));if(getenv("ZLO"))zLo=atof(getenv("ZLO"));if(getenv("ZHI"))zHi=atof(getenv("ZHI"));if(getenv("MUMAX"))muMax=atof(getenv("MUMAX"));
+// cost-weight schedule (CW0, CWE): the cost term is scaled by CW0 at the start of the anneal and linearly back to 1 at
+// el=CWE. At finite temperature g4 drifts into a slightly too disordered (too costly) global order; a colder cost term
+// during the anneal corrects that (+0.06% +/- 0.024 on 50 proxies, fresh seeds; +0.5% on sparse-S p10). GF/GE: exchange-
+// rate floor experiment (null, off by default).
 double gF=0,gE=0.9;if(getenv("GF"))gF=atof(getenv("GF"));if(getenv("GE"))gE=atof(getenv("GE"));
-double cw0=1.0,cwE=0.6;if(getenv("CW0"))cw0=atof(getenv("CW0"));if(getenv("CWE"))cwE=atof(getenv("CWE"));
+double cw0=1.5,cwE=0.9;if(getenv("CW0"))cw0=atof(getenv("CW0"));if(getenv("CWE"))cwE=atof(getenv("CWE"));
 ll Bw=B;double wallW=50.0;if(getenv("WALL"))wallW=atof(getenv("WALL"));
 double ubG=0;double base=0;double sdK=0.75;if(getenv("SDK"))sdK=atof(getenv("SDK"));double gFloor=0.5;if(getenv("GFLOOR"))gFloor=atof(getenv("GFLOOR"));
 int p0Len=n-1;if(getenv("P0LEN"))p0Len=atoi(getenv("P0LEN"));int p0Lev=1;while((4<<(p0Lev-1))<p0Len)p0Lev++;int revMax=8;if(getenv("REVMAX"))revMax=atoi(getenv("REVMAX"));
