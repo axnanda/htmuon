@@ -1,0 +1,26 @@
+lineage gains with the 3-run judge g4 mean: v2 vs judge (mismatch)
+sol->d1  loose                      : v2 +1.16  judge +1.21  mismatch -0.05 ± 0.19  transfer 104%
+sol->d1  loose w/o 6                : v2 +1.11  judge +1.20  mismatch -0.09 ± 0.21  transfer 108%
+sol->d1  loose uniform-S 1/11/14/15 : v2 +0.88  judge +0.85  mismatch +0.03 ± 0.10  transfer 96%
+sol->d1  mid                        : v2 +0.55  judge +0.47  mismatch +0.08 ± 0.13  transfer 86%
+sol->d1  other                      : v2 +0.40  judge +0.32  mismatch +0.08 ± 0.05  transfer 80%
+d1 ->s7  loose                      : v2 +0.25  judge -0.04  mismatch +0.29 ± 0.20  transfer -18%
+d1 ->s7  loose w/o 6                : v2 +0.23  judge -0.07  mismatch +0.30 ± 0.22  transfer -33%
+d1 ->s7  loose uniform-S 1/11/14/15 : v2 +0.08  judge +0.22  mismatch -0.14 ± 0.15  transfer 284%
+d1 ->s7  mid                        : v2 +0.02  judge +0.08  mismatch -0.07 ± 0.22  transfer 476%
+d1 ->s7  other                      : v2 +0.01  judge +0.09  mismatch -0.08 ± 0.06  transfer 1349%
+s7 ->g4  loose                      : v2 +0.65  judge +0.46  mismatch +0.19 ± 0.13  transfer 71%
+s7 ->g4  loose w/o 6                : v2 +0.62  judge +0.55  mismatch +0.07 ± 0.06  transfer 88%
+s7 ->g4  loose uniform-S 1/11/14/15 : v2 +0.48  judge +0.40  mismatch +0.08 ± 0.11  transfer 83%
+s7 ->g4  mid                        : v2 +0.31  judge +0.36  mismatch -0.05 ± 0.07  transfer 115%
+s7 ->g4  other                      : v2 +0.13  judge -0.02  mismatch +0.15 ± 0.05  transfer -15%
+d1 ->g4  loose                      : v2 +0.90  judge +0.42  mismatch +0.48 ± 0.21  transfer 47%
+d1 ->g4  loose w/o 6                : v2 +0.85  judge +0.47  mismatch +0.37 ± 0.20  transfer 56%
+d1 ->g4  loose uniform-S 1/11/14/15 : v2 +0.56  judge +0.62  mismatch -0.06 ± 0.05  transfer 111%
+d1 ->g4  mid                        : v2 +0.33  judge +0.45  mismatch -0.11 ± 0.19  transfer 134%
+d1 ->g4  other                      : v2 +0.16  judge +0.08  mismatch +0.08 ± 0.10  transfer 49%
+sol->g4  loose                      : v2 +2.05  judge +1.63  mismatch +0.43 ± 0.22  transfer 79%
+sol->g4  loose w/o 6                : v2 +1.96  judge +1.68  mismatch +0.28 ± 0.19  transfer 86%
+sol->g4  loose uniform-S 1/11/14/15 : v2 +1.44  judge +1.47  mismatch -0.03 ± 0.08  transfer 102%
+sol->g4  mid                        : v2 +0.88  judge +0.92  mismatch -0.04 ± 0.11  transfer 104%
+sol->g4  other                      : v2 +0.52  judge +0.39  mismatch +0.13 ± 0.08  transfer 75%

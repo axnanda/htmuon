@@ -23,6 +23,70 @@
   - This is the first judge-data evidence for SYNTHESIS C6(b): the real loose instances differ from our proxies in a way
     that matters for the ranking of solvers. That is exactly where the leaders' +5..8 points can hide.
 
+## REVISION 22:45 — judge noise on both sides (3 judge runs of g4, coordinator data). Supersedes the numbers above.
+
+Method: g4's judge value is now the geometric mean of 3 runs. Judge run sd per test comes from those runs: t10 0.74%,
+t23 0.76%, t6 0.26%, most others 0.05–0.28%. sol/d1/submit7 still have one judge run each, so their run noise is the local
+run sd per test. Files: `tools/anal2.py`, `data/anal2.txt`, `data/steps2.txt`.
+
+**What survives (z = mismatch / predicted sd):**
+
+| test | survives? | sol | d1 | submit7 |
+|---|---|---|---|---|
+| 6 | yes, decisively, for every solver | −7.7 | −4.1 | −4.1 |
+| 19 | yes | −4.3 | −2.5 | −0.8 |
+| 2 | yes, for sol | −3.0 | −1.7 | −0.3 |
+| 23 | marginal, d1 only | | −2.8 | |
+| 10 | **no**: within its 0.7% run noise | 0.0 | −1.9 | −0.3 |
+
+- Test 6: on v2, submit7 is 0.90% below g4; on the judge it is 0.30% above g4's 3-run mean.
+- Loose χ² (df 10): sol 88, d1 41, submit7 22. Without test 6, submit7 is consistent with v2 (χ² 5 on df 9).
+- Mid and other families: consistent, apart from d1 on test 3 (z +3.9, opposite sign) and sol on 22 (−2.9).
+
+**Lineage transfer, judge gain / v2 gain:**
+
+| step | loose (all) | loose without 6 | uniform-S loose 1/11/14/15 | mid |
+|---|---|---|---|---|
+| sol → d1 | 104% | 108% | 96% | 86% |
+| d1 → submit7 | −18% (v2 +0.25, judge −0.04) | −33% | 284% (small numbers) | n/a |
+| submit7 → g4 (mostly the persistence bonus) | 71% | 88% | 83% | 115% |
+| d1 → g4 | **47%** | 56% | 111% | 134% |
+| sol → g4 | 79% | 86% | 102% | 104% |
+
+**Time sensitivity of g4 (TL 1.0 s run on the judge, 900.19) is matched by v2:**
+
+| family | χ² | df |
+|---|---|---|
+| loose | 7.5 | 10 |
+| mid | 8.3 | 5 |
+| other | 23.7 | 8 |
+
+The "other" misfit is test 13 (z −2.9, judge flatter, as px13 knew) plus 12, 18 and 5 (|z| ≈ 2.1–2.2).
+
+**Corrected bottom line.**
+- v2 is a faithful response model for mid, constrained and uniform-S loose tests.
+- It fails decisively on test 6 (lowS) and partly on 19 (lowS) and 2.
+- On the loose family as a whole, refinements since d1 transfer at about 50%, not 27%. The earlier figure used g4's run 1
+  only, which was a low run on 6, 10 and 23.
+- Expected judge value of sol_merge: about +1.0–1.2 points (v2: +1.3).
+
+**Run-to-run sd, local v2 vs judge (coordinator's question):**
+
+| test | local g4 sd | judge sd |
+|---|---|---|
+| 10 | 0.58% | 0.74% |
+| 23 | 0.24% | 0.76% |
+| 2 | 0.09% | 0.28% |
+| 4 | 0.09% | 0.25% |
+| 9 | 0.05% | 0.22% |
+| 19 | 0.06% | 0.15% |
+| 5 | 0.10% | 0.18% |
+
+- v2 reproduces test 10 but not test 23.
+- The judge sd is 2–4× larger on several tests. Part of that is very likely CPU starvation (2.2–3.4 s on about 3 tests per
+  run). g4 at 2.2 s loses 0.3–0.8% on these tests (§5), which adds that much spread on time-sensitive tests.
+- So the sd is a discriminator only once starvation is modelled, e.g. by sampling TL from the judge's time distribution.
+
 ## Method
 
 **Instances.** Proxy v2 from `claude/fleet-bb2:cf2291A/fleet/pv2` (mk.sh, specs.txt as of this session), instance seeds
