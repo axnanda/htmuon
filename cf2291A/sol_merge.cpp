@@ -410,6 +410,7 @@ int pLong=15;
 int KN=8;
 int pHB=70;
 int pHS=12;
+const bool xfix=true;
 int lenMax=30;
 if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}
 {
@@ -652,7 +653,7 @@ if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
 if(curC<=B){
 phase0=false;gm=1.0;SA_START=now();SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.02)SA_DUR=0.02;
 invQG=1.0/(Qsum+curG+1e-6);rebuildV();consider();T=T0;invTc=1.0/T;adIt=-1;
-memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;
+memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200)gS=1;
 }else if((iters&255)==0){
 double t=now();if(t-T_START>TL)break;
 double ph=fmod(t-P0_START,cyc)/cyc;T=Tc0*pow(1e-4,ph);invTc=1.0/T;
@@ -676,7 +677,7 @@ if(gS&&el>=gE2&&el<1.0-fU){
 if(fast){
 for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}
 glueOn=true;rebuildV();gE2+=.05;
-}else gS=0;
+}else if(xfix)gE2+=.05;else gS=0;
 }
 if(glueOn&&el>1.0-fU){glueOn=false;rebuildV();}
 if(!ada){

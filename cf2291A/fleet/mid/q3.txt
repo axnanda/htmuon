@@ -1,0 +1,4 @@
+pss6|./mid_v3|PSS=6|1 2|m32
+pss12|./mid_v3|PSS=12|1 2|m32
+pss18|./mid_v3|PSS=18|1 2|m32
+pss10l2|./mid_v3|PSS=10 SSL=2|1 2|m32

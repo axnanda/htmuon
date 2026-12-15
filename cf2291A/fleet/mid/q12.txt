@@ -1,0 +1,36 @@
+b0|./mid_v1||4|m32
+a1_008|./mid_v1|A1=0.008|1 2|m32
+a1_006s3|./mid_v1|A1=0.006|3 4|m32
+a0_07|./mid_v1|A0=0.07|1 2|m32
+a0_10|./mid_v1|A0=0.10|1 2|m32
+a05a106|./mid_v1|A0=0.05 A1=0.006|1 2|m32
+a07a108|./mid_v1|A0=0.07 A1=0.008|1 2|m32
+try9|./mid_v1|TRY=9 TRYMAX=16 TFREQ=56 EDGE=0.33|1 2|m32
+try24|./mid_v1|TRY=24 TRYMAX=32 TFREQ=81 EDGE=0.46|1 2|m32
+awin3k|./mid_v1|AWIN=3072|1 2|m32
+nomet|./mid_v1|PHB=82 PHS=18|1 2|m32
+phs6|./mid_v1|PHB=76 PHS=6|1 2|m32
+skip128|./mid_v1|SKIPRATE=128|1 2|m32
+skip0|./mid_v1|SKIPRATE=0|1 2|m32
+t0b04|./mid_v1|T0BIG=0.4|1 2|m32
+ge2_005|./mid_v1|GE2=0.05|1 2|m32
+emd095|./mid_v1|EMD=0.95|1 2|m32
+skcap48|./mid_v2|SKCAP=48|1 2|m32
+skcap96|./mid_v2|SKCAP=96|1 2|m32
+pss6|./mid_v3|PSS=6|1 2|m32
+pss12|./mid_v3|PSS=12|1 2|m32
+pss18|./mid_v3|PSS=18|1 2|m32
+pss10l2|./mid_v3|PSS=10 SSL=2|1 2|m32
+a1_012|./mid_v1|A1=0.012|1 2|m32
+fu20|./mid_v1|FU=0.20|1 2|m32
+fu06|./mid_v1|FU=0.06|1 2|m32
+gbm02|./mid_v1|GBM=0.2|1 2|m32
+gbm045|./mid_v1|GBM=0.45|1 2|m32
+eth03|./mid_v1|ETH=0.3|1 2|m32
+eth05|./mid_v1|ETH=0.5|1 2|m32
+skip64|./mid_v1|SKIPRATE=64|1 2|m32
+phb80|./mid_v1|PHB=80|1 2|m32
+phb85|./mid_v1|PHB=85 PHS=15|1 2|m32
+aqm01|./mid_v1|AQM=0.1|1 2|m32
+aqf06|./mid_v1|AQF=0.06|1 2|m32
+len10|./mid_v1|LENMAX=10|1 2|m32

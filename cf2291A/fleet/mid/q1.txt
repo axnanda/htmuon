@@ -1,0 +1,18 @@
+b0|./mid_v1||1 2 3|m32
+a1_002|./mid_v1|A1=0.002|1 2|m32
+a1_001|./mid_v1|A1=0.001|1 2|m32
+a1_006|./mid_v1|A1=0.006|1 2|m32
+a0_02|./mid_v1|A0=0.02|1 2|m32
+a0_05|./mid_v1|A0=0.05|1 2|m32
+fu20|./mid_v1|FU=0.20|1 2|m32
+fu06|./mid_v1|FU=0.06|1 2|m32
+gbm02|./mid_v1|GBM=0.2|1 2|m32
+gbm045|./mid_v1|GBM=0.45|1 2|m32
+eth03|./mid_v1|ETH=0.3|1 2|m32
+eth05|./mid_v1|ETH=0.5|1 2|m32
+skip64|./mid_v1|SKIPRATE=64|1 2|m32
+phb80|./mid_v1|PHB=80|1 2|m32
+phb85|./mid_v1|PHB=85 PHS=15|1 2|m32
+aqm01|./mid_v1|AQM=0.1|1 2|m32
+aqf06|./mid_v1|AQF=0.06|1 2|m32
+len10|./mid_v1|LENMAX=10|1 2|m32

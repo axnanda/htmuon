@@ -1,0 +1,23 @@
+c1|./mid_v1|A0=0.07 PHB=82 PHS=18 SKIPRATE=0|1 2|m32
+c2|./mid_v1|A0=0.07 PHB=82 PHS=18 SKIPRATE=0 FU=0.06|1 2|m32
+c3|./mid_v1|A0=0.07 SKIPRATE=0 FU=0.06|1 2|m32
+a0_07|./mid_v1|A0=0.07|3 4|m32
+h_skip0|./mid_v1|A0=0.07 SKIPRATE=0|3 4|m32
+h_nomet|./mid_v1|A0=0.07 PHB=82 PHS=18|3 4|m32
+h_fu06|./mid_v1|A0=0.07 FU=0.06|3 4|m32
+c2|./mid_v1|A0=0.07 PHB=82 PHS=18 SKIPRATE=0 FU=0.06|3 4|m32
+c1|./mid_v1|A0=0.07 PHB=82 PHS=18 SKIPRATE=0|3 4|m32
+fg4|./g4bin||11 12 13|m32f
+pb0|./mid_v1||1 2 3 4 5 6 7 8|pin8
+pa07|./mid_v1|A0=0.07|1 2 3 4 5 6 7 8|pin8
+pa07s0|./mid_v1|A0=0.07 SKIPRATE=0|1 2 3 4 5 6 7 8|pin8
+pa10s0|./mid_v1|A0=0.10 SKIPRATE=0|1 2 3 4 5 6 7 8|pin8
+pa07s0nm|./mid_v1|A0=0.07 SKIPRATE=0 PHB=82 PHS=18|1 2 3 4 5 6 7 8|pin8
+t25b0|./mid_v1|TL=2.5|1 2|m32
+t25c2|./mid_v1|TL=2.5 A0=0.07 PHB=82 PHS=18 SKIPRATE=0 FU=0.06|1 2|m32
+h_aqf06|./mid_v1|A0=0.07 AQF=0.06|1 2|m32
+h_a1_003|./mid_v1|A0=0.07 A1=0.003|1 2|m32
+h_awin3k|./mid_v1|A0=0.07 AWIN=3072|1 2|m32
+h_try9|./mid_v1|A0=0.07 TRY=9 TRYMAX=16 TFREQ=56 EDGE=0.33|1 2|m32
+h_len10|./mid_v1|A0=0.07 LENMAX=10|1 2|m32
+fmid|./sol_mid_c2||11 12 13|m32f
