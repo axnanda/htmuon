@@ -5,7 +5,7 @@ while IFS='|' read -r TAG BIN ENVS SEEDS FS; do
   [ -z "$TAG" ] && continue; [[ "$TAG" == \#* ]] && continue
   for sd in $SEEDS; do
     d=runs/${TAG}_k$sd
-    if [ -d $d ] && [ $(ls $d | grep -c pts) -ge 32 ]; then continue; fi
+    need=32; [ "${FS:-m32}" == "pin8" ] && need=8; if [ -d $d ] && [ $(ls $d | grep -c pts) -ge $need ]; then continue; fi
     ./screen.sh $BIN "$sd" $TAG "$ENVS" ${FS:-m32}
   done
 done < $1

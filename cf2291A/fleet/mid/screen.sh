@@ -8,6 +8,7 @@ case $FS in
   midf) FILES=$(for t in 03 04 08 16 17 21; do for s in 5 6 7 8; do echo $H/proxy/inst/p${t}_s$s.txt; done; done);;
   all) FILES=$(ls $H/proxy/inst/p*_s[1234].txt);;
   m32) FILES="$(for t in 03 04 08 16 17 21; do for s in 1 2 3 4; do echo $H/proxy/inst/p${t}_s$s.txt; done; done) $(ls $H/fleet/mid/pinst/p03q_s[1234].txt $H/fleet/mid/pinst/p16q_s[1234].txt)";;
+  pin8) FILES="$(ls $H/fleet/mid/pinst/p03q_s[1234].txt $H/fleet/mid/pinst/p16q_s[1234].txt)";;
   m32f) FILES="$(for t in 03 04 08 16 17 21; do for s in 5 6 7 8; do echo $H/proxy/inst/p${t}_s$s.txt; done; done) $(ls $H/fleet/mid/pinst/p03q_s[5678].txt $H/fleet/mid/pinst/p16q_s[5678].txt)";;
   *) FILES=$FS;;
 esac
