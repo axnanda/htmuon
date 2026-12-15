@@ -2,7 +2,7 @@
 # pair.sh OUTDIR SEEDS "BIN_A|ENV_A" "BIN_B|ENV_B" [files]
 # runs A and B on the same file at the same time (A on core 0/2, B on core 1/3), two files at a time (4 cores).
 H=/home/user/htmuon/cf2291A
-OUT=$(readlink -f $1); SEEDS="$2"; A="$3"; B="$4"; shift 4
+mkdir -p "$1" || exit 1; OUT=$(readlink -f $1); [ -n "$OUT" ] || exit 1; SEEDS="$2"; A="$3"; B="$4"; shift 4
 mkdir -p $OUT/A $OUT/B
 FILES="$@"; [ -z "$FILES" ] && FILES=$(for t in 01 02 06 10 11 14 15 19 23 24; do for s in ${ISEEDS:-1 2 3}; do echo $H/proxy/inst/p${t}_s$s.txt; done; done)
 BA=${A%%|*}; EA=${A#*|}; BB=${B%%|*}; EB=${B#*|}
