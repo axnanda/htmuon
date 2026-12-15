@@ -3,8 +3,9 @@
 **Deliverable:** `cf2291A/sol_spd2.cpp` (61,838 bytes) = `sol_spd.cpp` + lever 4 below (whole file compiled for AVX2,
 scan kernels always inlined). Bit-identical to sol_spd at fixed MAXIT (100/100 runs), so the sampling distribution is
 unchanged. Gain over sol_spd: **+2.8% throughput on Linux, +4.0% with the Windows calling convention emulated**
-(the judge build is MinGW). FIXED_TIME_LINE
-Cumulative over sol_g4: about 1.18 x 1.03..1.04 = **1.22x** iterations. The 1.5-2x target is not reachable with
+(the judge build is MinGW).
+At fixed time (TL 4.6, 150 paired runs) sol_spd2 runs **1.047x** the iterations of sol_spd (log se 0.0065).
+Cumulative over sol_g4: 1.18 x 1.047 = **~1.24x** iterations at fixed time (Linux; more on Windows, see lever 4). The 1.5-2x target is not reachable with
 distribution-preserving implementation work on this code: the levers below were each measured, and only lever 4 pays.
 
 ## Lever by lever (all exactness claims = byte-identical output at fixed MAXIT)
@@ -75,7 +76,12 @@ distribution-preserving implementation work on this code: the levers below were 
 - tight/pinned/small: zero_or_invalid = 0 (348.76 / 743.51 / 1662.30); samples 14.0714859355 + 0.1836316438.
 - MinGW g++ 13 compiles; 0 aligned ymm stack moves; 61,838 bytes.
 
-FIXED_TIME_SECTION
+## Fixed-time benchmark sol_spd (A) vs sol_spd2 (B)
+50 proxies x seeds 1,2,3, TL 4.6 s, A and B back-to-back on the same core (`runs/ft_spd_vs_spd2_s123.tsv`):
+- iterations B/A **1.047** (log se 0.0065); per test 0.96-1.14 (01: 0.96, 11: 1.14, most 1.02-1.09).
+- score +0.0006% (se 0.019), 73/150 wins: as expected, a 4.7% throughput gain is worth ~+0.01% of score
+  (0.15-0.2% per doubling), far below what 150 pairs can resolve. The gain is pure throughput (byte-identical
+  decisions at fixed MAXIT), so it is real even though the score test cannot see it.
 
 ## Where the remaining time goes (p02, inlined build, perf by innermost source line)
 insertion kernels 29%, swap kernels 15%, pickCut 10%, precedence bounds 5%, sampling 4%, the rest of the move code
