@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""merge.py [--feats px13,rev,mid[,bb1]] [--name sol_merge] : build sol_merge_full.cpp (readable, all knobs) and sol_merge.cpp (compacted) from pinned sources.
+Sources are copied into src/ from the pinned git commits (or taken from src/ if already there).
+Order: sol_spd (base) <- px13 <- rev <- mid <- bb1 (optional). Every feature is ported from its g4 diff with port.py
+(each hunk must match exactly once), then seam fixes for spd's extra state are applied and checked."""
+import sys, os, re, subprocess
+H = os.path.dirname(os.path.abspath(__file__)); C = os.path.abspath(H + '/../..'); R = os.path.abspath(C + '/..')
+PIN = {  # file: (git ref, path)
+    'sol_g4.cpp':   (None, 'cf2291A/sol_g4.cpp'),
+    'sol_spd.cpp':  ('df84f93', 'cf2291A/sol_spd.cpp'),
+    'sol_px13.cpp': ('29ad995', 'cf2291A/sol_px13.cpp'),
+    'sol_rev.cpp':  ('57c6459', 'cf2291A/sol_rev.cpp'),
+    'sol_bb1.cpp':  ('2c8726a', 'cf2291A/sol_bb1.cpp'),
+    'sol_mid.cpp':  (None, 'cf2291A/sol_mid.cpp'),
+}
+os.makedirs(H + '/src', exist_ok=True)
+for f, (ref, path) in PIN.items():
+    dst = f'{H}/src/{f}'
+    if os.path.exists(dst): continue
+    data = open(f'{R}/{path}').read() if ref is None else subprocess.run(['git', '-C', R, 'show', f'{ref}:{path}'], capture_output=True, text=True, check=True).stdout
+    open(dst, 'w').write(data)
+args = sys.argv[1:]
+feats = (args[args.index('--feats') + 1] if '--feats' in args else 'px13,rev,mid').split(',')
+feats = [f for f in feats if f]
+name = args[args.index('--name') + 1] if '--name' in args else 'sol_merge'
+use_bb1 = 'bb1' in feats
+src = lambda f: f'{H}/src/{f}'
+tmp = f'{H}/build'; os.makedirs(tmp, exist_ok=True)
+def run(*a): subprocess.run(['python3', *a], check=True)
+cur = src('sol_spd.cpp')
+for k, ft in enumerate(feats):
+    out = f'{tmp}/{name}_step{k}_{ft}.cpp'; run(f'{H}/port.py', src('sol_g4.cpp'), src(f'sol_{ft}.cpp'), cur, out); cur = out
+s = open(cur).read()
+# --- seam fixes: spd keeps (1) float copies POf/PPf of the prefix sums next to POd/PPd and (2) per-agent precedence
+#     position slots that must be updated through setPos(). Code ported from g4 updates neither.
+n1 = s.count('{POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}')
+s = s.replace('{POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}', '{POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}')
+s, n2 = re.subn(r'(?<![A-Za-z0-9_])pos\[(\w+)\]=(\w+);', r'setPos(\1,\2);', s)
+s = s.replace('static inline void setPos(int v,int x){setPos(v,x);', 'static inline void setPos(int v,int x){pos[v]=x;')   # keep the definition
+print(f'seam fixes: POf/PPf refresh x{n1}, setPos x{n2 - 1}')
+# checks: every POd/PPd store has its float twin; no raw pos[] store outside setPos
+for m in re.finditer(r'POd\[(\w+)\]=\(double\)PO\[\1\];PPd\[\1\]=\(double\)PP\[\1\];', s):
+    assert s[m.end():m.end() + 6] == 'POf[' + m.group(1)[0] or s[m.end():].startswith('POf['), s[m.start() - 60:m.end() + 40]
+raw = [m.start() for m in re.finditer(r'(?<![A-Za-z0-9_])pos\[\w+\]=', s)]
+assert len(raw) == 1, [s[i - 40:i + 30] for i in raw]
+desc = {'px13': 'px13 (double-centred temperature base)', 'rev': 'rev (N<200 exact-wall final phase, equal-length block exchange)',
+        'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)'}
+hdr = '// ' + name + ': sol_spd (throughput)' + ''.join(' + ' + desc[f] for f in feats) + '; built by fleet/merge/merge.py\n'
+odir = C if name == 'sol_merge' else tmp
+open(f'{odir}/{name}_full.cpp', 'w').write(hdr + s)
+run(f'{H}/compact.py', f'{odir}/{name}_full.cpp', f'{odir}/{name}.cpp')
+print('sizes: full', len(hdr + s), 'compact', os.path.getsize(f'{odir}/{name}.cpp'))
