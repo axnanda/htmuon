@@ -1,0 +1,16 @@
+b6tl4.6_p10_s1_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s1.txt 1 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p10_s1_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s1.txt 2 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p10_s2_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s2.txt 1 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p10_s2_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s2.txt 2 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p23_s1_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s1.txt 1 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p23_s1_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s1.txt 2 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p23_s2_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s2.txt 1 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl4.6_p23_s2_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s2.txt 2 TL=4.6 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p10_s1_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s1.txt 1 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p10_s1_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s1.txt 2 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p10_s2_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s2.txt 1 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p10_s2_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p10_s2.txt 2 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p23_s1_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s1.txt 1 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p23_s1_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s1.txt 2 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p23_s2_1 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s2.txt 1 TL=8.8 HIST=1 VERB=1 GBK=0.45
+b6tl8.8_p23_s2_2 /home/user/htmuon/cf2291A/fleet/hivar/b6 /home/user/htmuon/cf2291A/proxy2/inst/p23_s2.txt 2 TL=8.8 HIST=1 VERB=1 GBK=0.45

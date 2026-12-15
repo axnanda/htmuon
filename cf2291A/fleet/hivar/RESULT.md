@@ -28,14 +28,20 @@
    - one at 3.0 se on fresh instances on top of GB 0.45: −0.011% ± 0.042 on newer instances s9–s12 (104 pairs).
 6. **What is controllable on the judge: CPU time.** On the sparse stand-ins, sol_merge loses −0.28% ± 0.09 at
    TL 3.0 s and −0.59% ± 0.10 at TL 2.3 s, against 4.6 s. The judge sometimes gives a test only 2.2–3.4 s CPU inside
-   our wall-clock guard. On 10/23 such a run costs 0.1–0.2 points, about one sd of the intrinsic luck. Check the
-   judge's CPU times for the three runs of 10/23.
+   our wall-clock guard. On 10/23 such a run costs 0.1–0.2 points, about one sd of the intrinsic luck. Coordinator's
+   judge times: run 1 of test 23 got 2.39 s CPU, which explains its 35.55. All other 10/23 runs got 4.58–4.66 s, so
+   the 36.59/36.81/37.13 spread on test 10 and 35.68/36.07 on test 23 is genuine run-to-run luck, as on v2.
 7. **sol_merge already lowers the variance on the sparse stand-ins.** On the four instances measured, pooled sd
    0.52% → 0.31% (F ≈ 2.8, 44 df each), with +0.73…0.98% mean on p10/p23 (same seeds, not paired). On fresh
    instances s5–s12, sol_merge's sd is 0.17–0.53% (pooled 0.34–0.40%). Expect the merge submission to lift 10/23 by
    ~0.8%.
 
-8. **Side check for the next merge:** sol_sparse's bonus strength GB 0.45 on the **sol_merge** base gives
+8. **PANEL_VERDICT BRIEF 6 is dead (§5b).** On p10/p23 only 6–7% of accepted moves are near-neutral (|dF| < 0.2T),
+   and T stays well inside its clamps. Forced geometric cooling (T0 0.15–0.6, T1 0.004–0.016 × base) costs −2.0 to
+   −8.2% at both TL 4.6 and 8.8 (0 wins in 192 pairs). A controller that counts only |dF| > 0.5T is null (+0.03% ± 0.07,
+   −0.01% ± 0.08). Lucky runs are closer to a 60 s reference in edges (corr +0.1…+0.73) as much as in deciles
+   (+0.05…+0.52).
+9. **Side check for the next merge:** sol_sparse's bonus strength GB 0.45 on the **sol_merge** base gives
    +0.099% ± 0.039 (112 fresh pairs), a third of the +0.31% measured on g4. It is still worth merging.
 
 There is no new solver: nothing beat sol_merge on fresh instances. The experimental build `sol_hv.cpp`
@@ -158,6 +164,67 @@ sol_merge at a shorter TL vs 4.6 s, paired:
 A judge run that gets 2.3–3.0 s CPU on test 10 or 23 loses 0.3–0.6%, i.e. 0.1–0.2 points. That is about 1 sd of the
 intrinsic luck: real, but not the whole spread.
 
+## 5b. PANEL_VERDICT BRIEF 6 (sparse tests: is the controller polluted by near-neutral moves?), on sol_merge + GB 0.45
+
+Build `sol_b6.cpp` = `sol_hv.cpp` plus:
+- `HIST=1`: a histogram of |dF|/T over every accepted move (exactly the events the controller counts), per decile of
+  the schedule. Heat-bath moves record the chosen candidate's dF; Metropolis moves record their dF.
+- `VERB`: prints T, thi and tlo every 0.05 of the schedule.
+- `CTH=c`: the controller counts only accepted moves with |dF| > c·T.
+- `GT0`/`GT1`: forced geometric T(el) = GT0·base·(GT1/GT0)^el for N ≥ 200. The controller is bypassed; the reset to the
+  best before the final 3% is kept.
+
+With no knob set, the output is byte-identical to sol_merge at fixed MAXIT, with or without HIST. GB 0.45 =
+`GBK=0.45`, which equals sol_sparse's gate on p10/p23.
+
+**Step 1** (`runs/b6s1/summary.txt`, `b6sum.py`; p10/p23 s1,s2 × 2 seeds, 8 runs per TL):
+
+| | TL 4.6 | TL 8.8 |
+|---|---|---|
+| accepted moves with \|dF\| < 0.2T | **6–7%** per decile (10% in the last decile) | **6–7%** |
+| \|dF\| < 0.5T | 15–16% (21% in the last decile) | 16% |
+| modal \|dF\|/T | 2–4 (29%), then 1–2 (25%), 4–8 (14%) | same |
+| T/thi (el 0.1 … 0.8 … 0.95) | 0.33 … 0.89 … 0.68 | 0.33 … 0.81 … 0.72 |
+| T/tlo | ≥ 7 everywhere | ≥ 7 |
+
+The spectrum is the same in every decile: the controller holds T where the accepted moves look alike in units of T.
+**Kill criterion met** (< 30% near-neutral, T off both clamps for most of the run). The controller is not polluted.
+The flat T ≈ 0.27·base is the controller's honest answer for this landscape.
+
+**Step 2 anyway** (the coordinator asked for it): paired vs merge + GB 0.45 on p10/p23 s1–s4, solver seeds 101–102
+(16 pairs per cell):
+
+| T0 / T1 (× base), forced geometric | TL 4.6 | TL 8.8 |
+|---|---|---|
+| 0.15 / 0.004 | −8.22% ± 0.27 (0/16) | −7.50% ± 0.23 (0/16) |
+| 0.15 / 0.016 | −7.58% ± 0.29 (0/16) | −7.39% ± 0.20 (0/16) |
+| 0.3 / 0.004 | −3.10% ± 0.14 (0/16) | −2.56% ± 0.20 (0/16) |
+| 0.3 / 0.016 | −2.61% ± 0.12 (0/16) | −2.28% ± 0.15 (0/16) |
+| 0.6 / 0.004 | −2.37% ± 0.14 (0/16) | −2.56% ± 0.11 (0/16) |
+| 0.6 / 0.016 | −2.16% ± 0.10 (0/16) | −2.02% ± 0.12 (0/16) |
+| controller counts only \|dF\| > 0.5T (`CTH=0.5`) | −0.13% ± 0.12 (7/16) | −0.01% ± 0.13 (10/16) |
+| same, more pairs on fresh s5–s8 (seeds 111–114) | +0.10% ± 0.08 (32 pairs) | −0.01% ± 0.11 (16 pairs) |
+| **CTH=0.5 pooled** | **+0.026% ± 0.067 (48 pairs)** | **−0.008% ± 0.082 (32 pairs)** |
+
+Real cooling is catastrophic on the sparse class at both run lengths: it has to stay hot. This matches fleet/sparse's
+acceptance-target sweep. The near-neutral filter changes the counted rate by only ~15%, so T barely moves.
+**BRIEF 6 is dead.**
+
+**Coarse placement (asg's decile-lock finding).** I compared the 24 final orders per instance (`runs/traj1`) with a
+60 s sol_merge reference on the same instance (`runs/ref60`: +0.26/+1.85/+0.53/+0.76% over the 4.6 s mean on p10_s1,
+p10_s2, p23_s1, p23_s2). Correlation with the score:
+
+| measure | p10_s1 | p10_s2 | p23_s1 | p23_s2 |
+|---|---|---|---|---|
+| shared edges | +0.10 | +0.48 | +0.61 | +0.73 |
+| mean \|pos − pos_ref\| | −0.19 | −0.57 | −0.66 | −0.54 |
+| decile agreement | +0.05 | +0.52 | +0.19 | +0.37 |
+
+Lucky runs are further along the same path, in edges as much as in layout. The p10_s1 reference is weak; one 60 s run
+is itself a single draw. Does the prefix *coarse order* predict the final? The fork runs in §2 answer this without a
+model. Copies share the whole state at el = 0.3, coarse order included, and that state fixes only 0–37% of the final
+variance (0% at 0.1).
+
 ## 6. Recommendations
 
 1. Submit sol_merge as planned. On v2 it raises p10/p23 by ~0.8% and cuts their run-to-run sd from ~0.5% to ~0.3%.
@@ -178,6 +245,8 @@ intrinsic luck: real, but not the whole spread.
 - `sol_hv.cpp`: sol_merge_full + knobs `FU`, `GE2`, `GBK`, `LTM`, `RTBS`/`RTBI`/`RTBD` (reset to best), `PQS`/`PQI`/
   `PQL`/`PQM`/`PQE` (periodic quench). Output is byte-identical to sol_merge at fixed MAXIT when no knob is set.
 - `sol_merge_full.cpp`: copy of the readable merge (from claude/fleet-mid).
+- `sol_b6.cpp`: sol_hv + BRIEF 6 knobs `HIST` (|dF|/T histogram of accepted moves), `CTH` (controller counts only
+  |dF| > CTH·T), `GT0`/`GT1` (forced geometric T), VERB clamp log; `b6sum.py` summarises its stderr.
 - `runq.py` (one job per pinned core), `pairq.py` (paired A/B), `varstat.py`, `decomp.py`, `trajcorr.py`,
   `zcount.py`, `pstat.py`.
 - `gen5.py`, `gen13.py`, `specs.txt`, `mk.sh`, `stat.py`, `judge.py`: proxy v2 from claude/fleet-bb2.
