@@ -79,3 +79,9 @@ Three g4 judge runs for reference are in the 22:20 block / HANDOFF.
 - Transfer v2 -> judge is fine except test 6 (and weaker 19, 2) once 3 g4 runs and noise are used (syn REVISION 22:45).
 - Test 13 = Gaussian copula S/R rho=0.97 (pxb gen4.py OUT 500 526 0.8 0.613 0.70 S=corr:0.97). Old p13 (additive) is wrong.
 - Dead: schedule from first principles (lam), coarse-layout shortcuts (asg, vote), alpha prior, GLS penalties, pin moves.
+
+## Status 23:40 UTC
+- Proxy v2.1 (USE THIS): claude/fleet-bb2 @3b00717 fleet/pv2/specs_v21.txt; build: OUT=proxy21/inst SPECS=fleet/pv2/specs_v21.txt fleet/pv2/mk.sh
+- Dead since 22:56: textbook/penalty SA (ceil, plain: 100x less time-efficient than heat-bath; hybrids negative), exact thinning (thin), n1 selection at replayed T (lam), soft walls (syn), coarse-order seeding (bb2 basin), luck control on 10/23 (hivar).
+- g4/merge asymptote judge-scaled ~909.3-910.9 < rank 20. Main line now: hidden structure in judge tests (loo: 4 latent double-centred clusters fit 6/19; adv, setter, syn fingerprints, bb2 DP/width on constrained v2.1).
+- Pending upload: pxb sol_sprobe4 (merge + lowS bonus-off experiment + channels) rebuilt on integrator's TL=8.8-validated merge with final100 mid-gate patch.
