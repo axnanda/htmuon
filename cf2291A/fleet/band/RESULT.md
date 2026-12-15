@@ -46,6 +46,7 @@ All comparisons are concurrent pairs (`pair.sh`, A and B on the same file at the
 | method | v2 | old proxies |
 |---|---|---|
 | (a) ideal-beam DP (pxb `beamdp.cpp`, order-ideal states) on the most banded tests p16/p08/p21 | K=3000 (3-6 s): −0.90 / −0.28 / −0.71%; K=20000 (30-73 s): −0.52 / −0.15 / −0.53% vs g4 at 4.6 s | K=3000: −0.49 / −0.21 / −0.82% |
+| (a') same beam on the near-Smith loose tests p02/p14/p15 | K=3000 (33-49 s): −3.1% / no feasible order (all states pruned) / −1.2%; K=20000 (470-515 s): −2.7% / −3.0% / (p15 run in progress) | (old beam, b3: −2.7% on old loose) |
 | (b) bounded-displacement DP polish (bb2 `bs.cpp`, exact cost, windows, precedence) on g4 4.6 s outputs | K=10: **0.0000%** on all 14 loose + mid; K=12: 0.0000-0.0001% on 10 | K=10: 0.0000% on all 30 old loose; bb2: +0.004% on old constrained, and DP-polished annealer snapshots never beat the final result |
 | (c) window re-annealing (`fleet/loo/tools/win.py`, sub-instances, 1.5 s per window) | p08 W=50 +0.023% / W=100 0; p21 +0.0005 / +0.01%; p02 +0.03 / +0.15%. Each needs 6-10 s of extra CPU, so it loses at equal time | 50-windows already optimal; 100: +0.05% once |
 | (d) restrict moves by distance (`HBD`: heat-bath insertion, hop and swap scans limited to ±D) | loose ±40: **−0.644 ± 0.073** (2/48 wins); mid ±20: **−0.488 ± 0.075** (3/48) | loose ±40: −0.724 ± 0.146 (2/36); mid ±20: −0.397 ± 0.063 (3/36) |
