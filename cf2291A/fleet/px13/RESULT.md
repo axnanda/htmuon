@@ -148,3 +148,13 @@ binaries at the same time on paired cores) gives −0.024% ± 0.030 over 100 fil
    tell A/R (ratio ~0.2) from N (~1.0) on test 13, and show whether any other test trips the gate.
 3. sol_px13 can be used as the next submission base: ≥ 0 everywhere we can measure, small gain only where the
    structure exists.
+
+## Files
+
+- `gen13.py`, `mk13.sh` builds the instances; `run13.py` runs the fingerprint (`sol_prK` = probes/probeK.cpp with
+  `double tg=0.5+4.0*prY;` replaced by `double tg=0;`, built as `cf2291A/sol_prK`); `ub13.cpp` is the upper bound.
+- `fingerprint.txt`: per-instance fingerprint table. `ub_table.txt`: bounds. `runs300.txt`: 300 s runs.
+- `cmp_final.txt`: final sol_px13 (geometric mean) vs g4. `cmp_gm.txt`: geometric mean vs centred-only.
+  `cmp_robust.txt`: centred-only on 46 exploration instances.
+- Superseded intermediate versions: `cmp_px13_standins.txt` (centred-only, ungated) and `cmp_final_AR.txt` (centred-only,
+  gated). Both show +0.14..+0.2% on A/R.
