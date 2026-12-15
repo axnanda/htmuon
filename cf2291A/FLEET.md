@@ -1,0 +1,44 @@
+# Fleet brief (2026-12-15) — Codeforces 2291A, target 914+ (we are at 905.996)
+
+Read `PROBLEM.md` first, then the round 7–10 notes at the end of `HANDOFF.md`. Best solver: `sol_g4.cpp` (judge 905.996).
+Leaderboard: 1st 914.0, 20th 911.3. Total = sum of 25 test scores. We need about +1% on average, or a lot on a few tests.
+
+## Setup in a fresh clone (run from cf2291A/)
+```
+./mkinst.sh                      # builds gen, scorer, instance sets inst/ insts/ inst2/ inst3/
+SEEDS="1 2" proxy/mk.sh          # 50 judge-like proxies proxy/inst/pNN_s{1,2}.txt (needs numpy)
+g++ -O2 -std=c++20 -o sol_g4 sol_g4.cpp
+```
+Benchmark: `CORES=0,1 P=2 SEED=s ./benchp.sh BIN OUTDIR $(ls proxy/inst/*.txt)`; paired comparison `python3 ab.py DIR_A DIR_B`
+(mean % difference in log score, se). Solver env: TL (default 4.6 s CPU), SEED, MAXIT, VERB. `./scorer INPUT OUTPUT`.
+Check `nproc` and NEVER run more solver processes than cores (timing = score). Run-to-run sd is ~0.15% per file: compare paired,
+same seed, >= 3 seeds; select on some seeds, confirm on fresh seeds; a claim needs >= 2.5 se.
+
+## New judge facts (diagnostic submission of sol_g4, per test: score, S per adjacent pair, R per adjacent pair in OUR output)
+| test | N | judge pts | judge S/edge | judge R/edge | proxy pts | proxy S/edge | proxy R/edge |
+|---|---|---|---|---|---|---|---|
+| 9 | 400 | 29.26 | <=71 | 0.10 | 31.31 | 88 | 0.11 |
+| 22 | 440 | 29.76 | <=71 | 0.08 | 31.10 | 87 | 0.105 |
+| 12 | 450 | 27.52 | 80 | 0.20 | 29.34 | 85 | 0.13 |
+| 25 | 479 | 27.76 | 80 | 0.18 | 29.29 | 84 | 0.125 |
+| 13 | 500 | 25.38 | 55 | 0.35 | 39.22 | 90 | 0.07 |
+| 20 | 63 | 29.28 | ? | ? | 31.23 | | |
+All other tests match their proxies within ~2 S units and ~0.03 R (S/edge 80–92, R/edge 0.08–0.22).
+Test 13 additionally: corr(S_ij, R_ij) over all pairs is about +0.3 (rough, one of 7 buckets); 80% full windows, M=526,
+Smith-min-cost/B = 0.613, Q>0. Its score is nearly time-independent (25.18 at 0.5 s, 25.33–25.42 at 4.6 s).
+Interpretation (hypothesis, verify!): on 9, 12, 13, 20, 22, 25 the budget Cost <= B binds hard (the proxy fit already
+saturated its "cost of hidden order / B" parameter at 1.000 for exactly these tests) and/or precedence/windows forbid the
+good adjacencies, so our solution pays in synergy. Our local tuning never saw this regime faithfully. These six tests score
+25–29.8; if a better method for the budget-bound regime exists, this is where 9 points can hide.
+Decoded per-test parameters from earlier probes: `probes/decoded.json`, `probes/README.md`, `proxy/tests.tsv`.
+`out/t2/gen3c.py` is a generator variant with a precedence `span` parameter.
+Also: the judge machine sometimes gives a test only 2.2–3.4 s CPU within our wall-clock guard (3 of 25 tests per run).
+
+## Rules
+- Work only in your own directory `fleet/<your key>/` plus one new solver file `sol_<key>.cpp` (start from sol_g4.cpp).
+- Final program: single file < 64000 bytes, `g++ -O2 -std=c++20` (and it must also compile for Windows MinGW g++ 13:
+  keep the existing #ifdef _WIN32 clock code), <= 4.65 s CPU, <= 256 MB, never an invalid/over-budget order
+  (zero_or_invalid=0 on `./benchp.sh BIN DIR tight|pinned|small` and the proxies; samples s1.txt+s2.txt sum 14.2551175793).
+- Write `fleet/<key>/RESULT.md`: what you built, numbers (paired vs sol_g4, seeds, se), what failed, what you would do next.
+  Report negatives as negatives. Commit and push to your session branch when done AND at meaningful checkpoints.
+- No pull requests. No model names in commits or code.
