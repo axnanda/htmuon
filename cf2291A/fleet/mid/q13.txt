@@ -28,3 +28,4 @@ pa10skip64|./mid_v1|A0=0.10 SKIPRATE=64|1 2 3 4 5 6 7 8|pin8
 t25b0|./mid_v1|TL=2.5|1 2|m32
 t25a07|./mid_v1|TL=2.5 A0=0.07|1 2|m32
 h_ge2_02|./mid_v1|A0=0.07 GE2=0.2|1 2|m32
+fg4|./g4bin||11 12 13|m32f
