@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Time-sensitivity calibration of proxy v2 against the judge (fleet/pv2, 2026-12-15).
 
-Judge data (tjudge.py): sol_g4 at TL 1.0 s (one run) and 4.6 s (two runs) per test; probe solver at 0.2 s
+Judge data (tjudge.py): sol_g4 at TL 1.0 s (one run) and 4.6 s (three runs) per test; probe solver at 0.2 s
 (probes/decoded.json col 12).  v2 data (runs/, not committed; regenerate with the commands below):
   g4  TL 0.4 0.6 0.8 1.0 1.25 1.6 2.2 4.6 7.8 s, solver seeds 1,2, all 100 instances  -> runs/tl<T>_s<seed>
       (TL 1.0 = runs/t1_g4_s*, TL 4.6 = runs/fin2_g4_s*)    e.g.  TL=1.6 SEED=1 P=4 ./benchp.sh ./sol_g4 DIR proxy2/inst/*.txt
@@ -41,14 +41,15 @@ for t in range(1,26):
     s4=math.sqrt(sum(x*x for x in c[4.6][2])/4/2)
     gi=[c[4.6][1][k]-c[1.0][1][k] for k in range(4)]; gm=sum(gi)/4
     si=math.sqrt(max(0,sum((x-gm)**2 for x in gi)/3-(s1*s1+s4*s4)/2))
-    jg=100*math.log(((r1[t-1]+r2[t-1])/2)/j1[t-1]); js4=100*abs(math.log(r2[t-1]/r1[t-1]))/math.sqrt(2)
-    se=math.sqrt(si*si+s1*s1+s4*s4/2+e/max(1,len(Ts)-3))
+    J=[r1[t-1],r2[t-1],r3[t-1]]; jm=sum(J)/3; jg=100*math.log(jm/j1[t-1])
+    js4=100*math.sqrt(sum((math.log(x/jm))**2 for x in J)/2)      # judge 4.6 s run sd from its 3 runs
+    se=math.sqrt(si*si+s1*s1+s4*s4/3+e/max(1,len(Ts)-3))
     p=[curve(f'pr{x}_s',t) for x in PT]
     p02=math.sqrt(sum(x*x for x in p[1][2])/4/2); pi=[p[1][1][k] for k in range(4)]; pm=sum(pi)/4
     psi=math.sqrt(max(0,sum((x-pm)**2 for x in pi)/3-p02**2/2))
-    pg=100*math.log(((r1[t-1]+r2[t-1])/2)/dec[t][12])
+    pg=100*math.log(jm/dec[t][12])
     T[t]=dict(Li=cf[0],A=cf[1],b=b,jg=jg,js4=js4,s1=s1,s4=s4,si=si,se=se,raw=gm,pl=[x[0] for x in p],pg=pg,
-              pse=math.sqrt(psi**2+p02**2+s4**2/2+e/max(1,len(Ts)-3)))
+              pse=math.sqrt(psi**2+p02**2+s4**2/3+e/max(1,len(Ts)-3)))
 def L(t,x): d=T[t]; return d['Li']-d['A']*x**-d['b']
 def zg(t,lo,hi): d=T[t]; return (d['jg']-(L(t,hi)-L(t,lo)))/d['se']
 def zp(t,lo,hi):
@@ -75,8 +76,8 @@ if __name__=='__main__':
     print(f"(b) setup+speed, g4 1.0/4.6 + probe 0.2 s: s = {sj:.2f}, r = {rj:.2f}, chi2 {cj:.1f} on {len(UG)+len(UP)-2} dof;"
           f" identical machines chi2 {c11:.1f};  judge 0.2/1.0/4.6 s -> local {Teq(10,.2,sj,rj):.2f}/{Teq(10,1,sj,rj):.2f}/{Teq(10,4.6,sj,rj):.2f} s (n=500)")
     print()
-    print("| test | judge gain 1.0→4.6 s | v2 gain, same TL | v2 1-run sd | z (a=1) | v2 gain, TL×%.2f | z | local s = judge 1.0 s | z probe 0.2 s (b) | verdict |"%a)
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    print("| test | judge gain 1.0→4.6 s | judge 4.6 s sd (3 runs) / v2 | v2 gain, same TL | v2 1-run sd | z (a=1) | v2 gain, TL×%.2f | z | local s = judge 1.0 s | z probe 0.2 s (b) | verdict |"%a)
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for t in range(1,26):
         d=T[t]; z1=zg(t,1,4.6); va=L(t,4.6*a)-L(t,a); za=zg(t,a,4.6*a); zb=zp(t,Teq(t,.2,sj,rj),Teq(t,4.6,sj,rj))
         x=d['jg']/d['A']+(4.6*a)**-d['b'] if d['A']>0 else -1; ts=x**(-1/d['b']) if x>0 else float('inf')
@@ -84,4 +85,4 @@ if __name__=='__main__':
         if t in XG: v={'starved':'judge run CPU-starved (v2 says ≈0.45 local s of search)','starved?':'ok (judge run possibly starved)','solved':'solved, no information'}[XG[t]]
         pz='–' if t in XP else f'{zb:+.1f}'
         if t==13: pz='judge 0.2 s score below v2\'s zero-search start'
-        print(f"| {t} | {d['jg']:+.2f} % | {d['raw']:+.2f} % | {d['s1']:.2f} | {z1:+.1f} | {va:+.2f} % | {za:+.1f} | {ts:.2f} | {pz} | {v} |")
+        print(f"| {t} | {d['jg']:+.2f} % | {d['js4']:.2f} / {d['s4']:.2f} | {d['raw']:+.2f} % | {d['s1']:.2f} | {z1:+.1f} | {va:+.2f} % | {za:+.1f} | {ts:.2f} | {pz} | {v} |")

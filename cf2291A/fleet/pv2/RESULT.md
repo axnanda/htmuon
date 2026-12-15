@@ -134,17 +134,20 @@ as loose ones (+0.4–0.5 %). Test 3 (pinned) is the only one near +1 %, besides
 
 `timecal.py` → `timecal.txt`. v2 was swept with sol_g4 at TL 0.4–7.8 s (1,800 runs, all valid) and with the probe
 solver at 0.15–0.6 s (`mkprobe_t.sh`).
-- **The judge does ≈ 1.9× more search per second than these containers** (pure-scale fit a = 1.91, 68 % CI 1.57–2.39,
-  χ² 19.4 on 21 dof; equal speed: χ² 33.0). With the setup cost in the model (input parsing), the 0.2 s probe scores agree
-  (search 2.7×, judge setup 1.7× ours). **Judge 4.6 s ≈ local TL 8–9 s.** sol_g4 on v2 at TL 7.8 s totals 906.32, the
-  judge 906.28; at 4.6 s it totals 904.67.
+- **The judge does ≈ 1.9× more search per second than these containers** (pure-scale fit a = 1.86, 68 % CI 1.54–2.32,
+  χ² 19.3 on 21 dof; equal speed: χ² 32.7; judge 4.6 s = mean of 3 runs). With the setup cost in the model (input
+  parsing), the 0.2 s probe scores agree (search 2.7×, judge setup 1.7× ours). **Judge 4.6 s ≈ local TL 8.6 s.** sol_g4 on
+  v2 at TL 7.8 s totals 906.32, the judge 906.46; at 4.6 s it totals 904.67. Consequence: g4's judge-scale asymptote
+  is ≈ 909.3–910.9, not 911.3 (`../ub/RESULT.md` §5.6).
 - **v2's time sensitivity matches the judge's on every usable test within noise** (|z| < 2). Test 4 is the judge's known
-  CPU starvation, which v2 places at ≈ 0.24 judge s of search. Test 3 (z = +1.9) is the closest call, and no generator
+  CPU starvation, which v2 places at ≈ 0.28 judge s of search. Test 3 (z = +1.8) is the closest call, and no generator
   knob makes it more time-sensitive (6 variants). Test 13's judge start (0.2 s) is worse than v2's, which matters only
   below ~0.3 s. **No spec changed.**
 - A single 1.0 s run is noisy (sd 0.1–0.6 %, 2–3× the 4.6 s sd). Judge-vs-proxy comparisons at short TL need that noise.
-- **Use:** score comparisons at TL 4.6 s stay valid. Check anything time-dependent also at TL ≈ 8.8 s (schedules,
-  restarts, convergence speed-ups), because local 4.6 s ≈ judge 2.4 s.
+- On the sparse-S tests 10 and 23 the judge's three 4.6 s runs spread twice as wide as v2's (sd 0.74–0.76 % vs
+  0.31–0.36 %). The judge's instances there have more basin-to-basin variance than v2's.
+- **Use:** score comparisons at TL 4.6 s stay valid. Check anything time-dependent also at TL ≈ 8.6 s (schedules,
+  restarts, convergence speed-ups), because local 4.6 s ≈ judge 2.5 s.
 
 ## 5. Caveats
 
