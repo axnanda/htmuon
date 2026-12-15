@@ -357,6 +357,49 @@ int curr=n;
 for(int k=1;k<=n;k++)out[k]=curr=next[curr];
 return true;
 }
+// ---- bounded-displacement (Balas-Simonetti) DP with a Lagrangian cost price; used only when the budget binds extremely ----
+static unsigned char*bsBp;static double*bsRing;static unsigned char*bsReach;
+static int bsPos[MAXN];static unsigned bsPred[MAXN+2];static ll bsPO[MAXN+2],bsOm[2048];static int bsPc[2048];
+static bool bsDP(const int*r,int K,double lam,double invQG,int*out){
+const int NM=1<<(K-1),D=2*K,SL=K+1;double Et[12][24];unsigned req[12];bool blk[12];
+if(!bsBp){bsBp=(unsigned char*)malloc((size_t)(n+2)*2048*24);bsRing=(double*)malloc(sizeof(double)*13*2048*24);bsReach=(unsigned char*)malloc(13*2048);}
+for(int i=1;i<=n;i++)bsPos[r[i]]=i;
+bsPO[0]=0;for(int i=1;i<=n;i++)bsPO[i]=bsPO[i-1]+Ov[r[i]];
+for(int c=1;c<=n;c++){bsPred[c]=0;for(int u:pred[r[c]]){int j=bsPos[u];if(j<c&&c-j<K)bsPred[c]|=1u<<(c-j-1);}}
+for(int i=0;i<SL*NM*D;i++)bsRing[i]=-1e300;memset(bsReach,0,SL*NM);
+bsRing[(1%SL)*NM*D+K-1]=0;bsReach[(1%SL)*NM]=1;
+const double lb=lam/(double)B;
+for(int m=1;m<=n;m++){
+int sl=m%SL,cm=min(n,m+K-1)-m;
+for(int ci=0;ci<=cm;ci++){int c=m+ci,a=r[c];
+for(int d=0;d<D;d++){int l=m-K+d;SR w=W[((l>=1&&l<=n)?r[l]:n)*ST+a];Et[ci][d]=w.s*invQG-0.002*w.r;}
+req[ci]=0;blk[ci]=false;
+if(ci)for(unsigned q=bsPred[c];q;q&=q-1){int j=c-1-__builtin_ctz(q);if(j<m)continue;if(j==m){blk[ci]=true;break;}req[ci]|=1u<<(j-m-1);}}
+bsOm[0]=0;bsPc[0]=0;for(int mk=1;mk<NM;mk++){int b=__builtin_ctz(mk),x=m+1+b;bsOm[mk]=bsOm[mk&(mk-1)]+(x<=n?Ov[r[x]]:0);bsPc[mk]=bsPc[mk&(mk-1)]+1;}
+double Tm=(double)(L0+bsPO[m-1]);
+for(int mk=0;mk<NM;mk++){
+if(!bsReach[sl*NM+mk])continue;
+int t=m+bsPc[mk];if(t>n)continue;
+const double*vals=bsRing+((size_t)sl*NM+mk)*D;double T=(Tm+(double)bsOm[mk])*lb;
+for(int ci=0;ci<=cm;ci++){
+if(ci&&((mk>>(ci-1)&1)||blk[ci]||(mk&req[ci])!=req[ci]))continue;
+int a=r[m+ci];if(t<lo[a]||t>hi[a])continue;
+double best=-1e300;int bd=0;const double*e=Et[ci];
+for(int d=0;d<D;d++){double v=vals[d]+e[d];if(v>best){best=v;bd=d;}}
+if(best<-1e299)continue;
+int m2,mk2;if(!ci){int s=__builtin_ctz(~(unsigned)mk);m2=m+s+1;mk2=mk>>(s+1);}else{m2=m;mk2=mk|(1<<(ci-1));}
+int d2=m+ci-m2+K,s2=m2%SL;
+bsRing[((size_t)s2*NM+mk2)*D+d2]=best-(double)PIv[a]*T;bsReach[s2*NM+mk2]=1;
+bsBp[((size_t)m2*NM+mk2)*D+d2]=(unsigned char)bd;}}
+for(int mk=0;mk<NM;mk++)if(bsReach[sl*NM+mk]){bsReach[sl*NM+mk]=0;for(int d=0;d<D;d++)bsRing[((size_t)sl*NM+mk)*D+d]=-1e300;}}
+int sN=(n+1)%SL,bd=-1;double bv=-1e299;for(int d=0;d<D;d++)if(bsRing[(size_t)sN*NM*D+d]>bv){bv=bsRing[(size_t)sN*NM*D+d];bd=d;}
+if(bd<0)return false;
+int m=n+1,mk=0,d=bd;
+for(int t=n;t>=1;t--){
+int c=m-K+d;out[t]=r[c];int pd=bsBp[((size_t)m*NM+mk)*D+d];
+if(c<m){int pm=0;for(int j=c+1;j<c+K;j++)if(j<m||(j>m&&(mk>>(j-m-1)&1)))pm|=1<<(j-c-1);m=c;mk=pm;}else mk&=~(1<<(c-m-1));
+d=pd;}
+out[0]=out[n+1]=n;return true;}
 int main(int argc,char**argv){
 double T_START=now();
 double TL=4.6;if(getenv("TL"))TL=atof(getenv("TL"));
@@ -463,9 +506,9 @@ double stop=now()+min(0.06,0.035*TL);
 if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();
 if(verbose)fprintf(stderr,"startup %.4f pts=%.6f\n",now()-T_START,haveBest?100*exp(bestF)/(Qsum+100*(n-1)):0.);
 }
-const double invB0=1.0/(double)B;double invB=invB0,mu=1.0;if(getenv("MU0")){mu=atof(getenv("MU0"));invB=invB0*mu;}
+const double invB0=1.0/(double)B;double invB=invB0,mu=1.0;
 double muR=0.002,zLo=3.0,zHi=10.0,muMax=1e4;if(getenv("MUR"))muR=atof(getenv("MUR"));if(getenv("ZLO"))zLo=atof(getenv("ZLO"));if(getenv("ZHI"))zHi=atof(getenv("ZHI"));if(getenv("MUMAX"))muMax=atof(getenv("MUMAX"));
-ll Bw=B;double wallW=50.0;if(getenv("WALL"))wallW=atof(getenv("WALL"));bool muFix=getenv("MUFIX")!=nullptr;
+ll Bw=B;double wallW=50.0;if(getenv("WALL"))wallW=atof(getenv("WALL"));
 double base=0;double sdK=0.75;if(getenv("SDK"))sdK=atof(getenv("SDK"));double gFloor=0.5;if(getenv("GFLOOR"))gFloor=atof(getenv("GFLOOR"));
 int p0Len=n-1;if(getenv("P0LEN"))p0Len=atoi(getenv("P0LEN"));int p0Lev=1;while((4<<(p0Lev-1))<p0Len)p0Lev++;int revMax=8;if(getenv("REVMAX"))revMax=atoi(getenv("REVMAX"));
 {double sS=0,sR=0;int cnt=0;for(int t=0;t<2000;t++){int a=rnk(n),b=rnk(n);if(a==b)continue;sS+=W[a*ST+b].s;sR+=W[a*ST+b].r;cnt++;}
@@ -505,6 +548,18 @@ for(int x=0;x<=n;x++)eV[x]=V[pl[x]*ST+pl[x+1]];
 {rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}}
 int lastReb=0;
 auto param=[](const char*key,double val){return getenv(key)?atof(getenv(key)):val;};
+// budget-cliff mode (only when the multiplier mu is huge, i.e. B is within ~0.1% of the cheapest reachable order)
+int bsK=10,bsKm=12;double bsAt=param("BSAT",.5),bsGate=param("BSGATE",60),bsRes=param("BSRES",1),p0Nx=1,bsProbe=param("BSPROBE",1e-4),bsLam=1;if(getenv("BSK"))bsK=atoi(getenv("BSK"));bool bsOn=false,bsDec=false;
+static int bsO[MAXN+2],bsC[MAXN+2];double bsDur[14]={};
+// polish bestP with BS(K) DP passes, Lagrangian price bisected so that Cost<=B; K grows when a pass finds nothing
+auto bsPolish=[&](int passes,double tEnd){double f0=bestF;if(bsLam<mu)bsLam=mu;
+for(int ps=0;ps<passes;ps++){memcpy(bsO,bestP,sizeof(int)*(n+2));double g=0;for(int k=1;k<n;k++)g+=W[bsO[k]*ST+bsO[k+1]].s;double iq=1.0/(Qsum+g);bool imp=false,out=false;
+auto tryL=[&](double lam)->ll{double t0=now();if(t0+1.5*bsDur[bsK]>tEnd){out=true;return 0;}bool ok=bsDP(bsO,bsK,lam,iq,bsC);double dt=now()-t0;
+if(dt>bsDur[bsK])bsDur[bsK]=dt;if(4.4*dt>bsDur[bsK+1])bsDur[bsK+1]=4.4*dt;double f;ll c;if(!ok||!evaluateOrder(bsC,f,c))return LLONG_MAX;
+if(c<=B&&f>bestF+1e-12){bestF=f;memcpy(bestP,bsC,sizeof(int)*(n+2));imp=true;}return c;};
+if(tryL(1)>B){double l=1,h=bsLam;for(int it=0;!out&&it<40&&tryL(h)>B;it++){l=h;h*=2;}for(int it=0;!out&&it<8;it++){double md=sqrt(l*h);ll c=tryL(md);if(!out)(c>B?l:h)=md;}bsLam=h;}
+if(verbose)fprintf(stderr,"bs pass K=%d t=%.3f lam=%.2f best=%.6f\n",bsK,now()-T_START,bsLam,bestF);
+if(out)break;if(!imp){if(bsK>=bsKm)break;bsK++;}}return bestF-f0;};
 int restricted=0,pinned=0,dependencies=0;
 for(int i=0;i<n;i++){
 restricted+=hi[i]-lo[i]+1<.70*n;
@@ -567,7 +622,7 @@ const int pBlockEnd=100-pSw-pRv-pCy;
 // (sampled 200 times per run); edges with presence >= 0.4 get a graded bonus (up to 0.3*base) in the annealer's
 // value matrix from 10% of the schedule on, refreshed every 5%, removed for the final 13%.
 int gS=n>=200&&haveStart,lastEma=-1;
-double gE2=.1,fU=.13;GB=.3*base;if(getenv("GLUE"))gS=gS&&atoi(getenv("GLUE"));if(getenv("GBM"))GB=atof(getenv("GBM"))*base;if(getenv("FU"))fU=atof(getenv("FU"));
+double gE2=.1,fU=.13;GB=.3*base;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 while(true){
 if(phase0){
@@ -579,6 +634,11 @@ memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;
 if(verbose)fprintf(stderr,"phase0 done at %.3fs iters=%lld\n",SA_START-T_START,iters);
 }else if((iters&255)==0){
 double t=now();if(t-T_START>TL)break;
+if(t-P0_START>p0Nx){p0Nx=t-P0_START+.5;memcpy(bsO,minCP,sizeof(int)*(n+2));ll cR=minC;bool imp=false;
+for(int k=bsK;k<=bsKm;){double t0=now(),f;ll c;if(t0+1.5*bsDur[k]>T_START+TL-.01)break;bool ok=bsDP(bsO,k,1e7,0,bsC);double dt=now()-t0;if(dt>bsDur[k])bsDur[k]=dt;if(4.4*dt>bsDur[k+1])bsDur[k+1]=4.4*dt;
+if(ok&&evaluateOrder(bsC,f,c)&&c<cR){cR=c;imp=true;memcpy(bsO,bsC,sizeof(int)*(n+2));if(c<=B)break;}else k++;}
+if(verbose)fprintf(stderr,"p0 dp t=%.3f minC/B=%.9f\n",t-T_START,(double)cR/(double)B);
+if(imp){memcpy(p,bsO,sizeof(int)*(n+2));rebuildAll();rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}continue;}}
 double ph=fmod(t-P0_START,cyc)/cyc;T=Tc0*pow(1e-4,ph);
 iters++;goto body;
 }else{iters++;goto body;}
@@ -623,11 +683,12 @@ T=Tad*qM;
 }
 }
 if(verbose&&(int)(el*20)!=dbgLast){dbgLast=(int)(el*20);fprintf(stderr,"  short %lld/%lld=%.4f long %lld/%lld=%.4f pL=%.3f\n",lsA[0]-lsA0[0],lsP[0]-lsP0[0],(double)(lsA[0]-lsA0[0])/max(1LL,lsP[0]-lsP0[0]),lsA[1]-lsA0[1],lsP[1]-lsP0[1],(double)(lsA[1]-lsA0[1])/max(1LL,lsP[1]-lsP0[1]),pLq/512.0);for(int t=0;t<2;t++){lsP0[t]=lsP[t];lsA0[t]=lsA[t];}fprintf(stderr,"el=%.2f T/base=%.4f accRate=%.4f cur=%.5f best=%.5f mu=%.3f slack=%.5f\n",el,T/base,(double)(acc-dbgAcc)/max(1LL,iters-dbgIt),scoreOf(curG,curE,curC),bestF,mu,(double)(B-curC)*invB0);dbgAcc=acc;dbgIt=iters;}
-if((muR>0||muFix)&&hard){
+if(muR>0&&hard){
 double z=(double)(B-curC)*invB0*mu/T;
-if(!muFix){if(z<zLo){mu*=1.0+muR;if(mu>muMax)mu=muMax;}else if(z>zHi&&mu>1.0){mu/=1.0+muR;if(mu<1.0)mu=1.0;}}
+if(z<zLo){mu*=1.0+muR;if(mu>muMax)mu=muMax;}else if(z>zHi&&mu>1.0){mu/=1.0+muR;if(mu<1.0)mu=1.0;}
 invB=invB0*mu;
 if(wallW>0){double ex=wallW*T/mu;if(ex>0.05)ex=0.05;ll w=B+(ll)(ex*(double)B);if(ada&&qDone)w=B;if(w<curC)w=curC;Bw=w;}}
+if(!bsDec&&el>=bsAt){bsDec=true;if(runsLeft==1&&mu>=bsGate&&haveBest&&!maxIt&&bsPolish(1,tnow+.4)>bsProbe){bsOn=true;double t1=T_START+TL-bsRes,t2=now();if(t1>t2+.05){SA_DUR=(t1-t2)/(1-el);SA_START=t2-el*SA_DUR;}}}
 if(lsAda&&lenMax>3&&(iters&16383)==0){
 for(int t=0;t<2;t++){lsEP[t]=lsEP[t]*lsDecay+(double)(lsP[t]-lsPw[t]);lsEA[t]=lsEA[t]*lsDecay+(double)(lsA[t]-lsAw[t]);lsPw[t]=lsP[t];lsAw[t]=lsA[t];}
 if(lsEP[0]>2000&&lsEP[1]>200){
@@ -1113,6 +1174,7 @@ curG+=dG;curE+=dE;curC=nC;
 if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
 }
 }
+if(bsOn)bsPolish(99,T_START+TL-.005);
 if(verbose){double g=curG,e=curE;ll c=curC;rebuildAll();fprintf(stderr,"drift G %.4f E %.5f C %lld\n",g-curG,e-curE,c-curC);}
 if(verbose){int bad=0;for(int x=0;x<=n+1;x++)if(pl[x]!=lab[p[x]])bad++;for(int x=0;x<=n;x++)if(eV[x]!=V[pl[x]*ST+pl[x+1]])bad++;for(int x=-PADV;x<n+2+PADV;x++)if((x<0||x>n+1)&&(p[x]!=n||pl[x]!=n))bad++;fprintf(stderr,"layout mismatches=%d\n",bad);}
 if(verbose)fprintf(stderr,"rebuilds=%lld\n",nRebuild);
