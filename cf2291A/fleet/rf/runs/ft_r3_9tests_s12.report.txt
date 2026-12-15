@@ -1,0 +1,6 @@
+pairs 36 zero/invalid 0  mean% -0.0782 se 0.0416 (-1.9 se)  wins 13/36
+iterations ratio B/A: 0.9003 (log se 0.0086)
+  loose(80% full windows): n=16 mean% -0.1335 se 0.0696
+  constrained(M>=3N/tight): n=12 mean% -0.0214 se 0.0697
+score % by test: 02:-0.12 03:-0.10 05:-0.02 06:-0.17 10:-0.33 12:-0.11 15:+0.09 17:-0.00 18:+0.07
+iteration ratio by test: 02:0.86 03:0.91 05:0.90 06:0.87 10:0.89 12:0.90 15:0.94 17:0.89 18:0.95

@@ -1,0 +1,10 @@
+# Exactness and fixed-MAXIT throughput of the lever-2 cache variants vs sol_spd2 (rf_base)
+# spd.py: paired runs, same core, MAXIT=1000000, 9 proxies (p02 p03 p05 p06 p10 p12 p15 p17 p18) x seeds 1,2, cores 0-3
+#   python3 fleet/spd/spd.py fleet/rf/rf_base fleet/rf/rf_rX --reps 1 --cores 0,1,2,3 --maxit 1000000 --seeds 1,2
+# exact_all.sh: all 50 proxies, seed 1, MAXIT=1000000, output compared byte for byte
+r1 (MAXIT 0.5M, spd2.py): identical 18/18, speed 0.77x
+r2: identical 18/18 (p02/p12 checks + 9-test set), speed ~0.91x (short paired runs)
+r3: identical 13/18  DIFF p05 s1, p05 s2, p12 s2, p17 s1, p18 s2  (bug: verbatim budget-free lists reused when the budget could bind)
+r4: GEOMEAN speedup(min) 0.899 identical 18/18 ; exact_all: identical 50 / 50 at MAXIT=1000000 seeds=1
+r4 (second run): GEOMEAN speedup(min) 0.868 identical 18/18
+r4 with CACHE=0 (r4off.sh, scaffolding only): GEOMEAN speedup(min) 0.962 identical 18/18
