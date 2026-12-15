@@ -1,0 +1,49 @@
+# lever 1 (instr_empty.cpp, MAXIT 3M, seed 1) and lever-2 hit rates (r4i, MAXIT 2M, seed 1) on proxy v2 instances (claude/fleet-bb2 fleet/pv2/mk.sh, SEEDS=1 2)
+== pv2 p02
+len1     moves 383597.000 of fastIns: structural-empty 0.000 energetic-empty 0.349 mean legal 103.1
+len2-3   moves 538863.000 of fastIns: structural-empty 0.000 energetic-empty 0.431 mean legal 84.2
+len4-10  moves 484278.000 of fastIns: structural-empty 0.008 energetic-empty 0.394 mean legal 27.9
+len>10   moves 529075.000 of fastIns: structural-empty 0.054 energetic-empty 0.544 mean legal 6.3
+ALL fastIns 1935813 structural-empty 0.017 energetic-empty 0.437
+rebuilds=25 cache hits 188840/1290499
+INS 1290499 limFree 1253247 hitEmpty 77986 (lf 77732) missEmpty 451292 (lf 421447)
+== pv2 p10
+len1     moves 387029.000 of fastIns: structural-empty 0.000 energetic-empty 0.258 mean legal 146.1
+len2-3   moves 540932.000 of fastIns: structural-empty 0.000 energetic-empty 0.333 mean legal 127.5
+len4-10  moves 473697.000 of fastIns: structural-empty 0.005 energetic-empty 0.335 mean legal 40.6
+len>10   moves 535517.000 of fastIns: structural-empty 0.045 energetic-empty 0.491 mean legal 9.1
+ALL fastIns 1937175 structural-empty 0.014 energetic-empty 0.362
+rebuilds=45 cache hits 154794/1291491
+INS 1291491 limFree 1291403 hitEmpty 65504 (lf 65504) missEmpty 383309 (lf 383249)
+== pv2 p03
+len1     moves 0.000 of fastIns: structural-empty 0.000 energetic-empty 0.000 mean legal 0.0
+len2-3   moves 982715.000 of fastIns: structural-empty 0.018 energetic-empty 0.379 mean legal 25.3
+len4-10  moves 36484.000 of fastIns: structural-empty 0.196 energetic-empty 0.435 mean legal 7.5
+len>10   moves 102752.000 of fastIns: structural-empty 0.625 energetic-empty 0.239 mean legal 0.9
+ALL fastIns 1121951 structural-empty 0.079 energetic-empty 0.368
+rebuilds=32 cache hits 288287/729878
+INS 729878 limFree 689732 hitEmpty 153360 (lf 152923) missEmpty 167724 (lf 133817)
+== pv2 p05
+len1     moves 812588.000 of fastIns: structural-empty 0.002 energetic-empty 0.345 mean legal 26.6
+len2-3   moves 1021728.000 of fastIns: structural-empty 0.017 energetic-empty 0.465 mean legal 21.8
+len4-10  moves 15512.000 of fastIns: structural-empty 0.137 energetic-empty 0.527 mean legal 5.9
+len>10   moves 43754.000 of fastIns: structural-empty 0.569 energetic-empty 0.303 mean legal 0.7
+ALL fastIns 1893582 structural-empty 0.025 energetic-empty 0.410
+rebuilds=26 cache hits 525425/1262400
+INS 1262400 limFree 861406 hitEmpty 211906 (lf 134438) missEmpty 225128 (lf 114477)
+== pv2 p12
+len1     moves 820943.000 of fastIns: structural-empty 0.022 energetic-empty 0.236 mean legal 10.3
+len2-3   moves 1030826.000 of fastIns: structural-empty 0.046 energetic-empty 0.338 mean legal 7.4
+len4-10  moves 10237.000 of fastIns: structural-empty 0.465 energetic-empty 0.279 mean legal 1.2
+len>10   moves 28972.000 of fastIns: structural-empty 0.889 energetic-empty 0.065 mean legal 0.1
+ALL fastIns 1890978 structural-empty 0.051 energetic-empty 0.289
+rebuilds=27 cache hits 665958/1260812
+INS 1260812 limFree 750580 hitEmpty 217525 (lf 110657) missEmpty 177466 (lf 66000)
+== pv2 p18
+len1     moves 807761.000 of fastIns: structural-empty 0.011 energetic-empty 0.282 mean legal 27.7
+len2-3   moves 1017025.000 of fastIns: structural-empty 0.013 energetic-empty 0.388 mean legal 24.5
+len4-10  moves 18217.000 of fastIns: structural-empty 0.113 energetic-empty 0.502 mean legal 6.9
+len>10   moves 51918.000 of fastIns: structural-empty 0.528 energetic-empty 0.322 mean legal 0.9
+ALL fastIns 1894921 structural-empty 0.027 energetic-empty 0.342
+rebuilds=25 cache hits 475112/1263576
+INS 1263576 limFree 1072138 hitEmpty 171968 (lf 149285) missEmpty 226682 (lf 153358)

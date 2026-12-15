@@ -1,0 +1,15 @@
+# lever-2 hit rates on the old proxies (r4i = patches/r4i.py on the r4 output, MAXIT 2M, seed 1)
+p02_s1: rebuilds=26 cache hits 190718/1290611 INS 1290611 limFree 1258472 hitEmpty 81852 (lf 81430) missEmpty 453070 (lf 426443) 
+p10_s1: rebuilds=48 cache hits 155954/1292194 INS 1292194 limFree 1289232 hitEmpty 67949 (lf 67927) missEmpty 427104 (lf 424828) 
+p06_s1: rebuilds=30 cache hits 178543/1291443 INS 1291443 limFree 1246559 hitEmpty 82019 (lf 81660) missEmpty 459698 (lf 423804) 
+p03_s1: rebuilds=34 cache hits 392226/1265293 INS 1265293 limFree 1208242 hitEmpty 181695 (lf 181195) missEmpty 310124 (lf 266378) 
+p12_s1: rebuilds=25 cache hits 409745/1261766 INS 1261766 limFree 17350 hitEmpty 152569 (lf 288) missEmpty 307649 (lf 1181) 
+p18_s1: rebuilds=31 cache hits 485668/1262438 INS 1262438 limFree 472014 hitEmpty 210445 (lf 61882) missEmpty 275374 (lf 74420) 
+p05_s1: rebuilds=29 cache hits 519717/1263323 INS 1263323 limFree 299855 hitEmpty 199235 (lf 35985) missEmpty 227820 (lf 34833) 
+# r4i on the tests whose fixed-time iteration ratio was >= 1 (MAXIT 2M, seed 1): fast-insertion lookups (INS) and hits on empty lists
+p07: rebuilds=161 cache hits 322546/711878 INS 711878 limFree 95689 hitEmpty 189170 (lf 8763) missEmpty 116464 (lf 7869) iters=2000128 acc=106244 best=8.711383 pts=32.106407 feasible=1 
+p08: rebuilds=30 cache hits 511245/1262101 INS 1262101 limFree 1225724 hitEmpty 172706 (lf 172217) missEmpty 216177 (lf 185746) iters=2000128 acc=47349 best=9.846616 pts=39.368807 feasible=1 
+p16: rebuilds=59 cache hits 386457/716950 INS 716950 limFree 688665 hitEmpty 166612 (lf 166142) missEmpty 108594 (lf 84045) iters=2000128 acc=40784 best=9.274231 pts=35.654791 feasible=1 
+p20: rebuilds=194 cache hits 0/0 INS 0 limFree 0 hitEmpty 0 (lf 0) missEmpty 0 (lf 0) iters=2000128 acc=62266 best=8.030609 pts=31.228785 feasible=1 
+p21: rebuilds=25 cache hits 565738/1263613 INS 1263613 limFree 1231798 hitEmpty 278637 (lf 278000) missEmpty 253318 (lf 225496) iters=2000128 acc=45313 best=9.983978 pts=40.890069 feasible=1 
+p22: rebuilds=36 cache hits 481246/1263284 INS 1263284 limFree 538189 hitEmpty 231978 (lf 77755) missEmpty 272910 (lf 85873) iters=2000128 acc=44783 best=9.911008 pts=30.715865 feasible=1 

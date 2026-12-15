@@ -1,0 +1,37 @@
+# lever 1 classification on the old proxies (instr_empty.cpp, MAXIT 3M, seed 1): per fast-insertion draw, nc==0 split into structural (no legal destination) and energetic (legal destinations, all below the cut)
+== p02
+len1     moves 387536.000 of fastIns: structural-empty 0.001 energetic-empty 0.372 mean legal 119.1
+len2-3   moves 539643.000 of fastIns: structural-empty 0.000 energetic-empty 0.437 mean legal 99.5
+len4-10  moves 475992.000 of fastIns: structural-empty 0.005 energetic-empty 0.405 mean legal 32.4
+len>10   moves 533331.000 of fastIns: structural-empty 0.048 energetic-empty 0.570 mean legal 7.6
+ALL fastIns 1936502 structural-empty 0.015 energetic-empty 0.453
+== p10
+len1     moves 387753.000 of fastIns: structural-empty 0.000 energetic-empty 0.235 mean legal 126.9
+len2-3   moves 538705.000 of fastIns: structural-empty 0.000 energetic-empty 0.325 mean legal 107.5
+len4-10  moves 473058.000 of fastIns: structural-empty 0.005 energetic-empty 0.331 mean legal 34.2
+len>10   moves 536251.000 of fastIns: structural-empty 0.045 energetic-empty 0.497 mean legal 7.7
+ALL fastIns 1935767 structural-empty 0.014 energetic-empty 0.356
+== p03
+len1     moves 795631.000 of fastIns: structural-empty 0.002 energetic-empty 0.352 mean legal 41.9
+len2-3   moves 1003192.000 of fastIns: structural-empty 0.001 energetic-empty 0.448 mean legal 35.6
+len4-10  moves 25608.000 of fastIns: structural-empty 0.064 energetic-empty 0.575 mean legal 10.4
+len>10   moves 72246.000 of fastIns: structural-empty 0.367 energetic-empty 0.460 mean legal 1.5
+ALL fastIns 1896677 structural-empty 0.016 energetic-empty 0.410
+== p05
+len1     moves 804264.000 of fastIns: structural-empty 0.001 energetic-empty 0.266 mean legal 31.8
+len2-3   moves 1015648.000 of fastIns: structural-empty 0.003 energetic-empty 0.383 mean legal 23.8
+len4-10  moves 19396.000 of fastIns: structural-empty 0.088 energetic-empty 0.546 mean legal 6.4
+len>10   moves 54916.000 of fastIns: structural-empty 0.475 energetic-empty 0.390 mean legal 0.9
+ALL fastIns 1894224 structural-empty 0.017 energetic-empty 0.335
+== p12
+len1     moves 816674.000 of fastIns: structural-empty 0.003 energetic-empty 0.227 mean legal 23.9
+len2-3   moves 1025546.000 of fastIns: structural-empty 0.013 energetic-empty 0.352 mean legal 18.2
+len4-10  moves 12441.000 of fastIns: structural-empty 0.173 energetic-empty 0.430 mean legal 4.3
+len>10   moves 35473.000 of fastIns: structural-empty 0.617 energetic-empty 0.239 mean legal 0.6
+ALL fastIns 1890134 structural-empty 0.021 energetic-empty 0.296
+== p18
+len1     moves 810246.000 of fastIns: structural-empty 0.004 energetic-empty 0.339 mean legal 30.1
+len2-3   moves 1020349.000 of fastIns: structural-empty 0.005 energetic-empty 0.458 mean legal 24.3
+len4-10  moves 16126.000 of fastIns: structural-empty 0.102 energetic-empty 0.545 mean legal 6.4
+len>10   moves 45678.000 of fastIns: structural-empty 0.504 energetic-empty 0.353 mean legal 0.9
+ALL fastIns 1892399 structural-empty 0.018 energetic-empty 0.405
