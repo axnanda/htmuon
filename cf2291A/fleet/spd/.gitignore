@@ -1,0 +1,6 @@
+# binaries and scratch
+spd[0-9]*
+!spd*.py
+refs/
+t[0-9].cpp
+*.o
