@@ -227,3 +227,9 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
 - `sol_h2.cpp`: gate lowered to n>=100 + memory reset per restart: +0.015% on 100<=n<200, ~0 overall.
 - Negative/neutral with bonus on: top-2 successors, predecessor memory, two-timescale presence, quality-gated sampling, residual bonus in polish, chain-aware proposals (-0.06..-0.45), schedule warps, segment length, move mix, pickCut bias. Bonus also in the 18% exact moves: +0.026 +/- 0.015 (not significant).
 - Untried: position/rank-band memory, exp((F-Fbest)/T)-weighted presence, reheating with memory kept. Reports: out/h1/RESULT.json, out/h1/VERIFY.json, out/h2/RESULT.json.
+
+## Round 10 — negative; `sol_g4.cpp` stays best
+- Time headroom of g4 (12 files): 18.4 s +0.44%, 60 s +0.72% over 4.6 s; g4@4.6 >= s8@18.4. The +0.7% still needed equals ~13x time.
+- Cooling cycles with memory kept (2-3 cycles, all variants): -0.01..-0.25. Quality-weighted presence: noise (+0.04 +/- 0.02 best).
+- Bonus in exact moves: -0.007 +/- 0.02. Position memory: -0.03..-0.05 (hurts loose, ~0 on constrained).
+- sol_k1.cpp / sol_k2.cpp are copies of g4. Reports: out/k1/RESULT.json, out/k2/RESULT.json.
