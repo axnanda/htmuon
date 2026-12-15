@@ -149,6 +149,37 @@ solver at 0.15–0.6 s (`mkprobe_t.sh`).
 - **Use:** score comparisons at TL 4.6 s stay valid. Check anything time-dependent also at TL ≈ 8.6 s (schedules,
   restarts, convergence speed-ups), because local 4.6 s ≈ judge 2.5 s.
 
+## 4c. proxy v2.1 (pxb's sprobe-corrected lines for 05 06 08 13 18 19 21)
+
+pxb's `specs_v21.txt` replaces seven v2 lines with stand-ins fitted to the judge score, S/edge, R/edge **and** pxb's sprobe
+judge read. On 5/18/21 S is full-range (S>90 share ≥ 9 %), and 6/19 have a 1.5–6.5 % S>90 tail. Test 13 has no
+additive row/column structure and corr(S,R) ≥ 0.2, which refutes gen13 family A; it is now a Gaussian copula, gen5
+`S=corr:0.97`. The precedence span replaces the S/R bands as the difficulty knob on 5/6/8/18/19/21. Copied unchanged into
+`specs_v21.txt`. **Build:** `OUT=proxy21/inst SPECS=fleet/pv2/specs_v21.txt fleet/pv2/mk.sh`.
+
+Independent re-validation (instance seeds 1–4 × solver seeds 1, 2, sol_g4; 168 runs, all valid). "gain" is the
+speed-corrected time-sensitivity target: local 1.86 → 8.56 s vs the judge's 1.0 → 4.6 s, z against v2's noise model.
+The last column is the old v2 line on the same measures.
+
+| test | v2.1 4.6 s pts | judge (3 runs) | diff | S/e v2.1 | judge | R/e v2.1 | judge | gain v2.1 | judge gain | z | v2 (old line): diff, gain, z |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 29.840 | 29.888 | -0.16 % | 83.6 | 81-83 | 0.141 | 0.15-0.17 | +0.40 % | +0.35 % | -0.2 | -0.39 %, +0.53 %, -0.8 |
+| 6 | 38.595 | 38.186 | +1.06 % | 81.3 | 79-81 | 0.096 | 0.09-0.11 | +1.29 % | +0.98 % | -0.9 | +0.07 %, +1.15 %, -0.5 |
+| 8 | 39.339 | 39.741 | -1.02 % | 91.8 | 91-93 | 0.072 | 0.07-0.09 | +0.10 % | +0.09 % | -0.1 | -0.50 %, +0.21 %, -1.2 |
+| 13 | 25.353 | 25.395 | -0.17 % | 55.3 | 52.5-57.5 | 0.366 | 0.33-0.38 | +0.37 % | +0.19 % | -2.1 | +0.73 %, +0.31 %, -1.4 |
+| 18 | 29.982 | 29.969 | +0.04 % | 83.2 | 83-85 | 0.127 | 0.13-0.15 | +0.62 % | +0.40 % | -0.8 | -0.55 %, +0.73 %, -1.2 |
+| 19 | 40.351 | 40.258 | +0.23 % | 81.7 | 79-81 | 0.139 | 0.13-0.15 | +0.55 % | +0.51 % | -0.1 | -0.78 %, +0.52 %, -0.0 |
+| 21 | 41.064 | 41.135 | -0.17 % | 92.5 | 91-93 | 0.066 | 0.07-0.09 | +0.18 % | +0.22 % | +0.3 | -0.81 %, +0.27 %, -0.4 |
+
+- Score match improves on 5, 13, 18, 19 and 21, and the seven-test total is −0.02 % (old lines about −0.3 %). 6 (+1.06 %)
+  and 8 (−1.02 %) are at the ±1 % edge; pxb's seeds 3/4 gave +0.8 / −0.75 %.
+- S/e and R/e are in or within ~0.7 S / 0.004 R of the buckets, as with v2. Test 5's R/e of 0.141 fits pxb's reading of
+  the r3 bucket as one off: 0.15–0.17 would put C/B below Smith.
+- Time sensitivity is within noise on all seven except 13, which is borderline (z −2.1, from the gen13 noise model with a
+  small 1-run sd of 0.08 %). The copula 13 gains 0.37 % from 1.86 to 8.56 s against the judge's 0.19 %.
+- v2's other 18 lines are unchanged, including the sprobe conflicts pxb flagged: 17 S=band:1.5:98.5 and 20 S=band:3:97
+  have S>90 shares of 8.8 / 7.4 % against the judge's ≥ 9 %.
+
 ## 5. Caveats
 
 - Several structures fit the same three numbers per test. pxb rejected some alternatives for 9/22 and 12/25, and px13
