@@ -1,0 +1,12 @@
+# instances, run outputs and binaries are regenerable / bulky
+*.txt
+!README.txt
+*.minord
+*.gen
+*.mc
+!fam/base/mc_summary.tsv
+runs/
+cand/
+an
+pairs
+sol_bb1dbg
