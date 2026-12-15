@@ -121,6 +121,9 @@ On top of A0 = 0.07 (vs A0 = 0.07):
   scalar. Its candidate sets equal the scalar scan exactly (1M checks on p03q and p04), but it saves only 2.5% CPU because
   blockers sit close to the moving agent. Not used.
 - Window-aware proposal bias: not needed. Only 0.7-3.4% of proposals pick an agent with zero range, and they are cheap.
+- Final screen on top of the chosen config (vs the chosen config, seeds 1-2): heat-bath swap share 10%: -0.008; 24%:
+  +0.035 ± 0.022 (not significant, not taken); LENMAX 10: -0.012; LENMAX 3: -0.003; tournament 64/128: -0.063 ± 0.027;
+  A1 0.003: -0.022. The chosen config sits at a local optimum of these knobs.
 
 ## Gates on sol_mid.cpp
 
@@ -162,5 +165,8 @@ On top of A0 = 0.07 (vs A0 = 0.07):
 - Scripts: `NOTES.md` (chronological log), `decomp.py`, `cmp.py`, `screen.sh`, `queue.sh`, `showq.sh`, `q*.txt` (all
   screens), `mkinstr.py` (instrumentation), `mkv1..4.py` (knob prototypes, default = g4 at a fixed MAXIT), `mkmid2.py`
   (builds sol_mid.cpp from sol_g4.cpp), `gen3p.py` (pinned proxies), `mkfresh.sh`, `inst_stats.py`, `solcmp.py`,
-  `rooms.py`, `variant_inst.py`, `validity.sh`.
+  `rooms.py`, `variant_inst.py`, `validity.sh`, `stressb.sh`.
+- Run outputs, instances and binaries are not committed. To regenerate: `SEEDS="1 2 3 4" proxy/mk.sh`, then
+  `fleet/mid/mkfresh.sh 5 6 7 8` (fresh mid proxies). Pinned proxies: `gen3p.py ... pin=0.033` (commands are in
+  `mkfresh.sh`; seeds 1-4 used the same arguments).
 - Rebuild sol_mid: `python3 mkmid2.py ../../sol_g4.cpp ../../sol_mid.cpp A0=0.07 PHB=82 PHS=18 SKIP=0 FU=.06`
