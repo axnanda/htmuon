@@ -18,6 +18,7 @@ keys (default):
  npin=0     number of agents pinned (l=r=hidden position), chosen among the non-full ones
  wcen=hid   hid (windows around hidden position) | smith (around Smith rank, then hidden order repaired to fit)
  hnoise=-1  if >=0: use this fixed noise sd instead of bisecting kappa
+ plant=0    fraction of hidden-order edges given S~U(90,100), R~U(0,0.05) (planted good path)
 """
 import sys, numpy as np
 from math import erf, sqrt
@@ -82,6 +83,10 @@ else:
         else: hi=mid
     hp=hid(lo)
 pos=np.empty(N,int); pos[hp]=np.arange(N)
+if float(kw.get('plant','0'))>0:  # planted good path along the hidden order: S high, R low on a fraction of hidden edges
+    fr=float(kw['plant'])
+    for k in range(N-1):
+        if rng.uniform()<fr: S[hp[k],hp[k+1]]=rng.uniform(90,100); R[hp[k],hp[k+1]]=rng.uniform(0,0.05)
 # precedence
 E_=set(); spanN=max(1,int(float(kw['span'])*N)); tries=0; pm=kw['pmode']
 if pm=='pairs':
