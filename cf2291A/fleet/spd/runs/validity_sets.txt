@@ -1,0 +1,3 @@
+val_tight instances=16 total=348.7714778809 zero_or_invalid=0
+val_pinned instances=24 total=743.5559587835 zero_or_invalid=0
+val_small instances=49 total=1662.4035843545 zero_or_invalid=0

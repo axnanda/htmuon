@@ -33,8 +33,8 @@ static double*const POd=POd_+PADV,*const PPd=PPd_+PADV;
 static float POf_[MAXN+3+2*PADV],PPf_[MAXN+3+2*PADV];
 static float*const POf=POf_+PADV,*const PPf=PPf_+PADV;
 static float vMaxAbs=1.0f;
-// positions of the (Hasse) successors / predecessors of each agent, 16 int16 slots per agent; pads 16384 / -16384
-static const int KSL=16;
+// positions of each agent's Hasse successors/predecessors in int16 slots (pads 16384/-16384)
+static const int KSL=16;static int kSl=16;
 alignas(32) static short PPs[2*MAXN*KSL];
 static short*const sPP=PPs,*const pPP=PPs+MAXN*KSL;
 static vector<int>refIdx;static int refOff[MAXN+2];static bool anyOvf=false;
@@ -53,13 +53,10 @@ static double wallNow(){return chrono::duration<double>(chrono::steady_clock::no
 static const double WALL0=wallNow();static double wallSlack=1.0;
 static double now(){double c=cpuNow(),w=wallNow()-WALL0-wallSlack;return c>w?c:w;}
 #define AVX2FN __attribute__((target("avx2"), noinline))
-alignas(32)static const int cmpA8[16][8]={{0,1,0,1,0,1,0,1},{0,1,0,1,0,1,0,1},{2,3,0,1,0,1,0,1},{0,1,2,3,0,1,0,1},{4,5,0,1,0,1,0,1},{0,1,4,5,0,1,0,1},{2,3,4,5,0,1,0,1},{0,1,2,3,4,5,0,1},{6,7,0,1,0,1,0,1},{0,1,6,7,0,1,0,1},{2,3,6,7,0,1,0,1},{0,1,2,3,6,7,0,1},{4,5,6,7,0,1,0,1},{0,1,4,5,6,7,0,1},{2,3,4,5,6,7,0,1},{0,1,2,3,4,5,6,7}};
-alignas(32)static const int cmpD8[16][8]={{0,1,0,1,0,1,0,1},{0,1,0,1,0,1,0,1},{2,3,0,1,0,1,0,1},{2,3,0,1,0,1,0,1},{4,5,0,1,0,1,0,1},{4,5,0,1,0,1,0,1},{4,5,2,3,0,1,0,1},{4,5,2,3,0,1,0,1},{6,7,0,1,0,1,0,1},{6,7,0,1,0,1,0,1},{6,7,2,3,0,1,0,1},{6,7,2,3,0,1,0,1},{6,7,4,5,0,1,0,1},{6,7,4,5,0,1,0,1},{6,7,4,5,2,3,0,1},{6,7,4,5,2,3,0,1}};
-alignas(16)static const int cmpA4[16][4]={{0,0,0,0},{0,0,0,0},{1,0,0,0},{0,1,0,0},{2,0,0,0},{0,2,0,0},{1,2,0,0},{0,1,2,0},{3,0,0,0},{0,3,0,0},{1,3,0,0},{0,1,3,0},{2,3,0,0},{0,2,3,0},{1,2,3,0},{0,1,2,3}};
-alignas(16)static const int cmpD4[16][4]={{0,0,0,0},{0,0,0,0},{1,0,0,0},{1,0,0,0},{2,0,0,0},{2,0,0,0},{2,1,0,0},{2,1,0,0},{3,0,0,0},{3,0,0,0},{3,1,0,0},{3,1,0,0},{3,2,0,0},{3,2,0,0},{3,2,1,0},{3,2,1,0}};
 static unsigned char aboveTop[256];
-static const int cnt4[16]={0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4};
-AVX2FN static int filtInsR(int q,int qmax,int len,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int nc){
+// float prefilter (keeps every lane the exact double test keeps), exact double test for survivors; returns the first break
+AVX2FN static int filtInsR(int q,int qmax,int len,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int&ncr){
+int nc=ncr,qb=qmax+1;
 // float prefilter (provably keeps every lane the double test keeps), exact double test on survivors
 const double Tm=POd[n+1]*aP+PPd[n+1]*bO,M=1e-6*(3.0*fabs(c0)+6.0*(double)vMaxAbs+8.0*Tm+fabs(cut))+1e-30;
 const __m256i vlen=_mm256_set1_epi32(len);
@@ -80,11 +77,12 @@ do{int j=__builtin_ctz(mk);mk&=mk-1;
 double tt=POd[q+j+1]*aP-PPd[q+j+1]*bO,dd=(c0+(double)gs[j])-tt;
 if(dd>cut&&tt<=lim){cq[nc]=q+j;cF[nc]=dd;nc++;}}while(mk);
 }
-if(brk)break;
+if(brk){const int j0=__builtin_ctz(brk);if(q+j0<=qmax)qb=q+j0;break;}
 }
-return nc;
+ncr=nc;return qb;
 }
-AVX2FN static int filtInsL(int q,int qmin,int len,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int nc){
+AVX2FN static int filtInsL(int q,int qmin,int len,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int&ncr,int off){
+int nc=ncr,qb=qmin-1;
 const double Tm=POd[n+1]*aP+PPd[n+1]*bO,M=1e-6*(3.0*fabs(c0)+6.0*(double)vMaxAbs+8.0*Tm+fabs(cut))+1e-30;
 const __m256i vlen=_mm256_set1_epi32(len);
 const __m256 vaP=_mm256_set1_ps((float)aP),vbO=_mm256_set1_ps((float)bO),vc=_mm256_set1_ps((float)c0),vcut=_mm256_set1_ps((float)(cut-M)),
@@ -103,65 +101,9 @@ if(mk){
 float gs[8];_mm256_storeu_ps(gs,g);
 do{int j=31-__builtin_clz(mk);mk^=1<<j;
 double tt=POd[b+j+1]*aP-PPd[b+j+1]*bO,dd=(c0+(double)gs[j])-tt;
-if(dd>cut&&tt<=lim){cq[nc]=b+j;cF[nc]=dd;nc++;}}while(mk);
+if(dd>cut&&tt<=lim){cq[nc]=b+j+off;cF[nc]=dd;nc++;}}while(mk);
 }
-if(brk)break;
-}
-return nc;
-}
-// skip-insertion stretch kernels: single agent x, positions whose agent shifts by one towards the hole.
-// Right: candidate hole q, g=VT[x][pl[q]]+V[x][pl[q+1]]-eV[q], t=POd[q+1]aP-PPd[q+1]bO, stops at the first agent with sl<1.
-// Returns the first immovable position (or qmax+1). Float prefilter + exact double test as in filtInsR.
-AVX2FN static int skipScanR(int q,int qmax,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int&ncr){
-const double Tm=POd[n+1]*aP+PPd[n+1]*bO,M=1e-6*(3.0*fabs(c0)+6.0*(double)vMaxAbs+8.0*Tm+fabs(cut))+1e-30;
-const __m256i one=_mm256_set1_epi32(1);
-const __m256 vaP=_mm256_set1_ps((float)aP),vbO=_mm256_set1_ps((float)bO),vc=_mm256_set1_ps((float)c0),vcut=_mm256_set1_ps((float)(cut-M)),
-vlim=_mm256_set1_ps(lim>1e30?INFINITY:(float)(lim+1e-6*(Tm+fabs(lim))+1e-30));
-int nc=ncr,qb=qmax+1;
-for(;q<=qmax;q+=8){
-__m256i i0=_mm256_loadu_si256((const __m256i*)(pl+q)),i1=_mm256_loadu_si256((const __m256i*)(pl+q+1));
-__m256 g=_mm256_sub_ps(_mm256_add_ps(_mm256_i32gather_ps(rowT,i0,4),_mm256_i32gather_ps(row,i1,4)),_mm256_loadu_ps(eV+q));
-int brk=_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpgt_epi32(one,_mm256_loadu_si256((const __m256i*)(sl+q)))));
-__m256 t=_mm256_sub_ps(_mm256_mul_ps(_mm256_loadu_ps(POf+q+1),vaP),_mm256_mul_ps(_mm256_loadu_ps(PPf+q+1),vbO));
-__m256 d=_mm256_sub_ps(_mm256_add_ps(vc,g),t);
-int mk=_mm256_movemask_ps(_mm256_and_ps(_mm256_cmp_ps(d,vcut,_CMP_GT_OQ),_mm256_cmp_ps(t,vlim,_CMP_LE_OQ)));
-int rem=qmax-q;mk&=(2<<(rem<7?rem:7))-1;
-mk&=(brk&-brk)-1;
-if(mk){
-float gs[8];_mm256_storeu_ps(gs,g);
-do{int j=__builtin_ctz(mk);mk&=mk-1;
-double tt=POd[q+j+1]*aP-PPd[q+j+1]*bO,dd=(c0+(double)gs[j])-tt;
-if(dd>cut&&tt<=lim){cq[nc]=q+j;cF[nc]=dd;nc++;}}while(mk);
-}
-if(brk){const int j0=__builtin_ctz(brk);if(q+j0<=qmax)qb=q+j0;break;}
-}
-ncr=nc;return qb;
-}
-// Left: positions q down to qmin, candidate hole q uses gap q-1; stops at the first agent with sr<1; returns it (or qmin-1).
-AVX2FN static int skipScanL(int q,int qmin,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int&ncr){
-const double Tm=POd[n+1]*aP+PPd[n+1]*bO,M=1e-6*(3.0*fabs(c0)+6.0*(double)vMaxAbs+8.0*Tm+fabs(cut))+1e-30;
-const __m256i one=_mm256_set1_epi32(1);
-const __m256 vaP=_mm256_set1_ps((float)aP),vbO=_mm256_set1_ps((float)bO),vc=_mm256_set1_ps((float)c0),vcut=_mm256_set1_ps((float)(cut-M)),
-vlim=_mm256_set1_ps(lim>1e30?INFINITY:(float)(lim+1e-6*(Tm+fabs(lim))+1e-30));
-int nc=ncr,qb=qmin-1;
-const int qgmin=qmin-1;
-for(int qg=q-1;qg>=qgmin;qg-=8){
-int b=qg-7;
-__m256i i0=_mm256_loadu_si256((const __m256i*)(pl+b)),i1=_mm256_loadu_si256((const __m256i*)(pl+b+1));
-__m256 g=_mm256_sub_ps(_mm256_add_ps(_mm256_i32gather_ps(rowT,i0,4),_mm256_i32gather_ps(row,i1,4)),_mm256_loadu_ps(eV+b));
-int brk=_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpgt_epi32(one,_mm256_loadu_si256((const __m256i*)(sr+b+1)))));
-__m256 t=_mm256_sub_ps(_mm256_mul_ps(_mm256_loadu_ps(POf+b+1),vaP),_mm256_mul_ps(_mm256_loadu_ps(PPf+b+1),vbO));
-__m256 d=_mm256_sub_ps(_mm256_add_ps(vc,g),t);
-int mk=_mm256_movemask_ps(_mm256_and_ps(_mm256_cmp_ps(d,vcut,_CMP_GT_OQ),_mm256_cmp_ps(t,vlim,_CMP_LE_OQ)));
-int cutl=qgmin-b;mk&=-(1<<(cutl>0?cutl:0));
-mk&=aboveTop[brk];
-if(mk){
-float gs[8];_mm256_storeu_ps(gs,g);
-do{int j=31-__builtin_clz(mk);mk^=1<<j;
-double tt=POd[b+j+1]*aP-PPd[b+j+1]*bO,dd=(c0+(double)gs[j])-tt;
-if(dd>cut&&tt<=lim){cq[nc]=b+j+1;cF[nc]=dd;nc++;}}while(mk);
-}
-if(brk){const int j1=31-__builtin_clz(brk);if(b+j1+1>=qmin)qb=b+j1+1;break;}
+if(brk){const int j1=31-__builtin_clz(brk);if(b+j1>=qmin)qb=b+j1;break;}
 }
 ncr=nc;return qb;
 }
@@ -189,73 +131,93 @@ for(int c=0;c<nc;c++){u-=cF[c];if(u<0)return c;}
 return-1;
 }
 #define SW_GATHER(b) \
-    __m256i iy = _mm256_loadu_si256((const __m256i *)(pl + (b))), ip = _mm256_loadu_si256((const __m256i *)(pl + (b) - 1)), in = _mm256_loadu_si256((const __m256i *)(pl + (b) + 1)); \
-    __m256 g = _mm256_add_ps(_mm256_add_ps(_mm256_i32gather_ps(rA, iy, 4), _mm256_i32gather_ps(rB, iy, 4)), _mm256_add_ps(_mm256_i32gather_ps(rC, ip, 4), _mm256_i32gather_ps(rD, in, 4))); \
-    g = _mm256_sub_ps(g, _mm256_add_ps(_mm256_loadu_ps(eV + (b) - 1), _mm256_loadu_ps(eV + (b))));
-#define SW_EMIT(dv,m,qv,T8,T4) \
-    _mm256_storeu_pd(cF + nc, _mm256_castsi256_pd(_mm256_permutevar8x32_epi32(_mm256_castpd_si256(dv), _mm256_loadu_si256((const __m256i *)T8[m])))); \
-    _mm_storeu_ps((float *)(cq + nc), _mm_permutevar_ps(_mm_castsi128_ps(qv), _mm_loadu_si128((const __m128i *)T4[m]))); nc += cnt4[m];
+__m256i iy=_mm256_loadu_si256((const __m256i*)(pl+(b))),ip=_mm256_loadu_si256((const __m256i*)(pl+(b)-1)),in=_mm256_loadu_si256((const __m256i*)(pl+(b)+1)); \
+__m256 g=_mm256_add_ps(_mm256_add_ps(_mm256_i32gather_ps(rA,iy,4),_mm256_i32gather_ps(rB,iy,4)),_mm256_add_ps(_mm256_i32gather_ps(rC,ip,4),_mm256_i32gather_ps(rD,in,4))); \
+g=_mm256_sub_ps(g,_mm256_add_ps(_mm256_loadu_ps(eV+(b)-1),_mm256_loadu_ps(eV+(b))));
+// swap scans: float prefilter, survivors re-evaluated with the original double operations
+static inline double swMargin(double c0,double oxb,double pxb,double invB,double lim,double cut){
+const double Pm=POd[n+1],Qm=PPd[n+1];
+return 1e-6*(fabs(c0)+4.0*(double)vMaxAbs+Pm*pxb+oxb*Qm+8.0*Pm*Qm*invB+fabs(cut)+fabs(lim>1e30?0.0:lim))+1e-30;}
 AVX2FN static int scanSwR(int a,int b,int bhi,const float*rA,const float*rB,const float*rC,const float*rD,double c0,double oxb,double pxb,double invB,double lim,double cut,int nc){
-const __m256d vox=_mm256_set1_pd(oxb),vpx=_mm256_set1_pd(pxb),vib=_mm256_set1_pd(invB),vc=_mm256_set1_pd(c0),vcut=_mm256_set1_pd(cut),vlim=_mm256_set1_pd(lim);
-const __m256d vPa=_mm256_set1_pd(POd[a+1]),vQa=_mm256_set1_pd(PPd[a+1]);
+const double M=swMargin(c0,oxb,pxb,invB,lim,cut);
+const __m256 vox=_mm256_set1_ps((float)oxb),vpx=_mm256_set1_ps((float)pxb),vib=_mm256_set1_ps((float)invB),vc=_mm256_set1_ps((float)c0),vcut=_mm256_set1_ps((float)(cut-M)),
+vlim=_mm256_set1_ps(lim>1e30?INFINITY:(float)(lim+M));
+const double Pa=POd[a+1],Qa=PPd[a+1];
+const __m256 vPa=_mm256_set1_ps((float)Pa),vQa=_mm256_set1_ps((float)Qa);
 const __m256i iota=_mm256_setr_epi32(0,1,2,3,4,5,6,7);
 for(;b<=bhi;b+=8){
 SW_GATHER(b)
 __m256i dv=_mm256_add_epi32(_mm256_set1_epi32(b-a),iota);
 int skip=_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpgt_epi32(dv,_mm256_loadu_si256((const __m256i*)(sl+b)))));
-#define SW_HALF(h,d,k) { const double *Pp = POd + b + 4 * (h), *Qp = PPd + b + 4 * (h); \
-            __m256d P0 = _mm256_loadu_pd(Pp), P1 = _mm256_loadu_pd(Pp + 1), Q0 = _mm256_loadu_pd(Qp), Q1 = _mm256_loadu_pd(Qp + 1); \
-            __m256d cr = _mm256_sub_pd(_mm256_mul_pd(_mm256_sub_pd(P1, P0), _mm256_sub_pd(Q0, vQa)), _mm256_mul_pd(_mm256_sub_pd(P0, vPa), _mm256_sub_pd(Q1, Q0))); \
-            __m256d ct = _mm256_add_pd(_mm256_sub_pd(_mm256_mul_pd(_mm256_sub_pd(P1, vPa), vpx), _mm256_mul_pd(vox, _mm256_sub_pd(Q1, vQa))), _mm256_mul_pd(cr, vib)); \
-            d = _mm256_sub_pd(_mm256_add_pd(vc, _mm256_cvtps_pd((h) ? _mm256_extractf128_ps(g, 1) : _mm256_castps256_ps128(g))), ct); \
-            k = _mm256_movemask_pd(_mm256_and_pd(_mm256_cmp_pd(d, vcut, _CMP_GT_OQ), _mm256_cmp_pd(ct, vlim, _CMP_LE_OQ))); }
-__m256d d0,d1;int k0,k1;
-SW_HALF(0,d0,k0)SW_HALF(1,d1,k1)
-#undef SW_HALF
-int mk=k0|(k1<<4);
+__m256 P0=_mm256_loadu_ps(POf+b),P1=_mm256_loadu_ps(POf+b+1),Q0=_mm256_loadu_ps(PPf+b),Q1=_mm256_loadu_ps(PPf+b+1);
+__m256 cr=_mm256_sub_ps(_mm256_mul_ps(_mm256_sub_ps(P1,P0),_mm256_sub_ps(Q0,vQa)),_mm256_mul_ps(_mm256_sub_ps(P0,vPa),_mm256_sub_ps(Q1,Q0)));
+__m256 ct=_mm256_add_ps(_mm256_sub_ps(_mm256_mul_ps(_mm256_sub_ps(P1,vPa),vpx),_mm256_mul_ps(vox,_mm256_sub_ps(Q1,vQa))),_mm256_mul_ps(cr,vib));
+__m256 d=_mm256_sub_ps(_mm256_add_ps(vc,g),ct);
+int mk=_mm256_movemask_ps(_mm256_and_ps(_mm256_cmp_ps(d,vcut,_CMP_GT_OQ),_mm256_cmp_ps(ct,vlim,_CMP_LE_OQ)));
 mk&=~skip;
 int rem=bhi-b;mk&=(2<<(rem<7?rem:7))-1;
 if(mk){
-int m0=mk&15,m1=mk>>4;__m128i qv=_mm_add_epi32(_mm_set1_epi32(b),_mm256_castsi256_si128(iota));
-SW_EMIT(d0,m0,qv,cmpA8,cmpA4)qv=_mm_add_epi32(qv,_mm_set1_epi32(4));
-SW_EMIT(d1,m1,qv,cmpA8,cmpA4)
+float gs[8];_mm256_storeu_ps(gs,g);
+do{const int jl=__builtin_ctz(mk);mk&=mk-1;const int q=b+jl;
+const double p0=POd[q],p1=POd[q+1],q0=PPd[q],q1=PPd[q+1];
+const double crd=(p1-p0)*(q0-Qa)-(p0-Pa)*(q1-q0);
+const double ctd=((p1-Pa)*pxb-oxb*(q1-Qa))+crd*invB;
+const double dd=(c0+(double)gs[jl])-ctd;
+if(dd>cut&&ctd<=lim){cq[nc]=q;cF[nc]=dd;nc++;}}while(mk);
 }
 }
 return nc;
 }
 AVX2FN static int scanSwL(int a,int bq,int blo,const float*rA,const float*rB,const float*rC,const float*rD,double c0,double oxb,double pxb,double invB,double lim,double cut,int nc){
-const __m256d vox=_mm256_set1_pd(oxb),vpx=_mm256_set1_pd(pxb),vib=_mm256_set1_pd(invB),vc=_mm256_set1_pd(c0),vcut=_mm256_set1_pd(cut),vlim=_mm256_set1_pd(lim);
-const __m256d vPa=_mm256_set1_pd(POd[a]),vQa=_mm256_set1_pd(PPd[a]);
+const double M=swMargin(c0,oxb,pxb,invB,lim,cut);
+const __m256 vox=_mm256_set1_ps((float)oxb),vpx=_mm256_set1_ps((float)pxb),vib=_mm256_set1_ps((float)invB),vc=_mm256_set1_ps((float)c0),vcut=_mm256_set1_ps((float)(cut-M)),
+vlim=_mm256_set1_ps(lim>1e30?INFINITY:(float)(lim+M));
+const double Pa=POd[a],Qa=PPd[a];
+const __m256 vPa=_mm256_set1_ps((float)Pa),vQa=_mm256_set1_ps((float)Qa);
 const __m256i iota=_mm256_setr_epi32(0,1,2,3,4,5,6,7);
 for(;bq>=blo;bq-=8){
 int b=bq-7;
 SW_GATHER(b)
 __m256i dv=_mm256_sub_epi32(_mm256_set1_epi32(a-b),iota);
 int skip=_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpgt_epi32(dv,_mm256_loadu_si256((const __m256i*)(sr+b)))));
-#define SW_HALF(h,d,k) { const double *Pp = POd + b + 4 * (h), *Qp = PPd + b + 4 * (h); \
-            __m256d P0 = _mm256_loadu_pd(Pp), P1 = _mm256_loadu_pd(Pp + 1), Q0 = _mm256_loadu_pd(Qp), Q1 = _mm256_loadu_pd(Qp + 1); \
-            __m256d cr = _mm256_sub_pd(_mm256_mul_pd(_mm256_sub_pd(vPa, P1), _mm256_sub_pd(Q1, Q0)), _mm256_mul_pd(_mm256_sub_pd(P1, P0), _mm256_sub_pd(vQa, Q1))); \
-            __m256d ct = _mm256_add_pd(_mm256_sub_pd(_mm256_mul_pd(vox, _mm256_sub_pd(vQa, Q0)), _mm256_mul_pd(vpx, _mm256_sub_pd(vPa, P0))), _mm256_mul_pd(cr, vib)); \
-            d = _mm256_sub_pd(_mm256_add_pd(vc, _mm256_cvtps_pd((h) ? _mm256_extractf128_ps(g, 1) : _mm256_castps256_ps128(g))), ct); \
-            k = _mm256_movemask_pd(_mm256_and_pd(_mm256_cmp_pd(d, vcut, _CMP_GT_OQ), _mm256_cmp_pd(ct, vlim, _CMP_LE_OQ))); }
-__m256d d0,d1;int k0,k1;
-SW_HALF(0,d0,k0)SW_HALF(1,d1,k1)
-#undef SW_HALF
-int mk=k0|(k1<<4);
+__m256 P0=_mm256_loadu_ps(POf+b),P1=_mm256_loadu_ps(POf+b+1),Q0=_mm256_loadu_ps(PPf+b),Q1=_mm256_loadu_ps(PPf+b+1);
+__m256 cr=_mm256_sub_ps(_mm256_mul_ps(_mm256_sub_ps(vPa,P1),_mm256_sub_ps(Q1,Q0)),_mm256_mul_ps(_mm256_sub_ps(P1,P0),_mm256_sub_ps(vQa,Q1)));
+__m256 ct=_mm256_add_ps(_mm256_sub_ps(_mm256_mul_ps(vox,_mm256_sub_ps(vQa,Q0)),_mm256_mul_ps(vpx,_mm256_sub_ps(vPa,P0))),_mm256_mul_ps(cr,vib));
+__m256 d=_mm256_sub_ps(_mm256_add_ps(vc,g),ct);
+int mk=_mm256_movemask_ps(_mm256_and_ps(_mm256_cmp_ps(d,vcut,_CMP_GT_OQ),_mm256_cmp_ps(ct,vlim,_CMP_LE_OQ)));
 mk&=~skip&0xff;
 int cutl=blo-b;mk&=-(1<<(cutl>0?cutl:0));
 if(mk){
-int m0=mk&15,m1=mk>>4;__m128i qv=_mm_add_epi32(_mm_set1_epi32(b+4),_mm256_castsi256_si128(iota));
-SW_EMIT(d1,m1,qv,cmpD8,cmpD4)qv=_mm_sub_epi32(qv,_mm_set1_epi32(4));
-SW_EMIT(d0,m0,qv,cmpD8,cmpD4)
+float gs[8];_mm256_storeu_ps(gs,g);
+do{const int jl=31-__builtin_clz(mk);mk^=1<<jl;const int q=b+jl;
+const double p0=POd[q],p1=POd[q+1],q0=PPd[q],q1=PPd[q+1];
+const double crd=(Pa-p1)*(q1-q0)-(p1-p0)*(Qa-q1);
+const double ctd=(oxb*(Qa-q0)-pxb*(Pa-p0))+crd*invB;
+const double dd=(c0+(double)gs[jl])-ctd;
+if(dd>cut&&ctd<=lim){cq[nc]=q;cF[nc]=dd;nc++;}}while(mk);
 }
 }
 return nc;
 }
 static int precOut[8];
-// segment [a,a+len): precOut = succMin, predMax, min sr, min sl, reversed min sr, reversed min sl,
-// no precedence relation inside the segment (1/0)
-AVX2FN static void precBounds(int a,int len){
+// segment [a,a+len): succMin,predMax,min sr,min sl,reversed min sr/sl,no internal precedence
+AVX2FN static void precBounds8(int a,int len){
+const __m128i bS=_mm_set1_epi16((short)(a+len)),bP=_mm_set1_epi16((short)(a-1));
+__m128i mS=_mm_set1_epi16(-1),mP=mS,mA=mS;
+int mSr=1<<30,mSl=1<<30,mSrR=1<<30,mSlR=1<<30;
+for(int t=0;t<len;t++){int x=a+t,u=p[x];
+mSr=min(mSr,sr[x]);mSl=min(mSl,sl[x]);mSrR=min(mSrR,sr[x]+2*t);mSlR=min(mSlR,sl[x]-2*t);
+const __m128i vs=_mm_load_si128((const __m128i*)(sPP+u*8));
+mA=_mm_min_epu16(mA,vs);
+mS=_mm_min_epu16(mS,_mm_sub_epi16(vs,bS));
+mP=_mm_min_epu16(mP,_mm_sub_epi16(bP,_mm_load_si128((const __m128i*)(pPP+u*8))));}
+unsigned dS=(unsigned)_mm_extract_epi16(_mm_minpos_epu16(mS),0),dP=(unsigned)_mm_extract_epi16(_mm_minpos_epu16(mP),0);
+int succMin=dS<=(unsigned)(n+1-(a+len))?a+len+(int)dS:n+1;
+int predMax=dP<(unsigned)(a-1)?a-1-(int)dP:0;
+int minAll=(int)(unsigned)_mm_extract_epi16(_mm_minpos_epu16(mA),0);
+precOut[0]=succMin;precOut[1]=predMax;precOut[2]=mSr;precOut[3]=mSl;precOut[4]=mSrR-(len-1);precOut[5]=mSlR+(len-1);precOut[6]=minAll>=a+len;
+}
+AVX2FN static void precBounds16(int a,int len){
 const __m256i bS=_mm256_set1_epi16((short)(a+len)),bP=_mm256_set1_epi16((short)(a-1));
 __m256i mS=_mm256_set1_epi16(-1),mP=mS,mA=mS;
 int mSr=1<<30,mSl=1<<30,mSrR=1<<30,mSlR=1<<30;
@@ -277,6 +239,7 @@ for(size_t k=KSL;k<succ[u].size();k++){int ps=pos[succ[u][k]];if(ps<minAll)minAl
 for(size_t k=KSL;k<pred[u].size();k++){int ps=pos[pred[u][k]];if(ps<a&&ps>predMax)predMax=ps;}}
 precOut[0]=succMin;precOut[1]=predMax;precOut[2]=mSr;precOut[3]=mSl;precOut[4]=mSrR-(len-1);precOut[5]=mSlR+(len-1);precOut[6]=minAll>=a+len;
 }
+static inline void precBounds(int a,int len){if(kSl==8)precBounds8(a,len);else precBounds16(a,len);}
 static inline int sampleHB(int nc,double invT,bool simd){
 if(simd&&nc>=8)return sampleAvx(nc,invT,(double)(rnd()>>11)*(1.0/9007199254740992.0));
 double mx=0;for(int c=0;c<nc;c++)if(cF[c]>mx)mx=cF[c];
@@ -475,11 +438,13 @@ for(int v:rs0[u])if(!(ds&anc[v]).any()){succ[u].push_back(v);pred[v].push_back(u
 for(int t=0;t<n;t++){int v=topo[t];lo[v]=max(lo[v],(int)anc[v].count()+1);for(int u:rp0[v])lo[v]=max(lo[v],lo[u]+1);}
 for(int t=n-1;t>=0;t--){int u=topo[t];hi[u]=min(hi[u],n-(int)reach[u].count());for(int v:rs0[u])hi[u]=min(hi[u],hi[v]-1);}
 {for(int i=0;i<MAXN*KSL;i++){sPP[i]=16384;pPP[i]=-16384;}
+int mxd=0;for(int u=0;u<n;u++)mxd=max(mxd,(int)max(succ[u].size(),pred[u].size()));
+kSl=mxd<=8?8:16;if(getenv("KSL"))kSl=atoi(getenv("KSL"))==8&&mxd<=8?8:16;
 vector<vector<int>>rf(n);
 for(int u=0;u<n;u++){
 if((int)succ[u].size()>KSL||(int)pred[u].size()>KSL)anyOvf=true;
-for(int k=0;k<(int)succ[u].size()&&k<KSL;k++)rf[succ[u][k]].push_back(u*KSL+k);
-for(int k=0;k<(int)pred[u].size()&&k<KSL;k++)rf[pred[u][k]].push_back(MAXN*KSL+u*KSL+k);}
+for(int k=0;k<(int)succ[u].size()&&k<kSl;k++)rf[succ[u][k]].push_back(u*kSl+k);
+for(int k=0;k<(int)pred[u].size()&&k<kSl;k++)rf[pred[u][k]].push_back(MAXN*KSL+u*kSl+k);}
 refOff[0]=0;for(int v=0;v<n;v++){for(int x:rf[v])refIdx.push_back(x);refOff[v+1]=(int)refIdx.size();}
 for(int v=n;v<MAXN+1;v++)refOff[v+1]=refOff[v];}
 {
@@ -751,7 +716,9 @@ int typ=(int)((r&0xffff)*100>>16);r>>=16;
 const unsigned thrI=(unsigned)(r&0xffff);r>>=16;
 int typ2=(int)rnk(100);
 __builtin_prefetch(logtab+(typ2>=pHB+pHS?thrI:0));
-int lenSel=1+(int)(r&3);if(lenSel==4)lenSel=1;if(lenMax>3&&(int)(r>>23&511)<pLq)lenSel=1+rnk(lenMax);if(phase0&&p0Len>3&&(r>>2&3)==0){int L=4<<rnk(p0Lev);if(L>p0Len)L=p0Len;lenSel=1+rnk(L);}
+int lenSel=1+(int)(r&3);if(lenSel==4)lenSel=1;
+{ull s2=rs;s2^=s2<<7;s2^=s2>>9;const bool tk=lenMax>3&&(int)(r>>23&511)<pLq;const ull msk=-(ull)tk;rs=(s2&msk)|(rs&~msk);const int l2=1+(int)(((s2&0xffffffffULL)*(unsigned)lenMax)>>32);const int lm=-(int)tk;lenSel=(l2&lm)|(lenSel&~lm);}
+if(phase0&&p0Len>3&&(r>>2&3)==0){int L=4<<rnk(p0Lev);if(L>p0Len)L=p0Len;lenSel=1+rnk(L);}
 if(lenSel>n-1)lenSel=1;
 if(typ2<pHB&&lenSel==1&&useSkip&&(int)(r>>8&127)<skipRate){
 int a=startAt(1);
@@ -769,14 +736,14 @@ const double bo=POd[a+1],bp=PPd[a+1],kk=bo*px-bp*ox;
 int q=a+1;
 if(simd&&qmax-q>=skMin){
 const double K=(double)V[lab[p[a-1]]*ST+lab[p[a+1]]]-eV[a-1]-eV[a];
-const int qb=skipScanR(q,qmax,rowT,row,K+kk,px,ox,overNow?1e300:slackB+kk,cut,nc);
+const int qb=filtInsR(q,qmax,1,rowT,row,K+kk,px,ox,overNow?1e300:slackB+kk,cut,nc);
 if(qb>q){memcpy(naR+q-1,p+q,sizeof(int)*(qb-q));h=qb-1;prevH=p[qb-1];Ls=K-(double)eV[qb-1];Eq=0;}
 q=qb;
 }
 for(;q<=qmax;q++){
 if(simd&&nsk==0&&qmax-q>=skMin&&prevH==p[q-1]&&sl[q]>=1){
 const double K=Ls-Eq+(double)eV[q-1];
-const int qb=skipScanR(q,qmax,rowT,row,K+kk-jump,px,ox,overNow?1e300:slackB+kk-jump,cut,nc);
+const int qb=filtInsR(q,qmax,1,rowT,row,K+kk-jump,px,ox,overNow?1e300:slackB+kk-jump,cut,nc);
 memcpy(naR+q-1,p+q,sizeof(int)*(qb-q));h=qb-1;prevH=p[qb-1];Ls=K-(double)eV[qb-1];Eq=0;
 q=qb;if(q>qmax)break;
 }
@@ -800,14 +767,14 @@ const double bo=POd[a],bp=PPd[a],kk=bo*px-bp*ox;
 int q=a-1;
 if(simd&&q-qmin>=skMin){
 const double K=(double)V[lab[p[a-1]]*ST+lab[p[a+1]]]-eV[a-1]-eV[a];
-const int qb=skipScanL(q,qmin,rowT,row,K+kk,px,ox,overNow?1e300:slackB+kk,cut,nc);
+const int qb=filtInsL(q-1,qmin-1,1,rowT,row,K+kk,px,ox,overNow?1e300:slackB+kk,cut,nc,1)+1;
 if(qb<q){memcpy(naL+qb+2,p+qb+1,sizeof(int)*(q-qb));h=qb+1;nextH=p[qb+1];Rs=K-(double)eV[qb];Eq=0;}
 q=qb;
 }
 for(;q>=qmin;q--){
 if(simd&&nsk==0&&q-qmin>=skMin&&nextH==p[q+1]&&sr[q]>=1){
 const double K=Rs-Eq+(double)eV[q];
-const int qb=skipScanL(q,qmin,rowT,row,K+kk-jump,px,ox,overNow?1e300:slackB+kk-jump,cut,nc);
+const int qb=filtInsL(q-1,qmin-1,1,rowT,row,K+kk-jump,px,ox,overNow?1e300:slackB+kk-jump,cut,nc,1)+1;
 memcpy(naL+qb+2,p+qb+1,sizeof(int)*(q-qb));h=qb+1;nextH=p[qb+1];Rs=K-(double)eV[qb];Eq=0;
 q=qb;if(q<qmin)break;
 }
@@ -846,8 +813,8 @@ continue;
 if(fast&&typ2<pHB){
 int len=lenSel;
 int a=startAt(len);
-if((int)(r>>16&127)<tourP){int a2=startAt(len);if(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1])a=a2;
-if(tourK>2){a2=startAt(len);if(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1])a=a2;}}
+if((int)(r>>16&127)<tourP){int a2=startAt(len);{const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}
+if(tourK>2){a2=startAt(len);const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}}
 pickCut(a,len);lsP[len>3]++;
 int fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];
 precBounds(a,len);
@@ -873,7 +840,7 @@ iCt=(double)iC*invB;
 for(int x=a;x<a+len-1;x++)iV+=(double)V[lab[p[x+1]]*ST+lab[p[x]]]-eV[x];
 if(rSr>=0&&rSl>=0){
 double dF=iV+V[lab[prevN]*ST+lab[f2]]+V[lab[l2]*ST+lab[nextN]]-eV[a-1]-eV[a+len-1]-iCt;
-if(hard){if(iCt>slackB&&!overNow)dF=-1e300;}else if(iCt>slackB||overNow)dF-=(iCt>slackB?PEN*(iCt-slackB)+1e-3:0.0)-penCur;
+if(iCt>slackB&&!overNow)dF=-1e300;
 if(dF>cut){cq[nc]=a-1;cF[nc]=dF;nc++;}
 }
 }
@@ -884,12 +851,12 @@ double bo=POd[a+len],bp=PPd[a+len];
 int qstart=a+len;if(rSl<0)qstart=max(qstart,a+len-1-rSl);
 bool blocked=false;for(int q=a+len;q<qstart&&q<=qmax;q++)if(sl[q]<len){blocked=true;break;}
 if(blocked){}
-else if(simd&&hard&&qmax-qstart>=simdMin){double kk=bo*aP-bp*bO;nc=filtInsR(qstart,qmax,len,rowT,row,bV+kk,aP,bO,overNow?1e300:slackB-iCt+kk,cut,nc);}
+else if(simd&&hard&&qmax-qstart>=simdMin){double kk=bo*aP-bp*bO;filtInsR(qstart,qmax,len,rowT,row,bV+kk,aP,bO,overNow?1e300:slackB-iCt+kk,cut,nc);}
 else for(int q=qstart;q<=qmax;q++){
 if(sl[q]<len)break;
 double ct=(POd[q+1]-bo)*aP-(PPd[q+1]-bp)*bO;
 double dF=bV+((double)rowT[pl[q]]+row[pl[q+1]]-eV[q])-ct;
-if(hard){if(ct+iCt>slackB&&!overNow)continue;}else if(ct+iCt>slackB||overNow)dF-=(ct+iCt>slackB?PEN*(ct+iCt-slackB)+1e-3:0.0)-penCur;
+if(ct+iCt>slackB&&!overNow)continue;
 if(dF>cut){cq[nc]=q;cF[nc]=dF;nc++;}
 }}
 {int qmin=max(predMax,a-1-rSl);
@@ -897,12 +864,12 @@ double bo=POd[a],bp=PPd[a];
 int qstart=a-2;if(rSr<0)qstart=min(qstart,a-1+rSr);
 bool blocked=false;for(int q=a-2;q>qstart&&q>=qmin;q--)if(sr[q+1]<len){blocked=true;break;}
 if(blocked){}
-else if(simd&&hard&&qstart-qmin>=simdMin){double kk=bo*aP-bp*bO;nc=filtInsL(qstart,qmin,len,rowT,row,bV+kk,aP,bO,overNow?1e300:slackB-iCt+kk,cut,nc);}
+else if(simd&&hard&&qstart-qmin>=simdMin){double kk=bo*aP-bp*bO;filtInsL(qstart,qmin,len,rowT,row,bV+kk,aP,bO,overNow?1e300:slackB-iCt+kk,cut,nc,0);}
 else for(int q=qstart;q>=qmin;q--){
 if(sr[q+1]<len)break;
 double ct=(bp-PPd[q+1])*bO-(bo-POd[q+1])*aP;
 double dF=bV+((double)rowT[pl[q]]+row[pl[q+1]]-eV[q])-ct;
-if(hard){if(ct+iCt>slackB&&!overNow)continue;}else if(ct+iCt>slackB||overNow)dF-=(ct+iCt>slackB?PEN*(ct+iCt-slackB)+1e-3:0.0)-penCur;
+if(ct+iCt>slackB&&!overNow)continue;
 if(dF>cut){cq[nc]=q;cF[nc]=dF;nc++;}
 }}
 }
@@ -970,7 +937,7 @@ if(rSr>=0&&rSl>=0){
 SR w1=W[prevN*ST+f2],w2=W[l2*ST+nextN];
 double dG=iG+w1.s+w2.s-eS[a-1]-eS[a+len-1],dE=iE+w1.r+w2.r-eR[a-1]-eR[a+len-1];
 double dF=gm*(lg(dG*invQG)-0.002*dE)-(double)iC*invB;ll nC=curC+iC;
-if(hard){if(nC>Bw&&!overNow)dF=-1e300;}else if(nC>B||overNow)dF-=penOf(nC)-penCur;
+if(nC>Bw&&!overNow)dF=-1e300;
 if(dF>cut){cq[nc]=a-1;cF[nc]=dF;cOri[nc]=1;cG[nc]=dG;cE[nc]=dE;cC[nc]=iC;nc++;}
 }
 }
@@ -985,7 +952,7 @@ SR w1=rowT[p[q]],w2=row[p[q+1]];
 double dG=bG+w1.s+w2.s-eS[q],dE=bE+w1.r+w2.r-eR[q];
 ll dC=iC+(PO[q+1]-bo)*PPS-POS*(PP[q+1]-bp);
 double dF=gm*(lg(dG*invQG)-0.002*dE)-(double)dC*invB;ll nC=curC+dC;
-if(hard){if(nC>Bw&&!overNow)continue;}else if(nC>B||overNow)dF-=penOf(nC)-penCur;
+if(nC>Bw&&!overNow)continue;
 if(dF>cut){cq[nc]=q;cF[nc]=dF;cOri[nc]=ori;cG[nc]=dG;cE[nc]=dE;cC[nc]=dC;nc++;}
 }}
 {int qmin=max(predMax,a-1-min(rSl,D));
@@ -997,7 +964,7 @@ SR w1=rowT[p[q]],w2=row[p[q+1]];
 double dG=bG+w1.s+w2.s-eS[q],dE=bE+w1.r+w2.r-eR[q];
 ll dC=iC+POS*(bp-PP[q+1])-(bo-PO[q+1])*PPS;
 double dF=gm*(lg(dG*invQG)-0.002*dE)-(double)dC*invB;ll nC=curC+dC;
-if(hard){if(nC>Bw&&!overNow)continue;}else if(nC>B||overNow)dF-=penOf(nC)-penCur;
+if(nC>Bw&&!overNow)continue;
 if(dF>cut){cq[nc]=q;cF[nc]=dF;cOri[nc]=ori;cG[nc]=dG;cE[nc]=dE;cC[nc]=dC;nc++;}
 }}
 }
@@ -1023,8 +990,8 @@ continue;
 }
 if(typ2<pHB+pHS){
 int a=startAt(1);
-if(fast&&(int)(r>>16&127)<tourP){int a2=startAt(1);if(eV[a2-1]+eV[a2]<eV[a-1]+eV[a])a=a2;
-if(tourK>2){a2=startAt(1);if(eV[a2-1]+eV[a2]<eV[a-1]+eV[a])a=a2;}}
+if(fast&&(int)(r>>16&127)<tourP){int a2=startAt(1);{const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}
+if(tourK>2){a2=startAt(1);const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}}
 int x=p[a];
 int D=n;
 precBounds(a,1);int succMin=precOut[0],predMax=precOut[1];
@@ -1065,7 +1032,7 @@ double dE=(double)w1.r+w2.r+w3.r+w4.r-eAr-eR[b-1]-eR[b];
 ll mO=PO[b]-PO[a+1],mP=PP[b]-PP[a+1];
 ll dC=mO*px-ox*mP+Ov[y]*px-ox*PIv[y]+Ov[y]*mP-mO*PIv[y];
 double dF=gm*(lg(dG*invQG)-0.002*dE)-(double)dC*invB;ll nC=curC+dC;
-if(hard){if(nC>Bw&&!overNow)continue;}else if(nC>B||overNow)dF-=penOf(nC)-penCur;
+if(nC>Bw&&!overNow)continue;
 if(dF>cut){bool ok=true;for(int s:pred[y])if(pos[s]>=a){ok=false;break;}
 if(ok){cq[nc]=b;cF[nc]=dF;cG[nc]=dG;cE[nc]=dE;cC[nc]=dC;nc++;}}
 }
@@ -1077,7 +1044,7 @@ double dE=(double)w1.r+w2.r+w3.r+w4.r-eAr-eR[b-1]-eR[b];
 ll mO=PO[a]-PO[b+1],mP=PP[a]-PP[b+1];
 ll dC=mO*PIv[y]-Ov[y]*mP+ox*PIv[y]-Ov[y]*px+ox*mP-mO*px;
 double dF=gm*(lg(dG*invQG)-0.002*dE)-(double)dC*invB;ll nC=curC+dC;
-if(hard){if(nC>Bw&&!overNow)continue;}else if(nC>B||overNow)dF-=penOf(nC)-penCur;
+if(nC>Bw&&!overNow)continue;
 if(dF>cut){bool ok=true;for(int s:succ[y])if(pos[s]<=a){ok=false;break;}
 if(ok){cq[nc]=b;cF[nc]=dF;cG[nc]=dG;cE[nc]=dE;cC[nc]=dC;nc++;}}
 }
@@ -1134,7 +1101,7 @@ ll dC=(PO[k]-PO[j])*(PP[j]-PP[i])-(PO[j]-PO[i])*(PP[k]-PP[j]);
 double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
-if(hard){if(nC>Bw&&curC<=Bw)continue;}else if(nC>B||curC>B)dF-=penOf(nC)-penOf(curC);
+if(nC>Bw&&curC<=Bw)continue;
 if(dF<thr)continue;
 acc++;
 memcpy(tmpS,eS+i,sizeof(float)*(la-1));memcpy(tmpR,eR+i,sizeof(float)*(la-1));
@@ -1170,7 +1137,7 @@ SR nw[6];for(int t=0;t<ns;t++){nw[t]=W[p[slots[t]]*ST+p[slots[t]+1]];dG+=nw[t].s
 double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
-bool rej=dF<thr;if(hard){if(nC>Bw&&curC<=Bw)rej=true;}else if(!rej&&(nC>B||curC>B)){dF-=penOf(nC)-penOf(curC);rej=dF<thr;}
+bool rej=dF<thr;if(nC>Bw&&curC<=Bw)rej=true;
 if(rej){p[a]=x;p[b]=y;p[c]=z;continue;}
 acc++;
 for(int t=0;t<ns;t++){eS[slots[t]]=nw[t].s;eR[slots[t]]=nw[t].r;}
@@ -1196,7 +1163,7 @@ ll dC=mO*PIv[x]-Ov[x]*mP+Ov[y]*PIv[x]-Ov[x]*PIv[y]+Ov[y]*mP-mO*PIv[y];
 double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
-if(hard){if(nC>Bw&&curC<=Bw)continue;}else if(nC>B||curC>B)dF-=penOf(nC)-penOf(curC);
+if(nC>Bw&&curC<=Bw)continue;
 if(dF<thr)continue;
 acc++;
 p[a]=y;p[b]=x;setPos(y,a);setPos(x,b);
@@ -1223,7 +1190,7 @@ dG+=(double)w1.s+w2.s-eS[i-1]-eS[k-1];dE+=(double)w1.r+w2.r-eR[i-1]-eR[k-1];
 double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
-if(hard){if(nC>Bw&&curC<=Bw)continue;}else if(nC>B||curC>B)dF-=penOf(nC)-penOf(curC);
+if(nC>Bw&&curC<=Bw)continue;
 if(dF<thr)continue;
 acc++;
 reverse(p+i,p+k);

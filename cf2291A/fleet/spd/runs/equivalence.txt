@@ -1,0 +1,8 @@
+# fixed-MAXIT equality / equivalence, sol_g4 (A) vs sol_spd (B), all 50 proxies
+exact_all.sh sol_g4 sol_spd 1000000 "1 2": identical 97/100; DIFF p08_s2.1, p14_s2.2, p25_s2.2
+  bisect (patch chain p1,p2,p4,p5,p6,p9,p11): p1,p2 identical; from p4 on DIFF -> rounding-level skip-stretch change
+  scores of the divergent runs (A vs B): p08_s2/1 39.0178 vs 39.0125; p14_s2/2 45.9360 vs 45.8107; p25_s2/2 28.6630 vs 28.7971
+equiv.sh sol_g4 sol_spd 3000000 "11 12 13 14": pairs 200 identical 199  mean% +0.0002 se 0.0002  divergent 1: +0.0392%
+p01_s1 seed 1 MAXIT=20256768 (iterations sol_spd reached in 4.6 s): byte-identical, 48.1149392260 both
+overflow/high-degree instances (runs/genovf.py: Hasse degree up to 40, 12-14, 30, 20+dense), MAXIT=800000 SEED=5:
+  ovf1 SAME 54.9178, ovf2 SAME 48.9333, ovf3 SAME 41.6247, ovf4 SAME 34.0250
