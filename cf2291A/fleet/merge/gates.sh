@@ -13,3 +13,5 @@ for f in $C/fleet/mid/pinst/p03q_s1.txt $C/proxy/inst/p06_s1.txt $C/proxy/inst/p
   ( time bin/sol_merge < $f > /dev/null ) 2>&1 | grep -E "user|sys" | tr '\n' ' '; echo
 done
 ./chkw.sh $C/sol_merge.cpp | tail -1
+# xfer: phase 0 forced (BADSTART=1, readable build only) must still give valid orders; compared with the g4-based sol_xfer on the same instances
+( ../mid/stressb.sh bin/sol_merge_full 80 500 0.3 BADSTART=1 & ../mid/stressb.sh bin/sol_xfer 80 500 0.3 BADSTART=1 & ../mid/stressb.sh bin/sol_merge_full 200 130 0.15 BADSTART=1 & ../mid/stressb.sh bin/sol_xfer 200 130 0.15 BADSTART=1 & wait ) 2>&1 | grep stress

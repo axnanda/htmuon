@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""merge.py [--feats px13,rev,mid[,bb1]] [--name sol_merge] : build sol_merge_full.cpp (readable, all knobs) and sol_merge.cpp (compacted) from pinned sources.
+"""merge.py [--feats px13,rev,mid,loo,scanlite,xfer[,bb1]] [--name sol_merge] [--base sol_spd2.cpp] : build sol_merge_full.cpp (readable, all knobs) and sol_merge.cpp (compacted) from pinned sources.
 Sources are copied into src/ from the pinned git commits (or taken from src/ if already there).
-Order: sol_spd (base) <- px13 <- rev <- mid <- bb1 (optional). Every feature is ported from its g4 diff with port.py
+Order: sol_spd2 (base) <- px13 <- rev <- mid <- loo <- scanlite <- xfer (bb1 optional, does not fit). Every feature is ported from its g4 diff with port.py
 (each hunk must match exactly once), then seam fixes for spd's extra state are applied and checked."""
 import sys, os, re, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); C = os.path.abspath(H + '/../..'); R = os.path.abspath(C + '/..')
@@ -15,6 +15,7 @@ PIN = {  # file: (git ref, path)
     'sol_bb1.cpp':  ('2c8726a', 'cf2291A/sol_bb1.cpp'),
     'sol_loo.cpp':  ('4751e66', 'cf2291A/sol_loo.cpp'),
     'sol_mid.cpp':  (None, 'cf2291A/sol_mid.cpp'),
+    'sol_xfer.cpp': ('44b9496', 'cf2291A/sol_xfer.cpp'),
 }
 os.makedirs(H + '/src', exist_ok=True)
 for f, (ref, path) in PIN.items():
@@ -23,7 +24,7 @@ for f, (ref, path) in PIN.items():
     data = open(f'{R}/{path}').read() if ref is None else subprocess.run(['git', '-C', R, 'show', f'{ref}:{path}'], capture_output=True, text=True, check=True).stdout
     open(dst, 'w').write(data)
 args = sys.argv[1:]
-feats = (args[args.index('--feats') + 1] if '--feats' in args else 'px13,rev,mid,loo,scanlite').split(',')
+feats = (args[args.index('--feats') + 1] if '--feats' in args else 'px13,rev,mid,loo,scanlite,xfer').split(',')
 BASE = args[args.index('--base') + 1] if '--base' in args else 'sol_spd2.cpp'
 feats = [f for f in feats if f]
 name = args[args.index('--name') + 1] if '--name' in args else 'sol_merge'
@@ -58,7 +59,8 @@ for m in re.finditer(r'POd\[(\w+)\]=\(double\)PO\[\1\];PPd\[\1\]=\(double\)PP\[\
 raw = [m.start() for m in re.finditer(r'(?<![A-Za-z0-9_])pos\[\w+\]=', s)]
 assert len(raw) == 1, [s[i - 40:i + 30] for i in raw]
 desc = {'scanlite': 'scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3)', 'loo': 'loo (cost weight schedule, loose n>=350)', 'px13': 'px13 (double-centred temperature base)', 'rev': 'rev (N<200 exact-wall final phase, equal-length block exchange)',
-        'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)'}
+        'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)',
+        'xfer': 'xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark)'}
 hdr = '// ' + name + ': ' + BASE[:-4] + ' (throughput)' + ''.join(' + ' + desc[f] for f in feats) + '; built by fleet/merge/merge.py\n'
 odir = C if name == 'sol_merge' else tmp
 open(f'{odir}/{name}_full.cpp', 'w').write(hdr + s)

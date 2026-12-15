@@ -45,6 +45,9 @@ def drop_guarded(s, key):
         i = k
     return ''.join(out)
 s = drop_guarded(s, 'if(verbose')
+# 3b. test switches written as blocks: if(getenv("K")){...} (K not kept) -> dropped with the whole block
+for k in sorted(set(re.findall(r'if\(getenv\("([A-Z0-9_]+)"\)\)\{', s)) - set(KEEP)):
+    s = drop_guarded(s, 'if(getenv("%s")){' % k)
 # 4. whitespace: indentation, trailing blanks, empty lines (newlines kept: preprocessor lines and \ continuations stay intact)
 s = '\n'.join(l.strip() for l in s.split('\n'))
 s = re.sub(r'\n{2,}', '\n', s)

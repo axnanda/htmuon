@@ -14,3 +14,8 @@ R1 rev dedicated (p07, p24; old 4 files + v2 8 files x seeds 41-48), build witho
    old -0.013 +/- 0.021, v2 +0.003 +/- 0.014. Neutral: rev is a robustness fix, not a score gain.
 R2 scan alone on loose N<350 (p01, p11, p19), build without scan -> sol_merge: +0.001 +/- 0.017 (58/108); old +0.004 +/- 0.032,
    v2 -0.001 +/- 0.020. Neutral there; scan's gain is on N>=350 where loo also fires.
+S3 scan with loo present (loose n>=350; ref_noscan = merge without scan -> sol_merge), seeds 51-54: old +0.076 +/- 0.034 (62/112),
+   v2 +0.164 +/- 0.037 (66/96); all +0.117 +/- 0.025. Per test: 02 +0.03, 06 +0.05, 10 +0.25, 13 -0.11 (old only), 14 +0.07, 15 +0.04, 23 +0.36. Keep scan.
+X1 xfer inside the merge, phase 0 forced (BADSTART=1 both sides; A = XFIX=0), v2 04 05 09 12 17 18 22 25 x s1-4, seeds 61-62:
+   all +0.194 +/- 0.037 (46/64); tests entering phase 0 (04 09 17 22) +0.379 +/- 0.045 (29/32): 04 +0.33, 09 +0.26, 17 +0.64, 22 +0.29;
+   feasible controls (05 12 18 25) +0.009 +/- 0.035. 0 invalid.

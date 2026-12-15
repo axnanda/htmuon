@@ -1,4 +1,4 @@
-// sol_merge: sol_spd2 (throughput) + px13 (double-centred temperature base) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350) + scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3); built by fleet/merge/merge.py
+// sol_merge: sol_spd2 (throughput) + px13 (double-centred temperature base) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350) + scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3) + xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark); built by fleet/merge/merge.py
 #include <bits/stdc++.h>
 #include <immintrin.h>
 #pragma GCC target("avx2")
@@ -415,6 +415,7 @@ int pLong=15;if(getenv("PLONG"))pLong=atoi(getenv("PLONG"));
 int KN=8;if(getenv("KN"))KN=atoi(getenv("KN"));
 int pHB=70;if(getenv("PHB"))pHB=atoi(getenv("PHB"));
 int pHS=12;if(getenv("PHS"))pHS=atoi(getenv("PHS"));
+const bool xfix=getenv("XFIX")?atoi(getenv("XFIX"))!=0:true;
 int lenMax=30;if(getenv("LENMAX"))lenMax=atoi(getenv("LENMAX"));
 bool verbose=getenv("VERB")!=nullptr;if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}
 {
@@ -538,6 +539,12 @@ double stop=now()+min(0.06,0.035*TL);
 if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();
 if(verbose)fprintf(stderr,"startup %.4f pts=%.6f\n",now()-T_START,haveBest?100*exp(bestF)/(Qsum+100*(n-1)):0.);
 }
+if(getenv("BADSTART")){vector<int>deg(n);vector<char>done(n,0);for(int i=0;i<n;i++)deg[i]=pred[i].size();
+for(int k=1;k<=n;k++){int best=-1;
+for(int i=0;i<n;i++)if(!done[i]&&deg[i]==0&&lo[i]<=k){if(best<0){best=i;continue;}if(hi[i]!=hi[best]){if(hi[i]<hi[best])best=i;continue;}if(Ov[i]*PIv[best]>Ov[best]*PIv[i])best=i;}
+if(best<0){for(int i=0;i<n;i++)if(!done[i]&&deg[i]==0){if(best<0||hi[i]<hi[best])best=i;}}
+done[best]=1;p[k]=best;for(int v:succ[best])deg[v]--;}
+rebuildAll();bestF=-1e300;haveBest=false;consider();if(verbose)fprintf(stderr,"BADSTART C/B=%.4f\n",(double)curC/B);}
 const double invB0=1.0/(double)B;double invB=invB0,mu=1.0;
 double muR=0.002,zLo=3.0,zHi=10.0,muMax=1e4;if(getenv("MUR"))muR=atof(getenv("MUR"));if(getenv("ZLO"))zLo=atof(getenv("ZLO"));if(getenv("ZHI"))zHi=atof(getenv("ZHI"));if(getenv("MUMAX"))muMax=atof(getenv("MUMAX"));
 ll Bw=B;double wallW=50.0;if(getenv("WALL"))wallW=atof(getenv("WALL"));
@@ -680,7 +687,7 @@ if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
 if(curC<=B){
 phase0=false;gm=1.0;SA_START=now();SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.02)SA_DUR=0.02;
 invQG=1.0/(Qsum+curG+1e-6);rebuildV();consider();T=T0;invTc=1.0/T;adIt=-1;
-memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;
+memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200)gS=1;
 if(verbose)fprintf(stderr,"phase0 done at %.3fs iters=%lld\n",SA_START-T_START,iters);
 }else if((iters&255)==0){
 double t=now();if(t-T_START>TL)break;
@@ -705,7 +712,7 @@ if(gS&&el>=gE2&&el<1.0-fU){
 if(fast){
 for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}
 glueOn=true;rebuildV();gE2+=.05;
-}else gS=0;
+}else if(xfix)gE2+=.05;else gS=0;
 }
 if(glueOn&&el>1.0-fU){glueOn=false;rebuildV();}
 if(!ada){
