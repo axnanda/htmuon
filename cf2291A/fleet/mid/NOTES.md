@@ -1,0 +1,23 @@
+# fleet/mid working notes
+
+## Setup
+- proxies seeds 1-4 (proxy/mk.sh), pinned variants pinst/p03q_s*, p16q_s* (gen3p.py: gen3 + 3.3% agents pinned l=r=hidden pos,
+  judge tests 3 and 16 have pinned fraction 0.033 per probe5; proxies p03/p16 have ~0).
+- tools: decomp.py (pts, C/B, S/e, R/e, paired), screen.sh/queue.sh/showq.sh/cmp.py (paired screens), mkinstr.py (move stats),
+  inst_stats.py, solcmp.py, variant_inst.py (cost-only / no-cost variants), mkv1.py/mkv2.py (knob prototypes, default == g4 at MAXIT)
+
+## Time headroom g4 (SEED=1), 24 mid proxies
+- 60 s vs 4.6 s: +0.388% +/- 0.059 (p03 +0.85, p04 +0.34, p08 +0.15, p16 +0.15, p17 +0.62, p21 +0.22)
+  decomposition: dC/B -0.0006, dS/e +0.21, dR/e -0.0021 (p03: mostly R/e -0.006)
+- pinned p03q: 60 s +1.54 / +1.17 (s1/s2): much less converged than unpinned p03.
+
+## Frontier (p03_s1): min C/B under windows+prec 0.880 (Smith 0.848), ours 0.905; no-cost max S/e 88.5 (4.6 s) / 89.0 (60 s),
+   ours 88.1 -> gain side within ~1 S unit of its window-limited ceiling.
+
+## Move statistics (g4, 4.6 s, instrumented)
+- p03_s1 cycles: linHB1-3 50%, HBswap 14%, skipHB 12%, linHBlong 3%, Metropolis (block X, 3cycle, swap, reverse) 7% with ~0 accepted.
+- p03q (pinned): skipHB 45% (skipRate=128 since >=2% tight), linHB(len2-3) 23%, HBswap 12%.
+- scans are already restricted to the feasible range (window slack + precedence + first blocker); zero-range proposals 0.7% (p08) / 3.4% (p03q).
+- 43-47% of HB proposals have no candidate within dF > -14T; the rest mostly pick "stay"; ~2% move.
+- controller keeps T/base ~0.2 constant from el 0.05 to 0.87 (acceptance falls naturally with the target).
+- best-so-far: p08 plateaus at el~0.5; p03/p03q still improving at 0.85.

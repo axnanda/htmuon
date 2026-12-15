@@ -1,0 +1,7 @@
+int midF=0;{int fu=0,nw=0;double ws=0;for(int i=0;i<n;i++){if(lo[i]<=1&&hi[i]>=n)fu++;else{nw++;ws+=hi[i]-lo[i]+1;}}
+vector<int>ord(n);for(int i=0;i<n;i++)ord[i]=i;sort(ord.begin(),ord.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
+ll T=L0,c=0;for(int i:ord){c+=PIv[i]*T+POUTv[i]*Ov[i];T+=Ov[i];}
+double ff=(double)fu/n,nwm=nw?ws/nw/n:0,mr=(double)m/n,sb=(double)c/(double)B;
+midF=n>=150&&ff>=.12&&ff<=.65&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&sb>=.7&&sb<=.97&&(ff>=.375||sb<.87);
+if(getenv("MIDF"))midF=atoi(getenv("MIDF"));
+if(verbose)fprintf(stderr,"GATE full=%.3f nw=%.3f m/n=%.2f smith/B=%.4f mid=%d\n",ff,nwm,mr,sb,midF);}

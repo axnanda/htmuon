@@ -1,0 +1,13 @@
+# bulky / regenerable
+pinst/
+vinst/
+runs/
+instr/
+g4_instr
+mid_v1
+mid_v2
+mid_v3
+mid_v*
+!mid_v*.cpp
+*.out
+*.err

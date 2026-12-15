@@ -1,0 +1,19 @@
+# name | env
+skip64 | SKIPRATE=64
+skip0 | SKIPRATE=0
+skip128 | SKIPRATE=128
+phb60hs22 | PHB=60 PHS=22
+phb80hs10 | PHB=80 PHS=10
+phb82hs6 | PHB=82 PHS=6
+a0_05 | A0=0.05
+a0_02 | A0=0.02
+a1_006 | A1=0.006
+a1_003 | A1=0.003
+t0b_04 | T0BIG=0.4
+t0b_09 | T0BIG=0.9
+len10 | LENMAX=10
+len50 | LENMAX=50
+try9 | TRY=9 TRYMAX=16 TFREQ=56 EDGE=0.33
+awin3k | AWIN=3072
+rhoref_015 | RHOREF=0.15
+rhoref_05 | RHOREF=0.5
