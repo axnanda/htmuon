@@ -17,7 +17,7 @@ for sp in specs:
 def gen(j):
     sp,s,f=j
     if not os.path.exists(f):
-        r=subprocess.run(['python3',D+'/gen4.py',f]+sp[1:]+[f'seed={s}'],capture_output=True,text=True)
+        r=subprocess.run(['python3',os.environ.get('GEN',D+'/gen4.py'),f]+sp[1:]+[f'seed={s}'],capture_output=True,text=True)
         open(f[:-4]+'.gen','w').write(r.stdout+r.stderr)
 with ThreadPoolExecutor(4) as ex: list(ex.map(gen,jobs))
 od=f'{G}/out_{TAG}'; os.makedirs(od,exist_ok=True)
