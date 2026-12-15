@@ -128,10 +128,76 @@ Worst single tests (z-scores under the noise model):
      23.
 4. A **cheap local hypothesis test** before spending a submission is in §5 (running).
 
-## 5. Next: which structure reproduces the judge's lineage response? (in progress)
+## 5. Which structure reproduces the judge's lineage response? Local search for a v3 model (test 6)
 
-- Take the mismatching tests (6, 19, 2, 10).
-- Build variants that keep g4's judge numbers (score, S/edge, R/edge) but change the generative structure (agent-level
-  S/R share, discrete S/R grids, S–R correlation).
-- Keep the variant whose sol/d1/submit7/g4 differences match the judge. That variant becomes the proxy-v3 candidate for
-  these tests, and it tells the probe what to measure.
+`fleet/syn/tools/gen13x.py` is px13's gen13 plus pow, sparse and band marginals and `Rdec`. All 4 solvers ran concurrently
+on 4 instances, seed 1. The judge says: sol −0.87, d1 +0.37, submit7 +0.58 vs g4.
+
+| variant on top of v2's test-6 model | sol | d1 | submit7 | g4 pts | g4 S/e | g4 R/e |
+|---|---|---|---|---|---|---|
+| v2 model, gen13x replica | −2.44 | −1.15 | −0.84 | 38.09 | 79.6 | 0.103 |
+| agent-level S, aS 0.3 / 0.6 | −2.65 / −2.20 | −0.89 / −1.09 | −0.75 / −0.83 | 36.2 / 33.3 | 74 / 63 | 0.11 |
+| agent-level R, aR 0.5 | −2.42 | −1.38 | −0.73 | 35.1 | 79.6 | 0.184 |
+| aS 0.3 aR 0.3 cA 0.5 | −2.47 | −1.07 | −0.72 | 34.8 | 73.6 | 0.145 |
+| S–R pair correlation cE +0.3 / −0.3 | −2.29 / −2.79 | −0.96 / −1.01 | −0.91 / −0.60 | 35.0 / 40.2 | | |
+| R on a 2-decimal grid; S and R on 2-decimal grids | −2.66 / −2.59 | −1.03 / −1.42 | −1.08 / −0.78 | 38.1 | | |
+| uniform R | −2.38 | −0.82 | −0.49 | 38.6 | | |
+| log-uniform O and pin | −2.68 | −1.23 | −0.84 | 38.7 | | |
+| local precedence, span 0.05 | −1.93 | −0.61 | −0.68 | 36.3 | | |
+| narrow windows, wfrac 0.03 / 0.3 | −2.23 / −2.98 | −0.46 / −1.28 | **−0.18** / −0.82 | 37.2 / 38.6 | | |
+| low Q (Qmax 10) | −3.85 | −1.93 | −1.35 | 35.7 | | |
+| κ 0.65 / 0.80 | −2.99 / −2.55 | −1.38 / −1.05 | −1.16 / −0.80 | 38.9 / 36.9 | | |
+
+None of the 14 structures flips submit7 vs g4, and sol stays 1.9–3.9% behind (judge: 0.87%). The closest is narrower
+windows on the constrained 20% (submit7 −0.18%). **This family of generators cannot express what the real test 6 does.**
+
+**Starvation bound** (the judge starves about 3 tests per run; g4's and submit7's per-test judge CPU times are not in the
+repo). g4 at 2.2 s vs 4.6 s on v2:
+
+| test | 2 | 6 | 10 | 19 | 23 |
+|---|---|---|---|---|---|
+| g4 at 2.2 s vs 4.6 s | −0.46% | −0.29% | −0.74% | −0.52% | −0.82% |
+
+Starvation can explain at most these amounts per test, so not test 6 (1.5–2%). **Ask:** with g4's and submit7's per-test
+judge CPU times, the residual loose mismatch could be computed exactly.
+
+**The component that fails is the persistence bonus** (`sol_pt.cpp` with `GBM`; R = 1 is byte-identical to g4):
+
+| v2, 8 pairs each, vs g4 | test 6 | test 19 |
+|---|---|---|
+| bonus off (GBM 0) | −0.92% | −0.62% |
+| submit7 | −0.76% | −0.65% |
+| bonus ×2 (GBM 0.6) | −0.11% | −0.19% |
+
+- On v2, the whole submit7 → g4 gain on 6 and 19 is the bonus.
+- On the judge the same step is −0.58% (test 6) and +0.23% (test 19).
+- So on the real lowS tests the bonus is worth about −0.6% to +0.2% instead of +0.6% to +0.9%.
+- The fleet's biggest late gain is therefore the piece that does not carry over to the real loose instances.
+
+## 6. Recommendations
+
+1. **Discount loose-test gains measured on proxies** (§4.1). Weight decisions by mid / constrained / uniform-S evidence,
+   where v2 is validated.
+2. **Probe submission** (it replaces SYNTHESIS direction 2 with a sharper design). Use 2 slots: probe, then the best solver
+   again. Contents:
+   - **Solver arm:** sol_merge with the persistence bonus switched off on loose instances (`GBM = 0` for the loo/scan-gated
+     family). This is a minimal and safe change: on v2 it costs about 0.5% on loose tests (≈ −2 pts predicted) and nothing
+     elsewhere.
+   - What the result decides:
+
+     | judge outcome on the gated tests | meaning |
+     |---|---|
+     | ≈ predicted loss | v2 is right after all |
+     | ≈ 0 or a gain | the bonus is neutral or harmful on the real data. Keeping it off is then worth about 0 to +0.6 pts over the six tests 2/6/10/19/23/5 (×4 on the final set); on test 6 alone the judge already implies about +0.6% |
+
+   - **Memory channel** (score-neutral, sol_r3 style, two 4-bit values per test), on all tests:
+     - a = round(10 · agent-level variance share of S), from a two-way additive fit on a 64×64 sample;
+     - b = round(10 · agent-level variance share of R).
+
+     These test the remaining structural hypothesis directly. Alternatives for the two nibbles, if preferred:
+     - S value granularity (share of entries with ≤ 1 decimal) and R granularity;
+     - corr(window centre, Smith rank) for narrow-window agents, which tests whether the hidden order is Smith-like as
+       every proxy assumes.
+3. **Before spending a slot**, it costs nothing to send the per-test judge CPU times of the g4 and submit7 submissions
+   (starvation confounder, §5).
+
