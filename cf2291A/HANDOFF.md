@@ -212,3 +212,7 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
   window-free copies of loose proxies (p10 +1.1, p23 +0.55) but +0.02 +/- 0.07 with the real windows, because the prototype
   (`sol_g1.cpp`) handles windows only approximately in contracted units. Full reports: `out/g1/RESULT.json`, `out/b3/RESULT.json`.
 - `sol_r2.cpp` = r1 + score-neutral memory side channel (see probes/README.md); sent to the user, result pending.
+
+## Round 7 (backbone with real windows)
+- `sol_g2.cpp`: exact window handling for two-parent contraction. No gain (+0.02 +/- 0.02 all, +0.05 +/- 0.05 loose). Cause is not window approximation: short parents are further behind with windows.
+- `sol_g3.cpp`: **verified small gain, +0.13% +/- 0.03 on all 50 proxies (loose +0.27; p10 +0.87, p23 +0.99)**. Single anneal; at schedule fractions 0.35..0.85 edges that persisted since the previous mark get a soft bonus 0.3*base in the annealer's value matrix; bonus removed at 0.87. Gated to n>=200 and <=50% narrow windows. Bonus 0.6*base is negative. Reports: out/g2/RESULT.json, out/g3/RESULT.json, out/g3/VERIFY.json.
