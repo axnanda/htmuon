@@ -130,6 +130,22 @@ Sorted by points. Where points are: the loose and mid tests (10, 3, 15, 2, 14, 2
 each. 12, 13, 16, 20, 7 and 24 are converged (≤ 0.08 points). On v2, the constrained tests 9/22 have about the same headroom
 as loose ones (+0.4–0.5 %). Test 3 (pinned) is the only one near +1 %, besides test 10 (sparse S, one instance +1.9 %).
 
+## 4b. Time sensitivity vs the judge (sol_g4 TL 1.0 s and 0.2 s probe; full table in `../ub/RESULT.md` §5)
+
+`timecal.py` → `timecal.txt`. v2 was swept with sol_g4 at TL 0.4–7.8 s (1,800 runs, all valid) and with the probe
+solver at 0.15–0.6 s (`mkprobe_t.sh`).
+- **The judge does ≈ 1.9× more search per second than these containers** (pure-scale fit a = 1.91, 68 % CI 1.57–2.39,
+  χ² 19.4 on 21 dof; equal speed: χ² 33.0). With the setup cost in the model (input parsing), the 0.2 s probe scores agree
+  (search 2.7×, judge setup 1.7× ours). **Judge 4.6 s ≈ local TL 8–9 s.** sol_g4 on v2 at TL 7.8 s totals 906.32, the
+  judge 906.28; at 4.6 s it totals 904.67.
+- **v2's time sensitivity matches the judge's on every usable test within noise** (|z| < 2). Test 4 is the judge's known
+  CPU starvation, which v2 places at ≈ 0.24 judge s of search. Test 3 (z = +1.9) is the closest call, and no generator
+  knob makes it more time-sensitive (6 variants). Test 13's judge start (0.2 s) is worse than v2's, which matters only
+  below ~0.3 s. **No spec changed.**
+- A single 1.0 s run is noisy (sd 0.1–0.6 %, 2–3× the 4.6 s sd). Judge-vs-proxy comparisons at short TL need that noise.
+- **Use:** score comparisons at TL 4.6 s stay valid. Check anything time-dependent also at TL ≈ 8.8 s (schedules,
+  restarts, convergence speed-ups), because local 4.6 s ≈ judge 2.4 s.
+
 ## 5. Caveats
 
 - Several structures fit the same three numbers per test. pxb rejected some alternatives for 9/22 and 12/25, and px13
@@ -138,8 +154,8 @@ as loose ones (+0.4–0.5 %). Test 3 (pinned) is the only one near +1 %, besides
   v1 as well.
 - Tests 7, 20 and 24 are fitted on score only. Test 20 varies ±2 % between instance seeds (N = 63), and its judge value is
   one instance.
-- v2 reproduces sol_g4's *4.6 s* behaviour. It has not been checked against the other judge-measured solvers (0.2 s probe,
-  sol, d1, submit7) except where pxb and px13 did so for their tests.
+- v2 reproduces sol_g4's *4.6 s* behaviour. It is also checked against sol_g4's judge run at TL 1.0 s and the 0.2 s probe
+  solver (§4b). It has not been checked against sol, d1 or submit7, except where pxb and px13 did so for their tests.
 
 ## 6. Next
 

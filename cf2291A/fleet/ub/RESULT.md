@@ -16,9 +16,15 @@
    909.82 at 60 s and 910.92 at 300 s** (4.6 s = 905.98). A saturating fit total(t) = T∞ − a·t^(−0.58) through the four
    points gives **T∞ ≈ 911.3**, the same as rank 20 (911.28). The top 20 (911.3–914.0) therefore sit *at or above sol_g4's
    own infinite-time asymptote*. Even unlimited time would not take this annealer to 1st place (914.0). The leaders reach
-   orders that g4 does not find at any time scale we can run, worth about +0.1…0.3 % beyond its asymptote. Alternatively,
-   the judge's time curve is steeper than v2's (v2 is fitted to g4's 4.6 s behaviour only). A solver at the rigorous bound
+   orders that g4 does not find at any time scale we can run, worth about +0.1…0.3 % beyond its asymptote. (The other
+   reading, a judge time curve steeper than v2's, is ruled out by section 5: v2's time sensitivity matches the judge's
+   on every test within noise. The local times map to judge 9.6 / 31 / 157 s.) A solver at the rigorous bound
    would total 906.0 + 60.2 = 966 points. That number is meaningless, because the bound is loose.
+4. **Time calibration (section 5).** The judge's TL 1.0 s run agrees with proxy v2's time sensitivity on every usable test
+   within noise. That needs two corrections to the coordinator's first comparison: a single 1.0 s run is noisier
+   (sd 0.1–0.6 %, not 0.2 %), and **the judge searches ≈ 1.9× faster per second than our 2.1 GHz containers**
+   (CI 1.6–2.4). The only test outside noise is 4, the known CPU starvation. No spec was changed. Practical rule: the
+   judge's 4.6 s ≈ local TL 8–9 s. sol_g4 on proxy v2 at TL 7.8 s totals 906.32 (judge 906.28).
 
 ## 1. Rigorous bounds per test (`ubx.cpp`; proxy v2 instances s1, s2; vs sol_g4 4.6 s, mean of solver seeds 1, 2)
 
@@ -152,8 +158,86 @@ and 6. Fit through the totals: T∞ = 911.27, b = 0.58 (sse 0.12 points²). Seve
   the bound's assignment picks long-range edges whose inversion cost no order can avoid. Where the bound is exact (12,
   20) the slack is small, and the exact optimum on 12 differs from g4 only in a few local edges (mostly R).
 
+## 5. Time-sensitivity calibration of proxy v2 against the judge's TL 1.0 s run
+
+Judge: sol_g4 at TL 1.0 s (one run, 900.19, test 4 CPU-starved) and at 4.6 s (two runs). Proxy v2: sol_g4 at TL 0.4, 0.6,
+0.8, 1.0, 1.25, 1.6, 2.2, 4.6 and 7.8 s × solver seeds 1, 2 × all 100 instances: 1,800 runs, all valid (zero_or_invalid = 0).
+Also the judge's 0.2 s probe solver (`probes/probe5.cpp`, `fleet/pv2/mkprobe_t.sh`) at 0.15–0.6 s.
+Analysis: `fleet/pv2/timecal.py`, output `fleet/pv2/timecal.txt`. Per test, v2's mean log score is fitted as
+L(T) = L∞ − A·T^(−b). The z-scores use v2's own noise model: single-run sd near 1 s (pooled over TL 0.8–2.2), 4.6 s run sd,
+instance-to-instance sd of the gain and curve-fit residual. The judge's 4.6 s run-to-run spread (rms 0.19 %) matches
+v2's (0.16 %), so v2's noise is a fair stand-in for the judge's.
+
+1. **A 1.0 s run is noisier than 0.2 %.** On v2 a single sol_g4 run near 1 s has sd 0.1–0.6 % (23: 0.59 %, 10: 0.46 %).
+   That is 2–3× its 4.6 s sd. The gain also varies between instances (10: 0.7 %). The coordinator's raw flags (23 +1.36,
+   6 +0.72, 3 −0.79 percentage points) are 1.7–1.8 σ under this noise, not beyond it.
+2. **Same TL on both sides, v2 is more time-sensitive on 17 of 22 usable tests** (mean +0.19 percentage points; χ² 33.0 on
+   21 dof). **One global speed factor removes this.** With judge t s ≡ local a·t s, a = **1.91** (68 % CI 1.57–2.39),
+   χ² 19.4 on 21 dof; a = 1 is 3.7 σ worse. This container is a KVM Xeon @ 2.1 GHz. Four concurrent solvers cost each
+   other only 6 % (fixed-iteration timing at P = 1/2/4: 1.63/1.66/1.75 s), so the factor is the judge's faster core, not
+   our parallel benchmarking. Per family: loose tests a = 1.57 (1.28–1.97); mid/constrained a = 3.8 (2.3–6.0).
+   The difference is suggestive but not significant (Δχ² 2.8).
+3. **Independent check with the 0.2 s probe scores.** Same-TL comparison gives a ≈ 0.8, because input parsing (~0.1 s at
+   n = 500) eats half of a 0.2 s run. The model T_local = o + s·(t − r·o) (o = measured local setup time per test) fits
+   both judge data sets together: s = 2.7, r = 1.7 (judge setup ≈ 1.7× ours), χ² 30.7 on 43 dof (identical machines:
+   56.0). Every test fits at 0.2 s except 13, whose judge score at 0.2 s (23.35, −8.4 %) is below what v2's gen13 gives
+   with zero search (24.19 at 0.09 s, −4.9 %). The judge's test 13 starts from a worse initial order, which matters only
+   in the first ~0.2 s (at 1.0 s, z = −1.3).
+4. **Score check at the corrected TL.** sol_g4 on v2 at TL 7.8 s totals **906.32** vs the judge's 906.28 (v2 at 4.6 s:
+   904.67). Fitted on TL ≤ 4.6 s, the curve predicted the measured 4.6 → 7.8 s gain within 0.09 % rms (bias +0.035 %).
+5. **Per test, no v2 difficulty model is wrong beyond noise.** After the speed factor every test has |z| < 2 except 4,
+   the known starvation. v2 puts the judge's effective search on test 4 at 0.46 local s ≈ 0.24 judge s.
+   - **Test 3 (z = +1.9)** is the largest remaining deviation: the judge gains 2.2 % from 1.0 to 4.6 s, v2 1.4 %. No
+     generator change makes v2's test 3 more time-sensitive. At the speed-corrected pair 1.6 → 7.3 s
+     (`fleet/pv2/tvar2.sh`; baseline 1.29 %): wdist=exp 1.07 %, wdist=pow:3 1.22 %, span=0.05 1.31 %, wcen=smith 1.44 %.
+     At 1.0 → 4.6 s (baseline 1.43 %): OP=unif 1.44 %, pin=0.05 1.51 %. Four of the six also put the 4.6 s score 2.1–4.3 % below the judge's (baseline −0.9 %).
+     Its 0.2 s probe point fits (z = +0.1).
+     The judge's test-3 run maps to 0.84 local s against an expected 1.91. Starved test 4 maps to 0.46 s, and the two
+     tests ran back to back. If the judge's time report for test 3 at TL 1.0 is low, test 3 was starved too.
+   - **I changed no spec.** v2 stays as published (b96427d).
+
+Columns: judge gain 1.0 → 4.6 s; v2 gain over the same TL pair, measured; v2 single-run sd near 1 s; z at a = 1; v2 gain
+for the speed-corrected pair (1.91 → 8.79 s, fitted curve); z at a = 1.91; the local time whose gain to 8.79 s equals the
+judge's (expected 1.91 if v2 is right); z of the 0.2 s probe point under the setup+speed model.
+
+| test | judge gain 1.0→4.6 s | v2 gain, same TL | v2 1-run sd | z (a=1) | v2 gain, TL×1.91 | z | local s = judge 1.0 s | z probe 0.2 s (b) | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | +0.83 % | +0.78 % | 0.20 | +0.2 | +0.47 % | +1.2 | 1.10 | -0.4 | ok |
+| 2 | +0.93 % | +0.79 % | 0.21 | +0.4 | +0.49 % | +1.8 | 1.04 | +0.5 | ok |
+| 3 | +2.22 % | +1.43 % | 0.32 | +1.7 | +1.40 % | +1.9 | 0.84 | +0.1 | ok |
+| 4 | +1.57 % | +0.70 % | 0.20 | +2.5 | +0.47 % | +3.2 | 0.46 | +0.4 | judge run CPU-starved (v2 says ≈0.45 local s of search) |
+| 5 | +0.25 % | +0.68 % | 0.20 | -1.8 | +0.52 % | -1.2 | 3.81 | -1.2 | ok |
+| 6 | +0.95 % | +1.67 % | 0.28 | -1.8 | +1.14 % | -0.5 | 2.29 | +0.3 | ok |
+| 7 | +0.05 % | +0.17 % | 0.13 | -0.8 | +0.14 % | -0.7 | 5.10 | -0.3 | ok |
+| 8 | +0.08 % | +0.34 % | 0.09 | -2.0 | +0.21 % | -1.2 | 4.19 | +1.2 | ok |
+| 9 | +0.46 % | +0.56 % | 0.19 | -0.8 | +0.54 % | -0.3 | 2.30 | +1.0 | ok |
+| 10 | +1.92 % | +2.13 % | 0.46 | -0.3 | +1.40 % | +0.6 | 1.40 | +0.5 | ok |
+| 11 | +0.70 % | +0.43 % | 0.24 | +1.0 | +0.31 % | +1.5 | 0.69 | -0.2 | ok |
+| 12 | +0.07 % | +0.37 % | 0.16 | -1.4 | +0.24 % | -1.0 | 5.17 | +0.5 | ok |
+| 13 | +0.20 % | +0.45 % | 0.08 | -2.5 | +0.31 % | -1.3 | 2.96 | judge 0.2 s score below v2's zero-search start | ok |
+| 14 | +0.82 % | +0.79 % | 0.22 | -0.0 | +0.66 % | +0.7 | 1.45 | +0.4 | ok |
+| 15 | +0.88 % | +1.20 % | 0.25 | -0.8 | +0.75 % | +0.4 | 1.64 | +0.3 | ok |
+| 16 | +0.13 % | +0.43 % | 0.17 | -1.0 | +0.22 % | -0.4 | 3.01 | +0.6 | ok |
+| 17 | +0.84 % | +1.02 % | 0.25 | -0.6 | +0.75 % | +0.2 | 1.71 | +0.1 | ok |
+| 18 | +0.48 % | +0.81 % | 0.25 | -1.4 | +0.72 % | -0.8 | 2.92 | -1.6 | ok |
+| 19 | +0.51 % | +0.83 % | 0.26 | -0.7 | +0.51 % | +0.0 | 1.90 | -1.4 | ok |
+| 20 | +0.00 % | +0.01 % | 0.01 | -0.7 | +0.01 % | -0.3 | 7.33 | – | solved, no information |
+| 21 | +0.25 % | +0.34 % | 0.14 | -0.7 | +0.27 % | -0.2 | 2.12 | +0.3 | ok |
+| 22 | +0.68 % | +0.79 % | 0.22 | -0.7 | +0.66 % | +0.1 | 1.83 | -0.6 | ok (judge run possibly starved) |
+| 23 | +0.99 % | +2.35 % | 0.59 | -1.8 | +1.41 % | -0.6 | 2.61 | +0.1 | ok |
+| 24 | +0.25 % | +0.33 % | 0.17 | +0.2 | +0.17 % | +0.4 | 1.10 | +0.1 | ok |
+| 25 | +0.28 % | +0.29 % | 0.21 | -0.4 | +0.24 % | +0.2 | 1.63 | -0.1 | ok |
+
+**What this means for the fleet.** The judge's 4.6 s is ≈ 8–9 s of our container time. v2 at TL 4.6 s here is a judge run
+of ~2.4 s. That is a fine stand-in for score comparisons (−0.2 % total), but anything time-dependent should also be
+checked at TL ≈ 8.8 s: cooling schedule, restarts, quench length, or a change that only speeds convergence. Gains from
+faster convergence look larger locally than they will be on the judge. In section 3, local 18.4/60/300 s are judge
+≈ 9.6/31/157 s. The asymptote T∞ ≈ 911.3 is unchanged.
+
 ## Files
 
 `ub13.cpp` (px13's, unchanged) · `ubx.cpp` improved rigorous bound (`UBV=1` prints each μ/weight combination) · `ubx2.cpp`
 plus incumbent-based pruning (`INC=order`) · `slack.py`/`slack.txt` per-test table · `ubx_v2.txt` bounds per instance ·
 `ub_exact.txt` exact DP values · `tot300.py` 300 s scale check · `band_*.log` DP logs. The exact DP is `../bb2/band.cpp`.
+Time calibration (section 5): `../pv2/timecal.py` → `../pv2/timecal.txt` (judge data in `../pv2/tjudge.py`), `../pv2/tvar2.sh`
+(variant tester at speed-corrected TLs), `../pv2/mkprobe_t.sh` (0.2 s probe solver with TL from env).
