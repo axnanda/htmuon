@@ -9,3 +9,10 @@ Compartment crossings in sol_g4 (instrumented copy g4_cc.cpp, SEED 1, 4.6 s), co
 => agents change compartment thousands of times per run; segments of length >= 2 never do (no insertion can cross a pin).
 
 gskip (generalized skip insertion, L>=2): GSCHK full validation on p03q/p16q/p07q/p20q: 0 invalid moves, drift 0.
+
+Freezing experiment (p03q, g4 4.6 s on an instance whose windows are cut to the compartment each agent occupies in a reference
+solution; scored on the original instance):
+- reference = g4 60 s solution: s1 33.55 / 33.52 (60 s itself 33.57), s2 33.59 / 33.62 (60 s 33.67)
+- reference = another g4 4.6 s solution: s1 33.08 / 33.12, s2 33.37 / 33.29 (unrestricted 4.6 s: s1 33.05..33.22, s2 33.36..33.39)
+=> the compartment assignment is the slow variable; within-compartment order is easy given the right assignment.
+Solutions differ in compartment for 25-31% of agents (4.6 s vs 4.6 s and 4.6 s vs 60 s alike).
