@@ -1,0 +1,4 @@
+n=479 maxActive=58
+input: pts=27.514365 C/B=0.991071 G=38995.29
+state cap exceeded at p=31
+cap/infeasible
