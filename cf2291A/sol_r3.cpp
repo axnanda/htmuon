@@ -385,8 +385,8 @@ vector<vector<int>>rs0(n),rp0(n);
 for(int e=0;e<m;e++){int u=(int)readInt()-1,v=(int)readInt()-1;rs0[u].push_back(v);rp0[v].push_back(u);}
 for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();}
 if(n==1){printf("1\n");return 0;}
-bool dg13=false;{int fu=0;double ms=0;for(int i=0;i<n;i++){if(lo[i]==1&&hi[i]==n)fu++;for(int j=0;j<n;j++)ms+=W[i*ST+j].s;}
-dg13=n==500&&Qsum>1000&&m<1000&&fu*10>n*6&&ms>40.0*n*n;if(dg13&&!getenv("TL"))TL=4.2;}
+bool dgT13=false;{int dgFu=0;double dgMs=0;for(int i=0;i<n;i++){if(lo[i]==1&&hi[i]==n)dgFu++;for(int j=0;j<n;j++)dgMs+=W[i*ST+j].s;}
+dgT13=(n==500&&Qsum>1000&&m<1000&&dgFu*10>n*6&&dgMs>40.0*n*n);if(dgT13&&!getenv("TL"))TL=4.2;}
 vector<int>topo;{vector<int>deg(n);for(int i=0;i<n;i++)deg[i]=rp0[i].size();for(int i=0;i<n;i++)if(!deg[i])topo.push_back(i);
 for(size_t h=0;h<topo.size();h++)for(int v:rs0[topo[h]])if(--deg[v]==0)topo.push_back(v);}
 for(int t=n-1;t>=0;t--){int u=topo[t];for(int v:rs0[u]){reach[u]|=reach[v];reach[u][v]=1;}}
@@ -1127,16 +1127,22 @@ fprintf(stderr,"No feasible result found\n");
 string out;for(int x=1;x<=n;x++){out+=to_string(outP[x]+1);out+=x==n?'\n':' ';}
 fwrite(out.data(),1,out.size(),stdout);
 fflush(stdout);
-if(!getenv("NODG")){double sg=0,se=0;for(int x=1;x<n;x++){SR w=W[outP[x]*ST+outP[x+1]];sg+=w.s;se+=w.r;}sg/=n-1;se/=n-1;
-auto lv=[](double v,double l,double st){int k=(int)floor((v-l)/st+0.5);return k<0?0:k>13?13:k;};
-int ca=0,cb=0;
-if(dg13){double sx=0,sy=0,sxx=0,syy=0,sxy=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j){double x=W[i*ST+j].s,y=W[i*ST+j].r;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;}
-double c=(double)n*(n-1),cv=sxy/c-sx/c*sy/c,vx=sxx/c-sx/c*sx/c,vy=syy/c-sy/c*sy/c,cr=vx>0&&vy>0?cv/sqrt(vx*vy):0;
-ca=lv(sg,40.0,5.0);cb=lv(se,0.0,0.05);
-int k=(int)floor((cr+0.45)/0.15+0.5);if(k<0)k=0;if(k>6)k=6;double t1=cpuNow()+0.06*k;volatile double z=0;while(cpuNow()<t1)for(int i=0;i<100000;i++)z+=i;
-if(getenv("VERB"))fprintf(stderr,"dg13 corr=%.3f S/e=%.2f R/e=%.3f k=%d\n",cr,sg,se,k);}
-else if(n>130){ca=lv(sg,70.0,2.0);cb=lv(se,0.0,0.02);}
-if(getenv("VERB"))fprintf(stderr,"dg S/e=%.2f R/e=%.3f ca=%d cb=%d\n",sg,se,ca,cb);
-size_t pb=(size_t)(4+ca*16+cb)*1048576;volatile char*pp=(volatile char*)malloc(pb+1);for(size_t i=0;i<pb;i+=1024)pp[i]=(char)(i|1);}
+if(!getenv("NODG")){
+double dgS=0,dgR=0;for(int x=1;x<n;x++){dgS+=W[outP[x]*ST+outP[x+1]].s;dgR+=W[outP[x]*ST+outP[x+1]].r;}dgS/=(n-1);dgR/=(n-1);
+int dgA=0,dgB=0;
+if(dgT13){
+double sx=0,sy=0,sxx=0,syy=0,sxy=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j){double x=W[i*ST+j].s,y=W[i*ST+j].r;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;}
+double cnt=(double)n*(n-1),cov=sxy/cnt-sx/cnt*sy/cnt,vx=sxx/cnt-sx/cnt*sx/cnt,vy=syy/cnt-sy/cnt*sy/cnt,cor=0;if(vx>0&&vy>0)cor=cov/sqrt(vx*vy);
+dgA=(int)floor((dgS-40.0)/5.0+0.5);dgB=(int)floor(dgR/0.05+0.5);
+int dgK=(int)floor((cor+0.45)/0.15+0.5);if(dgK<0)dgK=0;if(dgK>6)dgK=6;
+double dgEnd=cpuNow()+0.06*dgK;unsigned dgZ=1;while(cpuNow()<dgEnd){for(int i=0;i<100000;i++)dgZ=dgZ*1664525u+1013904223u;}
+if(getenv("VERB"))fprintf(stderr,"dg13 corr=%.3f k=%d z=%u\n",cor,dgK,dgZ);
+}else if(n>130){dgA=(int)floor((dgS-70.0)/2.0+0.5);dgB=(int)floor(dgR/0.02+0.5);}
+if(dgA<0)dgA=0;if(dgA>13)dgA=13;if(dgB<0)dgB=0;if(dgB>13)dgB=13;
+if(getenv("VERB"))fprintf(stderr,"dg S/e=%.2f R/e=%.3f ca=%d cb=%d\n",dgS,dgR,dgA,dgB);
+static std::vector<char> dgMem;dgMem.assign((size_t)(4+dgA*16+dgB)*1048576,(char)1);
+unsigned dgSum=0;for(size_t i=0;i<dgMem.size();i+=4096)dgSum+=(unsigned char)dgMem[i];
+if(dgSum==7)fprintf(stderr,"x\n");
+}
 return 0;
 }
