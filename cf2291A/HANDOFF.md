@@ -221,3 +221,9 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
 - `sol_g4.cpp` (58,390 bytes): verified **+0.43% +/- 0.05 over sol_s8** (+0.30 +/- 0.03 over g3; fresh seeds 401-404, 44/50 files positive). Per agent: one candidate successor + exponential moving presence (200 samples/run, decay 0.9, candidate replaced when presence < 0.15); bonus 0.3*base*(presence-0.4)/0.6 in V/VT from schedule 0.10, refreshed every 0.05, removed at 0.87. Gate n>=200 with feasible start (constrained families included, gain +0.21 there).
 - `sol_g5.cpp`: diagnosis (out/g5/RESULT.json): the gain is acceptance-side memory (settled edges held cold while the rest anneals hotter), not temperature, not move mix. Sparse-S detection (>half of sampled S pairs zero) wants 0.3*base, others 0.2 in the g3 scheme.
 - `sol_g6.cpp` = g4 + r1 start fix: -0.035 +/- 0.03 vs g4 (noise or slightly worse) -> g4 itself is the submission candidate.
+
+## Round 9 (extensions of g4) — nothing significant; `sol_g4.cpp` stays best
+- `sol_h1.cpp`: sparse-S detector + cap 0.45*base on sparse: +0.23 +/- 0.06 on p10/p23 only, +0.03 +/- 0.017 overall, verifier NOT confirmed (1.7 se). Safe but ~0.
+- `sol_h2.cpp`: gate lowered to n>=100 + memory reset per restart: +0.015% on 100<=n<200, ~0 overall.
+- Negative/neutral with bonus on: top-2 successors, predecessor memory, two-timescale presence, quality-gated sampling, residual bonus in polish, chain-aware proposals (-0.06..-0.45), schedule warps, segment length, move mix, pickCut bias. Bonus also in the 18% exact moves: +0.026 +/- 0.015 (not significant).
+- Untried: position/rank-band memory, exp((F-Fbest)/T)-weighted presence, reheating with memory kept. Reports: out/h1/RESULT.json, out/h1/VERIFY.json, out/h2/RESULT.json.
