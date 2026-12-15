@@ -18,4 +18,8 @@ mi, sei = stats(it); print(f"iterations ratio B/A: {math.exp(mi):.4f} (log se {s
 for name, S in [('loose(80% full windows)', loose), ('constrained(M>=3N/tight)', constr)]:
     v = [x for k, xs in d.items() if k in S for x in xs]
     if len(v) > 1: mm, ss = stats(v); print(f"  {name}: n={len(v)} mean% {mm:+.4f} se {ss:.4f}")
-print(' '.join(f"{k}:{sum(v)/len(v):+.2f}" for k, v in sorted(d.items())))
+print('score % by test:', ' '.join(f"{k}:{sum(v)/len(v):+.2f}" for k, v in sorted(d.items())))
+itd = collections.defaultdict(list)
+for f, s, a, b, ia, ib in rows:
+    if int(ia) > 0 and int(ib) > 0: itd[f[1:3]].append(int(ib)/int(ia))
+print('iteration ratio by test:', ' '.join(f"{k}:{sum(v)/len(v):.2f}" for k, v in sorted(itd.items())))
