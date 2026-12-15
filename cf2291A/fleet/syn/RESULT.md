@@ -238,30 +238,25 @@ judge CPU times, the residual loose mismatch could be computed exactly.
 - So on the real lowS tests the bonus is worth about −0.6% to +0.2% instead of +0.6% to +0.9%.
 - The fleet's biggest late gain is therefore the piece that does not carry over to the real loose instances.
 
-## 6. Recommendations
+## 6. Recommendations (revised 22:55; supersedes the earlier §6)
 
-1. **Discount loose-test gains measured on proxies** (§4.1). Weight decisions by mid / constrained / uniform-S evidence,
-   where v2 is validated.
-2. **Probe submission** (it replaces SYNTHESIS direction 2 with a sharper design). Use 2 slots: probe, then the best solver
-   again. Contents:
-   - **Solver arm:** sol_merge with the persistence bonus switched off on loose instances (`GBM = 0` for the loo/scan-gated
-     family). This is a minimal and safe change: on v2 it costs about 0.5% on loose tests (≈ −2 pts predicted) and nothing
-     elsewhere.
-   - What the result decides:
-
-     | judge outcome on the gated tests | meaning |
-     |---|---|
-     | ≈ predicted loss | v2 is right after all |
-     | ≈ 0 or a gain | the bonus is neutral or harmful on the real data. Keeping it off is then worth about 0 to +0.6 pts over the six tests 2/6/10/19/23/5 (×4 on the final set); on test 6 alone the judge already implies about +0.6% |
-
-   - **Memory channel** (score-neutral, sol_r3 style, two 4-bit values per test), on all tests:
-     - a = round(10 · agent-level variance share of S), from a two-way additive fit on a 64×64 sample;
-     - b = round(10 · agent-level variance share of R).
-
-     These test the remaining structural hypothesis directly. Alternatives for the two nibbles, if preferred:
-     - S value granularity (share of entries with ≤ 1 decimal) and R granularity;
-     - corr(window centre, Smith rank) for narrow-window agents, which tests whether the hidden order is Smith-like as
-       every proxy assumes.
-3. **Before spending a slot**, it costs nothing to send the per-test judge CPU times of the g4 and submit7 submissions
-   (starvation confounder, §5).
-
+1. **Trust v2 for mid, constrained and uniform-S loose tests.** sol → g4 transfers at 102–104% there, and the time
+   sensitivity matches. **Do not trust it for the lowS tests 6 and 19, nor fully for test 2.**
+2. **Withdrawn: the earlier "bonus-off on loose" probe arm.**
+   - With the 3-run judge mean, submit7 → g4 (the persistence bonus) transfers at 71% on loose tests, 88% without test 6.
+   - A bonus-off arm would most likely lose about 1–1.5 points on the judge. It would gain only on test 6 (≈ +0.3–0.6%).
+   - The structure probe already sent to the user (pxb's sol_sprobe1: additive share of Var(S), S > 90 share, residual top
+     singular value, corr(S, R)) covers the structure question.
+3. **What the judge shows on the lowS tests is a ceiling.**
+   - Test 19: sol.cpp 40.197, d1 40.233, submit7 40.111, g4 runs 40.197 / 40.320 / 40.258. All within 0.4%, against a
+     predicted spread of 1.7%.
+   - Test 6: d1 38.22, submit7 38.30, g4 38.08 / 38.27 / 38.21. g4 at 1.0 s already reaches 37.81, against v2's 1.6% drop.
+   - So on the real lowS instances the solvers converge to about the same value early. v2's lowS model (i.i.d.
+     S = 91.8·U^2.22) has no such ceiling.
+   - Consequences:
+     - v2's 60 s headroom for 6 (+0.59%) and 19 (+0.43%), ≈ 0.4 pts, is probably overstated.
+     - Whatever structure creates the ceiling must make the best edges easy to find: concentrated or structured top-S
+       entries. These are loo's low-rank, cluster and planted-order candidates, not the agent-level, grid or correlation
+       ones that §5 excluded.
+   - The probe's "residual top singular value" and "share of S > 90" channels are exactly the right readings for 6 and 19.
+4. **Per-test judge CPU times of the g4 and submit7 runs** would remove the remaining starvation confounder at zero cost.
