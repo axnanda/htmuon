@@ -41,6 +41,8 @@ def worker(w):
                 if line.startswith('points:'): pts = float(line.split()[1])
         except subprocess.TimeoutExpired:
             wall = time.time() - ts; pts = 0.0
+        if wall > tl + 0.25 and j.get('_retry', 0) < 3:   # disturbed run (another process on this core): redo it
+            j['_retry'] = j.get('_retry', 0) + 1; q.put(j); continue
         with lock:
             out.write(json.dumps({'id': j['id'], 'pts': pts, 'wall': round(wall, 3)}) + '\n'); out.flush()
             cnt[0] += 1

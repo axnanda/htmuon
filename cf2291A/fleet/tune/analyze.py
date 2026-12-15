@@ -111,3 +111,47 @@ if __name__ == '__main__':
     rows = load(args)
     if '--dummy' in sys.argv: fit_dummy(rows, cls=cls)
     else: fit(rows, cls=cls)
+
+def fit_diff(rows, knobs=NAMES, cls='all', verbose=True, scale=1.0):
+    """Slopes from foldover differences only: d_u = y(+z)-y(-z) = 2 sum_k b_k z_k + odd terms + e.
+    Even-order terms (curvature, all 2-factor interactions, instance effect) cancel exactly. HC1 se."""
+    if cls != 'all': rows = [r for r in rows if CLASS[fam(r[0])] == cls]
+    n = len(rows); K = len(knobs)
+    X = np.array([[2 * r[1][k] for k in knobs] for r in rows], float); d = np.array([r[2] - r[3] for r in rows])
+    beta, *_ = np.linalg.lstsq(X, d, rcond=None)
+    res = d - X @ beta; dof = n - K; s2 = res @ res / dof
+    XtXi = np.linalg.pinv(X.T @ X)
+    cov = XtXi @ ((X * res[:, None] ** 2).T @ X) @ XtXi * n / dof
+    out = {kn: (beta[i], math.sqrt(cov[i, i])) for i, kn in enumerate(knobs)}
+    if verbose:
+        print(f"[diff] class={cls} units={n} resid sd of d={math.sqrt(s2):.3f} (per run {math.sqrt(s2 / 2):.3f})")
+    return out, math.sqrt(s2)
+
+def fit_sum(rows, knobs=NAMES, cls='all', verbose=True):
+    """Curvatures from pair sums: s_u = y(+z)+y(-z) = 2 mu_inst + 2 sum_k q_k (z_k^2-2) + even interactions + e."""
+    if cls != 'all': rows = [r for r in rows if CLASS[fam(r[0])] == cls]
+    insts = sorted(set(r[0] for r in rows)); ii = {s: i for i, s in enumerate(insts)}
+    n = len(rows); K = len(knobs); o = len(insts)
+    X = np.zeros((n, o + K)); s = np.array([r[2] + r[3] for r in rows])
+    for j, r in enumerate(rows):
+        X[j, ii[r[0]]] = 2
+        for i, k in enumerate(knobs): X[j, o + i] = 2 * (r[1][k] ** 2 - 2)
+    beta, *_ = np.linalg.lstsq(X, s, rcond=None)
+    res = s - X @ beta; dof = n - X.shape[1]; s2 = res @ res / dof
+    XtXi = np.linalg.pinv(X.T @ X)
+    cov = XtXi @ ((X * res[:, None] ** 2).T @ X) @ XtXi * n / dof
+    out = {kn: (beta[o + i], math.sqrt(cov[o + i, o + i])) for i, kn in enumerate(knobs)}
+    if verbose:
+        print(f"[sum] class={cls} units={n} resid sd of s={math.sqrt(s2):.3f}")
+    return out, math.sqrt(s2)
+
+def table(rows, cls='all', knobs=NAMES, sortkey=True):
+    b, sdd = fit_diff(rows, knobs, cls, verbose=False); q, sds = fit_sum(rows, knobs, cls, verbose=False)
+    print(f"class={cls}: resid sd per run, diff part {sdd / math.sqrt(2):.3f}, sum part {sds / math.sqrt(2):.3f}")
+    print(f"{'knob':8s} {'slope/step':>15s} {'t':>5s} {'curv/step^2':>15s} {'t':>5s} | effects vs default: -2 -1 +1 +2 (se)")
+    ks = sorted(knobs, key=lambda k: -abs(b[k][0] / b[k][1])) if sortkey else knobs
+    for k in ks:
+        bb, sb = b[k]; qq, sq = q[k]
+        effs = ' '.join(f"{bb * x + qq * x * x:+.3f}({math.sqrt(x * x * sb * sb + x ** 4 * sq * sq):.3f})" for x in (-2, -1, 1, 2))
+        print(f"{k:8s} {bb:+.4f}±{sb:.4f} {bb / sb:+5.1f} {qq:+.4f}±{sq:.4f} {qq / sq:+5.1f} | {effs}")
+    return b, q
