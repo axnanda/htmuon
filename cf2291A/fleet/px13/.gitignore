@@ -1,0 +1,4 @@
+inst/
+runs/
+*.out
+*.pts
