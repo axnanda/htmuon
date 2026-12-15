@@ -49,3 +49,7 @@ p17 +0.48 (60 s +0.61); p21 +0.17 (60 s +0.16: saturated).
 - seeds 3-4 vs g4: a0_07 +0.043 +/- 0.026; +skip0 +0.135 +/- 0.024; +nomet +0.065; +fu06 +0.049; c2 +0.130 +/- 0.029; c1 +0.138 +/- 0.029
 - pooled seeds 1-4 (128 pairs) vs g4: a0_07 +0.064 +/- 0.020; c2 +0.162 +/- 0.023 (98/128); c1 +0.161 +/- 0.024 (91/128)
   components on top of A0=0.07 (pooled): skip0 ~+0.085, nomet ~+0.037, fu06 ~+0.027 (weak). Candidate = c2 (sol_mid_c2).
+
+## Fresh-seed confirmation (instance seeds 5-8, never used for selection; solver seeds 11-13), sol_mid (c2) vs sol_g4
++0.139% +/- 0.025 (96 pairs, 70 wins); per seed +0.179 / +0.103 / +0.134; per family p03 +0.30, p03q +0.38, p04 +0.08,
+p08 +0.07, p16 +0.03, p16q +0.09, p17 +0.11, p21 +0.06. Decomposition: dC/B -0.0001, dS/e +0.02, dR/e -0.0020 (gain is lower risk).
