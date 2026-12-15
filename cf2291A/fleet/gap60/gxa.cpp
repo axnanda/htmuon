@@ -590,6 +590,9 @@ bool simd=__builtin_cpu_supports("avx2");if(getenv("SIMD"))simd=simd&&atoi(geten
 bool phase0=hard&&curC>B;double gm=phase0?0.0:1.0;
 double P0_START=now();ll minC=curC;static int minCP[MAXN+2];memcpy(minCP,p,sizeof(int)*(n+2));
 double Tc0=0.5/((double)n*n),cyc=n>=200?0.25:0.08;if(getenv("TC0"))Tc0*=atof(getenv("TC0"));
+static long long rcnt[3][3][10];static int curDec=0;
+#define rcAdd(t,d) rcnt[t][(d)<=15?0:(d)<=40?1:2][curDec]++
+static double wTW=-1,wEW=0.3;static unsigned short*thCnt=nullptr;static int thN=0,thLast=-1;static double thS=0.05,thW=-1,thC=0.2,thB=0.2,thE=0.87;static bool thOn=false;
 static bool tfzDone=false;static double tfzM=1.0,toA=0,toP=0.1;
 static double tfzA=-1,tfzB=-1,tfar=1.0,tfarI=1.0,tfS=0,tfE=1;static int farD=15;static bool tfOn=false;
 static double flQ=-1,flA=0,flS=0,flM=0.3,flE=0.6,flQc=-1;static float flTmp[MAXN+2];
@@ -607,9 +610,10 @@ for(int x=0;x<=n+1;x++)pl[x]=lab[p[x]];
 for(int i=0;i<=n;i++){const SR*w=W+labInv[i]*ST,*wt=WT+labInv[i]*ST;float*v=V+i*ST,*vt=VT+i*ST;for(int j=0;j<=n;j++){int c=labInv[j];float a1=w[c].s*iv-rm*w[c].r,a2=wt[c].s*iv-rm*wt[c].r;if(a1<flo)a1=flo+fla*(a1-flo);if(a2<flo)a2=flo+fla*(a2-flo);v[j]=a1;vt[j]=a2;}}
 if(glueOn)for(int u=0;u<n;u++)if(gn[u]>=0){float b=GB*gw[u];V[lab[u]*ST+lab[gn[u]]]+=b;VT[lab[gn[u]]*ST+lab[u]]+=b;}
 if(geOn)for(size_t k=0;k<efU.size();k++){int u=efU[k],v=efV[k];float b=(float)(geB*efW[k]);V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}
+if(thOn&&thN>0)for(int u=0;u<n;u++)for(int v=0;v<n;v++){unsigned c=thCnt[u*MAXN+v];if(c&&c>=thC*thN){float b=(float)(thB*base*c/thN);V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}}
 if(geOn&&haveGuide)for(int k=1;k<n;k++)if(geSel[k]){int u=gperm[k],v=gperm[k+1];float b=(float)geB;V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}
 for(int x=0;x<=n;x++)eV[x]=V[pl[x]*ST+pl[x+1]];
-vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(geOn?geB:0.0))*1.001f+1e-30f;
+vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(geOn?geB:0.0)+(thOn?thB*base:0.0))*1.001f+1e-30f;
 };
 if(getenv("EDGEF")&&getenv("GEB")){FILE*f=fopen(getenv("EDGEF"),"r");int u,v;float w;while(f&&fscanf(f,"%d %d %f",&u,&v,&w)==3){efU.push_back(u-1);efV.push_back(v-1);efW.push_back(w);}if(f)fclose(f);geB=atof(getenv("GEB"))*base;if(getenv("GEEND"))geEnd=atof(getenv("GEEND"));geOn=geB>0;}
 if(haveGuide&&getenv("GEB")){geB=atof(getenv("GEB"))*base;if(getenv("GEEND"))geEnd=atof(getenv("GEEND"));if(getenv("GEFRAC"))geFrac=atof(getenv("GEFRAC"));if(getenv("GESEED"))geSeed=atoi(getenv("GESEED"));
@@ -697,6 +701,8 @@ const int pBlockEnd=100-pSw-pRv-pCy;int pBx=getenv("PBX")?atoi(getenv("PBX")):(n
 double elOff=getenv("ELOFF")?atof(getenv("ELOFF")):0.0,tad0=getenv("TAD0")?atof(getenv("TAD0")):-1;
 if(getenv("FLQ")){flQ=atof(getenv("FLQ"));if(getenv("FLA"))flA=atof(getenv("FLA"));if(getenv("FLM"))flM=atof(getenv("FLM"));if(getenv("FLS"))flS=atof(getenv("FLS"));if(getenv("FLE"))flE=atof(getenv("FLE"));}
 if(getenv("TFZA")){tfzA=atof(getenv("TFZA"));tfzB=atof(getenv("TFZB"));if(getenv("TFZM"))tfzM=atof(getenv("TFZM"));}if(getenv("TOA")){toA=atof(getenv("TOA"));if(getenv("TOP"))toP=atof(getenv("TOP"));}if(getenv("TFAR")){tfar=atof(getenv("TFAR"));tfarI=1.0/tfar;if(getenv("FARD"))farD=atoi(getenv("FARD"));if(getenv("TFS"))tfS=atof(getenv("TFS"));if(getenv("TFE"))tfE=atof(getenv("TFE"));}
+if(getenv("THW")){thW=atof(getenv("THW"));if(getenv("THS"))thS=atof(getenv("THS"));if(getenv("THC"))thC=atof(getenv("THC"));if(getenv("THB"))thB=atof(getenv("THB"));if(getenv("THE"))thE=atof(getenv("THE"));thCnt=(unsigned short*)calloc(MAXN*MAXN,2);}
+if(getenv("WTW")){wTW=atof(getenv("WTW"));if(getenv("WEW"))wEW=atof(getenv("WEW"));}
 int gS=n>=200&&haveStart,lastEma=-1;const char*snapP=getenv("SNAP");int snapLast=-1,snapK=getenv("SNAPK")?atoi(getenv("SNAPK")):20;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
@@ -717,7 +723,7 @@ iters++;goto body;
 }
 if((iters&255)==0){
 double tnow=now();
-double el=elOff+(1.0-elOff)*(maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR);
+double el=elOff+(1.0-elOff)*(maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR);if(wTW>0&&el<1.0)el=el<wTW?el*wEW/wTW:wEW+(el-wTW)*(1.0-wEW)/(1.0-wTW);
 if(el>=1.0){
 runsLeft--;if(runsLeft<=0||maxIt>0)break;
 if(!haveStart)break;
@@ -736,6 +742,9 @@ glueOn=true;rebuildV();gE2+=.05;
 }
 if(glueOn&&el>1.0-fU){glueOn=false;rebuildV();}
 if(geOn&&el>=geEnd){geOn=false;rebuildV();}
+curDec=el<0?0:el>=1?9:(int)(el*10);
+if(thW>0){if(el>=thS&&el<thW&&(int)(el*200)!=thLast){thLast=(int)(el*200);thN++;for(int x=1;x<n;x++)thCnt[p[x]*MAXN+p[x+1]]++;}
+if(!thOn&&el>=thW&&el<thE&&thN>0){thOn=true;rebuildV();}if(thOn&&el>=thE){thOn=false;rebuildV();}}
 tfOn=tfar!=1.0&&el>=tfS&&el<tfE;
 if(flQ>0){double q=el<flS?-1:(el<flM?flQ:(el<flE?flQ*(flE-el)/(flE-flM):-1));if(fabs(q-flQc)>=0.01||(q<0&&flQc>0)){flQc=q;rebuildV();}}
 if(snapP&&(int)(el*snapK)!=snapLast&&el<1.0){snapLast=(int)(el*snapK);char fn[512];snprintf(fn,512,"%s_%03d.txt",snapP,snapLast);FILE*sf=fopen(fn,"w");if(sf){for(int x=1;x<=n;x++)fprintf(sf,"%d ",p[x]+1);fprintf(sf,"\n%.9f %.9f %lld %lld %.6f\n",curG,curE,curC,iters,T/base);for(int u=0;u<n;u++)fprintf(sf,"%d %.4f ",cand[u],ema[u]);fprintf(sf,"\n");fclose(sf);}}
@@ -873,7 +882,7 @@ ll oldCs=0,newCs=0,run=PO[i];
 for(int t=i;t<k;t++){oldCs+=PIv[p[t]]*PO[t];newCs+=PIv[tmpP[t]]*run;run+=Ov[tmpP[t]];}
 ll dC=newCs-oldCs;
 if(hard&&!overNow&&curC+dC>Bw)continue;
-acc++;
+acc++;rcAdd(2,h>a?h-a:a-h);
 double oldG=0,oldE=0,newG=0,newE=0;
 for(int t=i-1;t<k;t++){oldG+=eS[t];oldE+=eR[t];}
 for(int t=i;t<k;t++){int v=tmpP[t];p[t]=v;pl[t]=lab[v];setPos(v,t);sl[t]=t-lo[v];sr[t]=hi[v]-t;PO[t+1]=PO[t]+Ov[v];PP[t+1]=PP[t]+PIv[v];POd[t+1]=(double)PO[t+1];PPd[t+1]=(double)PP[t+1];POf[t+1]=(float)PO[t+1];PPf[t+1]=(float)PP[t+1];}
@@ -962,7 +971,7 @@ if(ori)for(int x=a;x<a+len;x++){int v=p[x];dC+=Ov[v]*(PP[x]-PP[a])-PIv[v]*(PO[x]
 if(q>=a+len)dC+=(PO[q+1]-PO[a+len])*PPSl-POSl*(PP[q+1]-PP[a+len]);
 else if(q<=a-2)dC+=POSl*(PP[a]-PP[q+1])-(PO[a]-PO[q+1])*PPSl;}
 if(hard&&!overNow&&curC+dC>Bw)continue;
-acc++;lsA[len>3]++;
+acc++;lsA[len>3]++;rcAdd(0,q>=a+len?q-(a+len-1):q<=a-2?a-1-q:0);
 if(q>=a+len){rotate(p+a,p+a+len,p+q+1);int cnt=q-a-len;
 memmove(eS+a,eS+a+len,sizeof(float)*cnt);memmove(eR+a,eR+a+len,sizeof(float)*cnt);memmove(eV+a,eV+a+len,sizeof(float)*cnt);}
 else if(q<=a-2){rotate(p+q+1,p+a,p+a+len);int cnt=a-q-2;
@@ -1128,7 +1137,7 @@ ch=sampleHB(nc,invTc,simd);
 if(ch<0)continue;
 }
 acc++;
-int b=cq[ch],y=p[b];
+int b=cq[ch],y=p[b];rcAdd(1,b>a?b-a:a-b);
 p[a]=y;p[b]=x;setPos(y,a);setPos(x,b);pl[a]=lab[y];pl[b]=lab[x];
 sl[a]=a-lo[y];sr[a]=hi[y]-a;sl[b]=b-lo[x];sr[b]=hi[x]-b;
 for(int t=0;t<2;t++){int c0=t?b:a;for(int e=c0-1;e<=c0;e++){SR w=W[p[e]*ST+p[e+1]];eS[e]=w.s;eR[e]=w.r;eV[e]=V[lab[p[e]]*ST+lab[p[e+1]]];}}
@@ -1315,6 +1324,7 @@ if(verbose){int bad=0;for(int x=0;x<=n+1;x++)if(pl[x]!=lab[p[x]])bad++;for(int x
 if(verbose)fprintf(stderr,"rebuilds=%lld\n",nRebuild);
 if(verbose&&!haveBest)fprintf(stderr,"phase0 FAILED minC/B=%.9f excess=%lld\n",(double)minC/(double)B,minC-B);
 if(verbose)fprintf(stderr,"iters=%lld acc=%lld best=%.6f pts=%.6f feasible=%d\n",iters,acc,bestF,haveBest?100*exp(bestF)/(Qsum+100.0*(n-1)):0.0,(int)haveBest);
+if(getenv("RELOC")){for(int t=0;t<3;t++)for(int d=0;d<3;d++){fprintf(stderr,"RC %d %d",t,d);for(int k=0;k<10;k++)fprintf(stderr," %lld",rcnt[t][d][k]);fprintf(stderr,"\n");}fprintf(stderr,"RCIT %lld\n",iters);}
 int*outP=haveBest?bestP:minCP;if(getenv("OUTCUR")&&curC<=B)outP=p;
 double verified;ll actual;
 if(verbose&&(!evaluateOrder(outP,verified,actual)||actual>B))

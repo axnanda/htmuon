@@ -185,7 +185,7 @@ merge candidate, not the jump to 911+.
 ## Files
 - `RESULT.md`: this report.
 - `sol_merge_full.cpp`: readable sol_merge, from `claude/fleet-mid`.
-- `mkgx.py`: builds the diagnostic builds `gx*.cpp` (only `gx7.cpp` is committed). Hooks:
+- `mkgx.py`: builds the diagnostic builds `gx*.cpp` (only the cumulative `gxa.cpp` is committed). Hooks:
   - GUIDE/RESTK/PINLO/PINHI/PINSET: windows from a guide order;
   - GEB/GEFRAC/GEEND/EDGEF: edge bonus;
   - SNAP/INIT/ELOFF/TAD0/MEMF: snapshots and resume;
