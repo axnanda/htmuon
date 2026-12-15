@@ -18,7 +18,36 @@ with loo (spd base). Removing newlines could make it fit, but it would leave no 
 tests (insurance for budget-cliff siblings), so it is the right one to drop. `merge.py --feats px13,rev,mid,loo,bb1` still
 builds it.
 
-BENCH_PLACEHOLDER
+### Paired benchmarks against sol_g4
+
+Method: A and B run at the same time on neighbouring cores, on the same file with the same seed (`pair.sh`, method from
+fleet/loo). Solver seeds 31-34 were never used before. Values are % in log score, mean ± se.
+
+| set | pairs | all | mid | loo+scan | px13+scan | scan only (loose N<350) | rev (N<200) | nothing gated (spd2 only) |
+|---|---|---|---|---|---|---|---|---|
+| old proxies (50 + 8 pinned mid), 4 seeds | 232 | **+0.222 ± 0.024** (166 wins) | +0.242 ± 0.034 | +0.519 ± 0.066 | n/a | +0.054 ± 0.042 | -0.018 ± 0.018 | +0.044 ± 0.027 |
+| proxy v2 (100 files), 2 seeds | 200 | **+0.144 ± 0.022** (125 wins) | +0.173 ± 0.044 | +0.382 ± 0.058 | +0.136 ± 0.029 | +0.075 ± 0.027 | -0.000 ± 0.024 | -0.016 ± 0.026 |
+
+Zero invalid outputs in every run (about 1,100 pairs including the earlier spd-based build: +0.148 ± 0.028 over 176 pairs).
+
+**Per piece.** Each piece was isolated by benchmarking against a build without it; the gated pieces act on disjoint
+instance classes.
+
+| piece | old proxies | proxy v2 | verdict |
+|---|---|---|---|
+| mid (vs spd2 alone) | +0.210 ± 0.045 | +0.142 ± 0.040 (test 3 +0.44) | keep |
+| loo (on top of scan) | +0.248 ± 0.095 | +0.104 ± 0.050 | keep (smaller on v2, as expected for a cost-related gain, still positive) |
+| loo+scan together (vs spd2) | +0.223 ± 0.063 | +0.306 ± 0.052 | keep |
+| scan alone on loose N<350 (dedicated, 6 seeds) | +0.004 ± 0.032 | -0.001 ± 0.020 | neutral there; its gain is on N ≥ 350, where loo also fires |
+| px13 (+scan) on test-13 shape | n/a (no old proxy) | +0.126 ± 0.030 (7/8) | keep |
+| rev (dedicated, p07/p24, 8 seeds) | -0.013 ± 0.021 | +0.003 ± 0.014 | neutral. It is a robustness fix (1152/1152 optimal on rev's exact checker vs 1147 for g4), not a score gain. Kept |
+| spd2 base (classes where nothing is gated, vs g4) | +0.044 ± 0.027 | -0.016 ± 0.026 | throughput only, same decisions; keep |
+
+**No piece turns negative on proxy v2, so nothing was dropped on that criterion.** The only piece left out is bb1, for
+size.
+
+Rough judge expectation if the proxies carry over: about +0.15..0.2% over sol_g4 overall, i.e. +1.3..1.8 points on the
+25-test set. The largest gains are on the loose tests with sparse S (10, 23), test 3 and the other mid tests.
 
 ## How the merge is built (scripted, repeatable)
 
@@ -61,8 +90,9 @@ If the winner changes shared per-move state the way spd did, extend the seam rul
 
 ## Verification
 
-**(a) Equality at a fixed MAXIT** (`verify_a.sh`; 0.3M iterations seed 3, and 2M iterations seeds 11 and 5). The merged
-build was compared, per instance class, with the build that has only the firing feature on the same spd base:
+**(a) Equality at a fixed MAXIT** (`verify_a.sh`). The spd-based build was run at 0.3M iterations seed 3 and 2M iterations
+seeds 11 and 5; the final spd2-based build at 1M iterations seed 7, over 82 files including proxy v2. The merged build was
+compared, per instance class, with the build that has only the firing pieces on the same base:
 
 | class | files | merge vs reference | compacted vs readable |
 |---|---|---|---|
@@ -70,9 +100,10 @@ build was compared, per instance class, with the build that has only the firing 
 | test-13 stand-ins (px13's gen13 families A, R) | 4 | 0 | 0 |
 | loose n ≥ 350 (p02 p06 p10 p13 p14 p15 p23) | 9 | 0 | 0 |
 | N < 200 (p07 p20 p24, small, tight, pinned, samples) | 28 | 0 | 0 |
-| none fires (other proxies, main/tight/pinned n ≥ 400) | 17-24 | 0 (merge = sol_spd) | 0 |
+| none fires (other proxies, main/tight/pinned n ≥ 400) | 17-24 | 0 (merge = sol_spd / sol_spd2) | 0 |
+| final build: scan only (loose N<350), loo+scan, px13+scan (incl. v2 p13) | 6 / 14 / 6 | 0 | 0 |
 
-Each spd-based single-feature build was also compared with its g4-based original. They are identical, with one
+Each spd-based single-feature build was also compared with its g4-based original, and spd2 with spd and g4. They are identical, with one
 exception: px13 on R_s1 at 2M iterations, seed 5. That exception disappears with `SKIPRATE=0`, so it is sol_spd's
 documented rounding-level skip-stretch change (about 3% of fixed-MAXIT runs diverge), not a porting error.
 
@@ -97,7 +128,17 @@ Code read of every seam:
 
 No issues remain.
 
-GATES_PLACEHOLDER
+**(c) Gates on sol_merge.cpp** (`gates.sh`):
+- Size 61,328 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.79 / 743.63 / 1662.41). With every gate forced on the readable build
+  (`MIDF=1 LAMG=1 DCTH=10`), also 0 invalid.
+- Samples: 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Stress (`fleet/mid/stressb.sh`): 600 × n ≤ 14 at TL 0.03 and 200 × n ≤ 130 at TL 0.15 give 0 bad, with and without the
+  forced gates.
+- CPU 4.57-4.59 s user + 0.02-0.04 s sys on N=500 files (p03q, p06, p13, p25, a test-13 stand-in). Peak RSS 15.1-15.6 MB.
+- `x86_64-w64-mingw32-g++ -O2 -std=c++20` (GCC 13) compiles and links. `chkw.sh` (from fleet/spd): 0 aligned ymm stack
+  moves; all 121 ymm stack moves are unaligned (vmovups), which is safe under the Windows ABI.
+- Only `TL`, `SEED` and `MAXIT` are read from the environment.
 
 ## Files
 
