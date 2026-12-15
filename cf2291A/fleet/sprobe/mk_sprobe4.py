@@ -22,8 +22,8 @@ helpers=('static double md(ll*a){ll t[MAXN];double s=0;for(int i=0;i<n;i++)s+=t[
  'static int bk(double x,double a,double b,double c,double d,double e){return(x>=a)+(x>=b)+(x>=c)+(x>=d)+(x>=e);}\n')
 i=src.index('static double readReal(){'); j=src.index('\n}\n',i)+3; src=src[:j]+helpers+src[j:]
 probe=r'''fflush(stdout);
-{int N=n,m=0,X;double c=(double)N*(N-1),mS=0,mR=0,sS=0,sR=0,xy=0,t9=0,z0=0,fr=0,sg=0,wd=0,ch=0,ir=log2(max(1.,iters/max(cpuNow(),.1)));static double rS[MAXN],cS[MAXN],vv[MAXN],uu[MAXN];static int ps[MAXN],dq[MAXN];
-for(int i=0;i<N;i++)for(int j=0;j<N;j++)if(i!=j){float s=W[i*ST+j].s,r=W[i*ST+j].r;V[m]=s;VT[m++]=r;mS+=s;mR+=r;rS[i]+=s/(N-1);cS[j]+=s/(N-1);t9+=s>90;z0+=s==0;}
+{int N=n,mm=0,X;double c=(double)N*(N-1),mS=0,mR=0,sS=0,sR=0,xy=0,t9=0,z0=0,fr=0,sg=0,wd=0,ch=0,ir=log2(max(1.,iters/max(cpuNow(),.1)));static double rS[MAXN],cS[MAXN],vv[MAXN],uu[MAXN];static int ps[MAXN],dq[MAXN];
+for(int i=0;i<N;i++)for(int j=0;j<N;j++)if(i!=j){float s=W[i*ST+j].s,r=W[i*ST+j].r;V[mm]=s;VT[mm++]=r;mS+=s;mR+=r;rS[i]+=s/(N-1);cS[j]+=s/(N-1);t9+=s>90;z0+=s==0;}
 mS/=c;mR/=c;
 for(int i=0;i<N;i++)for(int j=0;j<N;j++)if(i!=j){double s=W[i*ST+j].s-mS,r=W[i*ST+j].r-mR,e=s-rS[i]-cS[j]+2*mS;sS+=s*s;sR+=r*r;xy+=s*r;fr+=e*e;vv[i]=1+.001*(i%7);}
 for(int it=0;it<40;it++){for(int i=0;i<N;i++){double s=0;for(int j=0;j<N;j++)if(i!=j)s+=(W[i*ST+j].s-rS[i]-cS[j]+mS)*vv[j];uu[i]=s;}
@@ -31,18 +31,19 @@ memset(vv,0,sizeof vv);for(int i=0;i<N;i++)for(int j=0;j<N;j++)if(i!=j)vv[j]+=(W
 double nv=0;for(int j=0;j<N;j++)nv+=vv[j]*vv[j];nv=sqrt(nv);if(nv<=0)break;for(int j=0;j<N;j++)vv[j]/=nv;sg=nv;}
 for(int x=1;x<=N;x++)ps[outP[x]]=x;
 for(int x=1;x<=N;x++){int u=outP[x],a=lo[u],b=hi[u];for(int w:pred[u])a=max(a,ps[w]+1);for(int w:succ[u]){b=min(b,ps[w]-1);dq[w]=max(dq[w],dq[u]+1);}wd+=b-a+1;ch=max(ch,dq[u]+1.);}
-float q1=qv(V,m,.01),qx=qv(V,m,.999),r1=qv(VT,m,.01);
+float q1=qv(V,mm,.01),qx=qv(V,mm,.999),r1=qv(VT,mm,.01);
+double ce=0,cc=0;for(int u=0;u<N;u++)for(int w:succ[u]){ce++;cc+=dq[w]==dq[u]+1;}
 double L=fr>0?sg/fr*N/4:0,cr=sS*sR>0?xy/sqrt(sS*sR):0,tz=t9/max(1.,c-z0);wd/=N;
 int OP=md(Ov)<.6||md(PIv)<.6,RB=r1>=.017,Wb=(wd>=.085*N)+(wd>=.413*N),Cb=(ch>=.03*N)+(ch>=.075*N);
-if(fabs(cr)>=.15)X=bk(cr,.4,.8,.92,.955,.972)+6*Cb;else if(z0>=.3*c)X=(tz>=.06)+(tz>=.088)+3*RB+6*Wb;else if(q1>=10)X=bk(qx,74,77,79,82,86)+6*Cb;else if(mS<40)X=bk(t9/c,.006,.015,.022,.03,.045)+6*Wb;else X=RB+2*Wb+6*Cb;
+if(fabs(cr)>=.15)X=bk(cr,.4,.8,.92,.955,.972)+6*Cb;else if(z0>=.3*c)X=(tz>=.06)+(tz>=.088)+3*RB+6*Wb;else if(q1>=10)X=bk(qx,74,77,79,82,86)+6*Cb;else if(mS<40)X=bk(t9/c,.006,.015,.022,.03,.045)+6*Wb;else X=RB+2*(m>1.5*N?(cc>=.6*ce)+(cc>=.9*ce):Wb)+6*Cb;
 int v=(L>=2.5)+2*(OP+2*X);
 DBG
 size_t z=(size_t)(4+3*v)<<20;static char*dp;dp=(char*)malloc(z);unsigned h=0;if(dp)for(size_t i=0;i<z;i+=4096)h+=dp[i]=(char)(i>>12|1);
 double tg=4.58+.07*((int)ir%3);while(cpuNow(0)<tg&&cpuNow()<4.9)for(int i=0;i<300000;i++)h=h*1664525u+1013904223u;
 if(h==7)fprintf(stderr,"x\n");}
 '''.replace('W1',W1).replace('W2',W2)
-d=('fprintf(stderr,"SP4 L=%.3f cr=%.4f ch=%.0f wd=%.1f tz=%.4f t9=%.4f q1=%.2f qx=%.2f r1=%.4f mS=%.2f OPm=%.3f/%.3f lowS=%d it=%lld ir=%.3f wr=%.3f cn=%.4f Wb=%d Cb=%d RB=%d OP=%d X=%d v=%d\\n",'
-   'L,cr,ch,wd,tz,t9/c,q1,qx,r1,mS,md(Ov),md(PIv),(int)lowS,iters,ir,wd/N,ch/N,Wb,Cb,RB,OP,X,v);if(getenv("NOBURN"))return 0;\n') if dbg else ''
+d=('fprintf(stderr,"SP4 L=%.3f cr=%.4f ch=%.0f wd=%.1f tz=%.4f t9=%.4f q1=%.2f qx=%.2f r1=%.4f mS=%.2f OPm=%.3f/%.3f lowS=%d it=%lld ir=%.3f wr=%.3f cn=%.4f Wb=%d Cb=%d RB=%d OP=%d X=%d v=%d cl=%.3f dense=%d\\n",'
+   'L,cr,ch,wd,tz,t9/c,q1,qx,r1,mS,md(Ov),md(PIv),(int)lowS,iters,ir,wd/N,ch/N,Wb,Cb,RB,OP,X,v,ce>0?cc/ce:1.,(int)(m>1.5*N));if(getenv("NOBURN")){double ce=0,cc=0,s1=0,s2=0;static double lc[MAXN];for(int u=0;u<N;u++){lc[dq[u]]++;for(int w:succ[u]){ce++;cc+=dq[w]==dq[u]+1;}}for(int k=0;k<(int)ch;k++){s1+=lc[k];s2+=lc[k]*lc[k];}double mu=s1/ch;fprintf(stderr,"LAY lev=%.0f cl=%.3f cv=%.3f redE=%.0f\\n",ch,ce>0?cc/ce:1.,sqrt(max(0.,s2/ch-mu*mu))/mu,ce);return 0;}\n') if dbg else ''
 probe=probe.replace('DBG\n',d)
 rep('fwrite(out.data(),1,out.size(),stdout);\n','fwrite(out.data(),1,out.size(),stdout);\n'+probe)
 if 'nodbl' not in opt:
