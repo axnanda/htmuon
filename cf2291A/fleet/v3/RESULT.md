@@ -65,3 +65,39 @@ low-rank/cluster/symmetric/planted/skewed-cost structure.
 - lr=2:0.5: +0.27 ± 0.08
 - cl=8:0.5: −0.01 ± 0.10
 - pooled: about +0.16 ± 0.05, the same as on v1 and v2.
+
+## Update: judge lists, judge-equivalent time, and a candidate for the lowS family (6/19)
+- `judge.py` now uses the three g4 judge runs (runs 2-3 only for tests 2 and 23, where run 1 exited early), the judge
+  g4 TL=1.0 list and submit7.
+- `fit.py --tlscale 1.9` is the judge-equivalent time (bb2 timecal: the judge is about 1.9× faster).
+- `--floor 0.3` adds a judge single-run noise floor to every z.
+
+**v2 with the 3-run means and the noise floor:**
+- Lineage χ² 63.0 / 27 terms at scale 1.9, and 62.9 at scale 1.0. Time scaling matters little.
+- Controls 1/11/14/15 fit, tests 10 and 23 fit, test 2 is mild.
+- The lowS family carries 49 of the 63: test 6 (all three solvers about 1.3-1.5% too far behind g4) and test 19 (sol).
+
+**Candidate for 6/19:** `S=pow:95:2.33 R=band:0.02:0.98 clc=4:0.6`.
+- What it is: pxb's corrected tail plus 4 pure-interaction latent clusters, with a double-centred, variance-normalised
+  block matrix, so there are no row/column main effects.
+- Probe statistics (pxb `stats.py`):
+  - additive share 0.6-0.7× iid (judge: < 1.5×);
+  - latent singular share 26× iid (F_L = 1);
+  - t90 1.2-1.7%;
+  - so b = 5, the judge's reading.
+- Caveat: corr(S_ij, S_ji) ≈ 0.46. sprobe2's symmetry field will test it.
+
+| model (tests 6, 19; scale 1.9; 8 samples per test) | chi² lineage (6 terms) | chi² g4/buckets | chi² time |
+|---|---|---|---|
+| v2 | 46.8 | 0.1 | 0.1 |
+| **95U^2.33 + clc=4:0.6** | **19.0** | 1.9 | 0.1 |
+
+Same two tests, 4 samples each:
+| model | chi² lineage | chi² g4/buckets | probe |
+|---|---|---|---|
+| 95U^2.33 + clc=8:0.5 | 35.1 | 41 | |
+| 95U^2.33 + clc=16:0.5 | 62.8 | 78 | |
+| 95U^2.33 + clb=4:0.6 (asymmetric bipartite clusters, symS 0) | 36.4 | 15 | |
+| 95U^2.33 + sym=0.5 | 65.5 | 92 | |
+| 100U^2.5 + clc or cl | | fits | t90 4% with F_L reads b = 7, inconsistent |
+| cl=8:0.5 (with main effects) | | | additive 25× iid, refuted by sprobe1 |

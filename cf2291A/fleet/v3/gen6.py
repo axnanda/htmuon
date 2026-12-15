@@ -3,6 +3,7 @@
 New keys (all default off; with none set the model equals gen5, RNG stream differs):
   S-latent z (unit variance) = sum of components, then u=Phi(z), S = quantile of the S marginal at u (unif/band/pow/sparse/lowS):
    lr=R:A   rank-R latent factors, variance share A       cl=K:A   K random clusters, block means, share A
+   clc=K:A  clusters with double-centred, variance-normalised block matrix (no row/column main effects)
    sym=A    symmetric component (corr(z_ij,z_ji)=A)        ad=A     additive row+column effects, share A
    plant=G:K  +G latent shift on pairs (h_k,h_k+d), 1<=d<=K along the hidden order (after normalisation)
    plantr=G:K same along an independent random order
@@ -62,6 +63,21 @@ def comp(prefix,shape_n):
         Rk,A=get('lr').split(':'); Rk=int(Rk); A=float(A); U_=rng.normal(size=(N,Rk)); W_=rng.normal(size=(N,Rk)); parts.append((A,U_@W_.T/np.sqrt(Rk))); share+=A
     if get('cl'):
         K_,A=get('cl').split(':'); K_=int(K_); A=float(A); c=rng.integers(0,K_,N); Mk=rng.normal(size=(K_,K_)); parts.append((A,Mk[c][:,c])); share+=A
+    if get('clc'):
+        # pure-interaction clusters: block matrix double-centred and row/column variance-normalised (no additive effects)
+        K_,A=get('clc').split(':'); K_=int(K_); A=float(A); c=rng.integers(0,K_,N); Mk=rng.normal(size=(K_,K_))
+        for _ in range(20):
+            Mk=Mk-Mk.mean(1,keepdims=True); Mk=Mk-Mk.mean(0,keepdims=True)
+            Mk=Mk/np.sqrt((Mk**2).mean(1,keepdims=True)); Mk=Mk/np.sqrt((Mk**2).mean(0,keepdims=True))
+        parts.append((A,Mk[c][:,c])); share+=A
+    if get('clb'):
+        # bipartite clusters: independent labels for the predecessor (row) and successor (column) role; block matrix
+        # double-centred and variance-normalised -> no main effects and no induced symmetry
+        K_,A=get('clb').split(':'); K_=int(K_); A=float(A); c=rng.integers(0,K_,N); d_=rng.integers(0,K_,N); Mk=rng.normal(size=(K_,K_))
+        for _ in range(20):
+            Mk=Mk-Mk.mean(1,keepdims=True); Mk=Mk-Mk.mean(0,keepdims=True)
+            Mk=Mk/np.sqrt((Mk**2).mean(1,keepdims=True)); Mk=Mk/np.sqrt((Mk**2).mean(0,keepdims=True))
+        parts.append((A,Mk[c][:,d_])); share+=A
     if get('sym'):
         A=float(get('sym')); Y=rng.normal(size=(N,N)); Y=np.triu(Y,1); Y=Y+Y.T; np.fill_diagonal(Y,rng.normal(size=N)); parts.append((A,Y)); share+=A
     if get('ad'):

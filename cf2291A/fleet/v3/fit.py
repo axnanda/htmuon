@@ -27,7 +27,10 @@ ap.add_argument('name'); ap.add_argument('--extra', default=''); ap.add_argument
 ap.add_argument('--tests', default='2,6,10,19,23'); ap.add_argument('--controls', default='1,11,14,15')
 ap.add_argument('--iseeds', default='1,2'); ap.add_argument('--rseeds', default='1,2')
 ap.add_argument('--tl1', action='store_true'); ap.add_argument('--analyze-only', action='store_true')
+ap.add_argument('--tlscale', type=float, default=1.0)
+ap.add_argument('--floor', type=float, default=0.3)  # judge single-run noise floor (% log score) added to every z  # local seconds per judge second (judge ~1.9x faster)
 a = ap.parse_args()
+FLOOR = a.floor
 tests = [int(x) for x in a.tests.split(',') if x] + [int(x) for x in a.controls.split(',') if x]
 iseeds = [int(x) for x in a.iseeds.split(',')]; rseeds = [int(x) for x in a.rseeds.split(',')]
 per = {}
@@ -67,7 +70,7 @@ if not a.analyze_only:
                 if not todo: continue
                 ps = []
                 for k, v in enumerate(todo):
-                    tl = 4.6 if v != 'd1' else min(4.6, J.D1MS.get(t, 4600) / 1000.0)
+                    tl = (4.6 if v != 'd1' else min(4.6, J.D1MS.get(t, 4600) / 1000.0)) * a.tlscale
                     o = f'{R}/o/p{t:02d}_s{s}_{rs}_{v}.out'
                     env = dict(os.environ, TL=str(tl), SEED=str(rs))
                     ps.append((v, o, subprocess.Popen(['taskset', '-c', str(k % 4), f'{BIN}/{v}'], stdin=open(inst(t, s)),
@@ -82,7 +85,7 @@ if not a.analyze_only:
             ps = []
             for k, (t, s, rs) in enumerate(jobs[i:i + 4]):
                 o = f'{R}/o/p{t:02d}_s{s}_{rs}_g4tl1.out'
-                env = dict(os.environ, TL='1.0', SEED=str(rs))
+                env = dict(os.environ, TL=str(1.0 * a.tlscale), SEED=str(rs))
                 ps.append(((t, s, rs), o, subprocess.Popen(['taskset', '-c', str(k), f'{BIN}/g4'], stdin=open(inst(t, s)),
                                                            stdout=open(o, 'w'), stderr=subprocess.DEVNULL, env=env)))
             for key, o, p in ps: p.wait()
@@ -120,7 +123,7 @@ for t in tests:
         dl = [100 * math.log(samp[k][v][0] / samp[k]['g4'][0]) for k in keys if v in samp[k] and samp[k][v][0] > 0]
         if len(dl) < 2 or t not in JUD[v]: line += f' {v} --'; continue
         m = st.mean(dl); sd = st.stdev(dl); jd = 100 * math.log(JUD[v][t] / J.G4[t])
-        z = (m - jd) / math.sqrt(sd ** 2 + sd ** 2 / len(dl))
+        z = (m - jd) / math.sqrt(sd ** 2 + sd ** 2 / len(dl) + FLOOR ** 2)
         chi_b += z * z; nb += 1
         line += f' {v} {m:+5.2f} (j {jd:+5.2f}, z {z:+4.1f})'
     tl1 = [k for k in keys if 'g4tl1' in samp[k]]
@@ -129,9 +132,9 @@ for t in tests:
         gm = st.mean(gl)
         line += f' | gain1.0 {gm:+5.2f}'
         if t in J.G4TL1 and len(gl) > 1:
-            jg = 100 * math.log(J.G4[t] / J.G4TL1[t]); z = (gm - jg) / math.sqrt(st.stdev(gl) ** 2 * (1 + 1 / len(gl)))
+            jg = 100 * math.log(J.G4[t] / J.G4TL1[t]); z = (gm - jg) / math.sqrt(st.stdev(gl) ** 2 * (1 + 1 / len(gl)) + FLOOR ** 2)
             chi_c += z * z; line += f' (j {jg:+5.2f}, z {z:+4.1f})'
     rows.append(line)
-print(f'== {a.name}  extra="{a.extra}" per={per}  samples/test={len(iseeds)*len(rseeds)}')
+print(f'== {a.name}  extra="{a.extra}" per={per}  samples/test={len(iseeds)*len(rseeds)}  tlscale={a.tlscale}')
 for l in rows: print(l)
 print(f'chi2 lineage (b) = {chi_b:.1f} over {nb} terms | chi2 g4/buckets (a) = {chi_a:.1f} | chi2 time (c) = {chi_c:.1f}')
