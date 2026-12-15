@@ -112,7 +112,7 @@ See `DECODE.md`. It was verified byte-identical to sol_g4 at fixed MAXIT, compil
 If t6/t10 come back normal (22 / 54 MB), the anomaly is in the instances (v2's S model overstates the bonus on low-S and
 sparse-S tests) or in timing, not in a code path.
 
-## 4. sol_xfer.cpp (from sol_g4.cpp, 59,059 bytes)
+## 4. sol_xfer.cpp (from sol_g4.cpp, 59,080 bytes)
 
 1. `gS = 1` when phase 0 ends (N ≥ 200).
 2. A bonus refresh with `fast` off advances to the next 5% mark instead of setting `gS = 0`. The presence statistics keep being
