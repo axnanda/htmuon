@@ -11,9 +11,9 @@
 3. There is one regime where g4 is clearly weak: an **extremely tight budget, with minimum feasible cost/B ≥ 0.9995** (I call it the
    "cliff"). There, 65× more annealing gains nothing, but an exact Lagrangian bounded-displacement DP finds much better orders.
    `sol_bb1.cpp` adds this as a gated mode:
-   - selection set: **+1.08% ± 0.27** (16 instances × 4 seeds, 46/64 wins);
-   - fresh instances and seeds: **+0.59% ± 0.20** (24 × 2, 35/48 wins);
-   - by tightness: 0.999 ≈ 0; 0.9995 about +0.6%; 0.9998 about +1.3…2% (up to +6…10% on single instances).
+   - selection set: **+1.15% ± 0.28** (16 instances × 4 seeds, 47/64 wins);
+   - fresh instances and seeds: **+0.81% ± 0.24** (24 × 2, 31/48 wins);
+   - by tightness: 0.999 about +0.0…0.2%; 0.9995 about +0.7…0.9%; 0.9998 about +1.7…1.9% (up to +4…10% on single instances).
    - On the 50 proxies and on my 0.97–0.998 family it behaves exactly like g4 (proxies −0.009% ± 0.020, n = 150).
 
    No preliminary judge test seems to be in the cliff regime (μ at half time is ≤ 11 on every judge-like proxy). So the expected change
@@ -130,16 +130,18 @@ Non-gated instances run exactly as sol_g4:
 
 | set | instances × seeds | mean Δ log-points | se | wins |
 |---|---|---|---|---|
-| cliff selection set (`cliff/`, 0.999–0.9998, 8 structures) | 16 × 4 (s1–s4) | **+1.080%** | 0.267 | 46/64 |
-| fresh confirmation set (`conf/`, 8 new bases incl. span-0.3 p12/p25 structures, N = 319–479) | 24 × 2 (s5–s6) | **+0.594%** | 0.196 | 35/48 |
+| cliff selection set (`cliff/`, 0.999–0.9998, 8 structures) | 16 × 4 (s1–s4) | **+1.148%** | 0.283 | 47/64 |
+| fresh confirmation set (`conf/`, 8 new bases incl. span-0.3 p12/p25 structures, N = 319–479) | 24 × 2 (s5–s6) | **+0.806%** | 0.239 | 31/48 |
 | family 0.97–0.998 (`fam/`) | 12 × 3 | +0.012% | 0.029 | 19/36 |
 | 50 judge-like proxies (`proxy/inst`) | 50 × 3 | −0.009% | 0.020 | 65/150 |
 
-By tightness (confirmation / selection): 0.999 −0.02% / +0.14%; 0.9995 +0.55% / +0.74%; 0.9998 +1.26% / +1.96%.
+By tightness (confirmation / selection): 0.999 +0.02% / +0.23%; 0.9995 +0.66% / +0.87%; 0.9998 +1.74% / +1.94%.
 
-The largest single-instance gain is b400_t9998 at +6…10%. The worst confirmation entry is B1_t9998 at −2.1%. That instance is bimodal
-for both solvers (g4 seeds 22.05 / 20.37), depending on which min-cost basin phase 0 lands in. Re-runs of bb1 without load give
-22.05 / 22.08.
+These cliff and confirmation rows are from the final committed file. An earlier version (end-of-run rescue instead of the phase-0
+assist) gave +1.08% ± 0.27 and +0.59% ± 0.20, the same within noise.
+
+The largest single-instance gain is b400_t9998 at +7.3% (2 seeds: +6…10%). B1_t9998 is bimodal for both solvers (g4 seeds 22.05 /
+20.37), depending on which min-cost basin phase 0 lands in. It measured −2.1% with the earlier version and +3.8% with the final one.
 
 **Exact-min budgets** (B = best of 2×10 s cost-only runs, 8 instances): g4 is invalid on 4, bb1 on 3 (h420 is rescued). The other
 three stay 1.4e-6…1.7e-6 above B: the phase-0 order is already a BS(12) local minimum of cost.
