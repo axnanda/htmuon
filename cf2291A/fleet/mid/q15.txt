@@ -1,0 +1,10 @@
+fg4|./g4bin||11 12 13|m32f
+fmid|./sol_mid_c2||11 12 13|m32f
+pb0|./mid_v1||1 2 3 4 5 6 7 8|pin8
+pa07s0nm|./mid_v1|A0=0.07 SKIPRATE=0 PHB=82 PHS=18 FU=0.06|1 2 3 4 5 6 7 8|pin8
+pa10s0nm|./mid_v1|A0=0.10 SKIPRATE=0 PHB=82 PHS=18 FU=0.06|1 2 3 4 5 6 7 8|pin8
+pa15s0nm|./mid_v1|A0=0.15 SKIPRATE=0 PHB=82 PHS=18 FU=0.06|1 2 3 4 5 6 7 8|pin8
+t25b0|./mid_v1|TL=2.5|1 2|m32
+t25c2|./mid_v1|TL=2.5 A0=0.07 PHB=82 PHS=18 SKIPRATE=0 FU=0.06|1 2|m32
+c2a10|./mid_v1|A0=0.10 PHB=82 PHS=18 SKIPRATE=0 FU=0.06|1 2|m32
+c2a05|./mid_v1|A0=0.05 PHB=82 PHS=18 SKIPRATE=0 FU=0.06|1 2|m32
