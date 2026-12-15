@@ -19,3 +19,9 @@ S3 scan with loo present (loose n>=350; ref_noscan = merge without scan -> sol_m
 X1 xfer inside the merge, phase 0 forced (BADSTART=1 both sides; A = XFIX=0), v2 04 05 09 12 17 18 22 25 x s1-4, seeds 61-62:
    all +0.194 +/- 0.037 (46/64); tests entering phase 0 (04 09 17 22) +0.379 +/- 0.045 (29/32): 04 +0.33, 09 +0.26, 17 +0.64, 22 +0.29;
    feasible controls (05 12 18 25) +0.009 +/- 0.035. 0 invalid.
+V3 sparse (v2 -> v3 on p10/p23, old + v2 x s1-4, seeds 71-78; on these files v3 = v2 + sparse): v2 +0.221 +/- 0.056 (46/64;
+   p10 +0.121 +/- 0.072, p23 +0.322 +/- 0.084); old -0.006 +/- 0.076 (33/64; p10 -0.055, p23 +0.042). Keep (v2 3.9 se).
+V3 gls (v2 -> v3 on the 136 constrained n>=200 files: old 03 04 05 08 09 12 16 17 18 21 22 25 incl. mid seeds 5-8, v2 same tests,
+   pinned p03q/p16q; seeds 71-72; on these files v3 = v2 + gls): all +0.034 +/- 0.012 (152/272); old +0.033 +/- 0.015, v2 +0.035 +/- 0.017;
+   none class +0.056 +/- 0.019, mid +0.018 +/- 0.014; per test 03 +0.06, 03q +0.08, 04 -0.02, 05 +0.06, 08 +0.02, 09 +0.05, 12 +0.02,
+   16 +0.01, 16q +0.11, 17 -0.03, 18 +0.11, 21 +0.01, 22 +0.02, 25 +0.09. Keep (2.8 se, positive on v2).
