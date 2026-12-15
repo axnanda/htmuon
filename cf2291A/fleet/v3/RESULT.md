@@ -101,3 +101,13 @@ Same two tests, 4 samples each:
 | 95U^2.33 + sym=0.5 | 65.5 | 92 | |
 | 100U^2.5 + clc or cl | | fits | t90 4% with F_L reads b = 7, inconsistent |
 | cl=8:0.5 (with main effects) | | | additive 25× iid, refuted by sprobe1 |
+
+## Re-measure at judge-equivalent time (TL 8.74 for both sides, concurrent pairs vs g4)
+| solver | lowS candidate (tests 6 and 19, 8 instances × 2 seeds) | v2 gated loose (02 06 10 14 15 23, 2 instances × 2 seeds) |
+|---|---|---|
+| sol_loo (cost-weight schedule; gated on 6, not 19) | +0.019 ± 0.037 (t6 +0.04, t19 +0.00 = same code path) | +0.122 ± 0.054 (at 4.6 s: +0.150 ± 0.046) |
+| sol_merge v3 (claude/fleet-mid @9cdcb3e) | **+0.174 ± 0.037** (t6 +0.24, t19 +0.11) | **+0.553 ± 0.117** (10 +1.29, 23 +1.23, 06 +0.46, 14 +0.21, 15 +0.10, 02 +0.01) |
+
+- On the structure that better reproduces the judge's lineage response on test 6, loo's schedule is worth about 0 there.
+  This matches syn's "refinements tuned on v2 transfer at about 25%".
+- The merge keeps a clear gain on the candidate.
