@@ -216,3 +216,8 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
 ## Round 7 (backbone with real windows)
 - `sol_g2.cpp`: exact window handling for two-parent contraction. No gain (+0.02 +/- 0.02 all, +0.05 +/- 0.05 loose). Cause is not window approximation: short parents are further behind with windows.
 - `sol_g3.cpp`: **verified small gain, +0.13% +/- 0.03 on all 50 proxies (loose +0.27; p10 +0.87, p23 +0.99)**. Single anneal; at schedule fractions 0.35..0.85 edges that persisted since the previous mark get a soft bonus 0.3*base in the annealer's value matrix; bonus removed at 0.87. Gated to n>=200 and <=50% narrow windows. Bonus 0.6*base is negative. Reports: out/g2/RESULT.json, out/g3/RESULT.json, out/g3/VERIFY.json.
+
+## Round 8 (persistence bonus, generalized) — best file is now `sol_g4.cpp`
+- `sol_g4.cpp` (58,390 bytes): verified **+0.43% +/- 0.05 over sol_s8** (+0.30 +/- 0.03 over g3; fresh seeds 401-404, 44/50 files positive). Per agent: one candidate successor + exponential moving presence (200 samples/run, decay 0.9, candidate replaced when presence < 0.15); bonus 0.3*base*(presence-0.4)/0.6 in V/VT from schedule 0.10, refreshed every 0.05, removed at 0.87. Gate n>=200 with feasible start (constrained families included, gain +0.21 there).
+- `sol_g5.cpp`: diagnosis (out/g5/RESULT.json): the gain is acceptance-side memory (settled edges held cold while the rest anneals hotter), not temperature, not move mix. Sparse-S detection (>half of sampled S pairs zero) wants 0.3*base, others 0.2 in the g3 scheme.
+- `sol_g6.cpp` = g4 + r1 start fix: -0.035 +/- 0.03 vs g4 (noise or slightly worse) -> g4 itself is the submission candidate.
