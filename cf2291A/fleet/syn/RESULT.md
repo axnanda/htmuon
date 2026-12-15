@@ -238,6 +238,21 @@ judge CPU times, the residual loose mismatch could be computed exactly.
 - So on the real lowS tests the bonus is worth about −0.6% to +0.2% instead of +0.6% to +0.9%.
 - The fleet's biggest late gain is therefore the piece that does not carry over to the real loose instances.
 
+**§5 addendum (23:05), after sprobe1 showed a full-range S tail on 6/19** (S>90 share 1.5–6.5%; v2 caps S at 91.8):
+
+| variant on test 6 (S = 100·U^2.5) | sol | d1 | submit7 | g4 pts | S/e |
+|---|---|---|---|---|---|
+| full-range tail only | −2.43 | −1.18 | −0.78 | 39.8 | 86.5 |
+| + high-S between Smith-distant agents (gen13 geometry, geoS < 0, geox=smith, w 0.1), −0.4 / −0.8 / −1.5 | −3.1 / −3.0 / −3.0 | −1.7 / −1.6 / −1.0 | −0.9 / −1.2 / −0.9 | 37.5 / 36.0 / 34.6 | 84.0 / 81.8 / 80.3 |
+| geometry geow 0.03 | −3.6 | −1.4 | −0.8 | 38.2 | 84.5 |
+| geometry on hidden-order rank | −3.4 | −1.5 | −1.2 | 36.4 | 82.2 |
+
+- "Cost-incompatible tails" do pull S/edge into the judge bucket (80.3 at −1.5), but they do not create the judge's
+  ceiling: the lineage stays 0.8–3.6% apart.
+- Together with §5 and loo's harness (clusters, rank-2, symmetric, planted route, skewed O/pin), about 25 structures are
+  now refuted for the d1 ≈ submit7 ≈ g4 ceiling on 6/19.
+- The cleanest remaining test is the judge itself: `sol_syn.cpp` (PROBE.md).
+
 ## 6. Recommendations (revised 22:55; supersedes the earlier §6)
 
 1. **Trust v2 for mid, constrained and uniform-S loose tests.** sol → g4 transfers at 102–104% there, and the time
