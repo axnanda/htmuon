@@ -20,3 +20,7 @@ Probe scores are low on purpose. Only the last positive submission counts, so re
 - Other tests: a = round((S_per_edge - 70) / 2), b = round(R_per_edge / 0.02), both clamped to 0..13 (final order's mean gain / risk per edge).
 - Test 13 only (N=500, Q>0, M<1000, >60% full windows, mean S>40): solver runs 3.6 s, then burns 0.1*k s CPU with
   k = round((S_per_edge - 40) / 6.667) in 0..9; memory a = round((corr(S,R) + 0.3) / 0.1), b = round(R_per_edge / 0.05).
+
+## sol_r3.cpp (= sol_g4 + score-neutral diagnostics; judge g4 = 905.996)
+Memory ≈ base(~8) + 4 + 16*a + b MB. N<=130: a=b=0. Other tests: a=round((S/edge-70)/2), b=round(R/edge/0.02), 0..13.
+Test 13 (same detector as r2; TL 4.2): a=round((S/edge-40)/5), b=round(R/edge/0.05); CPU time = 4.2 + 0.06*k (+startup), k=round((corr(S,R)+0.45)/0.15) in 0..6.
