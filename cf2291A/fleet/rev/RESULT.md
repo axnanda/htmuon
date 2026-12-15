@@ -147,3 +147,17 @@ Files: `brute.cpp`, `dpexact.cpp` (+ `dpbound.cpp`, `dplabel.cpp`), `small_cmp.p
 `multi.py`, `cmpcsv.py`, `tighten.py`, `stressb.sh`; logs `small_*.log`, `mid_*.log`, `mx_*.log`; per-run results `e*.csv`
 (columns: instance, seed, points, cost, gain, risk, order); trap instances in `cases/`. Proxy copies in `sm/` are not
 committed: regenerate them with gen3.py (mk.sh parameters, seeds 1–10) and tighten.py.
+
+## Reproduce (from cf2291A/)
+```
+for b in brute dpexact dpbound dplabel; do g++ -O2 -std=c++20 -o fleet/rev/$b fleet/rev/$b.cpp; done
+g++ -O2 -std=c++20 -o sol_rev sol_rev.cpp
+python3 fleet/rev/small_cmp.py ./sol_g4 LOG 0.2 40 2,3,4,5,6,7,8,9            # brute-force campaign
+python3 fleet/rev/mid_exact.py ./sol_rev LOG 1.0 6 14,16,18,20 0,1,2,3,4,5,6,7,8,9,10,11,12,p,u,z 4 1
+mkdir -p fleet/rev/sm; for s in $(seq 1 10); do                                # small-test proxies
+  python3 proxy/gen3.py fleet/rev/sm/p07_s$s.txt 127 156 0.25 0.891 0.963 seed=$s
+  python3 proxy/gen3.py fleet/rev/sm/p20_s$s.txt 63 78 0.25 0.938 1.000 seed=$s
+  python3 proxy/gen3.py fleet/rev/sm/p24_s$s.txt 127 175 0.80 0.578 0.660 seed=$s; done
+python3 fleet/rev/tighten.py proxy/inst/p12_s1.txt fleet/rev/sm/p12t2_s1.txt 0.002   # tight-budget variant
+python3 fleet/rev/multi.py OUT.csv ./sol_g4 - 1-3 4 fleet/rev/sm/p24_s*.txt        # multi-seed runs
+```
