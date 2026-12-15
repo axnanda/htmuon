@@ -4,10 +4,10 @@ cd "$(dirname "$0")"; C=$(readlink -f ../..)
 echo "size: $(wc -c < $C/sol_merge.cpp) bytes (limit 64000)"
 for set in tight pinned small; do P=4 SEED=1 $C/benchp.sh bin/sol_merge runs/gate_$set $set | tail -1; done
 # forced gates on the readable build (knobs exist only there): mid, loose (loo), px13 off/on via DCB is default
-for set in tight pinned small; do MIDF=1 LAMG=1 DCTH=10 P=4 SEED=2 $C/benchp.sh bin/sol_merge_full runs/gate_forced_$set $set | tail -1; done
+for set in tight pinned small; do MIDF=1 LAMG=1 DCTH=10 SPARSE=1 GQD=0.5 P=4 SEED=2 $C/benchp.sh bin/sol_merge_full runs/gate_forced_$set $set | tail -1; done
 a=$(bin/sol_merge < $C/s1.txt > runs/s1.out; $C/scorer $C/s1.txt runs/s1.out | tail -1 | sed 's/points: //'); b=$(bin/sol_merge < $C/s2.txt > runs/s2.out; $C/scorer $C/s2.txt runs/s2.out | tail -1 | sed 's/points: //')
 echo "samples: $a + $b = $(echo "$a + $b" | bc -l)"
-( ../mid/stressb.sh bin/sol_merge 600 14 0.03 & ../mid/stressb.sh bin/sol_merge 200 130 0.15 & ../mid/stressb.sh bin/sol_merge_full 600 14 0.03 MIDF=1 LAMG=1 DCTH=10 & ../mid/stressb.sh bin/sol_merge_full 200 130 0.15 MIDF=1 LAMG=1 DCTH=10 & wait ) 2>&1 | grep stress
+( ../mid/stressb.sh bin/sol_merge 600 14 0.03 & ../mid/stressb.sh bin/sol_merge 200 130 0.15 & ../mid/stressb.sh bin/sol_merge_full 600 14 0.03 MIDF=1 LAMG=1 DCTH=10 SPARSE=1 GQD=0.5 & ../mid/stressb.sh bin/sol_merge_full 200 130 0.15 MIDF=1 LAMG=1 DCTH=10 SPARSE=1 GQD=0.5 & wait ) 2>&1 | grep stress
 for f in $C/fleet/mid/pinst/p03q_s1.txt $C/proxy/inst/p06_s1.txt $C/proxy/inst/p13_s1.txt $C/proxy/inst/p25_s1.txt inst13/A_s1.txt; do
   /usr/bin/env bash -c "bin/sol_merge < $f > /dev/null & pid=\$!; peak=0; while kill -0 \$pid 2>/dev/null; do r=\$(grep VmRSS /proc/\$pid/status 2>/dev/null | awk '{print \$2}'); [ -n \"\$r\" ] && [ \$r -gt \$peak ] && peak=\$r; sleep 0.1; done; echo -n \"$(basename $f) peakRSS_kB \$peak \""
   ( time bin/sol_merge < $f > /dev/null ) 2>&1 | grep -E "user|sys" | tr '\n' ' '; echo

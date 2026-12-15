@@ -340,8 +340,8 @@ total=0;
 for(auto b:blocks)for(int k=0;k<b.len;k++)out[++total]=sequence[b.start+k];
 return total==n;
 }
+static double am[MAXN][MAXN],apU[MAXN],apV[MAXN];static bool apOK=false;
 static bool assignment(int*out,double riskPrice,double deadline){
-static double am[MAXN][MAXN];
 for(int i=0;i<=n;i++)for(int j=0;j<=n;j++){
 SR w=W[i*ST+j];
 bool allowed=i!=j;
@@ -378,6 +378,7 @@ j=b;
 while(j!=root){int k=prev[j];owner[j]=owner[k];j=k;}
 }
 for(int j=0;j<=n;j++)next[owner[j]]=j;
+for(int i=0;i<=n;i++){apU[i]=u[i];apV[i]=v[i];}apOK=true;
 for(;;){
 if(now()>deadline)return false;
 int count=0;
@@ -550,6 +551,7 @@ base=vS/(den+1e-9)+0.002*vR;baseDc=vS2/(den+1e-9)+0.002*vR2;
 int dcMode=1;
 if(dcb&&n>=50&&baseDc<dcTh*base)base=dcMode==1?sqrt(base*baseDc):baseDc;else dcb=0;}
 if(base<1e-7)base=1e-7;
+bool sparseS=false;{long long z=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j&&W[i*ST+j].s==0.0f)z++;sparseS=z*2>(long long)n*(n-1)&&!midF;}
 double t0Big=0.6;
 double T0=base*0.5*T0m*(n>=200?t0Big:1.0),T1=base*0.016*T1m;
 double T=T0,invTc=1.0/T0;double invQG=1.0/(Qsum+curG+1e-6);
@@ -564,6 +566,20 @@ bool phase0=hard&&curC>B;double gm=phase0?0.0:1.0;
 double P0_START=now();ll minC=curC;static int minCP[MAXN+2];memcpy(minCP,p,sizeof(int)*(n+2));
 double Tc0=0.5/((double)n*n),cyc=n>=200?0.25:0.08;
 static int gn[MAXN+1],cand[MAXN+1];static float gw[MAXN+1],ema[MAXN+1];bool glueOn=false;float GB=0;
+static float dRT[MAXN+1],dCT[MAXN+1];float dIV=0;bool defOK=false;
+double gQD=(fullW*10<6*n&&!sparseS?0.5:0.0);
+auto computeDef=[&](){
+float iv=(float)invQG;
+for(int u=0;u<n;u++){float t[8];int k=0;for(int v=0;v<n;v++){if(v==u||reach[v][u])continue;float x=W[u*ST+v].s*iv-0.002f*W[u*ST+v].r;
+if(k<8){int j=k++;while(j>0&&t[j-1]>x){t[j]=t[j-1];j--;}t[j]=x;}else if(x>t[0]){int j=0;while(j<7&&t[j+1]<x){t[j]=t[j+1];j++;}t[j]=x;}}
+float s=0;for(int j=0;j<k;j++)s+=t[j];dRT[u]=k?s/k:0;}
+for(int v=0;v<n;v++){float t[8];int k=0;for(int u=0;u<n;u++){if(v==u||reach[v][u])continue;float x=W[u*ST+v].s*iv-0.002f*W[u*ST+v].r;
+if(k<8){int j=k++;while(j>0&&t[j-1]>x){t[j]=t[j-1];j--;}t[j]=x;}else if(x>t[0]){int j=0;while(j<7&&t[j+1]<x){t[j]=t[j+1];j++;}t[j]=x;}}
+float s=0;for(int j=0;j<k;j++)s+=t[j];dCT[v]=k?s/k:0;}
+dIV=iv;defOK=true;
+};
+bool useAP=true;
+auto defOf=[&](int u,int v)->double{if(useAP&&apOK&&am[u][v]<1e8)return (am[u][v]-apU[u]-apV[v])*(double)dIV/base;float x=W[u*ST+v].s*dIV-0.002f*W[u*ST+v].r;return ((double)(dRT[u]+dCT[v])*0.5-x)/base;};
 double maxSabs=0,maxRabs=0;for(int i=0;i<=n;i++)for(int j=0;j<=n;j++){maxSabs=max(maxSabs,fabs((double)W[i*ST+j].s));maxRabs=max(maxRabs,fabs((double)W[i*ST+j].r));}
 auto rebuildV=[&](){
 invV=invQG;
@@ -572,7 +588,7 @@ if(relabel){for(int x=1;x<=n;x++){lab[p[x]]=x-1;labInv[x-1]=p[x];}}else for(int 
 lab[n]=labInv[n]=n;
 for(int x=0;x<=n+1;x++)pl[x]=lab[p[x]];
 for(int i=0;i<=n;i++){const SR*w=W+labInv[i]*ST,*wt=WT+labInv[i]*ST;float*v=V+i*ST,*vt=VT+i*ST;for(int j=0;j<=n;j++){int c=labInv[j];v[j]=w[c].s*iv-rm*w[c].r;vt[j]=wt[c].s*iv-rm*wt[c].r;}}
-if(glueOn)for(int u=0;u<n;u++)if(gn[u]>=0){float b=GB*gw[u];V[lab[u]*ST+lab[gn[u]]]+=b;VT[lab[gn[u]]*ST+lab[u]]+=b;}
+if(glueOn)for(int u=0;u<n;u++)if(gn[u]>=0){float b=GB*gw[u];if(gQD>0&&defOK){double d=defOf(u,gn[u]),s=1.0-(d>0?d:0.0)/gQD;b*=(float)(s>0?s:0.0);}V[lab[u]*ST+lab[gn[u]]]+=b;VT[lab[gn[u]]*ST+lab[u]]+=b;}
 for(int x=0;x<=n;x++)eV[x]=V[pl[x]*ST+pl[x+1]];
 vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0))*1.001f+1e-30f;
 };
@@ -646,6 +662,7 @@ const double T0c=T0/(n>=200?t0Big:1.0)*(1.0);
 const int pBlockEnd=100-pSw-pRv-pCy;int pBx=(n<200?10:0);if(pBx>pCy)pBx=pCy;
 int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;
+if(sparseS)GB=(0.45)*base;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 while(true){
 if(phase0){
@@ -676,6 +693,7 @@ ema[p[n]]*=.9f;}
 if(gS&&el>=gE2&&el<1.0-fU){
 if(fast){
 for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}
+if(gQD>0&&!defOK)computeDef();
 glueOn=true;rebuildV();gE2+=.05;
 }else if(xfix)gE2+=.05;else gS=0;
 }
