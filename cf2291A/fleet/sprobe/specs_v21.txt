@@ -1,0 +1,31 @@
+# proxy v2.1 = bb2 specs.txt @ claude/fleet-bb2 7aeefdd with tests 05 06 08 13 18 19 21 replaced by pxb's stand-ins
+# (fit to judge score + S/edge + R/edge AND to the sprobe judge read 907.978; see fleet/sprobe/standins.txt on claude/fleet-pxb).
+# Build: SPECS=<this file> fleet/pv2/mk.sh   (bb2's mk.sh; gen5.py unchanged since cb8fc3a). Test 13 now uses gen5, not gen13.
+# Known conflicts kept from bb2 (sprobe read S>90 share >= 9%, these bands give less): 17 S=band:1.5:98.5 (8.8%), 20 S=band:3:97 (7.4%).
+# proxy v2 specs: test  N M fullFrac rho kappa [gen5 keys]   (or: test gen13 [gen13 keys])
+# rho = Smith/B from probe2; full/pin from probes 4/5; S/R bands, kappa, span fitted to the judge's sol_g4 score, S/edge, R/edge
+01 319 312 0.80 0.578 0.612
+02 400 429 0.80 0.676 0.680 OP=logu R=band:0.015:0.985
+03 500 469 0.25 0.848 0.850 pin=0.0333 OP=logu R=band:0.02:0.98
+04 358 410 0.50 0.953 0.955 OP=logu R=band:0.01:0.99
+05 450 2245 0.25 0.961 0.963 span=0.22
+06 500 488 0.80 0.672 0.721 S=pow:95:2.333 span=0.2
+07 127 156 0.25 0.891 0.963 npin=8
+08 319 976 0.25 0.824 0.826 R=low span=0.2
+09 400 410 0.25 0.906 0.910 S=band:22:78 pin=0.0042
+10 500 546 0.80 0.613 0.630 S=sparse:0.8:0:100 Q0=1 R=band:0.04:0.96
+11 254 312 0.80 0.598 0.622 R=band:0.044:0.956
+12 450 4941 0.50 0.976 0.978 span=0.26 R=band:0.03:0.97
+13 500 526 0.80 0.613 0.70 S=corr:0.97
+14 383 370 0.80 0.609 0.612 OP=logu S=band:1:99 R=band:0.019:0.981
+15 479 508 0.80 0.656 0.656 OP=corr:0.98 S=band:1:99 R=band:0.035:0.965
+16 200 234 0.25 0.836 0.848 pin=0.0333
+17 419 449 0.50 0.941 0.941 OP=corr:0.98 S=band:1.5:98.5 R=band:0.015:0.985
+18 500 2519 0.25 0.953 0.955 pin=0.0042 span=0.22
+19 319 292 0.80 0.648 0.681 S=pow:95:2.333 span=0.2
+20 63 78 0.25 0.9375 1.0 npin=8 S=band:3:97 R=band:0.03:0.97
+21 358 1112 0.25 0.785 0.787 R=low span=0.2
+22 440 449 0.25 0.8905 0.907 S=band:22:78 pin=0.0042
+23 500 508 0.80 0.629 0.632 S=sparse:0.8:1.5:98.5 Q0=1 R=band:0.05:0.95
+24 127 175 0.80 0.578 0.640
+25 479 4960 0.50 0.988 0.988 span=0.3 R=band:0.03:0.97 hnoise=0
