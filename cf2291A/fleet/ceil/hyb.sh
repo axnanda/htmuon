@@ -4,7 +4,7 @@
 # stdin: instance. env: HF (fluid seconds), HES, HEL0, HTL (total seconds, default 4.6)
 D=$(cd "$(dirname "$0")" && pwd); S=${TMPDIR:-/tmp}
 inst=$(mktemp -p "$S"); tmp=$(mktemp -p "$S"); cat > "$inst"
-TL=$HF ELSTOP=${HES:-0.6} FLUIDOUT=1 "$D/sol_ceil_run" < "$inst" > "$tmp"
+TL=$HF ELSTOP=${HES:-0.6} FLUIDOUT=1 "$D/sol_ceil_f" < "$inst" > "$tmp"
 R=$(awk "BEGIN{print ${HTL:-4.6}-$HF}")
 INIT=$tmp EL0=${HEL0:-0.6} TL=$R LCV=1 "$D/sol_merge_ws" < "$inst"
 rm -f "$inst" "$tmp"

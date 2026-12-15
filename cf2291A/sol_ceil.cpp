@@ -17,7 +17,7 @@ static inline ull rnd(){rs^=rs<<7;rs^=rs>>9;return rs;}
 static inline unsigned rnk(unsigned m){return (unsigned)(((rnd()&0xffffffffULL)*m)>>32);}
 static long long LC[10],LA[10];
 #define LONGC(d) do{int _d=(d);int _q=(int)(el*10);if(_q>9)_q=9;if(_q<0)_q=0;LA[_q]++;if(_d>30)LC[_q]++;}while(0)
-static float logtab[65536];static const int KM=32;static int predL[MAXN*KM],succL[MAXN*KM];
+static float logtab[4096];static const int KM=16;static uint16_t predL[MAXN*KM],succL[MAXN*KM];
 #ifdef _WIN32
 extern "C" __declspec(dllimport) void* __stdcall GetCurrentProcess(void);
 extern "C" __declspec(dllimport) int __stdcall GetProcessTimes(void*,unsigned long long*,unsigned long long*,unsigned long long*,unsigned long long*);
@@ -75,7 +75,7 @@ int main(){
   if(feasibleOrder(sm)&&costOf(sm)<costOf(p)&&costOf(p)>B)memcpy(p,sm,sizeof(int)*(n+2));}
  for(int j=0;j<=n;j++){Sm[n*ST+j]=Rm[n*ST+j]=0;Sm[j*ST+n]=Rm[j*ST+n]=0;}
  rebuild();
- for(int i=0;i<65536;i++)logtab[i]=(float)log((i+0.5)/65536.0);
+ for(int i=0;i<4096;i++)logtab[i]=(float)log((i+0.5)/4096.0);
  // temperature base (spread of edge values), as in sol_g4
  double base;{double sS=0,sR=0;int cnt=0;for(int t=0;t<4000;t++){int a=rnk(n),b=rnk(n);if(a==b)continue;sS+=Sm[a*ST+b];sR+=Rm[a*ST+b];cnt++;}
   double mS=sS/cnt,mR=sR/cnt,vS=0,vR=0,qS=0,qR=0;for(int t=0;t<4000;t++){int a=rnk(n),b=rnk(n);if(a==b)continue;double x=Sm[a*ST+b]-mS,y=Rm[a*ST+b]-mR;vS+=fabs(x);vR+=fabs(y);qS+=x*x;qR+=y*y;}
@@ -95,18 +95,23 @@ int main(){
  if(C<=B){bestF=Fnow();memcpy(bestP,p,sizeof(int)*(n+2));haveBest=true;}
  const double SA0=now(),DUR=max(0.01,TL-(SA0-T_START));
  const double elStop=par("ELSTOP",1.0);const bool fluidOut=getenv("FLUIDOUT")!=nullptr;
- double T=T0,el=0;ll it=0,acc=0,longAcc=0,longAccF=0,prop=0,passM=0;double tFluid=0;bool phase0=C>B;
+ double T=T0,el=0;int blk=0,btyp=0,bsub=0,bdir=0,bL=2;const uint16_t*bList=predL;const int thS=pSw*65536/100,thI=(pSw+pIn)*65536/100;ll it=0,acc=0,longAcc=0,longAccF=0,prop=0,passM=0;double tFluid=0;bool phase0=C>B;
  while(true){
   if((it&1023)==0){double t=now();el=(t-SA0)/DUR;if(el>=1.0)break;T=T0*pow(T1/T0,el*elStop);
    if(el<0.6)tFluid=t-SA0;
    if(fabs(G-Glin)>0.01*(Qsum+Glin)){Glin=G;invQG=1.0/(Qsum+G);buildV(invQG);}
    if(phase0&&C<=B)phase0=false;}
   it++;
-  ull r=rnd();int typ=(int)((r&0xffff)*100>>16);r>>=16;const double thr=T*logtab[r&0xffff];r>>=16;
-  if(typ<pSw){ // pair swap
-   int i=1+rnk(n),j;
-   if((int)(r&127)<pCandS*128/100){int a0=p[i],k=rnk(KC);if(r>>14&1){int pb=pos[predL[a0*KM+k]];j=pb<i?pb+1:pb+1;if(j>n)continue;}else{int pb=pos[succL[a0*KM+k]];j=pb-1;if(j<1)continue;}if(j==i)continue;if(j<i)swap(i,j);}
-   else if((int)(r>>7&127)<pFar*128/100){j=1+rnk(n);if(j==i)continue;if(j<i)swap(i,j);}else{j=i+1+(int)rnk(Dsh);if(j>n)continue;}int d=j-i;
+  if(--blk<0){blk=31;ull rb=rnd();int t=(int)(rb&0xffff);btyp=t<thS?0:(t<thI?1:2);int pc=btyp==0?pCandS:(btyp==1?pCand:pCandO);
+   bsub=((int)(rb>>16&127)<pc*128/100)?0:(((int)(rb>>23&127)<pFar*128/100)?1:2);bdir=(int)(rb>>30&1);bL=2+(int)(rb>>31&1);bList=bdir?predL:succL;}
+  const ull r=rnd();const double thr=T*logtab[r&4095];
+  const unsigned r1=(unsigned)(r>>12)&0xfffffu,r2=(unsigned)(r>>32)&0xfffffu,r3=(unsigned)(r>>52)&0xfffu;
+  if(btyp==0){ // pair swap
+   int i=1+(int)((r1*(unsigned)n)>>20),j;
+   if(bsub==0){int pb=pos[bList[p[i]*KM+((r3*(unsigned)KC)>>12)]];j=bdir?pb+1:pb-1;if(j<1||j>n||j==i)continue;}
+   else if(bsub==1){j=1+(int)((r2*(unsigned)n)>>20);if(j==i)continue;}
+   else{j=i+1+(int)((r2*(unsigned)Dsh)>>20);if(j>n)continue;}
+   {int l_=min(i,j),h_=max(i,j);i=l_;j=h_;}int d=j-i;
    int a=p[i],b=p[j],pa=p[i-1],nb=p[j+1];double dV;
    if(d==1)dV=(double)V[pa*ST+b]+V[b*ST+a]+V[a*ST+nb]-V[pa*ST+a]-V[a*ST+b]-V[b*ST+nb];
    else{int na=p[i+1],pb=p[j-1];dV=(double)V[pa*ST+b]+V[b*ST+na]+V[pb*ST+a]+V[a*ST+nb]-V[pa*ST+a]-V[a*ST+na]-V[pb*ST+b]-V[b*ST+nb];}
@@ -124,15 +129,15 @@ int main(){
     dE=(double)Rm[pa*ST+b]+Rm[b*ST+na]+Rm[pb*ST+a]+Rm[a*ST+nb]-Rm[pa*ST+a]-Rm[a*ST+na]-Rm[pb*ST+b]-Rm[b*ST+nb];}
    p[i]=b;p[j]=a;pos[b]=i;pos[a]=j;ll dO=Ov[b]-Ov[a],dP=PIv[b]-PIv[a];for(int k=i+1;k<=j;k++){PO[k]+=dO;PP[k]+=dP;}
    G+=dG;E+=dE;C+=dC;acc++;LONGC(d);
-  }else if(typ<pSw+pIn){ // single insertion
-   int i=1+rnk(n),j;
-   if((int)(r&127)<pCand*128/100){int a0=p[i],k=rnk(KC);if(r>>14&1){int pb=pos[predL[a0*KM+k]];j=pb<i?pb+1:pb;}else{int pb=pos[succL[a0*KM+k]];j=pb<i?pb:pb-1;}}
-   else if((int)(r>>7&127)<pFar*128/100)j=1+rnk(n);else{int d=1+rnk(Dsh);j=(r>>14&1)?i+d:i-d;}
+  }else if(btyp==1){ // single insertion
+   int i=1+(int)((r1*(unsigned)n)>>20),j;
+   if(bsub==0){int pb=pos[bList[p[i]*KM+((r3*(unsigned)KC)>>12)]];j=pb+(pb<i)-1+bdir;}
+   else if(bsub==1)j=1+(int)((r2*(unsigned)n)>>20);
+   else{int d=1+(int)((r2*(unsigned)Dsh)>>20);j=bdir?i+d:i-d;}
    if(j<1||j>n||j==i)continue;
-   int a=p[i],pa=p[i-1],na=p[i+1];double dV=(double)V[pa*ST+na]-V[pa*ST+a]-V[a*ST+na];ll dC;int u1,u2;
-   if(j>i){u1=p[j];u2=p[j+1];ll SO=PO[j+1]-PO[i+1],SP=PP[j+1]-PP[i+1];dC=PIv[a]*SO-Ov[a]*SP;}
-   else{u1=p[j-1];u2=p[j];ll SO=PO[i]-PO[j],SP=PP[i]-PP[j];dC=Ov[a]*SP-PIv[a]*SO;}
-   dV+=(double)V[u1*ST+a]+V[a*ST+u2]-V[u1*ST+u2];
+   const int a=p[i],pa=p[i-1],na=p[i+1],sg=j>i;const int u1=p[j-1+sg],u2=p[j+sg];const int l_=sg?i+1:j,h_=sg?j+1:i;
+   const ll SO=PO[h_]-PO[l_],SP=PP[h_]-PP[l_],t0=PIv[a]*SO-Ov[a]*SP,dC=sg?t0:-t0;
+   const double dV=(double)V[pa*ST+na]-V[pa*ST+a]-V[a*ST+na]+V[u1*ST+a]+V[a*ST+u2]-V[u1*ST+u2];
    double dF=(phase0?0.0:dV)-(double)dC*invB;prop++;
    if(phase0?dC>=0:dF<thr)continue;
    passM++;
@@ -147,14 +152,15 @@ int main(){
    else{for(int x=i;x>j;x--){int v=p[x-1];p[x]=v;pos[v]=x;}p[j]=a;pos[a]=j;for(int x=j;x<=i;x++){PO[x+1]=PO[x]+Ov[p[x]];PP[x+1]=PP[x]+PIv[p[x]];}}
    G+=dG;E+=dE;C+=dC;acc++;LONGC(abs(j-i));
   }else{ // or-opt: segment [i,i+L) moved to after position j
-   int L=2+(int)(r&1);r>>=1;if(n<L+2)continue;int i=1+rnk(n-L+1);int j;
-   if((int)(r&127)<pCandO*128/100){int k=rnk(KC);if(r>>14&1)j=pos[predL[p[i]*KM+k]];else j=pos[succL[p[i+L-1]*KM+k]]-1;}
-   else if((int)(r>>7&127)<pFar*128/100)j=rnk(n+1);else{int d=1+rnk(Dsh);j=(r>>14&1)?i+L-1+d:i-1-d;}
+   const int L=bL;if(n<L+2)continue;int i=1+(int)((r1*(unsigned)(n-L+1))>>20);int j;
+   if(bsub==0){int k=(int)((r3*(unsigned)KC)>>12);j=bdir?pos[predL[p[i]*KM+k]]:pos[succL[p[i+L-1]*KM+k]]-1;}
+   else if(bsub==1)j=(int)((r2*(unsigned)(n+1))>>20);
+   else{int d=1+(int)((r2*(unsigned)Dsh)>>20);j=bdir?i+L-1+d:i-1-d;}
    if(j<0||j>n||(j>=i-1&&j<=i+L-1))continue;
    int s1=p[i],sL=p[i+L-1],pa=p[i-1],nx=p[i+L],u1=p[j],u2=p[j+1];
    double dV=(double)V[pa*ST+nx]-V[pa*ST+s1]-V[sL*ST+nx]+V[u1*ST+s1]+V[sL*ST+u2]-V[u1*ST+u2];
-   ll SOs=PO[i+L]-PO[i],SPs=PP[i+L]-PP[i],dC;
-   if(j>i){ll SO=PO[j+1]-PO[i+L],SP=PP[j+1]-PP[i+L];dC=SPs*SO-SOs*SP;}else{ll SO=PO[i]-PO[j+1],SP=PP[i]-PP[j+1];dC=SOs*SP-SPs*SO;}
+   const int sg=j>i,l_=sg?i+L:j+1,h_=sg?j+1:i;
+   const ll SOs=PO[i+L]-PO[i],SPs=PP[i+L]-PP[i],SO=PO[h_]-PO[l_],SP=PP[h_]-PP[l_],t0=SPs*SO-SOs*SP,dC=sg?t0:-t0;
    double dF=(phase0?0.0:dV)-(double)dC*invB;prop++;
    if(phase0?dC>=0:dF<thr)continue;
    passM++;
