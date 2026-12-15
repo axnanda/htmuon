@@ -73,3 +73,9 @@ Decode (v=M-12, a=v div 16, b=v mod 16, k=round((T-4.56)/0.08)); base memory jit
 - b=12 (S>90 share >= 9%, i.e. uniform-like S, no latent flag) on all tests except: 6 and 19 b=7 (T=3, possibly latent flag or +1 jitter of b=6); 10 and 23 b=6; 9 and 22 b=0 (band, as v2); 3, 5, 12 b=13 (latent flag or +1 jitter). Tests 5, 18, 21 read b=12/13, v2 expected 8/10.
 - k=1 (|corr(S,R)|<0.08) everywhere except test 13 k=3 (corr>=0.2) and test 20 (time 4484, starved/out of range).
 Three g4 judge runs for reference are in the 22:20 block / HANDOFF.
+
+## Status 22:56 UTC — judge speed and corrected facts
+- JUDGE IS ~1.9x FASTER per second than our containers (fit 1.91, CI 1.57-2.39; bb2 fleet/ub/RESULT.md §5). Judge 4.6 s ~ local TL 8.8 s. Check anything time-dependent (schedules, gates on time, restarts, speed-ups) at TL=8.8 as well as 4.6.
+- Transfer v2 -> judge is fine except test 6 (and weaker 19, 2) once 3 g4 runs and noise are used (syn REVISION 22:45).
+- Test 13 = Gaussian copula S/R rho=0.97 (pxb gen4.py OUT 500 526 0.8 0.613 0.70 S=corr:0.97). Old p13 (additive) is wrong.
+- Dead: schedule from first principles (lam), coarse-layout shortcuts (asg, vote), alpha prior, GLS penalties, pin moves.
