@@ -562,7 +562,7 @@ double adA0=0.03,adA1=0.004,adG=0.1,adHi=2.0,adHi1=16.0,adLo=0.1,adLo1=0.5;ll ad
 if(getenv("A0"))adA0=atof(getenv("A0"));if(getenv("A1"))adA1=atof(getenv("A1"));if(getenv("AG"))adG=atof(getenv("AG"));
 if(getenv("AHI"))adHi=atof(getenv("AHI"));if(getenv("AHI1"))adHi1=atof(getenv("AHI1"));if(getenv("ALO"))adLo=atof(getenv("ALO"));if(getenv("ALO1"))adLo1=atof(getenv("ALO1"));if(getenv("AWIN"))adWin=atoll(getenv("AWIN"));
 const double T0c=T0/(n>=200?t0Big:1.0)*(getenv("ADAT0")?atof(getenv("ADAT0")):1.0);
-const int pBlockEnd=100-pSw-pRv-pCy;
+const int pBlockEnd=100-pSw-pRv-pCy;int pBx=getenv("PBX")?atoi(getenv("PBX")):(n<200?10:0);if(pBx>pCy)pBx=pCy;
 // soft backbone: each agent tracks one candidate successor and an exponential moving presence of that edge
 // (sampled 200 times per run); edges with presence >= 0.4 get a graded bonus (up to 0.3*base) in the annealer's
 // value matrix from 10% of the schedule on, refreshed every 5%, removed for the final 13%.
@@ -1026,6 +1026,40 @@ for(int x=i;x<k;x++){int a=p[x];pos[a]=x;sl[x]=x-lo[a];sr[x]=hi[a]-x;PO[x+1]=PO[
 syncFast(i,k);
 curG+=dG;curE+=dE;curC=nC;
 if(dF>0||curC<=B){if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}}
+}else if(typ<pBlockEnd+pBx){
+// exchange of two non-overlapping equal-length blocks [a,a+L) and [b,b+L); agents between them keep their positions
+int L=2+(int)rnk(2);
+int D1=(int)rnk(100)<2*pLong?n:Dshort;
+int a=1+rnk(n),b=a+L+rnk(D1);
+if(b+L-1>n)continue;
+bool ok=true;
+for(int t=0;t<L&&ok;t++){int u=p[b+t],v=p[a+t];if(a+t<lo[u]||a+t>hi[u]||b+t<lo[v]||b+t>hi[v])ok=false;}
+if(!ok)continue;
+for(int t=0;t<L&&ok;t++){for(int s:succ[p[a+t]]){int ps=pos[s];if(ps>=a+L&&ps<b+L){ok=false;break;}}
+if(!ok)break;for(int s:pred[p[b+t]]){int ps=pos[s];if(ps>=a&&ps<b){ok=false;break;}}}
+if(!ok)continue;
+ll OA=PO[a+L]-PO[a],PA=PP[a+L]-PP[a],OM=PO[b]-PO[a+L],PM=PP[b]-PP[a+L],OB=PO[b+L]-PO[b],PB=PP[b+L]-PP[b];
+ll dC=OB*PM+OB*PA+OM*PA-OA*PM-OA*PB-OM*PB;
+int A0=p[a],A1=p[a+L-1],B0=p[b],B1=p[b+L-1],pv=p[a-1],nx=p[b+L];
+double dG,dE;
+if(b==a+L){SR n1=W[pv*ST+B0],n2=W[B1*ST+A0],n3=W[A1*ST+nx];
+dG=(double)n1.s+n2.s+n3.s-eS[a-1]-eS[a+L-1]-eS[b+L-1];dE=(double)n1.r+n2.r+n3.r-eR[a-1]-eR[a+L-1]-eR[b+L-1];}
+else{int M0=p[a+L],M1=p[b-1];SR n1=W[pv*ST+B0],n2=W[B1*ST+M0],n3=W[M1*ST+A0],n4=W[A1*ST+nx];
+dG=(double)n1.s+n2.s+n3.s+n4.s-eS[a-1]-eS[a+L-1]-eS[b-1]-eS[b+L-1];dE=(double)n1.r+n2.r+n3.r+n4.r-eR[a-1]-eR[a+L-1]-eR[b-1]-eR[b+L-1];}
+double xg=dG*invQG;
+double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
+ll nC=curC+dC;
+if(hard){if(nC>Bw&&curC<=Bw)continue;}else if(nC>B||curC>B)dF-=penOf(nC)-penOf(curC);
+if(dF<thr)continue;
+acc++;
+for(int t=0;t<L;t++){int u=p[a+t];p[a+t]=p[b+t];p[b+t]=u;}
+for(int t=0;t<L;t++){int x=a+t,v=p[x];pos[v]=x;sl[x]=x-lo[v];sr[x]=hi[v]-x;x=b+t;v=p[x];pos[v]=x;sl[x]=x-lo[v];sr[x]=hi[v]-x;}
+for(int t=a+1;t<=b+L;t++){PO[t]=PO[t-1]+Ov[p[t-1]];PP[t]=PP[t-1]+PIv[p[t-1]];}
+for(int x=a-1;x<a+L;x++){SR w=W[p[x]*ST+p[x+1]];eS[x]=w.s;eR[x]=w.r;}
+for(int x=b-1;x<b+L;x++){SR w=W[p[x]*ST+p[x+1]];eS[x]=w.s;eR[x]=w.r;}
+syncFast(a,b+L);
+curG+=dG;curE+=dE;curC=nC;
+if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
 }else if(typ<pBlockEnd+pCy){
 int D1=(int)rnk(100)<2*pLong?n:Dshort;
 int a=1+rnk(n),b=a+1+rnk(D1),c=b+1+rnk(D1);
