@@ -1,0 +1,9 @@
+A_s1   UB = 27.0513 pts   runs/A_s1__g4_4.6_s1.out: 25.6084 pts  S/e 54.17 R/e 0.351 C/B 0.6412 (Smith 0.6130)  adjacent pairs against Smith 252/499 
+A_s2   UB = 27.1079 pts   runs/A_s2__g4_4.6_s1.out: 25.5343 pts  S/e 54.78 R/e 0.358 C/B 0.6465 (Smith 0.6130)  adjacent pairs against Smith 261/499 
+A_s3   UB = 27.1343 pts   runs/A_s3__g4_4.6_s1.out: 25.4970 pts  S/e 54.41 R/e 0.353 C/B 0.6463 (Smith 0.6130)  adjacent pairs against Smith 243/499 
+R_s1   UB = 26.9855 pts   runs/R_s1__g4_4.6_s1.out: 25.4914 pts  S/e 55.30 R/e 0.366 C/B 0.6416 (Smith 0.6130)  adjacent pairs against Smith 252/499 
+R_s2   UB = 26.9746 pts   runs/R_s2__g4_4.6_s1.out: 25.5334 pts  S/e 54.84 R/e 0.363 C/B 0.6416 (Smith 0.6130)  adjacent pairs against Smith 260/499 
+R_s3   UB = 26.9715 pts   runs/R_s3__g4_4.6_s1.out: 25.5153 pts  S/e 55.30 R/e 0.366 C/B 0.6421 (Smith 0.6130)  adjacent pairs against Smith 240/499 
+N_s1   UB = 27.8054 pts   runs/N_s1__g4_4.6_s1.out: 24.8799 pts  S/e 53.94 R/e 0.358 C/B 0.6616 (Smith 0.6130)  adjacent pairs against Smith 260/499 
+N_s2   UB = 27.9705 pts   runs/N_s2__g4_4.6_s1.out: 25.0740 pts  S/e 53.95 R/e 0.351 C/B 0.6639 (Smith 0.6130)  adjacent pairs against Smith 245/499 
+N_s3   UB = 27.7737 pts   runs/N_s3__g4_4.6_s1.out: 24.8125 pts  S/e 54.06 R/e 0.359 C/B 0.6646 (Smith 0.6130)  adjacent pairs against Smith 244/499 

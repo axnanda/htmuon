@@ -1,0 +1,9 @@
+# g4 at TL=300 vs TL=4.6 (same instance, same seed)
+A_s1: g4@4.6 25.608  g4@300 25.663  +0.21%
+R_s1: g4@4.6 25.491  g4@300 25.579  +0.34%
+N_s1: g4@4.6 24.880  g4@300 25.003  +0.50%
+A_s2: g4@4.6 25.516  g4@300 25.609  +0.37%
+R_s2: g4@4.6 25.519  g4@300 25.607  +0.34%
+N_s2: g4@4.6 25.017  g4@300 25.152  +0.54%
+cl1 (clusters K=10, narrow marginals; gen13.py aS=0.97 aR=0.9 cA=0.3 cE=0.3 clK=10 clS=1 clR=1.5 clC=0.3 kappa=0.64 Sm=norm Ssd=8 Rm=norm Rsd=0.15, older generator version):
+      g4@4.6 26.630  g4@300 26.658  +0.11%
