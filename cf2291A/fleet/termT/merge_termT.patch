@@ -1,0 +1,8 @@
+431c431
+< bool looseF=n>=350&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;
+---
+> bool looseF=n>=100&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;
+439c439
+< midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);
+---
+> midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);if(midF)lamL=log(1.5);
