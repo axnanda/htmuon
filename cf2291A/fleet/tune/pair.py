@@ -17,12 +17,16 @@ def files(setname):
     if setname.startswith('train_'):
         cl = setname.split('_')[1:]
         return sorted(f for f in glob.glob(H + '/inst/*.txt') if int(f.split('_s')[1][:-4]) < 20 and CLASS[os.path.basename(f)[1:3]] in cl)
+    if setname == 'other': return sorted(glob.glob(H + '/insto/*.txt'))
     if setname == 'proxy': return sorted(glob.glob(R + '/proxy/inst/*.txt'))
     if setname == 'proxy15': return sorted(f for f in glob.glob(R + '/proxy/inst/*.txt') if os.path.basename(f)[1:3] in CLASS)
     raise ValueError(setname)
 
-def cls_of(b):
-    return CLASS.get(b[1:3], 'other')
+GATE = {'13': 'ld', '05': 'mid', '09': 'mid', '12': 'mid', '18': 'mid', '22': 'mid', '25': 'mid'}  # sol_tune gate on non-training families
+def cls_of(b):            # class the tuned solver's gate assigns (n<200 families: untuned)
+    return CLASS.get(b[1:3], GATE.get(b[1:3], 'none'))
+def grp_of(b):            # reporting group
+    return CLASS.get(b[1:3], 'oth-' + GATE.get(b[1:3], 'none'))
 
 def env_of(cfg, b):
     if cfg == 'base': return {}, H + '/sol_knob'
@@ -30,8 +34,7 @@ def env_of(cfg, b):
     binp = d.get('bin', H + '/sol_knob')
     if 'env' in d: return dict(d['env']), binp
     c = cls_of(b)
-    xs = d.get(c, d.get('other', {})) if c != 'other' else d.get('other', {})
-    return env_for(xs), binp
+    return env_for(d.get(c, {})), binp
 
 if sys.argv[1] == 'make':
     name, tl, setname, seeds = sys.argv[2], sys.argv[3], sys.argv[4], [int(s) for s in sys.argv[5].split(',')]
@@ -63,7 +66,7 @@ else:
                 if ka not in res or kb not in res: continue
                 if res[ka] <= 0 or res[kb] <= 0: bad += 1; continue
                 d = 100 * math.log(res[kb] / res[ka])
-                diffs[('cls', cls_of(b))].append(d); diffs[('fam', b[1:3])].append(d); diffs[('all', '')].append(d)
+                diffs[('cls', grp_of(b))].append(d); diffs[('fam', b[1:3])].append(d); diffs[('all', '')].append(d)
                 tot[0] += res[ka]; tot[1] += res[kb]
         def ms(v):
             m = sum(v) / len(v); s = (sum((x - m) ** 2 for x in v) / max(1, len(v) - 1)) ** .5 / len(v) ** .5

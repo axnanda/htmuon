@@ -16,7 +16,7 @@ for nm in names:
     rows += load([nm], res_override=f'{H}/res/{opts.get("res", "scr_all")}.jsonl') if nm.startswith('scr') else load([nm])
 new = {c: dict(old.get(c, {})) for c in ['ld', 'mid', 'ls']}
 for c in classes:
-    act = sorted(set(k for r in rows for k in r[1]))
+    act = sorted(set(k for r in rows if CLASS[fam(r[0])] == c for k in r[1] if r[1][k] != 0))
     b, _ = fit_diff(rows, act, c, verbose=False); q, _ = fit_sum(rows, act, c, verbose=False)
     for k in act:
         bb, sb = b[k][0] / scale, b[k][1] / scale; qq, sq = q[k][0] / scale ** 2, q[k][1] / scale ** 2
