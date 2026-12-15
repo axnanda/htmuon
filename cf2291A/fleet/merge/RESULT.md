@@ -2,18 +2,19 @@
 
 ## Result
 
-**`cf2291A/sol_merge.cpp`** (61,202 bytes, under the 64,000 limit with about 2.8 KB to spare). It combines:
+**`cf2291A/sol_merge.cpp`** (61,328 bytes, under the 64,000 limit with about 2.7 KB to spare). It combines:
 
 | feature | branch / pinned commit | what it does | where it acts |
 |---|---|---|---|
-| spd (base) | claude/fleet-spd df84f93 | same algorithm as g4, about 1.18x iterations | everywhere |
+| spd2 (base) | claude/fleet-spd e6db1cc | sol_spd plus a global AVX2 target and inlined kernels; same algorithm as g4, about 1.18 × 1.047 iterations | everywhere |
+| scan | claude/fleet-pxb 74ffe1c | loose defaults: pickCut 5 tries instead of 9, no skip-path move, tournament of 3 | loose (mixed/openRoute) N ≥ 200, not mid |
 | px13 | claude/fleet-px13 29ad995 | temperature base from the double-centred S/R spread | test-13-like (agent-structured) matrices |
 | rev | claude/fleet-rev 57c6459 | exact-wall final phase and equal-length block exchange | N < 200 |
 | mid | claude/fleet-mid (this branch) | A0 0.07, no skip moves, no Metropolis moves, bonus to 0.94 | mid family (tests 3, 4, 8, 16, 17, 21) |
 | loo | claude/fleet-loo 4751e66 | cost weight ×1.5 until 40% of the schedule, back to 1 at 80% | loose family, n ≥ 350, corr(S,R) ≤ 0.15 |
 
 **bb1 was left out because of size.** With bb1 the compacted file is 64,949 bytes before loo was added, and 65,754 bytes
-with loo. Removing newlines could make it fit, but it would leave no room for later winners. bb1 is inert on all current
+with loo (spd base). Removing newlines could make it fit, but it would leave no room for later winners. bb1 is inert on all current
 tests (insurance for budget-cliff siblings), so it is the right one to drop. `merge.py --feats px13,rev,mid,loo,bb1` still
 builds it.
 
@@ -42,6 +43,12 @@ The steps:
      asserts that every `POd/PPd` store has its float twin.
    - **Disjoint gates.** mid's gate allowed up to 65% full windows and loo's needs at least 60%, so for 60-65% both could
      fire. mid now requires < 60%; its judge tests have 25% and 50%.
+   - **scan vs mid.** Both switch skip moves off. scan's loose defaults could in principle also fire on a mid-family
+     instance with weak precedence (mixed is true when ≤ 50% of the tightened windows are narrow). scan now requires
+     `!midF`, so only tested combinations run. No judge test or proxy is affected.
+   - **scan as a parameter-only port.** sol_scan's kernel changes (pz masks, multi-length scans) are off at its default
+     settings. Only its three loose defaults were ported (`mkscanlite.py`). On all 27 proxy files at 1M iterations this
+     is output-identical to sol_scan.
 4. **Compaction.** `compact.py` removes comments, every env knob except `TL`/`SEED`/`MAXIT`, the VERB diagnostics and
    indentation. Default behaviour is unchanged: outputs are identical to the full build at a fixed MAXIT (see (a)).
 
