@@ -1,0 +1,14 @@
+TH len1 el0.2 scans   248930 meanP 0.0555 | opt: skip 0.556 viol 0.0147 live 0.614 | rig: skip 0.299 viol 0.0001 live 0.324
+TH len1 el0.5 scans   253868 meanP 0.0308 | opt: skip 0.721 viol 0.0177 live 0.752 | rig: skip 0.435 viol 0.0001 live 0.451
+TH len1 el0.8 scans   254954 meanP 0.0153 | opt: skip 0.830 viol 0.0179 live 0.844 | rig: skip 0.590 viol 0.0000 live 0.598
+TH len1 all   scans  2497339 meanP 0.0356 | opt: skip 0.698 viol 0.0135 live 0.732 | rig: skip 0.456 viol 0.0000 live 0.472
+TH len2 el0.2 scans   138230 meanP 0.0373 | opt: skip 0.333 viol 0.0087 live 0.374 | rig: skip 0.165 viol 0.0001 live 0.179
+TH len2 el0.5 scans   139321 meanP 0.0202 | opt: skip 0.519 viol 0.0111 live 0.545 | rig: skip 0.297 viol 0.0000 live 0.308
+TH len2 el0.8 scans   142889 meanP 0.0145 | opt: skip 0.670 viol 0.0137 live 0.685 | rig: skip 0.443 viol 0.0004 live 0.451
+TH len2 all   scans  1387818 meanP 0.0255 | opt: skip 0.511 viol 0.0085 live 0.538 | rig: skip 0.321 viol 0.0001 live 0.332
+TH len3 el0.2 scans   138790 meanP 0.0252 | opt: skip 0.275 viol 0.0048 live 0.304 | rig: skip 0.146 viol 0.0000 live 0.157
+TH len3 el0.5 scans   142673 meanP 0.0147 | opt: skip 0.449 viol 0.0065 live 0.470 | rig: skip 0.268 viol 0.0000 live 0.276
+TH len3 el0.8 scans   147644 meanP 0.0085 | opt: skip 0.612 viol 0.0159 live 0.623 | rig: skip 0.407 viol 0.0002 live 0.413
+TH len3 all   scans  1412481 meanP 0.0171 | opt: skip 0.454 viol 0.0060 live 0.473 | rig: skip 0.295 viol 0.0001 live 0.303
+TH notify 189798 newgaps 952448 (5.02/notify) evals 686179822 (3615/notify, 720/newgap) refresh 5297638 cacheable 1.000 invWall 916333 invJ 1060273
+iters=13750016 acc=189798 best=10.355291 pts=44.242171 feasible=1

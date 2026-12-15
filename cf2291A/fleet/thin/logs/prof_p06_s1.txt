@@ -1,0 +1,14 @@
+PROF samples 1143 iters 13363968
+PROF ctrl       share   0.4%  n   0.0%  rel.cost/it 58452.24  acc  0.000%  none   0.00% stay   0.00%
+PROF hbIns1     share  22.6%  n  16.7%  rel.cost/it   1.35  acc  3.204%  none  34.25% stay  62.55%
+PROF hbIns23    share  26.6%  n  30.3%  rel.cost/it   0.88  acc  1.685%  none  46.00% stay  52.32%
+PROF hbInsLong  share  15.9%  n  23.0%  rel.cost/it   0.69  acc  0.893%  none  57.21% stay  41.90%
+PROF hbSwap     share  21.8%  n  12.0%  rel.cost/it   1.82  acc  0.276%  none   0.00% stay   0.00%
+PROF exOrOpt    share   1.1%  n   4.5%  rel.cost/it   0.25  acc  0.047%  none   0.00% stay   0.00%
+PROF exBlock    share   2.2%  n   5.4%  rel.cost/it   0.41  acc  0.017%  none   0.00% stay   0.00%
+PROF ex3cyc     share   2.4%  n   3.6%  rel.cost/it   0.68  acc  0.001%  none   0.00% stay   0.00%
+PROF exSwap     share   1.2%  n   2.7%  rel.cost/it   0.45  acc  0.001%  none   0.00% stay   0.00%
+PROF exRev      share   0.7%  n   1.8%  rel.cost/it   0.39  acc  0.001%  none   0.00% stay   0.00%
+PROF misc       share   5.0%  n   0.0%  rel.cost/it 4986876640.42  acc  0.000%  none   0.00% stay   0.00%
+PROF hbIns1 phases: rng/tour 4.3% pickCut 11.6% precBounds+setup 3.9% scan 69.0% sample 6.2% apply 5.0%
+iters=13363968 acc=172159 best=10.273770 pts=38.268138 feasible=1

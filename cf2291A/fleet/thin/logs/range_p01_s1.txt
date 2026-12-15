@@ -1,0 +1,17 @@
+RG len1 scans 2729890 none 0.329 meanP 0.0312 meanW/side 44.7
+RG len1 width<8,16,32,64,128,256,more: 0.192 0.160 0.196 0.215 0.155 0.076 0.006
+RG len1 right limit prec 0.328 end 0.183 ownwin 0.163 3rdwall 0.326
+RG len1 left  limit prec 0.261 end 0.189 ownwin 0.163 3rdwall 0.387
+RG len1 P<1e-4,1e-3,1e-2,.03,.1,.3,more: 0.600 0.148 0.115 0.039 0.036 0.028 0.035
+RG len2 scans 1486003 none 0.387 meanP 0.0260 meanW/side 21.0
+RG len2 width<8,16,32,64,128,256,more: 0.322 0.234 0.226 0.158 0.055 0.007 0.000
+RG len2 right limit prec 0.297 end 0.110 ownwin 0.204 3rdwall 0.389
+RG len2 left  limit prec 0.329 end 0.100 ownwin 0.207 3rdwall 0.364
+RG len2 P<1e-4,1e-3,1e-2,.03,.1,.3,more: 0.654 0.136 0.094 0.033 0.030 0.021 0.031
+RG len3 scans 1577830 none 0.428 meanP 0.0183 meanW/side 13.7
+RG len3 width<8,16,32,64,128,256,more: 0.439 0.248 0.205 0.090 0.017 0.001 0.000
+RG len3 right limit prec 0.298 end 0.086 ownwin 0.251 3rdwall 0.365
+RG len3 left  limit prec 0.309 end 0.077 ownwin 0.289 3rdwall 0.324
+RG len3 P<1e-4,1e-3,1e-2,.03,.1,.3,more: 0.697 0.117 0.091 0.032 0.025 0.018 0.019
+RG |c(y,z)|/T mean 0.121  <.01,.03,.1,.3,1,3,more: 0.084 0.141 0.335 0.366 0.072 0.001 0.000
+iters=15693824 acc=199110 best=10.053120 pts=48.106835 feasible=1

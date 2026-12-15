@@ -1,0 +1,20 @@
+TH len1 el0.2 scans   335851 meanP 0.0530 | opt: skip 0.476 viol 0.0050 live 0.562 | rig: skip 0.330 viol 0.0001 live 0.376
+TH len1 el0.5 scans   396926 meanP 0.0292 | opt: skip 0.740 viol 0.0029 live 0.789 | rig: skip 0.564 viol 0.0000 live 0.596
+TH len1 el0.8 scans   408538 meanP 0.0176 | opt: skip 0.862 viol 0.0019 live 0.887 | rig: skip 0.717 viol 0.0000 live 0.737
+TH len1 all   scans  3856559 meanP 0.0349 | opt: skip 0.709 viol 0.0033 live 0.760 | rig: skip 0.552 viol 0.0000 live 0.583
+TH len2 el0.2 scans   189748 meanP 0.0415 | opt: skip 0.245 viol 0.0025 live 0.304 | rig: skip 0.180 viol 0.0001 live 0.213
+TH len2 el0.5 scans   215437 meanP 0.0198 | opt: skip 0.494 viol 0.0036 live 0.556 | rig: skip 0.355 viol 0.0003 live 0.388
+TH len2 el0.8 scans   215820 meanP 0.0057 | opt: skip 0.691 viol 0.0070 live 0.730 | rig: skip 0.545 viol 0.0000 live 0.568
+TH len2 all   scans  2090799 meanP 0.0221 | opt: skip 0.502 viol 0.0033 live 0.554 | rig: skip 0.379 viol 0.0001 live 0.408
+TH len3 el0.2 scans   190810 meanP 0.0275 | opt: skip 0.205 viol 0.0025 live 0.247 | rig: skip 0.161 viol 0.0002 live 0.187
+TH len3 el0.5 scans   216772 meanP 0.0150 | opt: skip 0.424 viol 0.0011 live 0.475 | rig: skip 0.326 viol 0.0002 live 0.356
+TH len3 el0.8 scans   226131 meanP 0.0109 | opt: skip 0.634 viol 0.0001 live 0.672 | rig: skip 0.515 viol 0.0000 live 0.539
+TH len3 all   scans  2129037 meanP 0.0168 | opt: skip 0.450 viol 0.0013 live 0.494 | rig: skip 0.355 viol 0.0001 live 0.381
+TH notify 268204 newgaps 1275259 (4.75/notify) evals 706511252 (2634/notify, 554/newgap) refresh 8076395 cacheable 1.000 invWall 1069328 invJ 1105143
+iters=19600128 acc=268204 best=10.052926 pts=48.097526 feasible=1
+TH dead opt len1 (share of all checks): never 0.000 moved 0.099 partner 0.112 epoch 0.001 T>Tref 0.000
+TH dead opt len2 (share of all checks): never 0.000 moved 0.118 partner 0.246 pairContent 0.022 epoch 0.001 T>Tref 0.000
+TH dead opt len3 (share of all checks): never 0.000 moved 0.111 partner 0.301 pairContent 0.033 epoch 0.001 T>Tref 0.000
+TH dead rig len1 (share of all checks): never 0.000 moved 0.072 partner 0.081 wall 0.109 Jlimited 0.145 epoch 0.001 T>Tref 0.000
+TH dead rig len2 (share of all checks): never 0.000 moved 0.082 partner 0.169 pairContent 0.016 wall 0.156 Jlimited 0.144 epoch 0.001 T>Tref 0.000
+TH dead rig len3 (share of all checks): never 0.000 moved 0.081 partner 0.216 pairContent 0.026 wall 0.152 Jlimited 0.116 epoch 0.001 T>Tref 0.000
