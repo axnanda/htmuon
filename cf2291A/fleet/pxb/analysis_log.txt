@@ -1,0 +1,59 @@
+## 300 s runs (seed-1 instances, SEED=1)
+s09_s1_300_1 pts 29.216 C/B 0.9335 S/e 69.59 R/e 0.0878
+s22_s1_300_1 pts 29.803 C/B 0.9118 S/e 69.21 R/e 0.0779
+s12_s1_300_1 pts 27.282 C/B 0.9825 S/e 80.22 R/e 0.1966
+s25_s1_300_1 pts 27.649 C/B 0.9911 S/e 81.20 R/e 0.1666
+
+## 60 s runs on budget-bound stress instances
+x12_r999_s1_60_1 points: 26.0931543598
+x25_r995_s1_60_1 points: 27.4242307728
+x25_r999_s1_60_1 points: 26.6977457719
+x25_r999_s2_60_1 points: 26.8921867924
+
+## decomposition (decomp.py: actual = 300 s output)
+s09: actual 29.216 (qual 0.7431 C/B 0.9335) | nocost qual 0.7472 | costonly C/B 0.9149 Smith 0.9060 | bound(max qual, min cost) 29.927 (+2.43%) | with Smith floor 30.196
+s22: actual 29.803 (qual 0.7417 C/B 0.9118) | nocost qual 0.7482 | costonly C/B 0.8959 Smith 0.8905 | bound(max qual, min cost) 30.543 (+2.48%) | with Smith floor 30.709
+s12: actual 27.282 (qual 0.7287 C/B 0.9825) | nocost qual 0.7258 | costonly C/B 0.9780 Smith 0.9760 | bound(max qual, min cost) 27.403 (+0.44%) | with Smith floor 27.458
+s25: actual 27.649 (qual 0.7449 C/B 0.9911) | nocost qual 0.7419 | costonly C/B 0.9880 Smith 0.9880 | bound(max qual, min cost) 27.734 (+0.31%) | with Smith floor 27.734
+
+## modified instances (sol_g4 4.6 s): costonly / nocost / nowin / noprec
+s09_s1_costonly pts 13.329 C/B 0.9149 S/e 0.00 R/e 0.0000
+s09_s1_nocost pts 74.246 C/B 0.0063 S/e 70.03 R/e 0.0856
+s09_s1_noprec pts 29.296 C/B 0.9323 S/e 69.71 R/e 0.0873
+s09_s1_nowin pts 30.538 C/B 0.9289 S/e 71.83 R/e 0.0614
+s12_s1_costonly pts 12.777 C/B 0.9780 S/e 0.00 R/e 0.0000
+s12_s1_nocost pts 72.081 C/B 0.0069 S/e 81.62 R/e 0.2128
+s12_s1_noprec pts 31.183 C/B 0.9965 S/e 89.97 R/e 0.1116
+s12_s1_nowin pts 27.794 C/B 0.9831 S/e 81.51 R/e 0.1860
+s22_s1_costonly pts 13.532 C/B 0.8959 S/e 0.00 R/e 0.0000
+s22_s1_nocost pts 74.316 C/B 0.0067 S/e 70.01 R/e 0.0756
+s22_s1_noprec pts 29.758 C/B 0.9116 S/e 69.65 R/e 0.0839
+s22_s1_nowin pts 30.925 C/B 0.9155 S/e 71.63 R/e 0.0544
+s25_s1_costonly pts 12.175 C/B 0.9880 S/e 0.00 R/e 0.0000
+s25_s1_nocost pts 73.636 C/B 0.0075 S/e 82.17 R/e 0.1786
+s25_s1_noprec pts 30.675 C/B 1.0000 S/e 89.30 R/e 0.1119
+s25_s1_nowin pts 28.183 C/B 0.9925 S/e 82.78 R/e 0.1577
+
+## constraint structure (mobility.py on 300 s outputs)
+s09:
+n=400 M=410 closure pairs=1009 (0.013 of all pairs) transitive reduction=409
+free range in solution: mean 84.7 median 44 p10 18 p90 255; window width mean 132.0
+s22:
+n=440 M=449 closure pairs=1037 (0.011 of all pairs) transitive reduction=448
+free range in solution: mean 91.8 median 47 p10 19 p90 290; window width mean 134.7
+s12:
+n=450 M=4941 closure pairs=91195 (0.903 of all pairs) transitive reduction=1179
+free range in solution: mean 14.8 median 11 p10 4 p90 30; window width mean 239.2
+s25:
+n=479 M=4960 closure pairs=99055 (0.865 of all pairs) transitive reduction=1480
+free range in solution: mean 20.1 median 18 p10 5 p90 40; window width mean 265.3
+
+## beam DP over ideals on s12_s1 / s25 (stderr lines)
+beam_s12_s1_10000 K=10000 G0=36400 -> pts 27.2986 C/B 0.9827 S/e 80.03 R/e 0.1941
+beam_s12_s2_10000 K=10000 G0=36400 -> pts 27.5134 C/B 0.9834 S/e 81.03 R/e 0.1935
+beam_s12_s3_10000 K=10000 G0=36400 -> pts 27.8871 C/B 0.9827 S/e 82.74 R/e 0.1914
+beam_s12_s4_10000 K=10000 G0=36400 -> pts 27.5885 C/B 0.9824 S/e 82.25 R/e 0.1976
+beam_s25_s1_10000 K=10000 G0=38900 -> pts 27.5792 C/B 0.9916 S/e 81.85 R/e 0.1739
+beam_s25_s2_10000 K=10000 G0=38900 -> pts 27.5598 C/B 0.9909 S/e 81.20 R/e 0.1717
+beam_s25_s3_10000 K=10000 G0=38900 -> pts 27.6144 C/B 0.9913 S/e 81.86 R/e 0.1754
+beam_s25_s4_10000 K=10000 G0=38900 -> pts 27.8292 C/B 0.9909 S/e 81.61 R/e 0.1657
