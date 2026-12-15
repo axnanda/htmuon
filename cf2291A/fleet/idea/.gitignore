@@ -2,3 +2,7 @@ runs*/
 *.out
 *.pts
 inst/
+ana
+apmap
+asg
+asgw
