@@ -1,0 +1,31 @@
+calibration on loose+mid (16 tests): mean of (v2 gain - judge gain), judge gain = 100 ln(submit7 / 0.2s probe)
+  s8@0.1  -> s7@4.6: mean +1.04  sd over tests 1.08
+  s8@0.1  -> s7@8.8: mean +1.19  sd over tests 1.12
+  s8@0.15 -> s7@4.6: mean -0.01  sd over tests 0.70
+  s8@0.15 -> s7@8.8: mean +0.15  sd over tests 0.65
+  s8@0.25 -> s7@4.6: mean -0.78  sd over tests 1.06
+  s8@0.25 -> s7@8.8: mean -0.62  sd over tests 0.99
+  s8@0.38 -> s7@4.6: mean -1.10  sd over tests 1.20
+  s8@0.38 -> s7@8.8: mean -0.94  sd over tests 1.12
+
+six tests at calibration s8@0.15 -> s7@4.6:
+   test  5: v2 gain +2.09 (se 0.14)  judge gain +1.74  ratio 1.20
+   test  9: v2 gain +1.63 (se 0.09)  judge gain +1.66  ratio 0.99
+   test 12: v2 gain +0.77 (se 0.07)  judge gain +1.44  ratio 0.53
+   test 18: v2 gain +2.18 (se 0.15)  judge gain +1.42  ratio 1.54
+   test 22: v2 gain +1.99 (se 0.12)  judge gain +1.70  ratio 1.17
+   test 25: v2 gain +1.22 (se 0.08)  judge gain +1.01  ratio 1.21
+six tests at calibration s8@0.15 -> s7@8.8:
+   test  5: v2 gain +2.21 (se 0.12)  judge gain +1.74  ratio 1.27
+   test  9: v2 gain +1.92 (se 0.08)  judge gain +1.66  ratio 1.16
+   test 12: v2 gain +0.84 (se 0.08)  judge gain +1.44  ratio 0.58
+   test 18: v2 gain +2.31 (se 0.13)  judge gain +1.42  ratio 1.63
+   test 22: v2 gain +2.08 (se 0.10)  judge gain +1.70  ratio 1.22
+   test 25: v2 gain +1.23 (se 0.09)  judge gain +1.01  ratio 1.22
+six tests at calibration s8@0.25 -> s7@8.8:
+   test  5: v2 gain +1.76 (se 0.12)  judge gain +1.74  ratio 1.01
+   test  9: v2 gain +1.44 (se 0.06)  judge gain +1.66  ratio 0.87
+   test 12: v2 gain +0.88 (se 0.06)  judge gain +1.44  ratio 0.61
+   test 18: v2 gain +1.76 (se 0.17)  judge gain +1.42  ratio 1.24
+   test 22: v2 gain +1.59 (se 0.17)  judge gain +1.70  ratio 0.94
+   test 25: v2 gain +0.93 (se 0.08)  judge gain +1.01  ratio 0.92

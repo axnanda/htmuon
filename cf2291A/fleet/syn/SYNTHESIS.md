@@ -13,6 +13,12 @@ HANDOFF.md rounds 4–10 and FLEET.md (incl. the 21:06 status) on claude/ecstati
 > | 3. sparse-S base retune | With tune (c1/c2 designs). Note: 10/23 lineage mismatches are within the judge's 0.7% run noise, so v2 is usable there. |
 > | 5. thread probe | Run by the coordinator: **negative** (helper CPU is charged; one core). Dropped. |
 >
+> **Update 23:30 UTC.**
+> - Panel BRIEF 3 (soft precedence walls) is **killed at step 0b**: wall pressure is 0.013–0.064% of scans against a 3%
+>   threshold. See `BRIEF3.md`.
+> - BRIEF 5(b): v2's 0.2 s → 4.6 s time gain is faithful on 5, 9, 18, 22 and 25. Test 12 is a borderline flag
+>   (0.53–0.61× the judge's), but late in the run the judge is flatter there, not steeper. See `BRIEF5b.md`.
+>
 > Generator search for 6/19/2 is split with loo (`claude/fleet-loo` fleet/v3). My 14 structures (agent-level S/R, correlation, value grids, O/pin, span, windows, Q, κ) do not reproduce test 6.
 
 **The puzzle.**
