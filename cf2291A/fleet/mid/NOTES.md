@@ -27,3 +27,11 @@ p03 +0.92/+1.03 (60 s +0.59/+0.85); p03q +2.17 (60 s +1.54); p04 +0.58; p08 +0.2
 p17 +0.48 (60 s +0.61); p21 +0.17 (60 s +0.16: saturated).
 => tests 8, 16, 21 are converged within ~0.2% of what this annealer reaches with unlimited time; p03q (judge test 3 has 3.3% pinned)
    has by far the most headroom. Long-run gains on p03/p04/p17/p03q are mostly lower R/e (and some S/e); on p08/p21 S/e up, R/e up.
+
+## Skip move: chosen moves that actually hop over an immovable agent (MAXIT run, SEED 1)
+- p03q (pinned): hop 1056 (831 over a pinned agent, mean dist 19) vs plain 62871 (mean dist 12): 1.6% hops.
+- p03: hop 117 vs plain 14585 (0.8%). Skip scans ~105 positions/proposal (scalar), candidates mostly within 24.
+=> skip moves are 98% plain shifts at 2-3x the cost of the AVX2 insertion; their value is the rare hop.
+
+## Screen q1 (mid_v1 knobs vs b0 = g4, 32 files x 2 seeds)
+- A1=0.002 +0.006 +/- 0.026; A1=0.001 -0.115 +/- 0.033 (colder end hurts)
