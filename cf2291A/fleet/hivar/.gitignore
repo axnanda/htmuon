@@ -1,0 +1,14 @@
+# binaries and bulky per-run outputs (regenerable)
+g4
+merge
+mfull
+diag
+hv
+hv2
+hvd
+hivar*
+!hivar*.cpp
+runs/**/*.out
+runs/**/*.err
+runs/**/A/
+runs/**/B/
