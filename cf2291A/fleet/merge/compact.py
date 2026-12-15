@@ -13,6 +13,7 @@ s = re.sub(r'//[^\n]*', '', s)
 def knob(m): return m.group(0) if m.group(1) in KEEP else ''
 s = re.sub(r'if\(getenv\("([A-Z0-9_]+)"\)\)(?!\{)[^;{}]*;', knob, s)                       # if(getenv("K"))x=...;
 s = re.sub(r'getenv\("([A-Z0-9_]+)"\)\?ato[fil]+\(getenv\("\1"\)\):', lambda m: m.group(0) if m.group(1) in KEEP else '', s)  # getenv?ato(..):def
+s = re.sub(r'getenv\("([A-Z0-9_]+)"\)\?ato[fil]+\(getenv\("\1"\)\)!=0:', lambda m: m.group(0) if m.group(1) in KEEP else '', s)  # getenv?ato(..)!=0:def
 s = re.sub(r'if\(!getenv\("[A-Z0-9_]+"\)\)', '', s)                                       # if(!getenv("K"))stmt -> stmt
 s = re.sub(r'!getenv\("[A-Z0-9_]+"\)&&', '', s)
 s = re.sub(r'&&!getenv\("[A-Z0-9_]+"\)', '', s)

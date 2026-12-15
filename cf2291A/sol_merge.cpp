@@ -1,6 +1,7 @@
 
 #include <bits/stdc++.h>
 #include <immintrin.h>
+#pragma GCC target("avx2")
 using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
@@ -52,7 +53,7 @@ static double cpuNow(){timespec t;clock_gettime(CLOCK_PROCESS_CPUTIME_ID,&t);ret
 static double wallNow(){return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count();}
 static const double WALL0=wallNow();static double wallSlack=1.0;
 static double now(){double c=cpuNow(),w=wallNow()-WALL0-wallSlack;return c>w?c:w;}
-#define AVX2FN __attribute__((target("avx2"), noinline))
+#define AVX2FN __attribute__((target("avx2"),always_inline)) inline
 static unsigned char aboveTop[256];
 AVX2FN static int filtInsR(int q,int qmax,int len,const float*rowT,const float*row,double c0,double aP,double bO,double lim,double cut,int&ncr){
 int nc=ncr,qb=qmax+1;
@@ -584,7 +585,8 @@ dependencies+=int(succ[i].size());
 }
 bool openRoute=restricted*12<=n&&pinned*100<=n&&dependencies*4<3*n;
 bool mixed=restricted*2<=n&&dependencies*2<3*n&&pinned*25<=n;
-int tries=(n<75?0:openRoute?24:mixed?9:0);
+const bool scanDef=(true)&&(openRoute||mixed)&&n>=200&&!midF;
+int tries=(n<75?0:openRoute?24:mixed?(scanDef?5:9):0);
 int tryMax=(openRoute?min(64,n/6):16);
 int tryFreq=(openRoute?81:56);
 double weight=(openRoute?.46:.33);
@@ -619,7 +621,7 @@ int runsLeft=n<=40?8:n<=70?5:n<=110?3:n<=160?2:1;
 static int startP[MAXN+2];bool haveStart=false;
 if(curC<=B){memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;}
 auto syncFast=[&](int i,int k){for(int x=i;x<k;x++)pl[x]=lab[p[x]];for(int x=i-1;x<k;x++)eV[x]=V[pl[x]*ST+pl[x+1]];for(int x=i;x<k;x++){POd[x+1]=(double)PO[x+1];PPd[x+1]=(double)PP[x+1];POf[x+1]=(float)PO[x+1];PPf[x+1]=(float)PP[x+1];}};
-int skMin=7;bool useSkip=true;
+int skMin=7;bool useSkip=!scanDef;
 int skipRate=26;{int tight=0;for(int i=0;i<n;i++)if(hi[i]-lo[i]<=3)tight++;if(tight*50>=n)skipRate=128;}
 static int naR[MAXN+2],naL[MAXN+2],tmpP[MAXN+2];
 ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));
@@ -632,7 +634,7 @@ SA_DUR/=runsLeft;
 static float tmpS[MAXN+2],tmpR[MAXN+2];
 int pCy=20;
 int tourP=128;
-int tourK=2;bool tourHop=false;
+int tourK=scanDef?3:2;bool tourHop=false;
 double tEndM=6.0,qFrac=0.1;
 int adaN=200;
 bool ada=n>=adaN;
