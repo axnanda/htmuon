@@ -424,11 +424,18 @@ int m=(int)readInt();
 vector<vector<int>>rs0(n),rp0(n);
 for(int e=0;e<m;e++){int u=(int)readInt()-1,v=(int)readInt()-1;rs0[u].push_back(v);rp0[v].push_back(u);}
 for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();}
+int fullW=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)fullW++;
+ll smithC=0;{vector<int>id(n);for(int i=0;i<n;i++)id[i]=i;stable_sort(id.begin(),id.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
+ll ctx=L0;for(int i:id){smithC+=PIv[i]*ctx+POUTv[i]*Ov[i];ctx+=Ov[i];}}
+bool looseF=n>=350&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;
+if(looseF){double a1=0,b1=0,a2=0,b2=0,ab=0;int c=0;for(int i=0;i<n;i++)for(int k=1;k<=8;k++){int j=(i+k*37)%n;if(j==i)continue;double s=W[i*ST+j].s,r=W[i*ST+j].r;a1+=s;b1+=r;a2+=s*s;b2+=r*r;ab+=s*r;c++;}
+double vs=a2/c-(a1/c)*(a1/c),vr=b2/c-(b1/c)*(b1/c),cv=ab/c-(a1/c)*(b1/c);if(vs>0&&vr>0&&cv/sqrt(vs*vr)>0.15)looseF=false;}
+double lamL=looseF?log(1.5):0.0,lamP=0.4,lamE=0.8;
 int midF=0;{int fu=0,nw=0;double ws=0;for(int i=0;i<n;i++){if(lo[i]<=1&&hi[i]>=n)fu++;else{nw++;ws+=hi[i]-lo[i]+1;}}
 vector<int>ord(n);for(int i=0;i<n;i++)ord[i]=i;sort(ord.begin(),ord.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
 ll Tk=L0,c=0;for(int i:ord){c+=PIv[i]*Tk+POUTv[i]*Ov[i];Tk+=Ov[i];}
 double ff=(double)fu/n,nwm=nw?ws/nw/n:0,mr=(double)m/n,sb=(double)c/(double)B;
-midF=n>=150&&ff>=.12&&ff<=.65&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);
+midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);
 }
 if(n==1){printf("1\n");return 0;}
 vector<int>topo;{vector<int>deg(n);for(int i=0;i<n;i++)deg[i]=rp0[i].size();for(int i=0;i<n;i++)if(!deg[i])topo.push_back(i);
@@ -693,7 +700,7 @@ T=Tad*qM;
 if(muR>0&&hard){
 if(fqDone&&fqMu)mu=1.0;else{double z=(double)(B-curC)*invB0*mu/T;
 if(z<zLo){mu*=1.0+muR;if(mu>muMax)mu=muMax;}else if(z>zHi&&mu>1.0){mu/=1.0+muR;if(mu<1.0)mu=1.0;}}
-invB=invB0*mu;
+invB=invB0*mu*(lamL>0&&mu<=1.0&&el<lamE?exp(el<lamP?lamL:lamL*(lamE-el)/(lamE-lamP)):1.0);
 if(wallW>0){double ex=wallW*T/mu;if(ex>0.05)ex=0.05;ll w=B+(ll)(ex*(double)B);if((ada&&qDone)||fqDone)w=B;if(w<curC)w=curC;Bw=w;}}
 if(lsAda&&lenMax>3&&(iters&16383)==0){
 for(int t=0;t<2;t++){lsEP[t]=lsEP[t]*lsDecay+(double)(lsP[t]-lsPw[t]);lsEA[t]=lsEA[t]*lsDecay+(double)(lsA[t]-lsAw[t]);lsPw[t]=lsP[t];lsAw[t]=lsA[t];}

@@ -11,6 +11,7 @@ PIN = {  # file: (git ref, path)
     'sol_px13.cpp': ('29ad995', 'cf2291A/sol_px13.cpp'),
     'sol_rev.cpp':  ('57c6459', 'cf2291A/sol_rev.cpp'),
     'sol_bb1.cpp':  ('2c8726a', 'cf2291A/sol_bb1.cpp'),
+    'sol_loo.cpp':  ('4751e66', 'cf2291A/sol_loo.cpp'),
     'sol_mid.cpp':  (None, 'cf2291A/sol_mid.cpp'),
 }
 os.makedirs(H + '/src', exist_ok=True)
@@ -20,7 +21,7 @@ for f, (ref, path) in PIN.items():
     data = open(f'{R}/{path}').read() if ref is None else subprocess.run(['git', '-C', R, 'show', f'{ref}:{path}'], capture_output=True, text=True, check=True).stdout
     open(dst, 'w').write(data)
 args = sys.argv[1:]
-feats = (args[args.index('--feats') + 1] if '--feats' in args else 'px13,rev,mid').split(',')
+feats = (args[args.index('--feats') + 1] if '--feats' in args else 'px13,rev,mid,loo').split(',')
 feats = [f for f in feats if f]
 name = args[args.index('--name') + 1] if '--name' in args else 'sol_merge'
 use_bb1 = 'bb1' in feats
@@ -37,13 +38,17 @@ n1 = s.count('{POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}')
 s = s.replace('{POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}', '{POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}')
 s, n2 = re.subn(r'(?<![A-Za-z0-9_])pos\[(\w+)\]=(\w+);', r'setPos(\1,\2);', s)
 s = s.replace('static inline void setPos(int v,int x){setPos(v,x);', 'static inline void setPos(int v,int x){pos[v]=x;')   # keep the definition
+# (3) mid and loo gates disjoint by construction: loo needs >= 60% full windows, mid (judge tests at 25%/50%) now < 60%
+if 'mid' in feats and 'loo' in feats:
+    a = 'midF=n>=150&&ff>=.12&&ff<=.65&&'
+    assert s.count(a) == 1; s = s.replace(a, 'midF=n>=150&&ff>=.12&&ff<.6&&')
 print(f'seam fixes: POf/PPf refresh x{n1}, setPos x{n2 - 1}')
 # checks: every POd/PPd store has its float twin; no raw pos[] store outside setPos
 for m in re.finditer(r'POd\[(\w+)\]=\(double\)PO\[\1\];PPd\[\1\]=\(double\)PP\[\1\];', s):
     assert s[m.end():m.end() + 6] == 'POf[' + m.group(1)[0] or s[m.end():].startswith('POf['), s[m.start() - 60:m.end() + 40]
 raw = [m.start() for m in re.finditer(r'(?<![A-Za-z0-9_])pos\[\w+\]=', s)]
 assert len(raw) == 1, [s[i - 40:i + 30] for i in raw]
-desc = {'px13': 'px13 (double-centred temperature base)', 'rev': 'rev (N<200 exact-wall final phase, equal-length block exchange)',
+desc = {'loo': 'loo (cost weight schedule, loose n>=350)', 'px13': 'px13 (double-centred temperature base)', 'rev': 'rev (N<200 exact-wall final phase, equal-length block exchange)',
         'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)'}
 hdr = '// ' + name + ': sol_spd (throughput)' + ''.join(' + ' + desc[f] for f in feats) + '; built by fleet/merge/merge.py\n'
 odir = C if name == 'sol_merge' else tmp

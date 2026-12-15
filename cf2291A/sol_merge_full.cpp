@@ -1,4 +1,4 @@
-// sol_merge: sol_spd (throughput) + px13 (double-centred temperature base) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate); built by fleet/merge/merge.py
+// sol_merge: sol_spd (throughput) + px13 (double-centred temperature base) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350); built by fleet/merge/merge.py
 #include <bits/stdc++.h>
 #include <immintrin.h>
 using namespace std;
@@ -429,13 +429,23 @@ int m=(int)readInt();
 vector<vector<int>>rs0(n),rp0(n);
 for(int e=0;e<m;e++){int u=(int)readInt()-1,v=(int)readInt()-1;rs0[u].push_back(v);rp0[v].push_back(u);}
 for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();}
+// loose family, n>=350 (wide windows, few precedence pairs, budget far above the Smith minimum): during annealing the cost term
+// gets a weight lam>1 (1.5 until 40% of the schedule, decaying to 1 at 80%), only while the budget multiplier is idle.
+// Without it the annealer freezes in excess positional disorder (60 s runs end with lower cost at equal edge quality).
+int fullW=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)fullW++;
+ll smithC=0;{vector<int>id(n);for(int i=0;i<n;i++)id[i]=i;stable_sort(id.begin(),id.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
+ll ctx=L0;for(int i:id){smithC+=PIv[i]*ctx+POUTv[i]*Ov[i];ctx+=Ov[i];}}
+bool looseF=n>=350&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;
+if(looseF){double a1=0,b1=0,a2=0,b2=0,ab=0;int c=0;for(int i=0;i<n;i++)for(int k=1;k<=8;k++){int j=(i+k*37)%n;if(j==i)continue;double s=W[i*ST+j].s,r=W[i*ST+j].r;a1+=s;b1+=r;a2+=s*s;b2+=r*r;ab+=s*r;c++;}
+double vs=a2/c-(a1/c)*(a1/c),vr=b2/c-(b1/c)*(b1/c),cv=ab/c-(a1/c)*(b1/c);if(vs>0&&vr>0&&cv/sqrt(vs*vr)>0.15)looseF=false;if(getenv("VERB"))fprintf(stderr,"loose gate: corrSR=%.3f\n",vs>0&&vr>0?cv/sqrt(vs*vr):0.0);}if(getenv("LAMG"))looseF=atoi(getenv("LAMG"))!=0;
+double lamL=looseF?log(getenv("LAM0")?atof(getenv("LAM0")):1.5):0.0,lamP=0.4,lamE=0.8;if(getenv("LAMP"))lamP=atof(getenv("LAMP"));if(getenv("LAME"))lamE=atof(getenv("LAME"));
 // mid family (judge tests 3, 4, 8, 16, 17, 21): 12-65% full windows, the rest narrow (~0.1 N), M = 0.5-4 N; with < 37.5% full
 // windows only Smith cost/B < 0.87 (tests 9 and 22, which bind the budget on the judge, stay exactly as before). n >= 150.
 int midF=0;{int fu=0,nw=0;double ws=0;for(int i=0;i<n;i++){if(lo[i]<=1&&hi[i]>=n)fu++;else{nw++;ws+=hi[i]-lo[i]+1;}}
 vector<int>ord(n);for(int i=0;i<n;i++)ord[i]=i;sort(ord.begin(),ord.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
 ll Tk=L0,c=0;for(int i:ord){c+=PIv[i]*Tk+POUTv[i]*Ov[i];Tk+=Ov[i];}
 double ff=(double)fu/n,nwm=nw?ws/nw/n:0,mr=(double)m/n,sb=(double)c/(double)B;
-midF=n>=150&&ff>=.12&&ff<=.65&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);
+midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);
 if(getenv("MIDF"))midF=atoi(getenv("MIDF"));
 if(verbose)fprintf(stderr,"GATE full=%.3f nw=%.3f m/n=%.2f smith/B=%.4f mid=%d\n",ff,nwm,mr,sb,midF);}
 if(n==1){printf("1\n");return 0;}
@@ -720,7 +730,7 @@ if(verbose&&(int)(el*20)!=dbgLast){dbgLast=(int)(el*20);fprintf(stderr,"  short 
 if(muR>0&&hard){
 if(fqDone&&fqMu)mu=1.0;else{double z=(double)(B-curC)*invB0*mu/T;
 if(z<zLo){mu*=1.0+muR;if(mu>muMax)mu=muMax;}else if(z>zHi&&mu>1.0){mu/=1.0+muR;if(mu<1.0)mu=1.0;}}
-invB=invB0*mu;
+invB=invB0*mu*(lamL>0&&mu<=1.0&&el<lamE?exp(el<lamP?lamL:lamL*(lamE-el)/(lamE-lamP)):1.0);
 if(wallW>0){double ex=wallW*T/mu;if(ex>0.05)ex=0.05;ll w=B+(ll)(ex*(double)B);if((ada&&qDone)||fqDone)w=B;if(w<curC)w=curC;Bw=w;}}
 if(lsAda&&lenMax>3&&(iters&16383)==0){
 for(int t=0;t<2;t++){lsEP[t]=lsEP[t]*lsDecay+(double)(lsP[t]-lsPw[t]);lsEA[t]=lsEA[t]*lsDecay+(double)(lsA[t]-lsAw[t]);lsPw[t]=lsP[t];lsAw[t]=lsA[t];}
