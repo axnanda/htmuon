@@ -1,0 +1,1 @@
+proxy/inst/p05_s1.txt proxy/inst/p05_s2.txt proxy/inst/p09_s1.txt proxy/inst/p09_s2.txt proxy/inst/p12_s1.txt proxy/inst/p12_s2.txt proxy/inst/p18_s1.txt proxy/inst/p18_s2.txt proxy/inst/p20_s1.txt proxy/inst/p20_s2.txt proxy/inst/p22_s1.txt proxy/inst/p22_s2.txt proxy/inst/p25_s1.txt proxy/inst/p25_s2.txt 

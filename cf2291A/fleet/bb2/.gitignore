@@ -1,0 +1,12 @@
+runs/
+tmp/
+vinst/
+ana
+bs
+bss
+bsb
+band
+apb
+*.out
+*.log
+!base_c.log
