@@ -58,3 +58,9 @@ DP polish 0 (bb2); ILS hybrid, LK chains negative (loo).
 Key facts: scan covers only 30-60 legal positions, preparation dominates; judge C/B is within ~0.01 of Smith minimum on almost
 every test (old proxies had 0.03-0.09 excess) -> use proxy v2 (claude/fleet-bb2: cf2291A/fleet/pv2/mk.sh); tests 3 and 16 have ~3.3% pinned agents.
 Running: spd2, scan, gap, idea, sa2, lam, tune, merge, pv2, cost, pin.
+
+## Status 22:20 UTC
+- xdiag on judge: 906.818; bonus armed and active on all tests (22 MB; 54 on 10/23; 140 on 7/24; 173 on 20). Transfer anomaly on t6/t10 is in the instances, not the code.
+- sol_merge.cpp (claude/fleet-mid c6215e3) verified on main container: +0.19% +- 0.04 vs g4 (100 pairs old proxies), 0 invalid tight/pinned/small. Sent to user for upload.
+- pin worker: pin moves neutral over mid; slow variable on pinned tests = agent->compartment assignment. Now on "asg".
+- New workers: gap60 (session_0127FuAKpB9Wb9RS7X9mv1Ei), hivar (session_0127FuAJpBccCddUnN8at5QS).
