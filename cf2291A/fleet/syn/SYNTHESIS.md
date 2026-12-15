@@ -4,6 +4,17 @@ Sources: every `cf2291A/fleet/*/RESULT.md` on the fleet branches (bb1, pt, bb2, 
 idea, px13, pxb, scan, scr, v2, gap, rev, rf, spd, spd2, sa2), the running branches lam and tune (data only, no report yet),
 HANDOFF.md rounds 4–10 and FLEET.md (incl. the 21:06 status) on claude/ecstatic-knuth-o41fzi.
 
+> **Status update 23:00 UTC (read first).**
+>
+> | direction | status |
+> |---|---|
+> | 1. validate v2 as a response model | **Executed; see `RESULT.md`.** Faithful for mid, constrained and uniform-S loose tests. Decisively wrong for lowS test 6 (z −4..−8 for all three older solvers) and partly for 19 and 2. On those tests the judge shows a *ceiling*: every solver from d1 on lands within ~0.4% of g4. Loose-family refinements since d1 transfer at ≈ 50%. The g4 1.0 s → 4.6 s time sensitivity matches v2 on loose and mid. |
+> | 2. structure probe | Superseded by pxb's `sol_sprobe1` (with the user). Its "residual top singular value" and "S > 90 share" channels are the right readings for 6 and 19. My bonus-off arm is withdrawn (the bonus transfers at 71–88% outside test 6). |
+> | 3. sparse-S base retune | With tune (c1/c2 designs). Note: 10/23 lineage mismatches are within the judge's 0.7% run noise, so v2 is usable there. |
+> | 5. thread probe | Run by the coordinator: **negative** (helper CPU is charged; one core). Dropped. |
+>
+> Generator search for 6/19/2 is split with loo (`claude/fleet-loo` fleet/v3). My 14 structures (agent-level S/R, correlation, value grids, O/pin, span, windows, Q, κ) do not reproduce test 6.
+
 **The puzzle.**
 - About 20 teams score 911.3–914.0; we score 906.0 (sol_g4). That is +5.3..8.0 points, +0.6..0.9%.
 - The snapshot was taken **~2h10m after the contest started**.
