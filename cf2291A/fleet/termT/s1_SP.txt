@@ -1,0 +1,6 @@
+E15 vs merge: mean +0.030% se 0.050 wins 49/96 invalid 0
+   p10:+0.06 p23:-0.04 v10:+0.02 v23:+0.06
+E25 vs merge: mean -0.129% se 0.054 wins 39/96 invalid 0
+   p10:-0.21 p23:-0.28 v10:-0.15 v23:+0.01
+E15L vs merge: mean +0.005% se 0.044 wins 49/96 invalid 0
+   p10:-0.00 p23:-0.00 v10:-0.04 v23:+0.06

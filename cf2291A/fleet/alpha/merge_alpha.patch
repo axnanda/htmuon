@@ -1,0 +1,19 @@
+551a552,561
+> static int pn[MAXN+1];static double aw_[(MAXN+1)*(MAXN+1)];double aPB=0.2,aPE=0.15,aSel=0.3,aPF=0;if(getenv("APB"))aPB=atof(getenv("APB"));if(getenv("APE"))aPE=atof(getenv("APE"));if(getenv("APSEL"))aSel=atof(getenv("APSEL"));
+> for(int i=0;i<=n;i++)pn[i]=-1;
+> if(aPB>0&&n>=20){int m1=n+1;static int sA[MAXN],rA[MAXN];for(int i=0;i<n;i++)sA[i]=i;stable_sort(sA,sA+n,[](int a,int b){return Ov[a]*PIv[b]<Ov[b]*PIv[a];});for(int k=0;k<n;k++)rA[sA[k]]=k;
+> double ub=0;for(int i=0;i<n;i++){float mx=0;for(int j=0;j<n;j++)if(j!=i&&W[i*ST+j].s>mx)mx=W[i*ST+j].s;ub+=mx;}double dn=max(1.0,Qsum+0.85*ub);
+> for(int i=0;i<m1;i++)for(int j=0;j<m1;j++){double w=-1e9;if(i!=j){if(i==n)w=lo[j]==1?0:-1e9;else if(j==n)w=hi[i]==n?0:-1e9;else if(abs(rA[i]-rA[j])<=80&&!reach[j][i]&&hi[i]+1>=lo[j]&&lo[i]<hi[j]&&(!reach[i][j]||!(reach[i]&anc[j]).any()))w=W[i*ST+j].s/dn-0.002*W[i*ST+j].r;}aw_[i*m1+j]=w;}
+> static double hu[MAXN+2],hv[MAXN+2],hm[MAXN+2];static int hp[MAXN+2],hw[MAXN+2];static char hd[MAXN+2];for(int j=0;j<=m1;j++){hu[j]=hv[j]=0;hp[j]=hw[j]=0;}
+> for(int i=1;i<=m1;i++){hp[0]=i;int j0=0;for(int j=0;j<=m1;j++){hm[j]=1e18;hd[j]=0;}do{hd[j0]=1;int i0=hp[j0],j1=0;double dl=1e18;const double*wr=aw_+(size_t)(i0-1)*m1;for(int j=1;j<=m1;j++)if(!hd[j]){double c=-wr[j-1]-hu[i0]-hv[j];if(c<hm[j]){hm[j]=c;hw[j]=j0;}if(hm[j]<dl){dl=hm[j];j1=j;}}for(int j=0;j<=m1;j++)if(hd[j]){hu[hp[j]]+=dl;hv[j]-=dl;}else hm[j]-=dl;j0=j1;}while(hp[j0]!=0);do{int j1=hw[j0];hp[j0]=hp[j1];j0=j1;}while(j0);}
+> for(int j=1;j<=m1;j++){int i=hp[j]-1;if(i<n&&j-1<n&&aw_[i*m1+j-1]>-1e8)pn[i]=j-1;}
+> vector<pair<double,int>>mg;for(int i=0;i<n;i++)if(pn[i]>=0){double b2=1e30;for(int j=0;j<n;j++)if(j!=i&&j!=pn[i]&&aw_[i*m1+j]>-1e8)b2=min(b2,-aw_[i*m1+j]-hu[i+1]-hv[j+1]);mg.push_back({-b2,i});}
+> sort(mg.begin(),mg.end());for(size_t k=(size_t)(aSel*mg.size());k<mg.size();k++)pn[mg[k].second]=-1;aPF=aPB*base;}
+574a585
+> if(aPF>0&&!phase0)for(int u=0;u<n;u++)if(pn[u]>=0){float b=(float)aPF;V[lab[u]*ST+lab[pn[u]]]+=b;VT[lab[pn[u]]*ST+lab[u]]+=b;}
+576c587
+< vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0))*1.001f+1e-30f;
+---
+> vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(aPF>0&&!phase0?aPF:0.0))*1.001f+1e-30f;
+671a683
+> {double want=aPB*base*(el<aPE?1.0-el/aPE:0.0);if(aPF>0&&(want<=0||aPF-want>0.1*aPB*base)){aPF=want>0?want:0;rebuildV();}}
