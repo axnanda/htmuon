@@ -360,8 +360,6 @@ return true;
 int main(int argc,char**argv){
 double T_START=now();
 double TL=4.6;if(getenv("TL"))TL=atof(getenv("TL"));
-double lamE=0;if(getenv("LAME"))lamE=atof(getenv("LAME"));double lamL=0;if(getenv("LAM0"))lamL=log(atof(getenv("LAM0")));
-double ilsF=0;if(getenv("ILSF"))ilsF=atof(getenv("ILSF"));double TLsa=TL*(1.0-ilsF);if(getenv("START"))TLsa=0;
 double T0m=1.0,T1m=1.0;if(getenv("T0M"))T0m=atof(getenv("T0M"));if(getenv("T1M"))T1m=atof(getenv("T1M"));
 int Dshort=12;if(getenv("DS"))Dshort=atoi(getenv("DS"));
 int pNb=25;if(getenv("PNB"))pNb=atoi(getenv("PNB"));
@@ -386,6 +384,14 @@ int m=(int)readInt();
 vector<vector<int>>rs0(n),rp0(n);
 for(int e=0;e<m;e++){int u=(int)readInt()-1,v=(int)readInt()-1;rs0[u].push_back(v);rp0[v].push_back(u);}
 for(int i=0;i<n;i++){lo[i]=(int)readInt();hi[i]=(int)readInt();}
+// loose family, n>=350 (wide windows, few precedence pairs, budget far above the Smith minimum): during annealing the cost term
+// gets a weight lam>1 (1.5 until 40% of the schedule, decaying to 1 at 80%), only while the budget multiplier is idle.
+// Without it the annealer freezes in excess positional disorder (60 s runs end with lower cost at equal edge quality).
+int fullW=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)fullW++;
+ll smithC=0;{vector<int>id(n);for(int i=0;i<n;i++)id[i]=i;stable_sort(id.begin(),id.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
+ll ctx=L0;for(int i:id){smithC+=PIv[i]*ctx+POUTv[i]*Ov[i];ctx+=Ov[i];}}
+bool looseF=n>=350&&fullW*10>=6*n&&m<=2*n&&(double)smithC<=0.75*(double)B;if(getenv("LAMG"))looseF=atoi(getenv("LAMG"))!=0;
+double lamL=looseF?log(getenv("LAM0")?atof(getenv("LAM0")):1.5):0.0,lamP=0.4,lamE=0.8;if(getenv("LAMP"))lamP=atof(getenv("LAMP"));if(getenv("LAME"))lamE=atof(getenv("LAME"));
 if(n==1){printf("1\n");return 0;}
 vector<int>topo;{vector<int>deg(n);for(int i=0;i<n;i++)deg[i]=rp0[i].size();for(int i=0;i<n;i++)if(!deg[i])topo.push_back(i);
 for(size_t h=0;h<topo.size();h++)for(int v:rs0[topo[h]])if(--deg[v]==0)topo.push_back(v);}
@@ -544,14 +550,13 @@ bool useSkip=true;if(getenv("SKIP"))useSkip=atoi(getenv("SKIP"))!=0;
 int skipRate=26;{int tight=0;for(int i=0;i<n;i++)if(hi[i]-lo[i]<=3)tight++;if(tight*50>=n)skipRate=128;}
 if(getenv("SKIPRATE"))skipRate=atoi(getenv("SKIPRATE"));
 static int naR[MAXN+2],naL[MAXN+2],tmpP[MAXN+2];
-static int ce3[4*MAXN+16];int pNL3=(int)param("NL3",0),l3Max=(int)param("L3MAX",200);ll nl3P=0,nl3A=0,nl3F=0;
 ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));
 ll lsP[2]={0,0},lsA[2]={0,0},lsP0[2]={0,0},lsA0[2]={0,0},lsPw[2]={0,0},lsAw[2]={0,0};double lsEP[2]={0,0},lsEA[2]={0,0};
 int pLq=128;double rhoRef=0.28,rhoPow=4.0,pLmin=0.04,lsDecay=0.8;bool lsAda=true;
 if(getenv("RHOREF"))rhoRef=atof(getenv("RHOREF"));if(getenv("RHOPOW"))rhoPow=atof(getenv("RHOPOW"));if(getenv("PLMIN"))pLmin=atof(getenv("PLMIN"));if(getenv("LSADA"))lsAda=atoi(getenv("LSADA"))!=0;
 if(getenv("PLQ"))pLq=atoi(getenv("PLQ"));const int pLq0=pLq;
 ll iters=0,acc=0;int dbgLast=-1;ll dbgAcc=0,dbgIt=0;
-double SA_START=now();double SA_DUR=TLsa-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;
+double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;
 SA_DUR/=runsLeft;
 static float tmpS[MAXN+2],tmpR[MAXN+2];
 int pCy=20;if(getenv("PCY"))pCy=atoi(getenv("PCY"));
@@ -576,12 +581,12 @@ while(true){
 if(phase0){
 if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
 if(curC<=B){
-phase0=false;gm=1.0;SA_START=now();SA_DUR=TLsa-(SA_START-T_START);if(SA_DUR<0.02)SA_DUR=0.02;
+phase0=false;gm=1.0;SA_START=now();SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.02)SA_DUR=0.02;
 invQG=1.0/(Qsum+curG+1e-6);rebuildV();consider();T=T0;adIt=-1;
 memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;
 if(verbose)fprintf(stderr,"phase0 done at %.3fs iters=%lld\n",SA_START-T_START,iters);
 }else if((iters&255)==0){
-double t=now();if(t-T_START>TLsa)break;
+double t=now();if(t-T_START>TL)break;
 double ph=fmod(t-P0_START,cyc)/cyc;T=Tc0*pow(1e-4,ph);
 iters++;goto body;
 }else{iters++;goto body;}
@@ -594,7 +599,7 @@ runsLeft--;if(runsLeft<=0||maxIt>0)break;
 if(!haveStart)break;
 memcpy(p,startP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);
 fast=n>=fastN&&Qsum+curG>8000.0;{rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];}}
-SA_START=tnow;SA_DUR=(TLsa-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;lastReb=0;adIt=-1;qDone=false;pLq=pLq0;for(int t=0;t<2;t++)lsEP[t]=lsEA[t]=0;
+SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;lastReb=0;adIt=-1;qDone=false;pLq=pLq0;for(int t=0;t<2;t++)lsEP[t]=lsEA[t]=0;
 }
 if(gS&&(int)(el*200)!=lastEma){lastEma=(int)(el*200);
 for(int x=1;x<n;x++){int u=p[x],v=p[x+1];if(cand[u]==v)ema[u]=ema[u]*.9f+.1f;else{ema[u]*=.9f;if(ema[u]<.15f){cand[u]=v;ema[u]=.1f;}}}
@@ -629,7 +634,7 @@ if(verbose&&(int)(el*20)!=dbgLast){dbgLast=(int)(el*20);fprintf(stderr,"  short 
 if(muR>0&&hard){
 double z=(double)(B-curC)*invB0*mu/T;
 if(z<zLo){mu*=1.0+muR;if(mu>muMax)mu=muMax;}else if(z>zHi&&mu>1.0){mu/=1.0+muR;if(mu<1.0)mu=1.0;}
-invB=invB0*mu*(el<lamE?exp(lamL*(1.0-el/lamE)):1.0);
+invB=invB0*mu*(lamL>0&&mu<=1.0&&el<lamE?exp(el<lamP?lamL:lamL*(lamE-el)/(lamE-lamP)):1.0);
 if(wallW>0){double ex=wallW*T/mu;if(ex>0.05)ex=0.05;ll w=B+(ll)(ex*(double)B);if(ada&&qDone)w=B;if(w<curC)w=curC;Bw=w;}}
 if(lsAda&&lenMax>3&&(iters&16383)==0){
 for(int t=0;t<2;t++){lsEP[t]=lsEP[t]*lsDecay+(double)(lsP[t]-lsPw[t]);lsEA[t]=lsEA[t]*lsDecay+(double)(lsA[t]-lsAw[t]);lsPw[t]=lsP[t];lsAw[t]=lsA[t];}
@@ -647,72 +652,6 @@ if((fabs(invQG/invV-1.0)>rebTh||(int)(el*20)!=lastReb)){lastReb=(int)(el*20);reb
 }
 iters++;
 body:;
-if(pNL3>0&&!phase0&&(int)rnk(1000)<pNL3){
-// neighbour-list 3-exchange (or-3opt): one segment end sits at a weak edge; the insertion point comes from that end's
-// top-KN partners, the other segment end from the neighbour lists of the new junction or of the closing edge
-nl3P++;
-bool mir=rnd()&1;int nc=0;double cut=-14.0*T;bool overNow=curC>Bw;double slackB=(double)(Bw-curC)*invB;
-int sFix;
-if(!mir){
-int a=startAt(1);{int a2=startAt(1);if(eV[a2-1]<eV[a-1])a=a2;}
-sFix=a;int f=p[a],pv=p[a-1];int lf=lab[f],lpv=lab[pv];double ePF=eV[a-1];
-for(int t=0;t<KN;t++){int u=nbP[f*KN+t];if(u<0)continue;int q=pos[u];if(q==a-1)continue;
-int w=p[q+1];double vuf=V[lab[u]*ST+lf],vuw=eV[q];int lw=lab[w];
-for(int t2=0;t2<2*KN;t2++){
-int e;
-if(t2<KN){if(w==n)continue;int z=nbP[w*KN+t2];if(z<0)continue;e=pos[z];}
-else{if(pv==n)continue;int z=nbS[pv*KN+t2-KN];if(z<0)continue;e=pos[z]-1;}
-if(e<a||e>n||(q>=a-1&&q<=e)||e-a+1>l3Max)continue;
-double dV=(double)V[lpv*ST+pl[e+1]]+vuf+V[pl[e]*ST+lw]-ePF-eV[e]-vuw;
-double OX=POd[e+1]-POd[a],PX=PPd[e+1]-PPd[a],dc;
-if(q>e){double OY=POd[q+1]-POd[e+1],PY=PPd[q+1]-PPd[e+1];dc=OY*PX-OX*PY;}
-else{double OY=POd[a]-POd[q+1],PY=PPd[a]-PPd[q+1];dc=OX*PY-OY*PX;}
-double ct=dc*invB;if(ct>slackB&&!overNow)continue;
-double dF=dV-ct;if(dF>cut){cq[nc]=q;ce3[nc]=e;cF[nc]=dF;nc++;}
-}}
-}else{
-int e=startAt(1);{int e2=startAt(1);if(eV[e2]<eV[e])e=e2;}
-sFix=e;int l=p[e],nx=p[e+1];int ll_=lab[l],lnx=lab[nx];double eLN=eV[e];
-for(int t=0;t<KN;t++){int w=nbS[l*KN+t];if(w<0)continue;int q=pos[w]-1;if(q==e)continue;
-int u=p[q];double vlw=V[ll_*ST+lab[w]],vuw=eV[q];int lu=lab[u];
-for(int t2=0;t2<2*KN;t2++){
-int a;
-if(t2<KN){if(u==n)continue;int z=nbS[u*KN+t2];if(z<0)continue;a=pos[z];}
-else{if(nx==n)continue;int z=nbP[nx*KN+t2-KN];if(z<0)continue;a=pos[z]+1;}
-if(a<1||a>e||(q>=a-1&&q<=e)||e-a+1>l3Max)continue;
-double dV=(double)V[pl[a-1]*ST+lnx]+V[lu*ST+pl[a]]+vlw-eV[a-1]-eLN-vuw;
-double OX=POd[e+1]-POd[a],PX=PPd[e+1]-PPd[a],dc;
-if(q>e){double OY=POd[q+1]-POd[e+1],PY=PPd[q+1]-PPd[e+1];dc=OY*PX-OX*PY;}
-else{double OY=POd[a]-POd[q+1],PY=PPd[a]-PPd[q+1];dc=OX*PY-OY*PX;}
-double ct=dc*invB;if(ct>slackB&&!overNow)continue;
-double dF=dV-ct;if(dF>cut){cq[nc]=q;ce3[nc]=a;cF[nc]=dF;nc++;}
-}}
-}
-if(nc==0)continue;
-int ch=sampleHB(nc,1.0/T,simd);
-if(ch<0)continue;
-int s,e,q=cq[ch];if(!mir){s=sFix;e=ce3[ch];}else{s=ce3[ch];e=sFix;}
-int len=e-s+1;
-{bool ok=true;
-if(q>e){int sh=q-e;for(int x=s;x<=e&&ok;x++)if(sr[x]<sh)ok=false;for(int x=e+1;x<=q&&ok;x++)if(sl[x]<len)ok=false;
-for(int x=s;x<=e&&ok;x++)for(int v:succ[p[x]]){int pv2=pos[v];if(pv2>e&&pv2<=q){ok=false;break;}}}
-else{int sh=s-1-q;for(int x=s;x<=e&&ok;x++)if(sl[x]<sh)ok=false;for(int x=q+1;x<s&&ok;x++)if(sr[x]<len)ok=false;
-for(int x=s;x<=e&&ok;x++)for(int v:pred[p[x]]){int pv2=pos[v];if(pv2>q&&pv2<s){ok=false;break;}}}
-if(!ok){nl3F++;continue;}}
-ll dC;{ll OX=PO[e+1]-PO[s],PX=PP[e+1]-PP[s];
-if(q>e){ll OY=PO[q+1]-PO[e+1],PY=PP[q+1]-PP[e+1];dC=OY*PX-OX*PY;}
-else{ll OY=PO[s]-PO[q+1],PY=PP[s]-PP[q+1];dC=OX*PY-OY*PX;}}
-if(hard&&!overNow&&curC+dC>Bw)continue;
-acc++;nl3A++;
-int i,k;if(q>e){i=s;k=q+1;}else{i=q+1;k=e+1;}
-double oG=0,oE=0;for(int x=i-1;x<k;x++){oG+=eS[x];oE+=eR[x];}
-if(q>e)rotate(p+s,p+e+1,p+q+1);else rotate(p+q+1,p+s,p+e+1);
-for(int x=i;x<k;x++){int v=p[x];pl[x]=lab[v];pos[v]=x;sl[x]=x-lo[v];sr[x]=hi[v]-x;PO[x+1]=PO[x]+Ov[v];PP[x+1]=PP[x]+PIv[v];POd[x+1]=(double)PO[x+1];PPd[x+1]=(double)PP[x+1];}
-double nG=0,nE=0;for(int x=i-1;x<k;x++){int u1=p[x],u2=p[x+1];SR w=W[u1*ST+u2];eS[x]=w.s;eR[x]=w.r;eV[x]=V[pl[x]*ST+pl[x+1]];nG+=w.s;nE+=w.r;}
-curG+=nG-oG;curE+=nE-oE;curC+=dC;
-if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
-continue;
-}
 ull r=rnd();
 int typ=(int)((r&0xffff)*100>>16);r>>=16;
 double thr=T*logtab[r&0xffff];r>>=16;
@@ -1182,236 +1121,9 @@ curG+=dG;curE+=dE;curC=nC;
 if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
 }
 }
-if(getenv("START")){FILE*fs=fopen(getenv("START"),"r");if(fs){int tmpo[MAXN+2];bool okk=true;for(int x=1;x<=n;x++){int v;if(fscanf(fs,"%d",&v)!=1){okk=false;break;}tmpo[x]=v-1;}fclose(fs);
-double f;ll c;tmpo[0]=tmpo[n+1]=n;if(okk&&evaluateOrder(tmpo,f,c)&&c<=B){memcpy(bestP,tmpo,sizeof(int)*(n+2));bestF=f;haveBest=true;if(ilsF<=0)ilsF=1;}}}
-if(ilsF>0&&haveBest){
-// ---- ILS polish: Or-opt (segments 1..L, both orientations) driven by neighbour lists, queue = don't-look bits,
-// local double-bridge kicks (swap of two adjacent short blocks), accept if not worse than current - thr ----
-double ILS_END=T_START+TL;
-memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();
-static float VI[MAXN*ST];
-{double QG=Qsum+curG;float iv=(float)(1.0/QG);for(int u=0;u<=n;u++)for(int v=0;v<=n;v++){SR w=W[u*ST+v];VI[u*ST+v]=w.s*iv-0.002f*w.r;}}
-int K=(int)param("ILSK",10),L=(int)param("ILSL",3),KL=(int)param("ILSKL",10);double thrT=param("ILST",0.0)*base;
-if(K>32)K=32;
-static int cS[MAXN][32],cP[MAXN][32];static int kS[MAXN],kP[MAXN];
-{vector<pair<float,int>>tmp;
-for(int u=0;u<n;u++){
-tmp.clear();for(int v=0;v<n;v++)if(v!=u&&!reach[v][u])tmp.push_back({-VI[u*ST+v],v});
-int k=min(K,(int)tmp.size());partial_sort(tmp.begin(),tmp.begin()+k,tmp.end());kS[u]=k;for(int t=0;t<k;t++)cS[u][t]=tmp[t].second;
-tmp.clear();for(int v=0;v<n;v++)if(v!=u&&!reach[u][v])tmp.push_back({-VI[v*ST+u],v});
-k=min(K,(int)tmp.size());partial_sort(tmp.begin(),tmp.begin()+k,tmp.end());kP[u]=k;for(int t=0;t<k;t++)cP[u][t]=tmp[t].second;
-}}
-auto segGain=[&](int s,int e,int q,bool rev,ll&dC)->double{
-int f=p[s],l=p[e],pv=p[s-1],nx=p[e+1],a=p[q],b=p[q+1];
-int fi=rev?l:f,la=rev?f:l;
-double g=(double)VI[pv*ST+nx]+VI[a*ST+fi]+VI[la*ST+b]-VI[pv*ST+f]-VI[l*ST+nx]-VI[a*ST+b];
-ll OX=PO[e+1]-PO[s],PX=PP[e+1]-PP[s];
-if(q>e){ll OY=PO[q+1]-PO[e+1],PY=PP[q+1]-PP[e+1];dC=OY*PX-OX*PY;}
-else{ll OY=PO[s]-PO[q+1],PY=PP[s]-PP[q+1];dC=OX*PY-OY*PX;}
-if(rev){ll iC=0;for(int x=s;x<=e;x++){int u=p[x];iC+=Ov[u]*(PP[x]-PP[s])-PIv[u]*(PO[x]-PO[s]);if(x<e)g+=(double)VI[p[x+1]*ST+u]-VI[u*ST+p[x+1]];}dC+=iC;}
-return g-(double)dC*invB0;
-};
-auto segExact=[&](int s,int e,int q,bool rev,double&dG,double&dE){
-int f=p[s],l=p[e],pv=p[s-1],nx=p[e+1],a=p[q],b=p[q+1];
-int fi=rev?l:f,la=rev?f:l;
-SR w1=W[pv*ST+nx],w2=W[a*ST+fi],w3=W[la*ST+b],o1=W[pv*ST+f],o2=W[l*ST+nx],o3=W[a*ST+b];
-dG=(double)w1.s+w2.s+w3.s-o1.s-o2.s-o3.s;dE=(double)w1.r+w2.r+w3.r-o1.r-o2.r-o3.r;
-if(rev)for(int x=s;x<e;x++){SR wn=W[p[x+1]*ST+p[x]],wo=W[p[x]*ST+p[x+1]];dG+=(double)wn.s-wo.s;dE+=(double)wn.r-wo.r;}
-};
-auto segFeas=[&](int s,int e,int q,bool rev)->bool{
-int len=e-s+1;
-if(rev){for(int x=s;x<e;x++)for(int y=x+1;y<=e;y++)if(reach[p[x]][p[y]])return false;}
-int b0=q>e?q-len+1:q+1;
-for(int t=0;t<len;t++){int u=rev?p[e-t]:p[s+t];int np=b0+t;if(np<lo[u]||np>hi[u])return false;}
-if(q>e){
-for(int x=e+1;x<=q;x++)if(sl[x]<len)return false;
-for(int x=s;x<=e;x++)for(int v:succ[p[x]]){int pv=pos[v];if(pv>e&&pv<=q)return false;}
-}else{
-for(int x=q+1;x<s;x++)if(sr[x]<len)return false;
-for(int x=s;x<=e;x++)for(int v:pred[p[x]]){int pv=pos[v];if(pv>q&&pv<s)return false;}
-}
-return true;
-};
-int tlo=n+2,thi=-1;
-auto fixRange=[&](int i,int k){
-for(int x=i;x<k;x++){int v=p[x];pos[v]=x;sl[x]=x-lo[v];sr[x]=hi[v]-x;PO[x+1]=PO[x]+Ov[v];PP[x+1]=PP[x]+PIv[v];}
-for(int x=i-1;x<k;x++){SR w=W[p[x]*ST+p[x+1]];eS[x]=w.s;eR[x]=w.r;}
-if(i<tlo)tlo=i;if(k-1>thi)thi=k-1;
-};
-auto segApply=[&](int s,int e,int q,bool rev,ll dC,double dG,double dE){
-int len=e-s+1,i,k;
-if(q>e){rotate(p+s,p+e+1,p+q+1);if(rev)reverse(p+q-len+1,p+q+1);i=s;k=q+1;}
-else{rotate(p+q+1,p+s,p+e+1);if(rev)reverse(p+q+1,p+q+1+len);i=q+1;k=e+1;}
-fixRange(i,k);
-curG+=dG;curE+=dE;curC+=dC;
-};
-static unsigned char inq[MAXN+1];static int qu[4096];int qh=0,qt=0;
-auto push=[&](int u){if(u>=0&&u<n&&!inq[u]){inq[u]=1;qu[qt]=u;qt=(qt+1)&4095;}};
-struct Cand{double g;int s,e,q;bool rev;ll dC;};
-static Cand cl[4096];
-ll nEval=0,nMoves=0;
-auto improveAgent=[&](int x)->bool{
-int a=pos[x];int nc=0;
-auto add=[&](int s,int e,int q,bool rev){
-if(s<1||e>n||(q>=s-1&&q<=e)||q<0||q>n)return;
-ll dC;double g=segGain(s,e,q,rev,dC);nEval++;
-if(g>1e-12)cl[nc++]={g,s,e,q,rev,dC};
-};
-for(int t=0;t<kP[x];t++){int u=cP[x][t];int b=pos[u];if(b==a-1)continue;
-for(int len=1;len<=L;len++){
-add(a,a+len-1,b,false);
-if(len>1)add(a-len+1,a,b,true);
-add(b-len+1,b,a-1,false);
-if(len>1)add(b,b+len-1,a-1,true);
-}}
-for(int t=0;t<kS[x];t++){int w=cS[x][t];int c=pos[w];if(c==a+1)continue;
-for(int len=1;len<=L;len++){
-add(a-len+1,a,c-1,false);
-if(len>1)add(a,a+len-1,c-1,true);
-add(c,c+len-1,a,false);
-if(len>1)add(c-len+1,c,a,true);
-}}
-while(nc>0){
-int bi=0;for(int t=1;t<nc;t++)if(cl[t].g>cl[bi].g)bi=t;
-Cand c=cl[bi];cl[bi]=cl[--nc];
-if(curC+c.dC>B)continue;
-if(!segFeas(c.s,c.e,c.q,c.rev))continue;
-double dG,dE;segExact(c.s,c.e,c.q,c.rev,dG,dE);
-double dF=log1p(dG/(Qsum+curG))-0.002*dE-(double)c.dC*invB0;
-if(dF<=1e-13)continue;
-int s=c.s,e=c.e,q=c.q;
-int ag[6]={p[s-1],p[s],p[e],p[e+1],p[q],p[q+1]};
-segApply(s,e,q,c.rev,c.dC,dG,dE);nMoves++;
-for(int t=0;t<6;t++)push(ag[t]);
-return true;
-}
-return false;
-};
-auto runLS=[&](){while(qh!=qt){int x=qu[qh];qh=(qh+1)&4095;inq[x]=0;if(improveAgent(x))push(x);}};
-int vdsD=(int)param("ILSV",0);
-static int tabuS[MAXN+1];int chainId=0;
-static int mvS[64],mvE[64],mvQ[64];static bool mvR[64];
-auto collectAll=[&](int x,double floorG)->int{
-int a=pos[x];int nc=0;
-auto add=[&](int s,int e,int q,bool rev){
-if(s<1||e>n||(q>=s-1&&q<=e)||q<0||q>n)return;
-for(int t=s;t<=e;t++)if(tabuS[p[t]]==chainId)return;
-ll dC;double g=segGain(s,e,q,rev,dC);nEval++;
-if(g>floorG&&nc<4000)cl[nc++]={g,s,e,q,rev,dC};
-};
-for(int t=0;t<kP[x];t++){int u=cP[x][t];int b=pos[u];if(b==a-1)continue;
-for(int len=1;len<=L;len++){add(a,a+len-1,b,false);if(len>1)add(a-len+1,a,b,true);add(b-len+1,b,a-1,false);if(len>1)add(b,b+len-1,a-1,true);}}
-for(int t=0;t<kS[x];t++){int w=cS[x][t];int c=pos[w];if(c==a+1)continue;
-for(int len=1;len<=L;len++){add(a-len+1,a,c-1,false);if(len>1)add(a,a+len-1,c-1,true);add(c,c+len-1,a,false);if(len>1)add(c-len+1,c,a,true);}}
-return nc;
-};
-// apply best feasible candidate in cl[0..nc); returns true if applied
-auto applyBest=[&](int nc,int&s,int&e,int&q,bool&rev)->bool{
-while(nc>0){
-int bi=0;for(int t=1;t<nc;t++)if(cl[t].g>cl[bi].g)bi=t;
-Cand c=cl[bi];cl[bi]=cl[--nc];
-if(curC+c.dC>B)continue;
-if(!segFeas(c.s,c.e,c.q,c.rev))continue;
-double dG,dE;segExact(c.s,c.e,c.q,c.rev,dG,dE);
-segApply(c.s,c.e,c.q,c.rev,c.dC,dG,dE);nMoves++;
-s=c.s;e=c.e;q=c.q;rev=c.rev;return true;
-}
-return false;
-};
-auto undoMove=[&](int s,int e,int q,bool rev){
-int len=e-s+1,s2,e2,q2;
-if(q>e){s2=q-len+1;e2=q;q2=s-1;}else{s2=q+1;e2=q+len;q2=e;}
-ll dC;segGain(s2,e2,q2,rev,dC);double dG,dE;segExact(s2,e2,q2,rev,dG,dE);segApply(s2,e2,q2,rev,dC,dG,dE);
-};
-// one variable-depth chain from agent x0; returns true if the state changed to a better one
-auto vdsChain=[&](int x0)->bool{
-chainId++;
-double F0c=scoreOf(curG,curE,curC),Fb=F0c;int bestK=0,K=0;int x=x0;
-for(int k=0;k<vdsD;k++){
-int nc=collectAll(x,-1e9);
-int s,e,q;bool rev;
-if(!applyBest(nc,s,e,q,rev))break;
-mvS[K]=s;mvE[K]=e;mvQ[K]=q;mvR[K]=rev;K++;
-int len=e-s+1;
-int ed[3];if(q>e){ed[0]=s-1;ed[1]=q-len;ed[2]=q;}else{ed[0]=q;ed[1]=q+len;ed[2]=e;}
-int ns=q>e?q-len+1:q+1;for(int t=ns;t<ns+len;t++)tabuS[p[t]]=chainId;
-double Fk=scoreOf(curG,curE,curC);
-if(Fk>Fb+1e-12){Fb=Fk;bestK=K;}
-if(getenv("VDBG")&&chainId<8)fprintf(stderr,"  chain %d step %d move s=%d e=%d q=%d rev=%d dF=%.6f cum=%.6f\n",chainId,k,s,e,q,(int)rev,0.0,Fk-F0c);
-// next agent: non-tabu endpoint of the weakest new edge
-int nx=-1;double wv=1e30;
-for(int t=0;t<3;t++){int x1=ed[t];if(x1<0||x1>n)continue;int u=p[x1],v=p[x1+1];double val=VI[u*ST+v];
-int cand=-1;if(v<n&&tabuS[v]!=chainId)cand=v;else if(u<n&&tabuS[u]!=chainId)cand=u;
-if(cand>=0&&val<wv){wv=val;nx=cand;}}
-if(nx<0)break;x=nx;
-}
-for(int k=K-1;k>=bestK;k--)undoMove(mvS[k],mvE[k],mvQ[k],mvR[k]);
-return bestK>0;
-};
-double F0=scoreOf(curG,curE,curC);
-for(int u=0;u<n;u++)push(u);
-runLS();
-static int bkP[MAXN+2];memcpy(bkP,p,sizeof(int)*(n+2));
-double Fcur=scoreOf(curG,curE,curC),Gc=curG,Ec=curE;ll Cc=curC;
-if(curC<=B&&Fcur>bestF){bestF=Fcur;memcpy(bestP,p,sizeof(int)*(n+2));}
-double F1=Fcur;
-ll kicks=0,accN=0,impN=0;
-while(true){
-if((kicks&15)==0&&now()>ILS_END)break;
-kicks++;
-if(vdsD>0){
-tlo=n+2;thi=-1;
-int a=1+rnk(n);{int a2=1+rnk(n);if(VI[p[a2-1]*ST+p[a2]]+VI[p[a2]*ST+p[a2+1]]<VI[p[a-1]*ST+p[a]]+VI[p[a]*ST+p[a+1]])a=a2;}
-bool ch=vdsChain(p[a]);
-if(ch){
-for(int x=max(1,tlo-1);x<=min(n,thi+1);x++)push(p[x]);
-runLS();
-double Fn=scoreOf(curG,curE,curC);
-if(curC<=B&&Fn>Fcur+1e-12){accN++;impN++;memcpy(bkP+tlo,p+tlo,sizeof(int)*(thi-tlo+1));Fcur=Fn;Gc=curG;Ec=curE;Cc=curC;
-if(Fn>bestF){bestF=Fn;memcpy(bestP,p,sizeof(int)*(n+2));}}
-else if(thi>=tlo){memcpy(p+tlo,bkP+tlo,sizeof(int)*(thi-tlo+1));int a0=tlo,b0=thi+1;tlo=n+2;thi=-1;fixRange(a0,b0);curG=Gc;curE=Ec;curC=Cc;}
-}else if(thi>=tlo){memcpy(p+tlo,bkP+tlo,sizeof(int)*(thi-tlo+1));int a0=tlo,b0=thi+1;tlo=n+2;thi=-1;fixRange(a0,b0);curG=Gc;curE=Ec;curC=Cc;}
-continue;
-}
-int i=0,j=0,k=0;bool ok=false;
-for(int tr=0;tr<20&&!ok;tr++){
-int la=1+rnk(KL),lb=1+rnk(KL);if(la+lb>n)continue;
-i=1+rnk(n-la-lb+1);j=i+la;k=j+lb;
-ok=true;
-for(int x=i;x<j&&ok;x++)if(sr[x]<lb)ok=false;
-for(int x=j;x<k&&ok;x++)if(sl[x]<la)ok=false;
-for(int x=i;x<j&&ok;x++)for(int v:succ[p[x]]){int pv=pos[v];if(pv>=j&&pv<k){ok=false;break;}}
-}
-if(!ok)continue;
-ll dC=(PO[k]-PO[j])*(PP[j]-PP[i])-(PO[j]-PO[i])*(PP[k]-PP[j]);
-if(curC+dC>B)continue;
-tlo=n+2;thi=-1;
-{double oG=0,oE=0;for(int x=i-1;x<k;x++){oG+=eS[x];oE+=eR[x];}
-rotate(p+i,p+j,p+k);fixRange(i,k);
-double nG=0,nE=0;for(int x=i-1;x<k;x++){nG+=eS[x];nE+=eR[x];}
-curG+=nG-oG;curE+=nE-oE;curC+=dC;}
-int lb=k-j;
-push(p[i-1]);push(p[i]);push(p[i+lb-1]);push(p[i+lb]);push(p[k-1]);push(p[k]);
-runLS();
-double Fn=scoreOf(curG,curE,curC);
-double thr=thrT>0?thrT*(-log((double)((rnd()>>11)+1)*(1.0/9007199254740992.0))):0.0;
-if(curC<=B&&Fn>=Fcur-thr){
-accN++;if(Fn>Fcur+1e-12)impN++;
-memcpy(bkP+tlo,p+tlo,sizeof(int)*(thi-tlo+1));Fcur=Fn;Gc=curG;Ec=curE;Cc=curC;
-if(Fn>bestF){bestF=Fn;memcpy(bestP,p,sizeof(int)*(n+2));}
-}else{
-memcpy(p+tlo,bkP+tlo,sizeof(int)*(thi-tlo+1));
-int a0=tlo,b0=thi+1;tlo=n+2;thi=-1;fixRange(a0,b0);
-curG=Gc;curE=Ec;curC=Cc;
-}
-}
-if(verbose)fprintf(stderr,"ILS: F0=%.6f afterLS=%.6f best=%.6f kicks=%lld acc=%lld imp=%lld evals=%lld moves=%lld\n",F0,F1,bestF,kicks,accN,impN,nEval,nMoves);
-memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();
-}
 if(verbose){double g=curG,e=curE;ll c=curC;rebuildAll();fprintf(stderr,"drift G %.4f E %.5f C %lld\n",g-curG,e-curE,c-curC);}
 if(verbose){int bad=0;for(int x=0;x<=n+1;x++)if(pl[x]!=lab[p[x]])bad++;for(int x=0;x<=n;x++)if(eV[x]!=V[pl[x]*ST+pl[x+1]])bad++;for(int x=-PADV;x<n+2+PADV;x++)if((x<0||x>n+1)&&(p[x]!=n||pl[x]!=n))bad++;fprintf(stderr,"layout mismatches=%d\n",bad);}
 if(verbose)fprintf(stderr,"rebuilds=%lld\n",nRebuild);
-if(verbose)fprintf(stderr,"NL3 proposals=%lld accepted=%lld infeasible=%lld\n",nl3P,nl3A,nl3F);
 if(verbose&&!haveBest)fprintf(stderr,"phase0 FAILED minC/B=%.9f excess=%lld\n",(double)minC/(double)B,minC-B);
 if(verbose)fprintf(stderr,"iters=%lld acc=%lld best=%.6f pts=%.6f feasible=%d\n",iters,acc,bestF,haveBest?100*exp(bestF)/(Qsum+100.0*(n-1)):0.0,(int)haveBest);
 int*outP=haveBest?bestP:minCP;
