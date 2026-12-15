@@ -153,14 +153,15 @@ int main(){
   }
   vector<int> best=perm;double bestF=log(max(Qsum+G,1e-300))-(double)cost/B-0.002*E;bool bestValid=cost<=B;
   // ---------------- annealing ----------------
-  double T0s=envd("T0",30),T1s=envd("T1",0.5); // in S-units (one point of S on one edge)
+  double T0s=envd("T0",30),T1s=envd("T1",4); // in S-units (one point of S on one edge)
   int D=(int)envd("D",40);D=max(1,min(D,N-1));
   int maxA=(int)envd("MAXA",6);maxA=max(1,min(maxA,N-1));
   double pOne=envd("PONE",0.6);uint32_t pOneT=(uint32_t)(pOne*65536);
-  double pSwap=envd("PSW",0.15);uint32_t pSwT=(uint32_t)(pSwap*65536);
-  double pNb=envd("PNB",0.5);uint32_t pNbT=(uint32_t)(pNb*65536);
+  double pSwap=envd("PSW",0.0);uint32_t pSwT=(uint32_t)(pSwap*65536);
+  double pNb=envd("PNB",0.7);uint32_t pNbT=(uint32_t)(pNb*65536);
   int K=(int)envd("K",10);K=max(1,min(K,N-1));
   int Lnb=(int)envd("LNB",8);Lnb=max(1,Lnb);
+  int tourK=(int)envd("TOURK",0);double pTour=envd("PTOUR",0.5);uint32_t pTourT=(uint32_t)(pTour*65536);int Dt=(int)envd("DT",60);
   int Dsw=(int)envd("DSW",D);Dsw=max(2,min(Dsw,N-1));
   int rebEvery=(int)envd("REB",65536);
   static float LT[65536];for(int i=0;i<65536;i++)LT[i]=(float)log((i+0.5)/65536.0);
@@ -183,7 +184,7 @@ int main(){
   const ll*po=PO.data();const ll*pp=PP.data();int*pm=perm.data();int*ps=pos.data();
   const ll*Op=O.data();const ll*Pp=Pin.data();
   double bestFrom=envd("BESTFROM",0.5);
-  double lam0=envd("LAM",1.0),lamEnd=envd("LAMEND",1.0);double lamB=invB*lam0;
+  double lam0=envd("LAM",4.0),lamEnd=envd("LAMEND",0.95);double lamB=invB*lam0;
   static ll hist[11][6][8];
   double frac=0,nextRep=0;ll accLast=0,itLast=0,l_aT=0,l_nT=0,l_aS=0,l_nS=0,l_aN=0,l_nN=0;
   auto Sx=[&](int u,int v)->double{return (u<N&&v<N)?S[(size_t)u*N+v]:0.0;};
@@ -284,7 +285,12 @@ int main(){
       nN++;
       // target edge x->y from a candidate list
       int u=(int)(((r1>>16)&0xFFFF)*(ull)N>>16);int c=(int)(((r1>>32)&0xFFFF)*(ull)K>>16);
-      int x,y;if(r1>>63){x=u;y=SC[(size_t)u*K+c];}else{y=u;x=PC[(size_t)u*K+c];}
+      int x,y;
+      if(tourK>0&&(uint32_t)((r1>>40)&0xFFFF)<pTourT){ // tournament among agents within +-Dt positions
+        int pu=ps[u];int lo2=max(0,pu-Dt),hi2=min(N-1,pu+Dt);int span2=hi2-lo2+1;bool fw=r1>>63;int bv=-1;float bw=-1e30f;
+        for(int t=0;t<tourK;t++){int q=lo2+(int)rndN(span2);if(q==pu)continue;int v=pm[q];float wv=fw?W[(size_t)u*NN+v]:W[(size_t)v*NN+u];if(wv>bw){bw=wv;bv=v;}}
+        if(bv<0)continue;if(fw){x=u;y=bv;}else{x=bv;y=u;}
+      }else if(r1>>63){x=u;y=SC[(size_t)u*K+c];}else{y=u;x=PC[(size_t)u*K+c];}
       int px=ps[x],py=ps[y];
       if(py==px+1)continue;
       ull r2=rng();
@@ -390,6 +396,24 @@ int main(){
       if(!feas||cost+dC>B)continue;
       for(int t=0;t<6;t++)if(df>thr[t])cntT[t]++;
       if(df>-4){int mn=min(j-i,k-j),mx=max(j-i,k-j);int lb=mn<=1?0:mn<=2?1:mn<=4?2:mn<=8?3:mn<=16?4:mn<=32?5:mn<=64?6:7;int db=mx<=4?0:mx<=8?1:mx<=16?2:mx<=32?3:mx<=64?4:mx<=128?5:mx<=256?6:7;byLen[lb]++;byDisp[db]++;}
+    }
+    { // block exchange A X B -> B X A with |A|,|B|<=4 (|A|=|B|=1 is a swap), any |X|>=1
+      ll cnt[4]={0};double th[4]={0,-4,-8,-16};ll tot2=0;
+      for(int i=0;i<N;i++)for(int la=1;la<=4;la++){int j=i+la;if(j>=N)break;for(int k=j+1;k<N;k++)for(int lb=1;lb<=4;lb++){int l=k+lb;if(l>N)break;
+        int p=i>0?perm[i-1]:N,a0=perm[i],a1=perm[j-1],x0=perm[j],x1=perm[k-1],b0=perm[k],b1=perm[l-1],nn=l<N?perm[l]:N;
+        double dW=W[(size_t)p*NN+b0]+W[(size_t)b1*NN+x0]+W[(size_t)x1*NN+a0]+W[(size_t)a1*NN+nn]-W[(size_t)p*NN+a0]-W[(size_t)a1*NN+x0]-W[(size_t)x1*NN+b0]-W[(size_t)b1*NN+nn];
+        ll SOA=PO[j]-PO[i],SPA=PP[j]-PP[i],SOX=PO[k]-PO[j],SPX=PP[k]-PP[j],SOB=PO[l]-PO[k],SPB=PP[l]-PP[k];
+        ll dC=(SOB*SPA-SOA*SPB)+(SOX*SPA-SOA*SPX)+(SOB*SPX-SOX*SPB);
+        double df=(dW-dC*invB)/wS;tot2++;if(cost+dC>B)continue;for(int t=0;t<4;t++)if(df>th[t])cnt[t]++;}}
+      fprintf(stderr,"block exchanges %lld (feasibility ignored except budget): improving %lld >-4 %lld >-8 %lld >-16 %lld\n",tot2,cnt[0],cnt[1],cnt[2],cnt[3]);
+      // reversal of [i,k) length 2..12 (internal edges reversed), O(L) delta
+      ll cr[4]={0};ll tot3=0;
+      for(int i=0;i<N;i++)for(int L=3;L<=12&&i+L<=N;L++){int k=i+L;int p=i>0?perm[i-1]:N,nn=k<N?perm[k]:N;
+        double dW=W[(size_t)p*NN+perm[k-1]]+W[(size_t)perm[i]*NN+nn]-W[(size_t)p*NN+perm[i]]-W[(size_t)perm[k-1]*NN+nn];
+        for(int x=i;x<k-1;x++)dW+=W[(size_t)perm[x+1]*NN+perm[x]]-W[(size_t)perm[x]*NN+perm[x+1]];
+        ll dC=0;for(int x=i;x<k;x++)for(int y=x+1;y<k;y++)dC+=O[perm[y]]*Pin[perm[x]]-O[perm[x]]*Pin[perm[y]];
+        double df=(dW-dC*invB)/wS;tot3++;for(int t=0;t<4;t++)if(df>th[t])cr[t]++;}
+      fprintf(stderr,"reversals L3..12 %lld: improving %lld >-4 %lld >-8 %lld >-16 %lld\n",tot3,cr[0],cr[1],cr[2],cr[3]);
     }
     fprintf(stderr,"transpositions %lld: improving %lld, >-1 %lld, >-2 %lld, >-4 %lld, >-8 %lld, >-16 %lld\n",tot,cntT[0],cntT[1],cntT[2],cntT[3],cntT[4],cntT[5]);
     fprintf(stderr," >-4 by short block len (1,2,<=4,<=8,<=16,<=32,<=64,>64):");for(auto v:byLen)fprintf(stderr," %lld",v);fprintf(stderr,"\n");
