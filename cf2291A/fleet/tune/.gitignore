@@ -1,0 +1,6 @@
+__pycache__/
+jobs/*.jsonl
+mkset.log
+sol_knob
+sol_tune_bin
+*.out
