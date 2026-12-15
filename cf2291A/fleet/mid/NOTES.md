@@ -35,3 +35,7 @@ p17 +0.48 (60 s +0.61); p21 +0.17 (60 s +0.16: saturated).
 
 ## Screen q1 (mid_v1 knobs vs b0 = g4, 32 files x 2 seeds)
 - A1=0.002 +0.006 +/- 0.026; A1=0.001 -0.115 +/- 0.033 (colder end hurts)
+- A1=0.006: +0.062 +/- 0.030 (s1-2), +0.029 +/- 0.024 (s3-4) -> weak; A1=0.008 +0.007; A1=0.002 +0.006.
+- A0=0.02 -0.177 +/- 0.029; A0=0.05 +0.089 +/- 0.024 (p03q +0.33); A0=0.07 +0.085 +/- 0.030 (p03q +0.28); A0=0.10 +0.070 +/- 0.029 (p03q +0.40)
+  -> the hotter early phase is the lever: with A0=0.07 T/base starts at 0.26 and cools to 0.20 by el=0.5 instead of a flat 0.20.
+- remaining knobs re-based on A0=0.07 (q13.txt, base = a0_07).

@@ -1,0 +1,19 @@
+a07a108|./mid_v1|A0=0.07 A1=0.008|1 2|m32
+h_skip64|./mid_v1|A0=0.07 SKIPRATE=64|1 2|m32
+h_pss6|./mid_v3|A0=0.07 PSS=6|1 2|m32
+h_pss12|./mid_v3|A0=0.07 PSS=12|1 2|m32
+h_skcap48|./mid_v2|A0=0.07 SKCAP=48|1 2|m32
+h_gbm045|./mid_v1|A0=0.07 GBM=0.45|1 2|m32
+h_gbm02|./mid_v1|A0=0.07 GBM=0.2|1 2|m32
+h_nomet|./mid_v1|A0=0.07 PHB=82 PHS=18|1 2|m32
+h_fu20|./mid_v1|A0=0.07 FU=0.20|1 2|m32
+h_fu06|./mid_v1|A0=0.07 FU=0.06|1 2|m32
+h_skip0|./mid_v1|A0=0.07 SKIPRATE=0|1 2|m32
+h_eth03|./mid_v1|A0=0.07 ETH=0.3|1 2|m32
+h_aqf06|./mid_v1|A0=0.07 AQF=0.06|1 2|m32
+h_a1_006|./mid_v1|A0=0.07 A1=0.006|1 2|m32
+h_try9|./mid_v1|A0=0.07 TRY=9 TRYMAX=16 TFREQ=56 EDGE=0.33|1 2|m32
+h_awin3k|./mid_v1|A0=0.07 AWIN=3072|1 2|m32
+h_len10|./mid_v1|A0=0.07 LENMAX=10|1 2|m32
+h_emd095|./mid_v1|A0=0.07 EMD=0.95|1 2|m32
+h_ge2_005|./mid_v1|A0=0.07 GE2=0.05|1 2|m32
