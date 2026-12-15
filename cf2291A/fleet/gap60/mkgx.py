@@ -126,3 +126,43 @@ rep7("if(getenv(\"TFZA\")){tfzA=atof(getenv(\"TFZA\"));tfzB=atof(getenv(\"TFZB\"
 rep7("T=Tad;\nif(qF>0&&el>1.0-qF){","T=Tad;if(toA>0&&el>=0.05&&el<0.85)T*=1.0+toA*sin(6.283185307*el/toP);\nif(qF>0&&el>1.0-qF){")
 open('gx7.cpp','w').write(src7)
 print('ok7',len(src7))
+# ---- gx8: RELOC=1 prints accepted-move counts by type (ins, swap, hop) x displacement class (<=15, 16-40, >40) x el decile
+src8=src7
+def rep8(old,new,cnt=1):
+    global src8
+    k=src8.count(old); assert k==cnt,(old,k); src8=src8.replace(old,new)
+rep8("static bool tfzDone=false;","static long long rcnt[3][3][10];static int curDec=0;\n#define rcAdd(t,d) rcnt[t][(d)<=15?0:(d)<=40?1:2][curDec]++\nstatic bool tfzDone=false;")
+rep8("if(geOn&&el>=geEnd){geOn=false;rebuildV();}","if(geOn&&el>=geEnd){geOn=false;rebuildV();}\ncurDec=el<0?0:el>=1?9:(int)(el*10);")
+rep8("if(hard&&!overNow&&curC+dC>Bw)continue;\nacc++;lsA[len>3]++;\nif(q>=a+len){rotate(p+a,p+a+len,p+q+1);int cnt=q-a-len;",
+     "if(hard&&!overNow&&curC+dC>Bw)continue;\nacc++;lsA[len>3]++;rcAdd(0,q>=a+len?q-(a+len-1):q<=a-2?a-1-q:0);\nif(q>=a+len){rotate(p+a,p+a+len,p+q+1);int cnt=q-a-len;")
+rep8("}\nacc++;\nint b=cq[ch],y=p[b];\np[a]=y;p[b]=x;","}\nacc++;\nint b=cq[ch],y=p[b];rcAdd(1,b>a?b-a:a-b);\np[a]=y;p[b]=x;")
+rep8("if(hard&&!overNow&&curC+dC>Bw)continue;\nacc++;\ndouble oldG=0,oldE=0,newG=0,newE=0;","if(hard&&!overNow&&curC+dC>Bw)continue;\nacc++;rcAdd(2,h>a?h-a:a-h);\ndouble oldG=0,oldE=0,newG=0,newE=0;")
+rep8("int*outP=haveBest?bestP:minCP;","if(getenv(\"RELOC\")){for(int t=0;t<3;t++)for(int d=0;d<3;d++){fprintf(stderr,\"RC %d %d\",t,d);for(int k=0;k<10;k++)fprintf(stderr,\" %lld\",rcnt[t][d][k]);fprintf(stderr,\"\\n\");}fprintf(stderr,\"RCIT %lld\\n\",iters);}\nint*outP=haveBest?bestP:minCP;")
+open('gx8.cpp','w').write(src8)
+print('ok8',len(src8))
+# ---- gx9: schedule warp. raw fraction t (time or iterations) -> el: el = t*WEW/WTW for t<WTW, then linear to 1 (only main SA, n>=200 single run)
+src9=src8
+def rep9(old,new,cnt=1):
+    global src9
+    k=src9.count(old); assert k==cnt,(old,k); src9=src9.replace(old,new)
+rep9("double el=elOff+(1.0-elOff)*(maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR);",
+     "double el=elOff+(1.0-elOff)*(maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR);if(wTW>0&&el<1.0)el=el<wTW?el*wEW/wTW:wEW+(el-wTW)*(1.0-wEW)/(1.0-wTW);")
+rep9("static bool tfzDone=false;","static double wTW=-1,wEW=0.3;\nstatic bool tfzDone=false;")
+rep9("int gS=n>=200&&haveStart,lastEma=-1;","if(getenv(\"WTW\")){wTW=atof(getenv(\"WTW\"));if(getenv(\"WEW\"))wEW=atof(getenv(\"WEW\"));}\nint gS=n>=200&&haveStart,lastEma=-1;")
+open('gx9.cpp','w').write(src9)
+print('ok9',len(src9))
+# ---- gxa: thermal candidate set. Sample the current path's edges every 0.5% of el during [THS,THW); afterwards every edge seen in
+# >= THC of the samples gets bonus THB*base*freq in V until THE.
+srca=src9
+def repa(old,new,cnt=1):
+    global srca
+    k=srca.count(old); assert k==cnt,(old,k); srca=srca.replace(old,new)
+repa("static double wTW=-1,wEW=0.3;","static double wTW=-1,wEW=0.3;static unsigned short*thCnt=nullptr;static int thN=0,thLast=-1;static double thS=0.05,thW=-1,thC=0.2,thB=0.2,thE=0.87;static bool thOn=false;")
+repa("if(geOn&&haveGuide)for(int k=1;k<n;k++)if(geSel[k]){",
+     "if(thOn&&thN>0)for(int u=0;u<n;u++)for(int v=0;v<n;v++){unsigned c=thCnt[u*MAXN+v];if(c&&c>=thC*thN){float b=(float)(thB*base*c/thN);V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}}\nif(geOn&&haveGuide)for(int k=1;k<n;k++)if(geSel[k]){")
+repa("+(geOn?geB:0.0))*1.001f","+(geOn?geB:0.0)+(thOn?thB*base:0.0))*1.001f")
+repa("curDec=el<0?0:el>=1?9:(int)(el*10);",
+     "curDec=el<0?0:el>=1?9:(int)(el*10);\nif(thW>0){if(el>=thS&&el<thW&&(int)(el*200)!=thLast){thLast=(int)(el*200);thN++;for(int x=1;x<n;x++)thCnt[p[x]*MAXN+p[x+1]]++;}\nif(!thOn&&el>=thW&&el<thE&&thN>0){thOn=true;rebuildV();}if(thOn&&el>=thE){thOn=false;rebuildV();}}")
+repa("if(getenv(\"WTW\")){","if(getenv(\"THW\")){thW=atof(getenv(\"THW\"));if(getenv(\"THS\"))thS=atof(getenv(\"THS\"));if(getenv(\"THC\"))thC=atof(getenv(\"THC\"));if(getenv(\"THB\"))thB=atof(getenv(\"THB\"));if(getenv(\"THE\"))thE=atof(getenv(\"THE\"));thCnt=(unsigned short*)calloc(MAXN*MAXN,2);}\nif(getenv(\"WTW\")){")
+open('gxa.cpp','w').write(srca)
+print('oka',len(srca))

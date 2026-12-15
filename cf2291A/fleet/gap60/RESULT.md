@@ -1,8 +1,6 @@
 # fleet/gap60 — what does a 60 s run find that a 4.6 s run does not?
 
-Status: diagnostic complete (sections 1–2). Solver work in progress (section 3).
-
-## Bottom line (diagnostic)
+## Bottom line
 - **The slow variable is the coarse arrangement: which agents sit together, at a scale of about 20–40 positions.**
   - It is not the cost/ordering. Cost excess and displacement from Smith order are unchanged between 4.6 s and 60 s.
   - It is not any class of agents. No position range, Smith-rank range, window type or precedence degree stands out.
@@ -11,8 +9,16 @@ Status: diagnostic complete (sections 1–2). Solver work in progress (section 3
   - inside a ±15–20 position box around any finished solution, it re-finds that solution;
   - a bonus on a random 50% of the 60 s solution's edges reproduces its full quality.
 - **The arrangement is a correlated grouping, not a set of per-agent positions.**
-  - Edge consensus from independent 4.6 s runs carries part of the missing information: +0.13 to +0.21%, about half the gap.
   - Positional consensus (median position over 6 runs) is harmful as a guide.
+  - Edge consensus from independent runs carries the missing information: the union of 6 runs' edges as a soft bonus gives +0.29 ± 0.07. But the opinions cost more than they give inside 4.6 s (best split −0.06 ± 0.05).
+- **Can it be found in 4.6 s? Only a small part.** Cheap transformations of objective or dynamics are flat or negative:
+  edge-value floor, far moves at another temperature, temperature level, schedule warps.
+  The one cheap positive is a within-run *thermal candidate set*: edges seen often during the quasi-equilibrium phase (el 0.05–0.35) get a frequency-weighted bonus afterwards.
+- **Solver: `cf2291A/sol_gap60.cpp` = sol_merge + thermal candidate set, gated to the loose family (`looseF`).**
+  - Time-based paired A/B vs sol_merge on fresh seeds: **+0.101 ± 0.021% (240 pairs, 144 wins, 0 invalid)**.
+  - All of it is on loose tests: 10 +0.34, 23 +0.20, 06 +0.08, 15 +0.05, 02 −0.03, 14 −0.03. That is roughly +0.2 judge points.
+  - Every other instance is byte-identical to sol_merge at fixed MAXIT.
+  - 61,833 bytes, CPU 4.60–4.61 s, compiles with MinGW, 0 invalid on tight/pinned/small and all 100 v2 files.
 
 ## Setup
 - Instances: proxy v2 (`claude/fleet-bb2` `fleet/pv2/mk.sh`), tests 01 02 03 06 10 11 14 15 19 21 23 24, instance seeds 1 and 2: 24 files.
@@ -102,10 +108,105 @@ Status: diagnostic complete (sections 1–2). Solver work in progress (section 3
 | edges common to seeds 1 and 2 (37%) | +0.13 ± 0.05 |
 | edges in ≥ 2 of seeds 1–3 | +0.03 ± 0.05 |
 
-## 3. Getting the coarse arrangement early (in progress)
-| idea (MAXIT screen, seed 21, 16 pairs) | result vs plain |
-|---|---|
-| floor on bad edge values in V (quantile 0.05–0.25 of the current path) during el 0.05–0.6, T frozen to stop the controller from cooling to 0.03·base | −0.64 .. −0.87 (the frozen-T control alone: −0.51 ± 0.22; so the floor itself is −0.13 .. −0.36) |
-| far candidates (>15 positions) at 2× T in all heat-bath scans | −0.02 ± 0.04 |
-| far candidates at 0.5× T | −0.15 ± 0.06 |
-| far (>30) at 1.5× T | −0.08 ± 0.08 |
+## 3. Getting the coarse arrangement early: designs tried
+MAXIT screens (deterministic, equal iterations), mean % vs plain ± se. Seed 21 unless stated; n = pairs.
+| idea | knob (gx*.cpp) | result |
+|---|---|---|
+| floor on bad edge values in V (quantile q of the current path's edges, q = 0.05/0.1/0.25, el 0.05–0.6), T frozen so the controller does not cool to 0.03·base | FLQ, TFZA/B | −0.64 / −0.65 / −0.72 (16); the frozen-T control alone is −0.51, so the floor itself is −0.13 .. −0.21 |
+| far candidates (>15 positions) at 2× T in every heat-bath scan | TFAR=2 | −0.02 ± 0.04 (16) |
+| far candidates at 0.5× T / far (>30) at 1.5× T | TFAR | −0.15 ± 0.06 / −0.08 ± 0.08 |
+| acceptance target ×0.6 / 0.8 / 1.25, ×1.5 only for el < 0.4 | ASC | −0.26 / −0.09 / −0.07 / −0.10 (24 each) |
+| controller frozen from el 0.05 at ×1.0 / 0.95 / 0.9 / 0.8 of its T | TFZM | −0.47 / −0.24 / −0.33 / −0.70 (24) |
+| schedule warp: first 30% of the schedule in 10/15/20/40% of the time | WTW | −0.12 / −0.11 / −0.12 / −0.09 (24) |
+| **independent opinions inside the budget**: k short anneals, then the union of their edges as a bonus in the final run | runx + EDGEF | 2×⅓ + ⅓: −0.16 ± 0.03; 2×0.1 + 0.8: −0.27; 3×0.1 + 0.7: −0.06 ± 0.05 (seed 22: −0.11 ± 0.06); 4×0.1 + 0.6: −0.07; 2×0.2 + 0.6: −0.28 |
+| the same union from 6 full 4.6 s runs (not affordable; information content) | EDGEF | **+0.29 ± 0.07** (weighted by count: +0.31) |
+| **thermal candidate set**: edges seen in ≥ 5% of 60 samples during el 0.05–0.35, bonus 0.2·base·frequency until 0.87 | THW=0.35 THC=0.05 | **+0.057 ± 0.026 (43)**; loose large tests only: 10 +0.22, 14 +0.09, 15 +0.20, 23 +0.35, 02/06 ≈ 0; others ≈ 0 |
+| thermal variants: THC 0.1 / THB 0.3 / both / window 0.30 / 0.40 | | +0.057 / +0.051 / +0.065 / +0.036 / +0.036 (42–43) |
+
+- Fixed temperature levels and warps all lose: the acceptance-rate controller is at its optimum, and its adaptivity matters (p10 loses 1.5% when T is frozen 5% hot).
+- Independent opinions carry the missing information: the union of 6 short runs covers 84% of the 60 s solution's edges at 2.8 candidates per agent, vs 54% for a static top-3 list within ±80 Smith ranks. Paying for them inside 4.6 s costs more than they give.
+- The within-run thermal candidate set is the only cheap positive found. It helps the sparse-S and large loose tests.
+
+## 4. Solver: `cf2291A/sol_gap60.cpp` (built by `fleet/gap60/mkgap.py` from `sol_merge.cpp`)
+What it adds, only when `looseF` (merge's loose gate: n ≥ 350, ≥ 60% full windows, M ≤ 2n, Smith cost ≤ 0.75·B, corr(S,R) ≤ 0.15; on v2 that is tests 02 06 10 14 15 23):
+- During el 0.05–0.35, sample the current path's n−1 edges every 0.5% of the schedule (60 samples) into a count matrix.
+- From el 0.35 to 0.87, every edge seen in ≥ 5% of the samples gets bonus 0.2·base·(count/samples) in V/VT. These are the
+  heat-bath value matrices, the same place as the g4 persistence bonus.
+- Removed at 0.87, before the final phase; exact moves and the budget logic are untouched.
+- Cost: 60 samples plus an n² pass per V rebuild, under 10 ms.
+
+Why it is related to the diagnosis: on the time-insensitive quasi-equilibrium phase, the trajectory visits several coarse
+arrangements. The frequency-weighted set of adjacencies it saw is a cheap, within-run version of the multi-run candidate set,
+which carries the 60 s information (+0.29 when built from 6 independent runs). It keeps those adjacencies attractive while
+the run ages. It recovers only a small part of the gap: about a fifth on loose tests, mostly the sparse-S ones.
+
+**Paired, time-based A/B vs sol_merge.** A and B run on the same file with the same seed at the same time on neighbouring
+cores (`pairab.sh`). Fresh solver seeds 61–75 were never used in screening. Files: v2 tests 02 06 10 14 15 23 × instance seeds 1–4 (s3/s4 never used before).
+
+| batch | pairs | mean % ± se | wins | per test |
+|---|---|---|---|---|
+| seeds 61–65 | 120 | +0.102 ± 0.024 | 77 | 02 −0.05, 06 +0.14, 10 +0.29, 14 0.00, 15 +0.06, 23 +0.17 |
+| seeds 71–75 (confirmation) | 120 | +0.099 ± 0.034 | 67 | 02 −0.01, 06 +0.03, 10 +0.39, 14 −0.07, 15 +0.04, 23 +0.22 |
+| **pooled** | **240** | **+0.101 ± 0.021** | 144 | 02 −0.03, 06 +0.08, **10 +0.34**, 14 −0.03, 15 +0.05, **23 +0.20** |
+
+Gates:
+- byte-identical to sol_merge at fixed MAXIT on every non-loose v2 file checked (p01 p03 p05 p09 p11 p12 p13 p19 p21 p24);
+- identical to the screened diagnostic build on the loose ones;
+- `g++ -O2 -std=c++20` and `x86_64-w64-mingw32-g++ -O2 -std=c++20` (13.2) compile;
+- 61,833 bytes;
+- CPU user+sys 4.60–4.61 s at N = 479–500;
+- samples 14.0714859355 + 0.1836316438 = 14.2551175793;
+- zero_or_invalid = 0 on tight (16), pinned (24), small (49) and all 100 v2 files.
+
+Judge estimate if v2 carries over: 10 +0.12, 23 +0.07, 06 +0.03, 15 +0.02, 02/14 −0.03, i.e. **about +0.2 points**. A
+merge candidate, not the jump to 911+.
+
+## 5. Negative results (quantitative, for the fleet log)
+- Box restriction is not a usable lever. Boxes beyond ±25 cost dynamics: the S box at ±40 ends 0.15% below its own centre.
+  Positional consensus as a centre is −0.6 to −3.9%.
+- Edge-value floor (relaxation that makes relocations cheap): −0.13 .. −0.21 relative to its frozen-T control.
+  Without freezing T, the acceptance controller cools to 0.03·base.
+- Heat-bath candidates far away (>15/30 positions) at 0.5/1.5/2× T: −0.15 / −0.08 / −0.02.
+- Acceptance-target scale 0.6–1.5 and frozen T at any level (×0.8–1.0): all negative, down to −0.70.
+  The controller holds T/base flat (aging at fixed T); its adaptivity matters.
+- Schedule warps (formative phase compressed or stretched): −0.09 .. −0.12.
+- Independent opinions inside the budget (k short anneals → union bonus → final anneal), five splits: −0.06 .. −0.28.
+- Static banded candidate sets: coverage of 60 s edges only 41–65% vs 84% for the run union (not run as a solver: "candidate lists lose" already known).
+
+## 6. What I would do next
+1. **Thermal candidate set elsewhere.** Screen the same mechanism on the mid and constrained families (03 04 08 16 17 21 and
+   05 09 12 18 22 25). In the MAXIT screens test 03 was +0.0..+0.2. A family gate with its own threshold/bonus may add a little more.
+2. **Sparse-S specific tuning.** Tests 10 and 23 carry most of the gain and also the largest 60 s headroom (+1.2% / +0.65%).
+   A second sampling window (e.g. 0.35–0.6, set refreshed) or a larger bonus may help there; THC 0.1 + THB 0.3 screened +0.35/+0.54 on 10/23.
+3. The diagnosis says the remaining 0.35% on loose tests is a correlated grouping that independent runs agree on. Any future
+   idea should be judged by whether it supplies that information more cheaply than 2–3 extra annealing runs. Coarse-move
+   tricks, temperatures and relaxations of the objective did not.
+
+## Files
+- `RESULT.md`: this report.
+- `sol_merge_full.cpp`: readable sol_merge, from `claude/fleet-mid`.
+- `mkgx.py`: builds the diagnostic builds `gx*.cpp` (only `gx7.cpp` is committed). Hooks:
+  - GUIDE/RESTK/PINLO/PINHI/PINSET: windows from a guide order;
+  - GEB/GEFRAC/GEEND/EDGEF: edge bonus;
+  - SNAP/INIT/ELOFF/TAD0/MEMF: snapshots and resume;
+  - LAMC/OUTCUR;
+  - FLQ…: floor;
+  - TFZA/TFZB/TFZM/TOA: temperature freeze and oscillation;
+  - TFAR/FARD: far-move temperature;
+  - ASC: acceptance-target scale;
+  - WTW/WEW: schedule warp;
+  - RELOC: relocation counters;
+  - THW/THC/THB/THS/THE: thermal candidate set.
+- `mkgap.py`: builds `cf2291A/sol_gap60.cpp` from `cf2291A/sol_merge.cpp`.
+- Runners:
+  - `run1.sh`: time-based reference runs;
+  - `runx.sh`: MAXIT-equal restriction runs, with guide placeholders;
+  - `pairab.sh`: concurrent paired A/B.
+- Analysis:
+  - `cmp1.py`, `cmp2.py`: structure and attribution;
+  - `cls.py`, `disp.py`, `edgediff.py`, `cons.py`, `cover.py`, `ap.py`, `snap.py`, `snap2.py`;
+  - `cmpx.py`: config vs plain at MAXIT;
+  - `cmpab.py`: paired A/B;
+  - `mkcons.py`, `mkce.py`: consensus guides.
+- `inst.py`: loader and evaluator (numpy).
+- `iters46.txt`: the 4.6 s iteration count per file.
