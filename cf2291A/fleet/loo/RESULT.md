@@ -47,6 +47,9 @@
   - CPU 4.60-4.61 s (user+sys) on p10_s1, p15_s2, p06_s3;
   - zero invalid outputs in about 1,500 benchmark runs;
   - tight/pinned/small sets are gated off, so they are identical to g4.
+  - `stress.sh 300 14 0.03` and `stress.sh 80 130 0.15`: 0 bad. `mkdir stress` first: the directory is git-ignored, and
+    without it every case reports "bad".
+  - With the gate forced on (`LAMG=1`), budget-bound proxies p05, p09, p12, p22 and p25 all give valid outputs.
 
 ## Negative results (all % in log score vs sol_g4 at 4.6 s unless stated)
 | idea | how | result |
