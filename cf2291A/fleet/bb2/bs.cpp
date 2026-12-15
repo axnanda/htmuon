@@ -86,6 +86,51 @@ static vector<int> bsDP(const vector<int>&c,int K,double invQG,double mu,double&
   }
   return res;
 }
+
+static vector<int> bsLex(const vector<int>&c,int K,double invQG,ll&costOut){
+  const int H=K-1;const int NX=1<<H;const int NL=2*K;const int NS=K+1;
+  vector<ll>dc((size_t)NS*NX*NL,LLONG_MAX);vector<double>dv((size_t)NS*NX*NL,-INFINITY);
+  vector<signed char>from((size_t)(n+2)*NX*NL,0);
+  auto idx=[&](int m,int X,int off){return ((size_t)m*NX+X)*NL+(off+K);};
+  auto sid=[&](int m,int X,int off){return ((size_t)(m%NS)*NX+X)*NL+(off+K);};
+  vector<ll>pre(n+2,0);for(int i=1;i<=n;i++)pre[i]=pre[i-1]+O[c[i-1]];
+  vector<int>cpos(n);for(int i=1;i<=n;i++)cpos[c[i-1]]=i;
+  vector<unsigned>pm(n+2,0);
+  for(int j=1;j<=n;j++){int a=c[j-1];for(int u:pred[a]){int d=j-cpos[u];if(d<=K-1)pm[j]|=1u<<(d-1);}}
+  vector<ll>sumO(NX);
+  auto w=[&](int a,int b)->double{ if(a<0)return 0.0; return (double)S[a*n+b]*invQG-0.002*(double)R[a*n+b];};
+  dc[sid(1,0,-1)]=0;dv[sid(1,0,-1)]=0;
+  for(int m=1;m<=n;m++){
+    sumO[0]=0;for(int X=1;X<NX;X++){int b=__builtin_ctz(X);int j=m+b+1;sumO[X]=sumO[X&(X-1)]+(j<=n?O[c[j-1]]:0);}
+    for(int X=0;X<NX;X++){
+      int hb=X?32-__builtin_clz(X):0; if(m+hb>n&&X)continue;
+      int p=m+__builtin_popcount(X);ll T=L0+pre[m-1]+sumO[X];
+      for(int off=-K;off<K;off++){
+        if(off>0&&!(X>>(off-1)&1))continue; if(off==0)continue;
+        size_t cs=sid(m,X,off);ll cc=dc[cs];if(cc==LLONG_MAX)continue;double cv=dv[cs];
+        int li=m+off;int la=(li>=1&&li<=n)?c[li-1]:-1;
+        for(int d=0;d<K;d++){
+          if(d>0&&(X>>(d-1)&1))continue;int j=m+d;if(j>n)break;int b=c[j-1];
+          if(p<lo[b]||p>hi[b])continue;
+          bool ok=true;for(unsigned t=pm[j];t;t&=t-1){int e=__builtin_ctz(t)+1;int ix=j-e;if(ix<m)continue;if(ix==m){ok=false;break;}if(!(X>>(ix-m-1)&1)){ok=false;break;}}
+          if(!ok)continue;
+          ll nc=cc+PI[b]*T;double nv=cv+w(la,b);
+          int nm,nX,noff;
+          if(d==0){int t=__builtin_ctz(~(unsigned)X);nm=m+1+t;nX=X>>(t+1);noff=-(1+t);}else{nm=m;nX=X|(1<<(d-1));noff=d;}
+          size_t id=sid(nm,nX,noff);
+          if(nc<dc[id]||(nc==dc[id]&&nv>dv[id])){dc[id]=nc;dv[id]=nv;from[idx(nm,nX,noff)]=(signed char)off;}
+        }
+      }
+    }
+    size_t b0=(size_t)(m%NS)*NX*NL;fill(dc.begin()+b0,dc.begin()+b0+(size_t)NX*NL,LLONG_MAX);fill(dv.begin()+b0,dv.begin()+b0+(size_t)NX*NL,-INFINITY);
+  }
+  int bo=0;ll bc=LLONG_MAX;double bv=-INFINITY;for(int off=-K;off<0;off++){size_t s2=sid(n+1,0,off);if(dc[s2]<bc||(dc[s2]==bc&&dv[s2]>bv)){bc=dc[s2];bv=dv[s2];bo=off;}}
+  costOut=bc;if(bc==LLONG_MAX)return c;
+  vector<int>res(n);int m=n+1,X=0,off=bo;
+  for(int p=n;p>=1;p--){int j=m+off;res[p-1]=c[j-1];int poff=from[idx(m,X,off)];
+    if(off>0){X&=~(1<<(off-1));}else{int t=-off-1;int pm_=m-1-t;X=(X<<(t+1))|((1<<t)-1);m=pm_;}off=poff;}
+  return res;
+}
 int main(int argc,char**argv){
   if(argc<3){fprintf(stderr,"usage: bs INSTANCE ORDER [K] [passes]\n");return 2;}
   int K=argc>3?atoi(argv[3]):8;int passes=argc>4?atoi(argv[4]):20;
@@ -103,6 +148,9 @@ int main(int argc,char**argv){
   double U=Qs+100.0*(n-1);auto pts=[&](double F){return 100*exp(F)/U;};
   double F0=F;double t0=nowS();
   fprintf(stderr,"start F=%.6f pts=%.5f C/B=%.6f K=%d\n",F,pts(F),(double)C/B,K);
+  if(getenv("LEX")){for(int ps=0;ps<passes;ps++){ll cc;vector<int>r=bsLex(c,K,1.0/(Qs+G),cc);double F1,G1,E1;ll C1;evalOrder(r,F1,C1,G1,E1);
+      fprintf(stderr,"lex pass %d F pts=%.5f C/B=%.9f C-B=%lld\n",ps,pts(F1),(double)C1/B,C1-B);if(C1<=B&&F1>F+1e-12){c=r;F=F1;G=G1;E=E1;C=C1;}else break;}
+    fprintf(stderr,"final gain %.4f%%  pts %.5f -> %.5f  time %.2fs\n",100*(F-F0),pts(F0),pts(F),nowS()-t0);printf("%.6f %.6f\n",pts(F0),pts(F));return 0;}
   for(int ps=0;ps<passes;ps++){
     double invQG=1.0/(Qs+G);
     // mu search: try mu=1; if infeasible, bisect upward
