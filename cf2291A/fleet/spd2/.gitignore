@@ -1,0 +1,7 @@
+spd[0-9]*
+spd_*
+!spd*.py
+t[0-9]*.cpp
+t_*.cpp
+base.cpp
+*.o
