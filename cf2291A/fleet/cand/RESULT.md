@@ -117,3 +117,14 @@ and insertion phase (`PROF=1`) · `candp.cpp` profile of full vs restricted path
 `MAXIT` (checked on p02, p12, t7_n50, s1; samples sum 14.2551175793). I did not run the restricted configurations on all
 50 proxies or on fresh seeds: they are significantly negative (≈ 3 se) on exactly the loose tests they were meant to
 speed up, and they are slower per move by construction, so a wider run could only confirm the loss.
+
+## Upper bound for any scan-reduction scheme (answers the "importance-sampled partial scan" follow-up)
+
+From the rdtsc profile on p02 (8–10 M iterations, measured buckets ≈ 9.3 G ticks + ~0.5 G pre-branch), the AVX2
+insertion proposals take ≈ 60 % of the run, and the scan inside them is 341/1310 (p02) to 515/1729 (p10) of each
+proposal, so **the insertion scan is ≈ 15–18 % of total run time** (the heat-bath swap scan is another ≈ 12 % in all).
+Even a scan that costs nothing and keeps the move distribution exact would give ≤ 1/(1 − 0.17) ≈ 1.2× more iterations.
+With the measured time curve (4× time = +0.44 %, i.e. ≈ +0.22 % per doubling) that is **≤ +0.06 %**, before the
+Metropolis–Hastings correction overhead and any loss of move quality. Partial or importance-sampled scans were therefore
+not implemented. The mixture form that is mostly restricted late in the schedule was tested: K8 with the restricted
+share rising 0 → 1 gave −0.207 % ± 0.064 (§4).
