@@ -98,6 +98,7 @@ sets.
 
 vs sol_g4 (seeds 1-2 unless noted):
 - A0 0.02 -0.177 ± 0.029; 0.05 +0.089 ± 0.024; 0.07 +0.085 ± 0.030 (seeds 3-4 +0.043 ± 0.026); 0.10 +0.070 ± 0.029.
+  With the full config, A0 0.05 is -0.055 ± 0.026 and A0 0.10 is +0.003 ± 0.023 vs A0 0.07: a plateau at 0.07-0.15.
 - A1 0.001 -0.093; 0.002 +0.006; 0.006 +0.062 (seeds 3-4 +0.029); 0.008 +0.007. A0 0.05 with A1 0.006 gave +0.065.
 
 On top of A0 = 0.07 (vs A0 = 0.07):
@@ -129,7 +130,13 @@ On top of A0 = 0.07 (vs A0 = 0.07):
 - Byte-identical to sol_g4 at a fixed MAXIT on 55 non-mid instances. On mid instances, identical to the screened knob build
   (`mid_v1` with the c2 env) at a fixed MAXIT.
 - zero_or_invalid = 0 in every screen run (about 90 runs of 32 mid proxies) and in the fresh-seed runs.
-- VALIDITY_PLACEHOLDER
+- `benchp.sh` tight / pinned / small: zero_or_invalid = 0 (348.75 / 743.51 / 1662.33). With `MIDF=1` forcing the mid
+  settings onto those sets, also 0 invalid.
+- `stress.sh`-style runs (`stressb.sh`): 600 instances with n ≤ 14 at TL 0.03 and 200 with n ≤ 130 at TL 0.15. Both give
+  0 bad, with and without `MIDF=1`.
+- CPU time 4.58-4.59 s user + 0.01-0.02 s sys at N=500 (p03q, p03, p17), the same as sol_g4. Peak RSS is 15.5 MB.
+- Reduced time (TL = 2.5, as on loaded judge machines): +0.191% +/- 0.037 vs sol_g4 at the same TL (47/64), so the change
+  is robust to fewer iterations.
 
 ## Notes for the coordinator
 
@@ -141,7 +148,8 @@ On top of A0 = 0.07 (vs A0 = 0.07):
 ## What I would do next
 
 - Pinned regime (judge test 3): it still has +2% headroom at 65x time. Everything that moved it was search dynamics (a hotter
-  start, cheaper moves). Next steps would be a pinned-specific A0 sweep (PINNED_SWEEP_PLACEHOLDER) and a faster replacement
+  start, cheaper moves). A pinned-only A0 sweep (64 pairs) is flat for 0.07-0.15:
+  +0.320, +0.281 and +0.318 vs g4, with p03q +0.55, so no separate pinned value is needed. A further idea is a faster replacement
   for single-agent hops: for example, hop candidates only beyond the first blocker, evaluated with precomputed room sums.
 - Tests 8, 16 and 21 are converged within about 0.2% of what this annealer reaches in 300 s. Only a different algorithm could
   move them.
