@@ -1,0 +1,9 @@
+pv2inst/
+runs/
+*.txt
+!README.txt
+sol_ceil
+sol_ceil_run
+sol_merge_lc
+sol_merge_ws
+!pv2/specs.txt
