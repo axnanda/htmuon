@@ -53,3 +53,7 @@ p17 +0.48 (60 s +0.61); p21 +0.17 (60 s +0.16: saturated).
 ## Fresh-seed confirmation (instance seeds 5-8, never used for selection; solver seeds 11-13), sol_mid (c2) vs sol_g4
 +0.139% +/- 0.025 (96 pairs, 70 wins); per seed +0.179 / +0.103 / +0.134; per family p03 +0.30, p03q +0.38, p04 +0.08,
 p08 +0.07, p16 +0.03, p16q +0.09, p17 +0.11, p21 +0.06. Decomposition: dC/B -0.0001, dS/e +0.02, dR/e -0.0020 (gain is lower risk).
+
+## Pinned-only A0 sweep (p03q+p16q x seeds 1-4, 8 solver seeds = 64 pairs), full c2 config vs g4
+A0 0.07 +0.320 +/- 0.040 (p03q +0.55, p16q +0.09); 0.10 +0.281; 0.15 +0.318; 0.10 vs 0.07 -0.039 +/- 0.030; 0.15 vs 0.07 -0.002.
+-> flat in 0.07..0.15: no pinned-specific A0 needed.
