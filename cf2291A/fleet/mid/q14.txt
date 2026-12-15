@@ -20,3 +20,4 @@ h_a1_003|./mid_v1|A0=0.07 A1=0.003|1 2|m32
 h_awin3k|./mid_v1|A0=0.07 AWIN=3072|1 2|m32
 h_try9|./mid_v1|A0=0.07 TRY=9 TRYMAX=16 TFREQ=56 EDGE=0.33|1 2|m32
 h_len10|./mid_v1|A0=0.07 LENMAX=10|1 2|m32
+fmid|./sol_mid_c2||11 12 13|m32f
