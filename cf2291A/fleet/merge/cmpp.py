@@ -11,6 +11,7 @@ for o in dirs:
         a = float(open(f'{o}/A/{f}').read() or 0); b = float(open(f'{o}/B/{f}').read() or 0)
         if a <= 0 or b <= 0: bad += 1; continue
         t = f[1:].split('_s')[0]; v = 100 * math.log(b / a)
+        if f.endswith('v2.pts') and not v2: pass
         c = next((k for k, s in CLS.items() if t in s), '?')
         d[c].append(v); d['ALL'].append(v); per[t].append(v)
 def st(v):

@@ -5,7 +5,7 @@ H=/home/user/htmuon/cf2291A
 OUT=$(readlink -f $1); SEEDS="$2"; BA=$(readlink -f $3); BB=$(readlink -f $4); shift 4
 mkdir -p $OUT/A $OUT/B
 jobs=(); for sd in $SEEDS; do for f in "$@"; do jobs+=("$sd $f"); done; done
-run1(){ local slot=$1 sd=$2 f=$3; local b=$(basename $f .txt)_$sd; local ca=$((2*slot)) cb=$((2*slot+1))
+run1(){ local slot=$1 sd=$2 f=$3; local tag=$(basename $(dirname $(dirname $f))); case $tag in proxy) tag=;; proxy2) tag=v2;; *) tag=${tag:0:3};; esac; local b=$(basename $f .txt)_$sd$tag; local ca=$((2*slot)) cb=$((2*slot+1))
   [ -s $OUT/B/$b.pts ] && [ -s $OUT/A/$b.pts ] && return
   ( SEED=$sd taskset -c $ca $BA < $f > $OUT/A/$b.out 2>/dev/null; $H/scorer $f $OUT/A/$b.out | tail -1 | sed "s/points: //" > $OUT/A/$b.pts ) &
   ( SEED=$sd taskset -c $cb $BB < $f > $OUT/B/$b.out 2>/dev/null; $H/scorer $f $OUT/B/$b.out | tail -1 | sed "s/points: //" > $OUT/B/$b.pts ) &
