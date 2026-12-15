@@ -48,8 +48,11 @@ lowS = n >= 200 && 20 <= mean(S_ij, i≠j) <= 38 && share(S_ij == 0) < 0.2 && sh
 
 - In judge points: about −0.33 on test 6 and −0.19 on test 19. Every other test: 0, apart from run noise.
 - **v2 prediction for the upload: ≈ −0.5 points in total**, all of it on tests 6 and 19.
-- The runs were at TL 4.6. If the upload runs at TL 4.40 with channels, the predicted deltas change by less than 0.05%:
-  the bonus effect is a fixed share of the run.
+- Measured again at **TL 4.40** (the merge probe's TL), fresh seeds 7–9, v2, 12 pairs each:
+  - test 6: **−0.743% ± 0.093**;
+  - test 19: **−0.452% ± 0.079**.
+
+  Consistent with TL 4.6. Use the pooled v2 values (test 6 ≈ −0.82%, test 19 ≈ −0.47%) as the prediction.
 
 ## How to read the judge result
 
