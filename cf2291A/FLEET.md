@@ -47,3 +47,14 @@ Also: the judge machine sometimes gives a test only 2.2–3.4 s CPU within our w
 px13 session_0127FuALZmFEd6HTQ7PUPyGv · pxb session_0127FuAMCuATQH7geJg82hqB · bb1 session_0127FuANA4Y9diD2baT36SD4 ·
 bb2 session_0127FuAMZd6LDwcMhkQt6sx4 · spd session_0127FuAP4pYMbJ8HMGdwTRiQ · loo session_0127FuAN3JETEGixcaBDHZ3i ·
 mid session_0127FuALzRKwv7QherW2ThXd · rev session_0127FuALp8wdZirsiRQnTchL
+
+## Status 2026-12-15 21:06 UTC (results so far; reports on each worker's branch under cf2291A/fleet/<key>/RESULT.md)
+Verified small gains (being merged by "merge" on claude/fleet-mid): spd 1.18x iterations +0.05% (claude/fleet-spd);
+mid gate +0.14% on tests 3,4,8,16,17,21 (claude/fleet-mid); loo cost-weight schedule +0.16% on loose n>=350 (claude/fleet-loo);
+rev N<200 exactness fixes (claude/fleet-rev); px13 temperature base (claude/fleet-px13); bb1 extreme-budget insurance (claude/fleet-bb1).
+Negatives: constrained tests 5/9/12/18/20/22/25 and test 13 have <=0.3% headroom (pxb, bb1, bb2, px13); O(1)-proposal annealer -3.9% (scr);
+candidate-restricted heat-bath -0.2% (cand); equal-length block exchange neutral (xch); replica exchange / populations -0.2..-0.6% (pt);
+DP polish 0 (bb2); ILS hybrid, LK chains negative (loo).
+Key facts: scan covers only 30-60 legal positions, preparation dominates; judge C/B is within ~0.01 of Smith minimum on almost
+every test (old proxies had 0.03-0.09 excess) -> use proxy v2 (claude/fleet-bb2: cf2291A/fleet/pv2/mk.sh); tests 3 and 16 have ~3.3% pinned agents.
+Running: spd2, scan, gap, idea, sa2, lam, tune, merge, pv2, cost, pin.
