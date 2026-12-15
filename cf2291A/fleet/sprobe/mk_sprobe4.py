@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mk_sprobe4.py BASE OUT [dbg] [nojoin] [W1=..] [W2=..]
-Single-upload file = sol_merge (BASE) + syn's lowS bonus-off (claude/fleet-sa2 f795ce1, env knobs dropped)
+Single-upload file = sol_merge (BASE) + syn's lowS bonus-off (claude/fleet-sa2 f9c93dc fleet/syn/tools/syn_on_v3_slim.udiff, verbatim)
 + compact structure probe (memory: L/OP/X incl. RB, legal width, chain; time: solver iterations/s octave mod 3).
 'dbg' adds an SP4 stderr line and NOBURN=1 (local only). The final pass joins lines (keeps preprocessor lines and
 macro continuations intact) to fit 64,000 bytes; 'nojoin' skips it."""
@@ -14,8 +14,7 @@ rep('double TL=4.6;','double TL=4.40;')
 rep('static double cpuNow(){unsigned long long c,e,k,u;GetProcessTimes(GetCurrentProcess(),&c,&e,&k,&u);return (double)(k+u)*1e-7;}',
     'static double cpuNow(int f=1){unsigned long long c,e,k,u;GetProcessTimes(GetCurrentProcess(),&c,&e,&k,&u);return (double)(k*f+u)*1e-7;}')
 rep('static double cpuNow(){timespec t;','static double cpuNow(int=1){timespec t;')
-rep('bool looseF=','bool lowS=false;{double ss=0,rs=0;long long nz=0,nh=0,cnt=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j){double s=W[i*ST+j].s;ss+=s;rs+=W[i*ST+j].r;cnt++;if(s==0)nz++;if(s>=50)nh++;}'
-    'if(cnt){double ms=ss/cnt,mr=rs/cnt,zf=(double)nz/cnt,fh=(double)nh/cnt;lowS=n>=200&&ms>=20&&ms<=38&&zf<0.2&&fh>=0.03&&mr>=0.35&&mr<=0.65;}}\nbool looseF=')
+rep('bool looseF=','bool lowS=false;{double ss=0,rs=0;long long nz=0,nh=0,c=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j){double s=W[i*ST+j].s;ss+=s;rs+=W[i*ST+j].r;c++;nz+=s==0;nh+=s>=50;}if(c){double ms=ss/c,mr=rs/c;lowS=n>=200&&ms>=20&&ms<=38&&(double)nz/c<0.2&&(double)nh/c>=0.03&&mr>=0.35&&mr<=0.65;}}\nbool looseF=')
 rep('int gS=n>=200&&haveStart,lastEma=-1;','int gS=n>=200&&haveStart&&!lowS,lastEma=-1;')
 rep('if(xfix&&n>=200)gS=1;','if(xfix&&n>=200&&!lowS)gS=1;')
 helpers=('static double md(ll*a){ll t[MAXN];double s=0;for(int i=0;i<n;i++)s+=t[i]=a[i];nth_element(t,t+n/2,t+n);return t[n/2]*n/(s+1e-9);}\n'

@@ -4,7 +4,8 @@
 
 `fleet/sprobe/mk_sprobe4.py BASE OUT` builds the upload from a sol_merge source. Every patch site is asserted unique.
 1. `TL` 4.6 → 4.40.
-2. syn's lowS bonus-off experiment (claude/fleet-sa2 f795ce1), three edits. The VERB print and the LOWS env knob are
+2. syn's lowS bonus-off experiment, three edits, verbatim from claude/fleet-sa2 f9c93dc
+   `fleet/syn/tools/syn_on_v3_slim.udiff` (syn's gated slim version). The VERB print and the LOWS env knob are
    dropped, so the predicate and behaviour are unchanged.
 3. `cpuNow(0)` = user CPU only (Windows `GetProcessTimes` user time; the Linux build ignores the flag).
 4. Three helpers and the probe block. The probe runs after the answer is written and flushed, and its scratch reuses the
@@ -18,7 +19,7 @@ Options:
 - `dbg` adds the `SP4 ...` stderr line and `NOBURN=1` (local only);
 - `nojoin` and `nodbl` skip the size passes.
 
-On merge v3 9cdcb3e the result is 62,576 B. The unpatched v3 is 62,834 B; with the patches and without the size passes
+On merge v3 9cdcb3e the result is 62,542 B. The unpatched v3 is 62,834 B; with the patches and without the size passes
 it would be 65,415 B.
 
 Checks on the v3 build:
