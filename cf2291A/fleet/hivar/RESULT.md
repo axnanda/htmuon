@@ -8,7 +8,7 @@
    of tests matches, so v2 is usable for this question.
 2. **The luck is not decided early. It accumulates gradually from ~10% to ~85% of the run** (diffusive record
    dynamics):
-   - the prefix score does not predict the final: corr(best at el = 0.05…0.30, final) ≈ 0.0–0.4;
+   - the prefix score does not predict the final: corr(best at el = 0.05…0.30, final) is between −0.56 and +0.38 on four instances, i.e. ≈ 0;
    - in deterministic fork experiments (same run, fresh random stream from fraction x on), the share of final variance
      already fixed is 0% at x = 0.1, 0–37% at 0.3, 32–38% at 0.5 and 72–84% at 0.7.
    So **restarts-with-early-selection cannot work**: there is nothing to select on early.
@@ -20,20 +20,26 @@
 4. **The "fast path off / memory signature" on 10/23 is expected and harmless.** On Q = 0 tests `fast` is off for the
    first 0.02% of the schedule (startup G ≈ 22k > 8k turns it on). The persistence bonus is armed and active in every
    run, at G ≈ 41k by el = 0.10. That is xdiag's a = 2, b = 10 case. Only b < 10 on the judge would mean a bonus kill.
-5. **No fix for the luck itself was found.** Every variant was paired against sol_merge: bonus window, reset-to-best,
-   periodic quenches, earlier bonus. All are null or negative on fresh instances (table below). One config reached
-   3.8 se during screening and was **not** confirmed on fresh instances (+0.009% ± 0.042, 96 pairs): a winner's-curse
-   pick among ~10 configs.
-6. **What is controllable on the judge: CPU time.** At TL 3.0 s instead of 4.6 s, sol_merge loses −0.23% ± 0.07
-   overall and −0.50% on p10 (see §5 for 10/23 at 3.0 and 2.3 s). The judge sometimes gives a test only 2.2–3.4 s
-   CPU inside our wall-clock guard. On 10/23, one such run alone looks like an unlucky draw. Check the judge's CPU
-   times for the three runs of 10/23.
-7. **sol_merge already halves the variance on the sparse stand-ins.** Pooled sd 0.52% → 0.31% (F ≈ 2.8, 44 df each),
-   with +0.73…0.98% mean on p10/p23 (same seeds, not paired). Expect the merge submission to lift 10/23 by ~0.8% and to
-   steady them.
+5. **No fix for the luck itself was found: negative.** Every variant was paired against sol_merge: bonus window,
+   reset-to-best, periodic quenches, earlier bonus. All are null or negative once replicated on fresh instances
+   (table §4). Two configurations looked real at first:
+   - one at 3.8 se during screening on s1–s4: +0.009% ± 0.042 on fresh s5–s8 (96 pairs), a winner's-curse pick among
+     ~10 configs;
+   - one at 3.0 se on fresh instances on top of GB 0.45: −0.011% ± 0.042 on newer instances s9–s12 (104 pairs).
+6. **What is controllable on the judge: CPU time.** On the sparse stand-ins, sol_merge loses −0.28% ± 0.09 at
+   TL 3.0 s and −0.59% ± 0.10 at TL 2.3 s, against 4.6 s. The judge sometimes gives a test only 2.2–3.4 s CPU inside
+   our wall-clock guard. On 10/23 such a run costs 0.1–0.2 points, about one sd of the intrinsic luck. Check the
+   judge's CPU times for the three runs of 10/23.
+7. **sol_merge already lowers the variance on the sparse stand-ins.** On the four instances measured, pooled sd
+   0.52% → 0.31% (F ≈ 2.8, 44 df each), with +0.73…0.98% mean on p10/p23 (same seeds, not paired). On fresh
+   instances s5–s12, sol_merge's sd is 0.17–0.53% (pooled 0.34–0.40%). Expect the merge submission to lift 10/23 by
+   ~0.8%.
 
-There is no new solver: nothing beat sol_merge on fresh instances, so `sol_hivar.cpp` was not created. The
-experimental build `sol_hv.cpp` (sol_merge_full plus knobs) and the analysis tools are here.
+8. **Side check for the next merge:** sol_sparse's bonus strength GB 0.45 on the **sol_merge** base gives
+   +0.099% ± 0.039 (112 fresh pairs), a third of the +0.31% measured on g4. It is still worth merging.
+
+There is no new solver: nothing beat sol_merge on fresh instances. The experimental build `sol_hv.cpp`
+(sol_merge_full plus knobs) and the analysis tools are here.
 
 ## 1. Variance on v2 (`runs/var1`, `varstat.py`, `decomp.py`)
 
@@ -71,8 +77,9 @@ per-instance spread of the variance is large.
 T/base stays flat at about 0.26–0.28 from el 0.05 to 0.85: the acceptance controller holds T while the acceptance
 rate falls with the target. cur F keeps rising: slow glassy relaxation at constant T.
 
-The best improves by ~0.3% per 0.05 of the schedule at el 0.3–0.6, and by 0.1–0.15% per 0.05 at 0.8–0.85. After the
-bonus is removed at 0.87 it is flat: +0.02…0.09% in the last 13%, including +0.01% from the final quench. The same
+The mean best improves by ~0.3% per 0.05 of the schedule at el 0.3–0.6 and by ~0.1–0.15% per 0.05 at 0.8–0.85.
+After the bonus is removed at 0.87 it is flat: +0.06–0.09% from el 0.85 to the end, of which +0.01–0.02% comes after
+0.90, including the final quench. The same
 holds on p02/p06 (`runs/traj2`).
 
 **Fork experiment** (`sol_diag.cpp`: `MAXIT` = 12M for determinism, `RSAT`=x `RESEED`=r reseeds the RNG at el = x;
@@ -110,9 +117,27 @@ across the four instances: no consistent sign.
 | periodic quench from 0.3 at 0.3T | s1,s2 | 26 | −0.049% ± 0.062 | |
 | bonus from 0.05 (`GE2=0.05`) | s1–s4 | 54 | −0.034% ± 0.053 | |
 | bonus window [0.05, 0.94] (`GE2=0.05 FU=0.06`) | s1–s4 (screening) | 64 | +0.145% ± 0.038 | p10 +0.37 ± 0.10 |
-| **same, fresh instances and seeds** | p10/p23 s5–s8 | 96 | **+0.009% ± 0.042** | **not confirmed** |
-| same, on top of GB = 0.45 (sparse worker's change) | p10/p23 s5–s8 | S2 | S2 | |
-| same, other loose tests | 01 02 06 11 13 14 15 19, s5–s8 | L1 | L1 | |
+| **same, fresh instances and seeds** (S1) | p10/p23 s5–s8 | 96 | **+0.009% ± 0.042** | **not confirmed** |
+| same, on top of GB = 0.45 (sparse worker's change; A = GB 0.45) (S2) | p10/p23 s5–s8 | 102 | +0.114% ± 0.038 | p23 +0.16 ± 0.05 |
+| **S2 replicated on new instances and seeds** (S3) | p10/p23 s9–s12 | 104 | **−0.011% ± 0.042** | **not confirmed** |
+| same window, other loose tests (L1) | 01 02 06 11 13 14 15 19, s5–s8 | 104 | +0.036% ± 0.021 | neutral |
+
+Pooled over S1–S3 (302 pairs on 16 fresh sparse instances, two bases), the window change is worth ≈ +0.04% ± 0.024: nothing.
+`sol_hivar.cpp` (sol_merge + sparse detector + GB 0.45 + window [0.05, 0.94]) was built and checked to equal the knob
+build at fixed MAXIT. It was **not** kept.
+
+**Side check for the next merge: the sparse worker's GB 0.45 on the sol_merge base** (B = merge with `GBK=0.45`, which
+equals sol_sparse's gate on p10/p23):
+
+| instances | pairs | B vs merge |
+|---|---|---|
+| p10/p23 s9–s12 | 48 | +0.073% ± 0.061 (p10 +0.13, p23 +0.01) |
+| p10/p23 s5–s8 | 64 | +0.118% ± 0.051 (p10 +0.05, p23 +0.19) |
+| **both** | **112** | **+0.099% ± 0.039 (2.5 se), 66/112 wins** (p10 +0.084 ± 0.059, p23 +0.114 ± 0.051) |
+
+fleet/sparse measured +0.31% ± 0.06 against **g4**. On the sol_merge base it is still positive but about a third as
+large: sol_merge's loo/scan pieces already add +0.7–1.0% on these tests. It is worth merging (≈ +0.07 judge points
+on 10+23, ×4 on the final), but at +0.1%, not +0.3%.
 
 Not tried, and why:
 - **Restarts with early selection:** the premise (the prefix predicts the final) is refuted by §2.
@@ -122,15 +147,21 @@ Not tried, and why:
 
 ## 5. Judge timing (`runs/tl30`, `runs/tl30s`, `runs/tl23s`)
 
+sol_merge at a shorter TL vs 4.6 s, paired:
+
 | TL | instances | pairs | vs 4.6 s |
 |---|---|---|---|
 | 3.0 | p02/06/10/23 s1,s2 | 32 | −0.231% ± 0.072 (p10 −0.495 ± 0.196, p06 −0.272 ± 0.050, p02 −0.206 ± 0.098) |
-| 3.0 | p10/p23 s1–s4 | TL30S | TL30S |
-| 2.3 | p10/p23 s1–s4 | TL23S | TL23S |
+| 3.0 | p10/p23 s1–s4 | 32 | −0.280% ± 0.093 (p10 −0.236 ± 0.113, p23 −0.324 ± 0.152) |
+| 2.3 | p10/p23 s1–s4 | 32 | **−0.591% ± 0.097** (p10 −0.603 ± 0.157, p23 −0.578 ± 0.119) |
+
+A judge run that gets 2.3–3.0 s CPU on test 10 or 23 loses 0.3–0.6%, i.e. 0.1–0.2 points. That is about 1 sd of the
+intrinsic luck: real, but not the whole spread.
 
 ## 6. Recommendations
 
 1. Submit sol_merge as planned. On v2 it raises p10/p23 by ~0.8% and cuts their run-to-run sd from ~0.5% to ~0.3%.
+   sol_sparse's GB 0.45 adds +0.10% ± 0.04 on top of sol_merge (§4).
 2. For the three judge runs of 10/23, compare the reported CPU times. If the low scores coincide with < 4 s CPU, part
    of the "luck" is the wall-clock guard. If Codeforces' real-time limit is known to allow more, a larger `wallSlack`
    is worth ≈ 0.12 × 25 tests × 0.3–0.5% ≈ +0.4 points per run. Do not change it without that knowledge: one TLE
