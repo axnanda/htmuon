@@ -1,0 +1,8 @@
+inst/
+runs/
+sol_merge_v3
+beam2
+band
+*.txt
+!specs_v21.txt
+!README.txt
