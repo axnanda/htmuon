@@ -1,0 +1,16 @@
+a07a108_k1 instances=32 total=1142.7410640293 zero_or_invalid=0
+a07a108_k2 instances=32 total=1142.7506583862 zero_or_invalid=0
+h_skip64_k1 instances=32 total=1143.5744242716 zero_or_invalid=0
+h_skip64_k2 instances=32 total=1143.5403640473 zero_or_invalid=0
+h_pss6_k1 instances=32 total=1143.6301146488 zero_or_invalid=0
+h_pss6_k2 instances=32 total=1143.3602981251 zero_or_invalid=0
+h_pss12_k1 instances=32 total=1142.6020767104 zero_or_invalid=0
+h_pss12_k2 instances=32 total=1143.2176885225 zero_or_invalid=0
+h_skcap48_k1 instances=32 total=1143.5997698237 zero_or_invalid=0
+h_skcap48_k2 instances=32 total=1143.5722682452 zero_or_invalid=0
+h_gbm045_k1 instances=32 total=1142.8750329912 zero_or_invalid=0
+./screen.sh: line 17: A0=0.07: command not found
+./screen.sh: line 18: syntax error near unexpected token `done'
+./screen.sh: line 18: `done'
+h_gbm045_k2 instances=32 total=1143.0541768046 zero_or_invalid=0
+h_gbm02_k1 instances=32 total=1142.7009948773 zero_or_invalid=0

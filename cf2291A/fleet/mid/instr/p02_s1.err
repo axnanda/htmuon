@@ -1,0 +1,80 @@
+startup 0.0337 pts=19.523767
+n=400 base=1.117e-03 initC/B=0.8244
+FLAGS restricted=135 pinned=0 deps=426 openRoute=0 mixed=1
+  short 0/0=0.0000 long 0/0=0.0000 pL=0.250
+el=0.00 T/base=0.5000 accRate=0.0000 cur=9.38057 best=9.38057 mu=1.000 slack=0.17563
+  short 9974/110224=0.0905 long 5694/122931=0.0463 pL=0.250
+el=0.05 T/base=0.1549 accRate=0.0495 cur=10.15885 best=10.15885 mu=1.000 slack=0.28577
+  short 6478/121641=0.0533 long 3247/134827=0.0241 pL=0.250
+el=0.10 T/base=0.1470 accRate=0.0265 cur=10.14758 best=10.15885 mu=1.000 slack=0.28441
+  short 6231/127472=0.0489 long 3032/143040=0.0212 pL=0.250
+el=0.15 T/base=0.1585 accRate=0.0236 cur=10.15285 best=10.16423 mu=1.000 slack=0.28586
+  short 6020/133564=0.0451 long 2759/146104=0.0189 pL=0.250
+el=0.20 T/base=0.1457 accRate=0.0217 cur=10.15023 best=10.16423 mu=1.000 slack=0.28545
+  short 5451/136865=0.0398 long 2549/152012=0.0168 pL=0.250
+el=0.25 T/base=0.1596 accRate=0.0194 cur=10.15875 best=10.16475 mu=1.000 slack=0.28418
+  short 5188/135616=0.0383 long 2061/150003=0.0137 pL=0.250
+el=0.30 T/base=0.1660 accRate=0.0177 cur=10.16519 best=10.17148 mu=1.000 slack=0.29024
+  short 4799/137898=0.0348 long 1995/151967=0.0131 pL=0.250
+el=0.35 T/base=0.1448 accRate=0.0162 cur=10.16933 best=10.17224 mu=1.000 slack=0.29012
+  short 4309/139850=0.0308 long 1829/155552=0.0118 pL=0.250
+el=0.40 T/base=0.1776 accRate=0.0144 cur=10.16888 best=10.17592 mu=1.000 slack=0.29057
+  short 4149/149291=0.0278 long 1915/163452=0.0117 pL=0.250
+el=0.45 T/base=0.1440 accRate=0.0134 cur=10.17369 best=10.17592 mu=1.000 slack=0.28899
+  short 3852/150651=0.0256 long 1662/165935=0.0100 pL=0.250
+el=0.50 T/base=0.1521 accRate=0.0120 cur=10.17341 best=10.17793 mu=1.000 slack=0.28995
+  short 3466/148970=0.0233 long 1540/166212=0.0093 pL=0.250
+el=0.55 T/base=0.1497 accRate=0.0110 cur=10.17691 best=10.17793 mu=1.000 slack=0.29002
+  short 3239/149918=0.0216 long 1382/169710=0.0081 pL=0.250
+el=0.60 T/base=0.1772 accRate=0.0099 cur=10.17404 best=10.17856 mu=1.000 slack=0.29002
+  short 3077/160687=0.0191 long 1487/181764=0.0082 pL=0.250
+el=0.65 T/base=0.1554 accRate=0.0090 cur=10.17700 best=10.17856 mu=1.000 slack=0.29064
+  short 2717/159186=0.0171 long 1286/178026=0.0072 pL=0.250
+el=0.70 T/base=0.1827 accRate=0.0081 cur=10.17495 best=10.17923 mu=1.000 slack=0.28976
+  short 2458/158878=0.0155 long 1259/179392=0.0070 pL=0.250
+el=0.75 T/base=0.1490 accRate=0.0075 cur=10.17766 best=10.17923 mu=1.000 slack=0.28961
+  short 2358/162207=0.0145 long 1047/182257=0.0057 pL=0.250
+el=0.80 T/base=0.1453 accRate=0.0068 cur=10.17573 best=10.18083 mu=1.000 slack=0.29031
+  short 2098/163942=0.0128 long 1013/184934=0.0055 pL=0.250
+el=0.85 T/base=0.1809 accRate=0.0061 cur=10.17758 best=10.18083 mu=1.000 slack=0.29084
+  short 2037/163783=0.0124 long 940/187333=0.0050 pL=0.250
+el=0.90 T/base=0.1038 accRate=0.0058 cur=10.17599 best=10.18083 mu=1.000 slack=0.29105
+  short 1641/169946=0.0097 long 987/196948=0.0050 pL=0.250
+el=0.95 T/base=0.0971 accRate=0.0049 cur=10.17806 best=10.18083 mu=1.000 slack=0.29058
+INSTR scanBlk insR 26599934 insL 24850065 swR 14908491 swL 13068314
+INSTR class        cyc%       prop       nup       ndn       sumUp       sumDn       best | late(el>=0.6):   cyc%       nup       sumUp       best
+INSTR skipHB       9.93     528423      2597      3137    0.976777   -1.328999   0.041885 |   4.02       483    0.162218   0.000000
+INSTR linHB1-3    45.24    4740776     50367     49561   18.699497  -17.928365   0.488615 |  17.83     10786    3.400637   0.001373
+INSTR linHBlong   14.19    1516248      9451      9023    3.507753   -3.163997   0.125791 |   5.67      2078    0.657917   0.001015
+INSTR exactHB      0.00          0         0         0    0.000000    0.000000   0.000000 |   0.00         0    0.000000   0.000000
+INSTR HBswap      13.99    1164639      1515      1624    0.900272   -0.862832   0.137364 |   5.45       167    0.056098   0.000000
+INSTR nbBlockX     1.61     435810       140       125    0.048914   -0.042805   0.001029 |   0.66        33    0.007679   0.000000
+INSTR rndBlockX    1.56     523436        53        78    0.018847   -0.023699   0.005690 |   0.68        14    0.003875   0.000000
+INSTR 3cycle       1.31     349727         0         1    0.000000   -0.000695   0.000000 |   0.56         0    0.000000   0.000000
+INSTR swap         0.69     261367         2         4    0.001369   -0.002455   0.000000 |   0.30         0    0.000000   0.000000
+INSTR reverse      0.86     174806         1         4    0.000620   -0.001017   0.000000 |   0.34         0    0.000000   0.000000
+INSTR phase0       0.00          0         0         0    0.000000    0.000000   0.000000 |   0.00         0    0.000000   0.000000
+INSTR overhead    10.62          0         1         0    9.380572    0.000000   0.000000 |   4.34         0    0.000000   0.000000
+INSTRHB skipHB     prop 528423 nc0 0.590 stay 0.399 meanNc 3.2
+INSTRHB linHB1-3   prop 4740776 nc0 0.459 stay 0.520 meanNc 3.6
+INSTRHB linHBlong  prop 1516248 nc0 0.597 stay 0.391 meanNc 1.8
+INSTRHB HBswap     prop 1164639 nc0 0.705 stay 0.292 meanNc 0.6
+INSTRHB nbBlockX   prop 435810 nc0 0.000 stay 0.000 meanNc 0.0
+INSTRHB rndBlockX  prop 523436 nc0 0.000 stay 0.000 meanNc 0.0
+INSTRHB 3cycle     prop 349727 nc0 0.000 stay 0.000 meanNc 0.0
+INSTRHB swap       prop 261367 nc0 0.000 stay 0.000 meanNc 0.0
+INSTRHB reverse    prop 174806 nc0 0.000 stay 0.000 meanNc 0.0
+INSTRPH 0 skipHB:623/3.23e-01/4.13e-02 linHB1-3:10880/5.47e+00/4.71e-01 linHBlong:2171/1.11e+00/1.23e-01 exactHB:0/0.00e+00/0.00e+00 HBswap:697/6.15e-01/1.37e-01 nbBlockX:30/1.96e-02/8.20e-04 rndBlockX:16/8.42e-03/5.69e-03 3cycle:0/0.00e+00/0.00e+00 swap:1/4.90e-04/0.00e+00 reverse:1/6.20e-04/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:1/9.38e+00/0.00e+00
+INSTRPH 1 skipHB:413/1.40e-01/1.03e-04 linHB1-3:7677/2.62e+00/4.55e-03 linHBlong:1432/4.96e-01/7.23e-04 exactHB:0/0.00e+00/0.00e+00 HBswap:159/4.96e-02/0.00e+00 nbBlockX:13/4.62e-03/0.00e+00 rndBlockX:6/1.29e-03/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 2 skipHB:330/1.05e-01/4.58e-04 linHB1-3:6525/2.19e+00/5.45e-03 linHBlong:1164/3.83e-01/1.13e-03 exactHB:0/0.00e+00/0.00e+00 HBswap:191/6.58e-02/0.00e+00 nbBlockX:22/4.35e-03/2.10e-04 rndBlockX:6/7.50e-04/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:1/8.79e-04/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 3 skipHB:284/9.11e-02/2.23e-05 linHB1-3:5515/1.90e+00/3.85e-03 linHBlong:965/3.14e-01/2.19e-05 exactHB:0/0.00e+00/0.00e+00 HBswap:130/5.11e-02/5.49e-04 nbBlockX:19/6.66e-03/0.00e+00 rndBlockX:4/2.36e-03/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 4 skipHB:252/7.67e-02/0.00e+00 linHB1-3:4940/1.74e+00/2.01e-03 linHBlong:867/2.81e-01/0.00e+00 exactHB:0/0.00e+00/0.00e+00 HBswap:100/3.71e-02/0.00e+00 nbBlockX:12/3.11e-03/0.00e+00 rndBlockX:6/2.04e-03/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 5 skipHB:212/7.83e-02/0.00e+00 linHB1-3:4044/1.38e+00/6.28e-04 linHBlong:774/2.68e-01/0.00e+00 exactHB:0/0.00e+00/0.00e+00 HBswap:71/2.53e-02/0.00e+00 nbBlockX:11/2.90e-03/0.00e+00 rndBlockX:1/1.19e-04/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 6 skipHB:152/5.26e-02/0.00e+00 linHB1-3:3598/1.18e+00/3.49e-04 linHBlong:730/2.44e-01/3.26e-04 exactHB:0/0.00e+00/0.00e+00 HBswap:40/1.42e-02/0.00e+00 nbBlockX:14/2.81e-03/0.00e+00 rndBlockX:7/1.92e-03/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 7 skipHB:113/3.90e-02/0.00e+00 linHB1-3:3039/1.04e+00/1.02e-03 linHBlong:584/1.92e-01/5.74e-04 exactHB:0/0.00e+00/0.00e+00 HBswap:66/2.31e-02/0.00e+00 nbBlockX:10/2.34e-03/0.00e+00 rndBlockX:4/1.49e-03/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 8 skipHB:123/4.50e-02/0.00e+00 linHB1-3:2564/8.22e-01/0.00e+00 linHBlong:460/1.48e-01/0.00e+00 exactHB:0/0.00e+00/0.00e+00 HBswap:35/1.55e-02/0.00e+00 nbBlockX:5/1.84e-03/0.00e+00 rndBlockX:1/2.80e-04/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+INSTRPH 9 skipHB:95/2.56e-02/0.00e+00 linHB1-3:1585/3.56e-01/0.00e+00 linHBlong:304/7.31e-02/1.15e-04 exactHB:0/0.00e+00/0.00e+00 HBswap:26/3.30e-03/0.00e+00 nbBlockX:4/6.95e-04/0.00e+00 rndBlockX:2/1.89e-04/0.00e+00 3cycle:0/0.00e+00/0.00e+00 swap:0/0.00e+00/0.00e+00 reverse:0/0.00e+00/0.00e+00 phase0:0/0.00e+00/0.00e+00 overhead:0/0.00e+00/0.00e+00
+drift G 0.0000 E 0.00000 C 0
+layout mismatches=0
+rebuilds=26
+iters=9695232 acc=127683 best=10.180945 pts=43.467158 feasible=1
