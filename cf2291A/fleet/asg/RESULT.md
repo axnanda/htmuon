@@ -22,6 +22,32 @@
 | keep coarse moves hotter (`sol_far.cpp` = sol_merge + FARK/FARD) | heat-bath insertion and swap candidates more than 30 positions away sampled at k·T, k → 1 by el = 0.9; paired A/B vs sol_merge, 18 loose files × 3 seeds | k=2: +0.006% ± 0.041; k=1.5: +0.001% ± 0.042 |
 | layouts of different runs | decile agreement between solutions | 50–60% for any pair (60 s vs 4.6 s ≈ 4.6 s vs 4.6 s): many very different layouts of similar quality |
 
+## 2b. Coordinator's (1)-(3) (paired vs sol_merge c6215e3, 18 loose files x 3 seeds)
+- **(1) When the layout freezes.** `sol_asg.cpp`, `DUMP`: the current order at el = 0.0..0.9, measured as the fraction of agents
+  already in their final decile.
+
+  | run | el = 0.0 … 0.9 |
+  |---|---|
+  | 4.6 s, p23 | 0.29 0.55 0.59 0.70 0.74 0.90 0.91 0.96 0.96 |
+  | 60 s, p23 | 0.27 0.52 0.53 0.59 0.60 0.63 0.64 0.65 0.69, then 0.83 at el 0.9 |
+  | 4.6 s, p10 | 0.74 at el 0.5 |
+  | 60 s, p10 | 0.62 at el 0.5 |
+
+  A 4.6 s run freezes its layout around el 0.5-0.6; a 60 s run stays fluid until 0.8-0.9.
+- **Refinement on a locked layout is cheap.** On the 60 s-decile-locked instances, TL = 0.5 s already gives the full 60 s score
+  on p10 and p23 (+1.74 / +1.37%). p15 needs 1 s for +0.37 of +0.57%.
+- **(2) Coarse assignment model: stopped.** Its surrogate does not rank basins (section 2), the stop condition the coordinator set.
+- **(3) Two-stage / warp + lock: negative.**
+
+  | variant | Δ vs sol_merge | se |
+  |---|---|---|
+  | warp so el 0..0.6 takes 78% of the time, then lock ±15 around the best order (`WARPW=.78 WARPE=.6 LOCKAT=.6 LOCKK=15`) | −0.076% | 0.051 |
+  | same with 85% | −0.108% | 0.042 |
+  | warp alone, no lock | +0.026% | 0.044 |
+
+  More formative time out of the same 4.6 s does not buy a measurably better basin, and locking at 0.6 removes coarse moves that
+  are still needed.
+
 ## 3. Assessment
 - On loose instances "the coarse layout" is the global structure of the order: which agents share a region.
 - Given the layout, the local order is easy: a 4.6 s run solves the decile-restricted problem exactly.
