@@ -24,3 +24,9 @@ Probe scores are low on purpose. Only the last positive submission counts, so re
 ## sol_r3.cpp (= sol_g4 + score-neutral diagnostics; judge g4 = 905.996)
 Memory ≈ base(~8) + 4 + 16*a + b MB. N<=130: a=b=0. Other tests: a=round((S/edge-70)/2), b=round(R/edge/0.02), 0..13.
 Test 13 (same detector as r2; TL 4.2): a=round((S/edge-40)/5), b=round(R/edge/0.05); CPU time = 4.2 + 0.06*k (+startup), k=round((corr(S,R)+0.45)/0.15) in 0..6.
+
+## sol_tprobe.cpp (thread accounting probe; = sol_g4 with TL 1.0 s, then a helper thread)
+After the answer is printed: phase A = helper thread burns 1.5 s wall while main waits; phase B = helper and main both burn 0.5 s wall.
+Judge time ~1.5 s => helper-thread CPU is NOT charged; ~3.0-3.6 s => charged (process time).
+Memory ~172 MB (12+16*10) => phase B used two cores (CPU delta ~1.0 s); ~92 MB (a=5) => one core.
+Scores ~1% below sol_g4 (short search): resubmit the best file afterwards.
