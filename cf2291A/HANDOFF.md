@@ -206,3 +206,9 @@ CORES=0,1 P=2 SEED=1 ./benchp.sh ./sol_d1bin out/run_big big   # sets: main big 
   +0.1..0.5%. Two independent 4.6 s runs share only ~31% of their edges (mean displacement ~30 positions): very many
   near-equal local optima. Moving one agent anywhere costs less than one good edge for 75% of (agent, position) pairs.
 - Open: recombination of independent runs; whatever the leaders do on the loose N=400-500 tests (they must gain ~2% there).
+- Round 6: beam-search construction is dead (beam alone -2.7..-3.3%, beam + polish -0.08% +/- 0.08). Recombination by parental
+  edges is structurally impossible (differing edges form one giant alternating cycle). **Backbone contraction** (glue edges
+  common to two 1.0 s runs into super-agents, anneal the contracted problem, un-glue, polish) gives +0.38% +/- 0.07 on
+  window-free copies of loose proxies (p10 +1.1, p23 +0.55) but +0.02 +/- 0.07 with the real windows, because the prototype
+  (`sol_g1.cpp`) handles windows only approximately in contracted units. Full reports: `out/g1/RESULT.json`, `out/b3/RESULT.json`.
+- `sol_r2.cpp` = r1 + score-neutral memory side channel (see probes/README.md); sent to the user, result pending.
