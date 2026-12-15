@@ -42,3 +42,8 @@ Also: the judge machine sometimes gives a test only 2.2–3.4 s CPU within our w
 - Write `fleet/<key>/RESULT.md`: what you built, numbers (paired vs sol_g4, seeds, se), what failed, what you would do next.
   Report negatives as negatives. Commit and push to your session branch when done AND at meaningful checkpoints.
 - No pull requests. No model names in commits or code.
+
+## Workers (launched 2026-12-15 19:05 UTC; branch claude/fleet-<key>)
+px13 session_0127FuALZmFEd6HTQ7PUPyGv · pxb session_0127FuAMCuATQH7geJg82hqB · bb1 session_0127FuANA4Y9diD2baT36SD4 ·
+bb2 session_0127FuAMZd6LDwcMhkQt6sx4 · spd session_0127FuAP4pYMbJ8HMGdwTRiQ · loo session_0127FuAN3JETEGixcaBDHZ3i ·
+mid session_0127FuALzRKwv7QherW2ThXd · rev session_0127FuALp8wdZirsiRQnTchL
