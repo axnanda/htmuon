@@ -39,3 +39,10 @@ p17 +0.48 (60 s +0.61); p21 +0.17 (60 s +0.16: saturated).
 - A0=0.02 -0.177 +/- 0.029; A0=0.05 +0.089 +/- 0.024 (p03q +0.33); A0=0.07 +0.085 +/- 0.030 (p03q +0.28); A0=0.10 +0.070 +/- 0.029 (p03q +0.40)
   -> the hotter early phase is the lever: with A0=0.07 T/base starts at 0.26 and cools to 0.20 by el=0.5 instead of a flat 0.20.
 - remaining knobs re-based on A0=0.07 (q13.txt, base = a0_07).
+
+## Screen q13/q14 (on top of A0=0.07 unless noted; 32 files x seeds 1-2; vs a0_07)
+- A0=0.07 + A1=0.008 -0.061 +/- 0.017; GBM 0.45 -0.039; GBM 0.2 -0.045; ETH 0.3 +0.014; FU 0.20 -0.031
+- skip rate 64 +0.014; skip cap 48 +0.016; segment swap 6% +0.011, 12% -0.044 (dropped)
+- no Metropolis (PHB 82 PHS 18) +0.053 +/- 0.021; FU 0.06 (bonus to 0.94) +0.047 +/- 0.018; skip rate 0 +0.078 +/- 0.028 (p03q +0.32)
+- combos vs g4 (b0): c1 = A0 .07 + nomet + skip0: +0.184 +/- 0.037; c2 = c1 + FU .06: +0.194 +/- 0.036 (51/64);
+  c3 = A0 .07 + skip0 + FU .06: +0.189 +/- 0.034 (53/64). Pinned p03q +0.67..0.79.

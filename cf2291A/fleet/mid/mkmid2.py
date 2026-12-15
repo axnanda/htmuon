@@ -23,10 +23,11 @@ if 'A0' in kv: ov.append('adA0=%s;' % kv['A0'])
 if 'A1' in kv: ov.append('adA1=%s;' % kv['A1'])
 if 'PHB' in kv: ov.append('if(!getenv("PHB"))pHB=%s;' % kv['PHB'])
 if 'PHS' in kv: ov.append('if(!getenv("PHS"))pHS=%s;' % kv['PHS'])
-if 'SKIP' in kv: ov.append('if(!getenv("SKIPRATE"))skipRate=%s;' % kv['SKIP'])
+if 'SKIP' in kv: ov.append('{int t=0;for(int i=0;i<n;i++)t+=hi[i]-lo[i]<=3;if(!getenv("SKIPRATE")&&t*20<n)skipRate=%s;}' % kv['SKIP'])
 rep('if(getenv("A0"))adA0=atof(getenv("A0"));',
     '// mid family: hotter early acceptance target (cools 0.26->0.20 base by mid-run instead of a flat 0.20), no Metropolis\n'
-    '// moves and no skip moves (both ~0 productive here; the time goes to the AVX2 heat-bath moves), bonus kept to 0.94.\n'
+    '// moves and no skip moves unless >= 5%% of windows are tight (both ~0 productive here; the time goes to the AVX2 heat-bath\n'
+    '// moves), memory bonus kept to 0.94 of the schedule.\n'
     'if(midF){%s}\nif(getenv("A0"))adA0=atof(getenv("A0"));' % ''.join(ov))
 if 'FU' in kv:
     rep("double gE2=.1,fU=.13;GB=.3*base;", "double gE2=.1,fU=midF?%s:.13;GB=.3*base;" % kv['FU'])
