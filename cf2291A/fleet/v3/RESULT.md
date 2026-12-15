@@ -40,3 +40,24 @@ exact.
   - Tests 2, 6, 14: two steps above the floor, about 0.8% zeros (consistent with integer-valued S: 1/101 ≈ 1%).
   - Test 19: one step.
   - Tests 1, 11, 15: at the floor (continuous).
+
+## Saturation check: g4 gain from TL=1.0 to 4.6 s (local, targets 2/6/10/19/23)
+| structure | 2 | 6 | 10 | 19 | 23 |
+|---|---|---|---|---|---|
+| v2 | +0.81 | +1.17 | +2.17 | +0.66 | +1.57 |
+| cl=8:0.5 | +0.93 | +1.42 | +2.59 | +0.66 | +1.93 |
+| lr=2:0.5 | +0.60 | +1.32 | +2.49 | +0.98 | +3.03 |
+| sym=0.7 | +1.39 | +1.63 | +2.59 | +0.86 | +1.89 |
+| plant=1.0:1 | +0.87 | +1.62 | +2.45 | +0.60 | +2.15 |
+| plant=2.0:1 | +0.73 | +1.46 | +2.28 | +0.48 | +1.46 |
+| OP=pow:3 | +0.89 | +1.37 | +2.16 | +1.00 | +2.25 |
+
+None of my structures saturates. If the judge's 1.0 s list shows small gains on these tests, the mechanism is outside
+low-rank/cluster/symmetric/planted/skewed-cost structure.
+
+## Robustness of sol_loo's cost schedule under these structures (vs g4, gated tests 02/06/10/23, 16 pairs each)
+- sym=0.7: +0.15 ± 0.10
+- plant=1.0:1: +0.22 ± 0.10
+- lr=2:0.5: +0.27 ± 0.08
+- cl=8:0.5: −0.01 ± 0.10
+- pooled: about +0.16 ± 0.05, the same as on v1 and v2.
