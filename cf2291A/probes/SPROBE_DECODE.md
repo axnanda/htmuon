@@ -1,5 +1,19 @@
 # sol_sprobe1 / sol_sprobe2 — instance-structure probes (decode table)
 
+## sol_sprobe.cpp — the file to upload (sprobe1 channels on top of sol_merge.cpp)
+
+`sol_sprobe.cpp` is **sol_merge.cpp from claude/fleet-mid at c6215e3**, plus the sprobe1 channels below, so the upload also
+scores with the merged solver.
+- Output is byte-identical to sol_merge at fixed `MAXIT` on 12 files: v2 p02, p03, p06, p09, p10, p12, p13, p20; old p05;
+  t9_n500_1; the samples.
+- The samples score 14.0714859355 + 0.1836316438.
+- `TL` is 4.40 (sol_merge: 4.6) to make room for the channels.
+- It compiles with g++ 13 and MinGW g++ 13 (win32 and posix), with no lambdas or volatile in the new code, and is
+  **63,350 bytes**.
+- Measured CPU is 4.80 s worst case (p13: a = 13, b = 13, k = 3) and 4.63 s typical; memory 240 MB worst case.
+- Readings are the same as sprobe1 below: v2 p02 (0, 12, 1), p06 (0, 4, 1), p09 (0, 0, 1), p10 (0, 6, 1), p13 (13, 13, 3).
+- Debug output: `SPV=1` prints the statistics to stderr. There is no `NODG` switch in this build.
+
 **Upload priority:** `sol_sprobe1.cpp` first. Upload `sol_sprobe2.cpp` only if sprobe1 shows structure worth resolving, or if
 the latent/symmetric/cost/planted questions matter on their own.
 
