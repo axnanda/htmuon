@@ -1,2 +1,4 @@
 none runs/f01/none.txt n 319 w 472 Z 2 best_pts 49.56041 lag_UB_pts 50.08770 gap 1.064%
 orig runs/f01/orig.txt n 319 w 472 Z 2 best_pts 48.31556 lag_UB_pts 54.96970 gap 13.772%
+none_tight runs/f01/none.txt n 319 w 236 Z 1 best_pts 49.56997 lag_UB_pts 49.98978 gap 0.847%
+tightdone

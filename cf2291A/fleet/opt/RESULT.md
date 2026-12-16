@@ -72,6 +72,8 @@ stripped ('none') 49.560 / 49.479. The constraints cost ~2.8% of the score on th
 | variant | 8.8 s best | lagt3 upper bound | bound vs 8.8 s best | settings |
 |---|---|---|---|---|
 | none (pure objective) | 49.5604 | 50.0877 | +1.064% | K=16000 (w=472, 2 zero-length agents), 500 iterations, dual not converged |
+| none, tighter | 49.5700 (300 s) | 49.9898 | +0.847% (+0.867% vs 8.8 s best, +0.948% vs 8.8 s mean) | K=32000 (w=236), 1500 iterations |
+| orig (windows + precedence) | 48.3156 (300 s) | 54.9697 | +13.8% | useless: position windows / unconverged precedence multipliers |
 
 -> on the unconstrained loose-uniform class at N = 319 the optimum is at most +1.06% above one 8.8 s run (+1.15% above the
 2-seed mean); the bound's own slack (unconverged dual, ~0.2% rounding) puts the true gap likely below 0.8%.
