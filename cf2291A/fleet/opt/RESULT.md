@@ -64,7 +64,17 @@ Where the looseness comes from (family 01):
 - with constraints, N = 20: 1.2% and 3.4% (precedence alone 0.8-1.1% after the multipliers, windows alone up to 1.7%):
   position windows are the weak spot of a time-indexed model.
 
-(N = 319 results below.)
+### N = 319, family 01 (v2.1 spec 01, seed 1)
+
+8.8 s local (sol_merge v3, 2 seeds): original 48.208 / 48.184; windows stripped 49.020 / 48.967; windows and precedence
+stripped ('none') 49.560 / 49.479. The constraints cost ~2.8% of the score on this instance.
+
+| variant | 8.8 s best | lagt3 upper bound | bound vs 8.8 s best | settings |
+|---|---|---|---|---|
+| none (pure objective) | 49.5604 | 50.0877 | +1.064% | K=16000 (w=472, 2 zero-length agents), 500 iterations, dual not converged |
+
+-> on the unconstrained loose-uniform class at N = 319 the optimum is at most +1.06% above one 8.8 s run (+1.15% above the
+2-seed mean); the bound's own slack (unconverged dual, ~0.2% rounding) puts the true gap likely below 0.8%.
 
 ## Sparse traps (coordinator follow-up): see `sparse_traps/README.md`
 
