@@ -59,7 +59,20 @@ THB), output-identical to v5 at fixed MAXIT (16/16 each). My per-class constants
 
 The sparse set was handed to the integrator as a v6 candidate. Test × knob interactions for the seed-selection line (pxb):
 `hetero.py` → `hetero.txt` (TOUR mid p = 3e-8 and ld p = 1e-4, GTHR ld p = 8e-6, bonus size mid p = 0.001, A0).
-A TL 8.8 response-surface round on v5 for the sparse class (`v5ls1`, 22 knobs, 24 fresh sparse instances seeds 11–22) is running.
+TL 8.8 response-surface round on v5 for the sparse class (`v5ls1`: 22 knobs incl. GBS, LAM0, LAMP, THB; 360 foldover units on 24 fresh
+v2.1 sparse instances, seeds 11–22; residual 0.25 %). At the port center the bonus is now too strong (BASEM −0.113 ± 0.014 /step,
+GBS −0.078 ± 0.015) and loo's cost weight too (LAM0 −0.059 ± 0.013); A0 +0.038 ± 0.013. Verification on tests 10/23 inst seeds 1–8,
+fresh run seeds 821–826, paired vs v5, 96 pairs each (`res/v5verls1.jsonl`):
+
+| sparse-class config on v5 | vs v5 at TL 8.8 |
+|---|---|
+| port set | +0.094 ± 0.034 (first replicate +0.122 ± 0.035) |
+| full step c6a | +0.007 ± 0.036 (overshoots again) |
+| **half step c6b** (`c6b5.json`) | **+0.163 ± 0.033** (t 4.9, wins 72/96; 10 +0.16, 23 +0.16); c6b − port = +0.069 ± 0.031 |
+
+c6b (sparse only): A0 0.0437, A1 0.00456, AHI 2.78, AHI1 25.6, BASEM 1.25, GBS 0.36 (bonus 0.45·old base), CUT 8.19, EDGEF ×1.29,
+GEND 0.129, GSAMP 253, GTHR 0.35, LAM0 1.41, LENMAX 32, PHB 66, TFREQF ×0.947 — sent to the integrator for v6.
+Loose-dense round on v5 (`v5ld1`, 25 knobs, 28 fresh instances) running.
 
 ## What was built (all in `fleet/tune/` unless noted)
 
