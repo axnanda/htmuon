@@ -9,3 +9,10 @@ long10.log
 curve.log
 recomb.log
 rpool*.log
+pool300.csv
+curve*.csv
+rpool*.csv
+rec_p*.csv
+chn_p*.csv
+rec300.csv
+chain300.csv
