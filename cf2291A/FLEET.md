@@ -85,3 +85,24 @@ Three g4 judge runs for reference are in the 22:20 block / HANDOFF.
 - Dead since 22:56: textbook/penalty SA (ceil, plain: 100x less time-efficient than heat-bath; hybrids negative), exact thinning (thin), n1 selection at replayed T (lam), soft walls (syn), coarse-order seeding (bb2 basin), luck control on 10/23 (hivar).
 - g4/merge asymptote judge-scaled ~909.3-910.9 < rank 20. Main line now: hidden structure in judge tests (loo: 4 latent double-centred clusters fit 6/19; adv, setter, syn fingerprints, bb2 DP/width on constrained v2.1).
 - Pending upload: pxb sol_sprobe4 (merge + lowS bonus-off experiment + channels) rebuilt on integrator's TL=8.8-validated merge with final100 mid-gate patch.
+
+## Status 02:45 UTC, 16 Dec — CORRECTION (supersedes the 22:56 and 23:40 blocks)
+
+- **Judge speed.** The "judge is 1.9x faster" statement above is WRONG. Measured with deterministic
+  rounds: judge is 0.83–1.32x our 2.1 GHz containers, median 0.99 (claude/fleet-pxb fleet/seed/speed_r2.txt).
+  Validate at local TL 4.6–5.0 (TL 4.0 on 2.3 GHz containers). Never at TL 8.8.
+- **Merge decisions at TL 5.0** (claude/fleet-mid fleet/merge/RESULT.md): sparse set +0.236 ± 0.054 (in),
+  mid-gate widening +0.100 ± 0.023 (in), gap60 +0.074 ± 0.040 (in), scan +0.040 ± 0.033 (in),
+  termT +0.008 ± 0.033 (out), gls −0.004 ± 0.017 (out). Current base: sol_merge v7 (139edce).
+- **Judge scores.** sprobe (merge v1) 907.978; seed r1 907.871; r2 907.476; r3 908.616 (best); r4 908.213.
+  Sum of per-test bests over rounds: 909.401.
+- **Structure.** Tests 6 and 19 have symmetric/clustered S (corr(S_ij,S_ji) 0.5–0.7); the other 23 read 0.
+- **Stand-ins (pv3).** Levels within ~0.15% in total, but 1, 9, 6 are too easy and 8, 16, 23, 10 too hard,
+  and stand-ins over-respond to run time by 1.3–3x on constrained and low-S tests.
+- **Headroom.** 1-hour runs: +0.59% (14), +1.02% (06), +1.36% (03), from coarse rearrangement
+  (agents moving >20 positions); risk term is half the gain on 03/06. About +0.38% per doubling on 03.
+- **Closed (do not redo).** Hidden structure, exact DP/beam, constructive path cover, local compound moves,
+  restarts/multi-run/recombination inside the budget, ruin-recreate at N=500, vacancy floor, n1 selection,
+  move-mix reallocation, exact thinning, sliding position boxes, variants pool, edge-consensus guides,
+  GLS, termT, multithreading, pinned-compartment assignment, layered-DAG families.
+- **Realistic target** from known items: 910.0–910.5. No known route to 914.
