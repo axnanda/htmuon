@@ -103,7 +103,23 @@ Recommendation for the final file:
   were cut by the wall cap.
 - Not unbounded, because the judge's own wall limit is unknown.
 
-These are two constants; not applied yet.
+Built on request with `merge.py --tl 4.75 --wallslack 3.0` as `alt/sol_merge_v7_final.cpp` (61,607 bytes); it differs from
+v7 only in those two constants.
+- Paired against v7, each at its built-in limit (4.75 vs 4.6, no `TL` env), all 100 v2.1 files × 2 seeds:
+  **-0.005 ± 0.013** (96/200 wins, 0 invalid). The extra 0.15 s is worth nothing measurable.
+- CPU 4.73-4.74 s user + 0.02-0.03 s sys. Samples 14.0714859355 + 0.1836316438. MinGW OK.
+
+### Judge tests lower for v7 than v1 (6, 8, 10, 12, 13)
+
+v1 (c6215e3) against v7 at a fixed MAXIT on their v2.1 stand-ins (s1, s2):
+- **Tests 8 and 13: byte-identical.** No merged piece acts there differently from v1, so the judge differences are noise
+  or run conditions.
+- **Test 6:** only gap60 differs. See the gap60 section above.
+- **Test 10:** sparse 0.45, gap60 and c6b differ, all positive locally at TL 5.0. Test 10 is the known proxy-to-judge
+  transfer outlier.
+- **Test 12:** only the mid-gate widening differs (m/n ≈ 11 now passes the gate). Locally at TL 5.0, 8 instances × 8
+  seeds: **+0.024 ± 0.014** (36/64). Excluding m/n > 4 from the widening would restore v1's behaviour on 12 exactly, if
+  the judge keeps 12 lower.
 
 ### TL = 5.0: re-decision after the judge-speed correction
 

@@ -32,6 +32,8 @@ feats = (args[args.index('--feats') + 1] if '--feats' in args else 'rev,mid,loo,
 BASE = args[args.index('--base') + 1] if '--base' in args else 'sol_spd2.cpp'
 feats = [f for f in feats if f]
 name = args[args.index('--name') + 1] if '--name' in args else 'sol_merge'
+TLDEF = args[args.index('--tl') + 1] if '--tl' in args else None            # final-form time path: default TL (env TL still overrides)
+WSLACK = args[args.index('--wallslack') + 1] if '--wallslack' in args else None   # and the wall-clock slack of now()=max(cpu, wall-slack)
 use_bb1 = 'bb1' in feats
 hasMid = any(f.startswith('mid') for f in feats)
 if 'scanlite' in feats and not os.path.exists(f'{H}/src/sol_scanlite.cpp'):
@@ -164,6 +166,13 @@ if 'gapsym' in feats:
                   'bool gpSym=getenv("GSYM")?atoi(getenv("GSYM"))!=0:symC<=0.3;if(verbose)fprintf(stderr,"SYMS corr=%.3f gap60ok=%d\\n",symC,(int)gpSym);\n')
     a = 'if(looseF&&gp60){if(el>=.05&&el<.35&&'
     assert s.count(a) == 1; s = s.replace(a, 'if(looseF&&gp60&&gpSym){if(el>=.05&&el<.35&&')
+# (14) final-form time constants (only with --tl / --wallslack)
+if TLDEF:
+    a = 'double TL=4.6;'
+    assert s.count(a) == 1; s = s.replace(a, 'double TL=%s;' % TLDEF)
+if WSLACK:
+    a = 'static double wallSlack=1.0;'
+    assert s.count(a) == 1; s = s.replace(a, 'static double wallSlack=%s;' % WSLACK)
 # (7) readable build only (compact drops it): one line saying which gated pieces fire, for the per-class checks
 if 'scanlite' in feats:
     a = 'const bool scanDef='

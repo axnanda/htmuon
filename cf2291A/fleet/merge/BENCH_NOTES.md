@@ -63,3 +63,5 @@ T50 gap60: +0.074 +/- 0.040 (36/48).   T50 mid-gate widening: +0.100 +/- 0.023 (
 V7 c6b vs v6 (v6 -> v7), seeds 131-138: +0.085 +/- 0.032 (80/128; 10 +0.09, 23 +0.08). c6b vs v5, seeds 141-144: +0.219 +/- 0.053 (44/64)
 --- gap60 on loo's clustered test-6 stand-ins (gen6, test-06 spec + R=band:0.02:0.98), TL=5.0, GAP60=0 vs on in v7
 GC clc=2:0.7 rank=1 (corr(S_ij,S_ji)=0.63), 8 inst x 8 seeds: +0.012 +/- 0.024 (34/64); clc=4:0.6 (symmetry 0.46/-0.25/0.00/0.08), 4 x 8: +0.022 +/- 0.045 (21/32)
+FN mid-gate widening on test 12 (v2.1 p12 s1-8 x 8 seeds, TL=5.0, MIDW=0 vs on): +0.024 +/- 0.014 (36/64)
+FN final-form time constants (TL 4.75, wallSlack 3.0) vs v7 (4.6, 1.0), built-in defaults, all 100 v2.1 files x 2 seeds: -0.005 +/- 0.013 (96/200), 0 invalid
