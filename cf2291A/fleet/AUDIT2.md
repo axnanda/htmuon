@@ -399,3 +399,11 @@ Paths:
 }
 ```
 
+
+# Representation check (05:10 UTC 16 Dec)
+
+- Output space is exactly the N! permutations; no hidden freedom. Statement, local scorer and solver objective agree.
+- 480 tiny instances (N=1..11), full enumeration: solver optimal on all, every seed.
+- 40 instances N=20..60: 34 proven optimal by DP, 0 improving moves under a wide exhaustive neighbourhood on all 40.
+- Exact window DP (width 12-16) on 4.6 s outputs at N=200..500: about +0.003..0.005% — below seed noise. Closed.
+- Time effect by size: 45 s vs 4.6 s is +0.4..0.5% at N=500, 0..+0.16% at N=120..300. The deficit to the leaders sits in large-N search efficiency.
