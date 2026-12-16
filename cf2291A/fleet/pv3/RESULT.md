@@ -36,8 +36,13 @@ Branch `claude/fleet-pv3`, directory `cf2291A/fleet/pv3/`. Build: `OUT=proxy3/in
      while keeping S/edge inside the judge's buckets. A shorter precedence span does flatten it, but it costs 5–9 S/edge.
    - Practical rule: **scale stand-in time gains (headroom, speed-ups, schedule length) on constrained families by about
      0.5**, and on 6/19 by about 0.7.
-5. **Headroom and seed sd** at the correct budget: see §5. They are larger than the v2.1-at-8.8 s figures because the
-   judge-equivalent start point is lower. On constrained families the stand-in headroom must be halved (point 4).
+5. **Headroom and seed sd** (merge v5, measured from the true judge-equivalent point; §5):
+   - **Σ seed sd = 1.31 judge points on v3** (v2.1 at the same budget 1.16), vs the 1.05 the fleet uses (measured at
+     8.2 s). The judge's own seed variance at a fixed budget (rounds 3/4, 16 tests) agrees within its noise.
+   - **Headroom to 60 s: +3.70 points** (v2.1 at the same budget +3.32). **To 300 s: +4.46** (one instance per family).
+     After the time-sensitivity transfer correction: **≈ +3.3 to 60 s and ≈ +3.9 to 300 s**.
+   - About 60% of it sits on 23, 10, 3, 6, 17, 19, 14, 2 and 11.
+   - Merge v5 is close to its plateau: 60 → 300 s adds only about +0.7 points.
 
 ## 1. Method: the judge-equivalent budget without a speed assumption
 
@@ -211,11 +216,112 @@ Remaining known misfits in v3:
 
 ## 5. Headroom and seed sd at the judge-equivalent budget (merge v5, time-based `sol_mv5`)
 
-HEADROOM
+Protocol (`mkjobs_hr.py`, `an_hr.py`; raw runs in `data/res_hr.tsv`). Each solver is `sol_mv5`, time-based merge v5:
+- **base:** TL = 4.6·r_i (the judge-equivalent 4.6 s, about 3.9 s here). Seeds 1–4 on instances s1 and s2; seed sd is
+  pooled within-instance (6 dof per test).
+- **60 s:** local TL 60 (about 70 judge s), seed 1, on s1 and s2.
+- **300 s:** local TL 300, seed 1, on s1.
+
+Headroom = 100·ln(long / mean of the base seeds on the same instance). Points = headroom% × judge v5 score / 100.
+**The same protocol was run on v2.1** (the control: base + 60 s), so the family change and the time correction can be
+told apart.
+
+| test | judge v5 | seed sd % v2.1 / v3 | headroom → 60 s % v2.1 / v3 | headroom → 300 s % v3 | v3 time-gain transfer (judge/stand-in, 1.0→4.6 s) |
+|---|---|---|---|---|---|
+| 1 | 47.95 | 0.118 / 0.178 | +0.36 / +0.23 | +0.15 | 0.83/0.61 (class ×0.94) |
+| 2 | 43.66 | 0.179 / 0.101 | +0.37 / +0.41 | +0.52 | 0.99/0.92 (class ×0.94) |
+| 3 | 34.77 | 0.240 / 0.191 | +0.70 / +1.06 | +1.34 | 2.16/1.42 (class ×1.50) |
+| 4 | 32.93 | 0.110 / 0.077 | +0.33 / +0.23 | +0.68 | - (class ×0.49) |
+| 5 | 29.96 | 0.098 / 0.070 | +0.13 / +0.14 | +0.25 | 0.35/0.56 (class ×0.49) |
+| 6 | 38.15 | 0.094 / 0.266 | +0.60 / +0.78 | +0.81 | 0.98/1.49 (class ×0.68) |
+| 7 | 32.09 | 0.020 / 0.087 | +0.02 / +0.14 | +0.05 | 0.04/0.16 (class ×0.49) |
+| 8 | 39.77 | 0.044 / 0.078 | +0.08 / +0.07 | +0.17 | 0.09/0.21 (class ×0.49) |
+| 9 | 29.30 | 0.142 / 0.114 | +0.34 / +0.31 | +0.42 | 0.42/0.76 (class ×0.49) |
+| 10 | 37.22 | 0.285 / 0.430 | +0.93 / +1.07 | +1.13 | 2.31/2.59 (class ×0.94) |
+| 11 | 46.83 | 0.087 / 0.159 | +0.17 / +0.36 | +0.54 | 0.66/0.37 (class ×0.94) |
+| 12 | 27.48 | 0.074 / 0.047 | +0.12 / +0.06 | +0.10 | 0.03/0.24 (class ×0.49) |
+| 13 | 25.40 | 0.060 / 0.050 | +0.27 / +0.34 | +0.33 | 0.19/0.48 (class ×0.49) |
+| 14 | 46.73 | 0.096 / 0.103 | +0.34 / +0.47 | +0.56 | 0.84/0.75 (class ×0.94) |
+| 15 | 44.31 | 0.267 / 0.140 | +0.81 / +0.48 | +0.48 | 0.87/1.18 (class ×0.94) |
+| 16 | 36.07 | 0.090 / 0.136 | +0.13 / +0.04 | +0.07 | 0.15/0.43 (class ×0.49) |
+| 17 | 33.21 | 0.158 / 0.235 | +0.50 / +0.73 | +0.77 | 0.79/1.18 (class ×0.94) |
+| 18 | 30.09 | 0.107 / 0.194 | +0.07 / +0.31 | +0.29 | 0.40/0.79 (class ×0.49) |
+| 19 | 40.08 | 0.176 / 0.127 | +0.36 / +0.52 | +0.64 | 0.51/0.71 (class ×0.68) |
+| 20 | 29.28 | 0.000 / 0.000 | +0.00 / +0.00 | +0.00 | - (class ×0.49) |
+| 21 | 41.17 | 0.056 / 0.035 | +0.09 / +0.05 | +0.03 | 0.22/0.32 (class ×0.49) |
+| 22 | 29.81 | 0.092 / 0.095 | +0.38 / +0.38 | +0.56 | - (class ×0.49) |
+| 23 | 36.31 | 0.359 / 0.443 | +1.40 / +1.50 | +1.91 | 1.72/2.01 (class ×0.94) |
+| 24 | 47.77 | 0.089 / 0.076 | +0.15 / +0.18 | +0.18 | 0.28/0.21 (class ×0.94) |
+| 25 | 27.78 | 0.067 / 0.099 | +0.27 / +0.15 | +0.13 | 0.28/0.46 (class ×0.49) |
+
+| | v2.1 (corrected budget) | v3 |
+|---|---|---|
+| Σ seed sd (judge points) | 1.16 | **1.31** |
+| Σ headroom to 60 s (judge points) | +3.32 | **+3.70** |
+| Σ headroom to 300 s (judge points) | – | **+4.46** (25 tests, 1 instance and 1 seed each: per-test noise ±0.1–0.3%) |
+| Σ headroom to 60 s, transfer-corrected (constrained ×0.49, lowS ×0.68, loose ×0.94, 3 ×1.5) | | **≈ +3.3** |
+| Σ headroom to 300 s, transfer-corrected | | **≈ +3.9** |
+
+By family class (judge points, 60 s): constrained (4 5 7 8 9 12 13 16 18 20 21 22 25) v2.1 +0.68 / v3 +0.67;
+lowS (6 19) +0.37 / +0.51; loose (1 2 10 11 14 15 17 23 24) +2.02 / +2.16; test 3 +0.24 / +0.37.
+Seed sd: constrained 0.30 / 0.34, lowS 0.11 / 0.15, loose 0.67 / 0.75, 3 0.08 / 0.07.
+
+**Comparison with the v2.1-based figures the fleet uses.**
+- **Seed sd: Σ 1.05 at local 8.2 s (bestk) → 1.31 at the true judge-equivalent budget (v3); v2.1 1.16.**
+  - The judge runs fewer iterations than 8.2 s local, so outcomes spread more.
+  - The direct check on the judge points the same way. Rounds 3 and 4 of the seed campaign ran equal budgets with
+    different seeds on 16 tests, and their variance is 1.5 ± 0.5× the stand-ins' (median ratio 0.6–1.3).
+  - Best-of-k selection is therefore worth about 25% more than the SEED.md table: best-of-5 ≈ +1.5 points, best-of-10
+    ≈ +2.0, on the preliminary board only.
+  - Per-test sd values are noisy (±30%); only the sum is robust.
+- **Headroom.** The quoted v2.1 figure is +0.6–1.4% to 1 h on tests 14/06/03, from TL 8.8. At the true budget v3 gives:
+  - to 60 s: 14 +0.47%, 6 +0.78%, 3 +1.06%;
+  - to 300 s: 14 +0.56%, 6 +0.81%, 3 +1.34%.
+
+  The start point is now about 2.2× fewer iterations, so headroom measured from the judge-equivalent point is larger
+  than from 8.8 s. But two things pull the other way:
+  - merge v5 converges faster than g4, so pv2's g4 60-s map (+0.43% mean) overstates v5's headroom;
+  - on constrained families the stand-ins over-respond to time by about 2×, so their headroom is about halved on the
+    judge.
+
+  Net: **about +3.3 judge points to 60 s (≈ 15× the judge's search) and about +3.9 to 300 s (≈ 77×)**. These come almost entirely from
+  the loose tests (23, 10, 3, 6, 17, 19, 15, 14, 2). Constrained families carry ≤ 0.1 point each after the transfer
+  correction.
+- **Caveat on the transfer factors.** They come from the 1.0 → 4.6 s gain and are applied to 4.6 → 60/300 s. That
+  assumes the stand-in/judge ratio of time sensitivity holds on the longer interval. Nothing measures it there.
+
 
 ## 6. What this changes for the strategy
 
-STRATEGY
+1. **Validate at the judge-equivalent TL, not 8.8 s.**
+   - Measure r on your box with the v5 det replay (§1); TL = 4.6·r, about 3.9 s here.
+   - Every decision validated only at TL 8.8 was taken at about 2.2× the judge's search. This matters most for
+     time-dependent changes: schedules, cooling length, restarts, speed-ups.
+   - A 1.18× speed-up measured at 8.8 s is worth more at 3.9 s on loose tests. On constrained tests it is worth about
+     half of what any stand-in shows.
+2. **Use v3 for levels and for anything that is not about time.**
+   - Level χ² 353 → 77; every test within ±0.35% except 4 and 25.
+   - Where a decision depends on time, weight the constrained families (4 5 7 8 9 12 13 16 18 20 21 22 25) by about
+     0.5 and 6/19 by about 0.7. Loose tests transfer at about 1.
+3. **Where points can still come from time.**
+   - Brute time with merge v5 gives about +3.3 judge points after the transfer correction at 60 s local (≈ 15× the
+     judge's search), and about +3.9 at 300 s (≈ 77×).
+   - From our 908.2–908.6 (v5 rounds 3–4) that reaches about rank 20 (911.3), never rank 1 (914.0). The leaders'
+     margin is not brute time with this solver.
+   - It is concentrated in 23, 10, 3, 6, 17, 19, 15, 14 and 2.
+   - **Test 3 is the one test where the judge is steeper than every stand-in** (1.0 → 4.6 s gain 2.16% vs 1.42%), so its
+     real late headroom is probably about 1.5× the stand-in's (≈ +1.6% to 60 s).
+   - The constrained families converge about 2× faster on the judge than on any stand-in: ≤ 0.1 point each there.
+4. **Seed selection is worth about 25% more than SEED.md says** (Σ sd 1.31 vs 1.05; best-of-5 ≈ +1.5, best-of-10 ≈
+   +2.0, preliminary board only).
+   - The largest per-test sd are on 23, 10, 6, 17, 18, 3 and 1 (0.18–0.44%).
+   - The judge's own seed variance at fixed budget agrees within its 16-dof uncertainty.
+5. **Unidentified, and worth one probe if a slot is free:** why the constrained judge tests converge about 2× faster.
+   - Refuted as the whole explanation, because each either keeps the gain or breaks the S/edge buckets: shorter span,
+     window-shape, planted-path, O/pin and loose-layer knobs.
+   - Pipeline layers (K = 16) are the one structure that fits test 12. sprobe4's LV/Cb/Wb fields would settle the
+     precedence structure on 5, 8, 12, 18, 21 and 25 in one upload.
+
 
 ## Files
 
