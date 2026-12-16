@@ -20,6 +20,7 @@ PIN = {  # file: (git ref, path)
     'sol_gls.cpp':  ('6066537', 'cf2291A/sol_gls.cpp'),   # written against sol_loo (BASEOF)
     'sol_gap60.cpp': ('b45a46d', 'cf2291A/sol_gap60.cpp'),   # written against merge v1 (BASEOF)
     'sol_merge_v1.cpp': ('c6215e3', 'cf2291A/sol_merge.cpp'),
+    'mkgum.py': ('d68dff4', 'cf2291A/fleet/opt/gum/mkgum.py'),   # opt's threshold-first heat-bath patch (insertion, swap, skip kernels)
 }
 os.makedirs(H + '/src', exist_ok=True)
 for f, (ref, path) in PIN.items():
@@ -42,7 +43,7 @@ if 'sparselite' in feats and not os.path.exists(f'{H}/src/sol_sparselite.cpp'):
     subprocess.run(['python3', f'{H}/mksparselite.py', f'{H}/src/sol_g4.cpp', f'{H}/src/sol_sparselite.cpp'], check=True)
 assert 'gls' not in feats or ('loo' in feats and feats.index('loo') < feats.index('gls')), 'gls is written against sol_loo: needs loo first'
 BASEOF = {'gls': 'sol_loo.cpp', 'gap60': 'sol_merge_v1.cpp'}
-RULES = ('midgate', 'termt', 'tunels', 'tunelsr', 'tunels6', 'gapsym', 'tuneld')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
+RULES = ('midgate', 'termt', 'tunels', 'tunelsr', 'tunels6', 'gapsym', 'tuneld', 'gum')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
 src = lambda f: f'{H}/src/{f}'
 tmp = f'{H}/build'; os.makedirs(tmp, exist_ok=True)
 def run(*a): subprocess.run(['python3', *a], check=True)
@@ -214,9 +215,12 @@ desc = {'scanlite': 'scan (loose N>=200 defaults: pickCut 5 tries, no skip path,
         'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)',
         'xfer': 'xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark)',
         'sparselite': 'sparse (bonus 0.45*base when more than half of S is exactly 0)', 'midgate': 'final100 mid-gate widening', 'termt': 'termT (cost schedule on the old mid gate)',
-        'gap60': 'gap60 (thermal candidate set on loose instances)', 'tunels': "tune's loose-sparse constants (sparse class)", 'tunelsr': "tune's loose-sparse constants without the bonus raise (sparse class)", 'tunels6': "tune's sparse-class set c6b", 'tuneld': "tune's loose-dense set (n>=200, not mid, not sparse)", 'gapsym': 'gap60 off on symmetric S (corr(S_ij,S_ji) > 0.3)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
+        'gap60': 'gap60 (thermal candidate set on loose instances)', 'tunels': "tune's loose-sparse constants (sparse class)", 'tunelsr': "tune's loose-sparse constants without the bonus raise (sparse class)", 'tunels6': "tune's sparse-class set c6b", 'tuneld': "tune's loose-dense set (n>=200, not mid, not sparse)", 'gum': "opt's threshold-first heat-bath (insertion, swap, skip kernels)", 'gapsym': 'gap60 off on symmetric S (corr(S_ij,S_ji) > 0.3)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
 hdr = '// ' + name + ': ' + BASE[:-4] + ' (throughput)' + ''.join(' + ' + (desc[f] if f in desc else 'mid retuned for TL 8.8 (' + f + ')') for f in feats) + '; built by fleet/merge/merge.py\n'
 odir = C if name == 'sol_merge' else tmp
 open(f'{odir}/{name}_full.cpp', 'w').write(hdr + s)
 run(f'{H}/compact.py', f'{odir}/{name}_full.cpp', f'{odir}/{name}.cpp')
+# (16) gum: opt's mkgum.py (pinned) applied last, to the readable and to the compacted file (its anchors are in both)
+if 'gum' in feats:
+    for fn in (f'{odir}/{name}_full.cpp', f'{odir}/{name}.cpp'): run('-I', f'{H}/src/mkgum.py', fn, fn)
 print('sizes: full', len(hdr + s), 'compact', os.path.getsize(f'{odir}/{name}.cpp'))
