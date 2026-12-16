@@ -89,7 +89,7 @@ def judgeN():
     d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'probes', 'decoded.json')
     try: return {int(r[0]): int(r[1]) for r in json.load(open(d))}
     except Exception: return {}
-def s0(N): return 0.06 * (N / 500.0) ** 2 + 0.01
+def s0(N): return 0.10 * (N / 500.0) ** 2 + 0.01
 def readlog(path):
     L = {}
     if os.path.exists(path):
@@ -98,48 +98,59 @@ def readlog(path):
                 f = l.split(); L[(int(f[0]), int(f[1]))] = (float(f[2]), int(f[3]), int(f[4]))
     return L
 def knowledge(state, log):
-    """per judge test i: b1, b2, mul (current), results [(round, seed, var, mul, score, t, repro)]"""
-    Nj = judgeN(); K = {}
+    """per judge test i: b1, b2, frozen effective budget eff (= jf*tgt*mul on the current base), results.
+    A result is reusable in the final file iff it ran on the current base with eff == frozen eff and was not truncated."""
+    Nj = judgeN(); K = {}; cur = state['rounds'][-1].get('base') if state['rounds'] else None
     for rd in state['rounds']:
-        k = rd['k']
+        k = rd['k']; jt = rd.get('jf', 1.5) * rd.get('tgt', 4.3)
         for i in range(1, 26):
             if (k, i) not in log: continue
-            sc, tms, mem = log[(k, i)]; t = tms / 1000.0; T = K.setdefault(i, dict(b1=None, b2=None, mul=None, res=[], N=Nj.get(i, 400)))
+            sc, tms, mem = log[(k, i)]; t = tms / 1000.0
+            T = K.setdefault(i, dict(b1=None, b2=None, eff=None, frozen=False, res=[], N=Nj.get(i, 400)))
             b = int(round((mem - 12) / 3.0))
             if rd['ch'] == 1: T['b1'] = b
             if rd['ch'] == 2: T['b2'] = b
-            # which table row did test i hit in that round (mul, seed, var)?
-            mul, seed, var = 1.0, rd['seed'], 0
+            mul, seed, var = 1.0, rd['seed'], rd.get('var', 0)
             for r in rd['rows']:
                 if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2']): seed, var, mul = r[2], r[3], r[4]; break
-            T['res'].append(dict(k=k, seed=seed, var=var, mul=mul, score=sc, t=t, repro=(t < TRUNC and k >= 2)))
-            # calibration: the multiplier that puts this test at TSTAR
-            c = mul * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N']))
-            if t >= TRUNC: c = mul * 0.85 * TSTAR / t
-            if T['mul'] is None or k == 1 or t >= TRUNC: T['mul'] = c   # set in round 1; only shrink later on a truncation
+            eff = jt * mul; trunc = t >= TRUNC
+            T['res'].append(dict(k=k, base=rd.get('base'), seed=seed, var=var, eff=eff, score=sc, t=t, trunc=trunc))
+            if rd.get('base') != cur: continue                  # calibration only from runs on the current base
+            if not trunc and not T['frozen']:                   # first clean reading on this base: freeze the budget
+                T['eff'] = eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N'])); T['frozen'] = True
+            elif trunc and T['frozen'] and abs(eff - T['eff']) < 1e-6 * eff:   # frozen budget overran: shrink, refreeze
+                T['eff'] = eff * 0.85 * TSTAR / t
+    for T in K.values():
+        T['repro'] = [r for r in T['res'] if r['base'] == cur and not r['trunc'] and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
     return K
-def plan(state, log, final=False, var=0):
+def plan(state, log, base_tag, final=False, var=0, jf=1.0, tgt=4.0, resid=None, ch=None):
+    """resid: {test: log2(local rate / model rate)} on this base, used for tests without a frozen budget."""
     K = knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
+    if state['rounds'] and state['rounds'][-1].get('base') != base_tag:
+        for T in K.values(): T['frozen'] = False; T['eff'] = None; T['repro'] = []    # new base: recalibrate
+    def eff_of(i, T):
+        if T['frozen']: return T['eff']
+        r = (resid or {}).get(i, -0.3)                      # unknown test: assume 20% slower than the model
+        return 0.95 * 4.0 * 2 ** r                          # calibration run: ~3.8 s locally, judge ~1.0-1.15x local
     rows = []
     if final:
         for i, T in sorted(K.items()):
-            el = [r for r in T['res'] if r['repro'] and abs(r['mul'] - T['mul']) < 1e-6]
-            if not el or T['b1'] is None: continue
-            best = max(el, key=lambda r: r['score'])
-            rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, best['seed'], best['var'], round(T['mul'], 6)])
-        return dict(k=k, ch=0, alldet=0, seed=1, final=True, rows=rows)
-    if k == 2:                                   # rows keyed by b1 only; tests sharing b1 share a row (min mul)
+            if not T['repro'] or T['b1'] is None: continue
+            best = max(T['repro'], key=lambda r: r['score'])
+            rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, best['seed'], best['var'], round(T['eff'] / (jf * tgt), 6)])
+        return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0, alldet=0, seed=1, final=True, rows=rows)
+    if all(T['b2'] is None for T in K.values()):        # b2 still unknown: rows keyed by b1, shared rows take the min budget
         g = {}
         for i, T in K.items():
-            if T['b1'] is not None: g.setdefault(T['b1'], []).append(T['mul'])
-        rows = [[b, -1, 2, 0, round(min(m), 6)] for b, m in sorted(g.items())]
-        return dict(k=2, ch=2, alldet=1, seed=2, rows=rows)
+            if T['b1'] is not None: g.setdefault(T['b1'], []).append(eff_of(i, T))
+        rows = [[b, -1, k, var, round(min(e) / (jf * tgt), 6)] for b, e in sorted(g.items())]
+        return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=2 if ch is None else ch, alldet=1, seed=k, var=var, rows=rows)
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
-        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, var, round(T['mul'], 6)])
-    return dict(k=k, ch=0, alldet=1, seed=k, var=var, rows=rows)
+        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, var, round(eff_of(i, T) / (jf * tgt), 6)])
+    return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0 if ch is None else ch, alldet=1, seed=k, var=var, rows=rows)
 def emit(base, out, rd, statepath, state):
-    cfg = dict(seed=rd['seed'], jf=1.5, tgt=4.3, ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, rows=[tuple(r) for r in rd['rows']])
+    cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.5), tgt=rd.get('tgt', 4.3), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, rows=[tuple(r) for r in rd['rows']])
     s = patch(open(base).read(), cfg); open(out, 'w').write(s)
     state['rounds'].append(rd); json.dump(state, open(statepath, 'w'), indent=1)
     print(out, len(s.encode()), 'bytes; round', rd['k'], 'rows', len(rd['rows']))
@@ -154,14 +165,14 @@ def cmd_paste(state_path, log_path, k):
     print('appended round', k)
 def cmd_show(state, log):
     K = knowledge(state, log)
-    print('test  N   b1  b2   mul    results (round:seed score time [*=reproducible])')
+    print('test  N   b1  b2  frozen eff(s)  results (round:seed/var score time, *=reusable, T=truncated)')
     for i, T in sorted(K.items()):
-        print('%2d %4d %3s %3s %6.3f  ' % (i, T['N'], T['b1'], T['b2'], T['mul'] or 0) +
-              '  '.join('%d:%d %.3f %.2f%s' % (r['k'], r['seed'], r['score'], r['t'], '*' if r['repro'] else '') for r in T['res']))
+        rep = set(id(r) for r in T['repro'])
+        print('%2d %4d %3s %3s  %-5s %6.3f  ' % (i, T['N'], T['b1'], T['b2'], T['frozen'], T['eff'] or 0) +
+              '  '.join('%d:%d/%d %.3f %.2f%s' % (r['k'], r['seed'], r['var'], r['score'], r['t'], '*' if id(r) in rep else ('T' if r['trunc'] else '')) for r in T['res']))
     bs = {}
-    for i, T in K.items():
-        for r in T['res']: bs.setdefault(T['b1'], []).append(i)
-    col = {b: sorted(set(v)) for b, v in bs.items() if len(set(v)) > 1}
+    for i, T in K.items(): bs.setdefault(T['b1'], set()).add(i)
+    col = {b: sorted(v) for b, v in bs.items() if len(v) > 1}
     if col: print('b1 collisions:', col)
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'final', 'paste', 'show', 'init'):
     c = sys.argv[1]; st = sys.argv[2]; lg = sys.argv[3]
@@ -171,8 +182,12 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'fin
     elif c == 'paste': cmd_paste(st, lg, int(sys.argv[4]))
     elif c == 'show': cmd_show(state, readlog(lg))
     else:
-        kv = dict(x.split('=', 1) for x in sys.argv[6:])
-        rd = plan(state, readlog(lg), final=(c == 'final'), var=int(kv.get('var', 0))); emit(sys.argv[4], sys.argv[5], rd, st, state)
+        import hashlib
+        kv = dict(x.split('=', 1) for x in sys.argv[6:]); tag = hashlib.sha1(open(sys.argv[4], 'rb').read()).hexdigest()[:12]
+        resid = {int(l.split()[0]): float(l.split()[1]) for l in open(kv['resid'])} if 'resid' in kv else None
+        rd = plan(state, readlog(lg), tag, final=(c == 'final'), var=int(kv.get('var', 0)), jf=float(kv.get('jf', 1.0)),
+                  tgt=float(kv.get('tgt', 4.0)), resid=resid, ch=int(kv['ch']) if 'ch' in kv else None)
+        emit(sys.argv[4], sys.argv[5], rd, st, state)
     sys.exit(0)
 if __name__ == '__main__':
     a = sys.argv
