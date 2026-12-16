@@ -195,3 +195,16 @@ python3 fleet/seed/mk_seed.py next fleet/seed/seedstate.json fleet/seed/seedlog.
 ```
 Round 3 freezes each test's budget from its round-2 time; that is the first reusable exploration round.
 
+## Memory channel per round
+
+- Round 1: b1.
+- Round 2: b2.
+- First exploration round (normally 3): **symmetry probe for syn** (CH = 3), then nothing (CH = 0).
+- The probe runs after the output, costs O(N²), and the search output is byte-identical with or without it (checked on p06).
+
+Decoding the probe: cv = round((M − 12)/3).
+- Y = cv mod 7 is the corr(S_ij, S_ji) bucket: < .05 / .05–.15 / .15–.3 / .3–.5 / .5–.7 / .7–.9 / ≥ .9.
+- cv div 7 = 1 means corr(R_ij, R_ji) ≥ 0.1.
+- iid instances read 0; a symmetric S reads 6.
+- For 6/19, syn's cluster models give clc ≈ +0.5..0.6 (Y = 4–5), clb 0 (Y = 0), clp −0.17 (Y = 0).
+

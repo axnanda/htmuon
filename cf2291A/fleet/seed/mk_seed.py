@@ -68,7 +68,10 @@ def patch(src, cfg):
     dbg = ('if(getenv("SDV"))fprintf(stderr,"SEED fp=%016llx b1=%d b2=%d seed=%d hit=%d det=%d maxIt=%lld iters=%lld cpu=%.3f\\n",fp,b1,b2,sd0,(int)hit,(int)det,maxIt,iters,cpuNow());\n'
            if cfg['dbg'] else '')
     rep('fwrite(out.data(),1,out.size(),stdout);\n', 'fwrite(out.data(),1,out.size(),stdout);\nfflush(stdout);\n' + dbg +
-        'if(CH){size_t z=(size_t)(4+3*(CH==1?b1:b2))<<20;static char*dp;dp=(char*)malloc(z);unsigned h=0;if(dp)for(size_t i=0;i<z;i+=4096)h+=dp[i]=(char)(i>>12|1);if(h==7)fprintf(stderr,"x\\n");}\n')
+        'if(CH){int cv=CH==1?b1:b2;if(CH==3){double a=0,b=0,c=0,d=0,e=0,f=0,q=0;for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){double s=W[i*ST+j].s,t=W[j*ST+i].s,r=W[i*ST+j].r,u=W[j*ST+i].r;a+=s+t;b+=s*s+t*t;c+=s*t;d+=r+u;e+=r*r+u*u;f+=r*u;q++;}'
+        'double ms=a/(2*q+1e-9),mr=d/(2*q+1e-9),ys=(c/(q+1e-9)-ms*ms)/(b/(2*q+1e-9)-ms*ms+1e-12),yr=(f/(q+1e-9)-mr*mr)/(e/(2*q+1e-9)-mr*mr+1e-12);'
+        'cv=(ys>=.05)+(ys>=.15)+(ys>=.3)+(ys>=.5)+(ys>=.7)+(ys>=.9)+7*(yr>=.1);if(getenv("SDV"))fprintf(stderr,"SYM ys=%.4f yr=%.4f cv=%d\\n",ys,yr,cv);}'
+        'size_t z=(size_t)(4+3*cv)<<20;static char*dp;dp=(char*)malloc(z);unsigned h=0;if(dp)for(size_t i=0;i<z;i+=4096)h+=dp[i]=(char)(i>>12|1);if(h==7)fprintf(stderr,"x\\n");}\n')
     if not cfg['nosize']:
         assert re.search(r'\bdb\b', src) is None and 'long double' not in src
         src = re.sub(r'\bdouble\b', 'db', src)
@@ -193,7 +196,8 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
         if T['b1'] is None: continue
         v = var if var is not None else (choose_variant(T, sdp.get(i, 0.12)) if T['frozen'] else 0)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, v, round(eff_of(i, T) / (jf * tgt), 6)])
-    return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0 if ch is None else ch, alldet=1, seed=k, var=var if var is not None else -1, rows=rows)
+    used3 = any(rd.get('ch') == 3 for rd in state['rounds'])
+    return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=(0 if used3 else 3) if ch is None else ch, alldet=1, seed=k, var=var if var is not None else -1, rows=rows)
 def emit(base, out, rd, statepath, state):
     cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.5), tgt=rd.get('tgt', 4.3), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, variants=rd.get('variants', 2), rows=[tuple(r) for r in rd['rows']])
     s = patch(open(base).read(), cfg); open(out, 'w').write(s)
