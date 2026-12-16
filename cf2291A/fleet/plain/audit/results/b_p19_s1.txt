@@ -1,0 +1,9 @@
+input pts=40.282342 feas=1
+NB 0 reloc      improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.00s)
+NB 1 oropt2-12  improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.04s)
+NB 2 2opt       improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.00s)
+NB 3 exch1-4    improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.02s)
+NB 4 rot40      improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.01s)
+NB 5 dbridge    improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.10s)
+NB 6 pair2      improving_moves_at_input=0 localopt=1 descent_steps=0 gain=0.0000% (0.96s) first_moves=465
+UNION(0-5) descent_steps=0 gain=0.0000% final pts=40.282342 used=
