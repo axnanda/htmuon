@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
     vector<float> g1(n), g2v(n); vector<int16_t> gp(n);           // gathered predecessor values for the current slice
     vector<vector<float>> zc(Z + 1, vector<float>(n, NEG)); vector<float> zf(n, NEG);
     double best = 1e30, theta = envd("TH0", 0.5); int noimp = 0, PAT = envi("PAT", 100);
-    vector<int> vis(n), walk; vector<vector<ll>> vts(n);
+    vector<int> vis(n), walk; vector<vector<ll>> vts(n); vector<double> dl, dm; double DEFL = envd("DEFL", 0.0);
     auto gather = [&](ll t) {   // predecessor candidates for agents starting at t: positive a ending at t
         for (int a = 0; a < n; a++) { if (Op[a] && t >= Op[a]) { size_t ix = (size_t)(t - Op[a]) * n + a; g1[a] = v1[ix]; g2v[a] = v2[ix]; gp[a] = p1[ix]; } else { g1[a] = NEG; g2v[a] = NEG; gp[a] = -2; } } };
     auto zslice = [&](ll t) {   // zero-length chains at slice t, fed by positives ending at t (g1/g2v/gp gathered) and start
@@ -161,9 +161,13 @@ int main(int argc, char** argv) {
             fprintf(stderr, "it %4d UB %.6f (pts %.4f) best %.6f (pts %.4f, +%.3f%%) viol %d pviol %d steps %d theta %.5f\n", it, ub, 100 * exp(ub) / U, best, 100 * exp(best) / U, 100 * (exp(best - Fbest) - 1), viol, pviol, steps, theta);
         if (viol == 0 && pviol == 0 && !getenv("NOSTOP")) break;
         if (theta < 1e-6) break;
-        double stp = theta * max(1e-7, ub - Fbest) / max(1e-9, gn2);
-        for (int a = 0; a < n; a++) lam[a] += stp * (vis[a] - 1);
-        if (useMu) for (size_t i = 0; i < mub.size(); i++) mub[i] = max(0.0, mub[i] - stp * gb[i]);
+        // deflected subgradient (Camerini-Fratta-Maffioli): d = g + beta*d_prev (beta = DEFL, 0 = plain Polyak)
+        if (dl.empty()) { dl.assign(n, 0.0); dm.assign(gb.size(), 0.0); }
+        double dn2 = 0; for (int a = 0; a < n; a++) { dl[a] = (vis[a] - 1) + DEFL * dl[a]; dn2 += dl[a] * dl[a]; }
+        if (useMu) for (size_t i = 0; i < gb.size(); i++) { double d = -gb[i] + DEFL * dm[i]; if (mub[i] <= 0 && d < 0) d = 0; dm[i] = d; dn2 += d * d; }
+        double stp = theta * max(1e-7, ub - Fbest) / max(1e-9, DEFL > 0 ? dn2 : gn2);
+        if (DEFL > 0) { for (int a = 0; a < n; a++) lam[a] += stp * dl[a]; if (useMu) for (size_t i = 0; i < mub.size(); i++) mub[i] = max(0.0, mub[i] + stp * dm[i]); }
+        else { for (int a = 0; a < n; a++) lam[a] += stp * (vis[a] - 1); if (useMu) for (size_t i = 0; i < mub.size(); i++) mub[i] = max(0.0, mub[i] - stp * gb[i]); }
     }
     if (getenv("SHOWWALK")) { fprintf(stderr, "walk:"); for (int k = (int)walk.size() - 1; k >= 0; k--) fprintf(stderr, " %d", walk[k] + 1); fprintf(stderr, "\n"); }
     printf("%s n %d w %lld Z %d best_pts %.5f lag_UB_pts %.5f gap %.3f%%\n", argv[1], n, w, Z, 100 * exp(Fbest) / U, 100 * exp(best) / U, 100 * (exp(best - Fbest) - 1));
