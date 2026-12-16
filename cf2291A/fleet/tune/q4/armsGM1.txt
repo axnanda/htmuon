@@ -1,0 +1,4 @@
+g1|TL=4.75|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k3b
+g1dup|TL=4.75|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k3b
+g070|TL=4.75 ELG=0.7|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k3b
+g140|TL=4.75 ELG=1.4|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k3b
