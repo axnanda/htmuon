@@ -53,6 +53,7 @@ for k in KNOBS:
     for c in ['ld', 'mid', 'ls']:
         x = final.get(c, {}).get(n, 0)
         e = env_for({n: x}) if x else {}
+        if k[3] in ('muli', 'addi') and e and int(list(e.values())[0]) == k[2]: e = {}   # rounds back to the default
         row.append(', '.join(f'{a}={v}' for a, v in e.items()) if e else '=')
     if any(r != '=' for r in row):
         d = 'TOURP=128,TOURK=2' if k[3] == 'tour' else ('off' if k[3] == 'trymid' else f'{k[2]}')
