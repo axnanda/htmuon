@@ -3,3 +3,4 @@ runs/
 bin/
 __pycache__/
 trapstudy.log
+pipe2.log
