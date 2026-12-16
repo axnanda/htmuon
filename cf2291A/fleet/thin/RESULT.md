@@ -176,3 +176,14 @@ Whole run, with el = 0.2 / 0.5 / 0.8 in brackets. Violation mass is Σ max(0, P 
 All tools are patch scripts against `sol_merge_full.cpp`. Usage: `python3 fleet/thin/tools/mkshadow.py sol_merge_full.cpp OUT.cpp`, build with `g++ -O2 -std=c++20`, then run `MAXIT=<normal iters> TL=1000 VERB=1 SEED=1 ./OUT < inst > out`. A shadow run takes about 35 s at N = 500 for a full 4.6 s iteration budget.
 
 `fleet/pv2/` was copied unchanged from claude/fleet-bb2 230e701 (proxy v2 generator) for reproducibility.
+
+## Follow-up: move-mix reallocation study (parent's request) — NULL, see `mix/RESULT.md`
+
+Each move type (heat-bath len 1, len 2–3, long draw, swap, exact moves, pickCut frequency) was screened at ×0.25, ×0.5 and ×2, plus two-phase splits at el = 0.6. This was done on sol_merge v3, under temperature replay, at the judge-equivalent TL, on proxy v2.1 loose + mid tests. Nothing replicated. The best static mix and the best two-phase mix were then confirmed with the live controller on fresh seeds (128 pairs each):
+
+| candidate | change vs sol_merge v3 |
+|---|---|
+| best static mix | −0.010 ± 0.017 % |
+| best two-phase mix | −0.002 ± 0.021 % |
+
+Both pass all gates. Neither is worth uploading. The current mix is on a flat optimum: the marginal value per CPU second is equal across move types to within noise.
