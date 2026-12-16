@@ -59,3 +59,5 @@ V6b fresh instances s5-8, seeds 111-118: rest +0.211 +/- 0.037 (50/64; 10 +0.27,
 T50 tune sparse set: whole +0.127 +/- 0.051 (37/64); bonus only -0.064 +/- 0.059 (30/64); rest (no bonus raise) +0.236 +/- 0.054 (45/64; 10 +0.32, 23 +0.15)
 T50 gls (GQD): -0.004 +/- 0.017 (53/96) -> out.   T50 termT (old gate): +0.008 +/- 0.033 (27/48) -> out
 T50 gap60: +0.074 +/- 0.040 (36/48).   T50 mid-gate widening: +0.100 +/- 0.023 (36/48).   T50 scan: +0.040 +/- 0.033 (21/40)  -> all stay
+--- v7: tune's c6b sparse set (response-surface round on v5), TL=5.0, v2.1 p10/p23 s1-8
+V7 c6b vs v6 (v6 -> v7), seeds 131-138: +0.085 +/- 0.032 (80/128; 10 +0.09, 23 +0.08). c6b vs v5, seeds 141-144: +0.219 +/- 0.053 (44/64)

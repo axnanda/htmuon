@@ -542,7 +542,7 @@ double den=Qsum+curG,denF=gFloor*(Qsum+ub);if(den<denF)den=denF;
 base=vS/(den+1e-9)+0.002*vR;}
 if(base<1e-7)base=1e-7;
 bool sparseS=false;{long long z=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j&&W[i*ST+j].s==0.0f)z++;sparseS=z*2>(long long)n*(n-1)&&!midF;}
-bool tlsB=false,tlsR=true;if(sparseS&&tlsR){base*=1.39754;lenMax=31;pHB=66;}
+bool tl6=true;if(sparseS&&tl6){base*=1.25;lenMax=32;pHB=66;if(looseF)lamL=log(1.40825);}
 double t0Big=0.6;
 double T0=base*0.5*T0m*(n>=200?t0Big:1.0),T1=base*0.016*T1m;
 double T=T0,invTc=1.0/T0;double invQG=1.0/(Qsum+curG+1e-6);
@@ -583,8 +583,8 @@ bool mixed=restricted*2<=n&&dependencies*2<3*n&&pinned*25<=n;
 const bool scanDef=(true)&&(openRoute||mixed)&&n>=200&&!midF;
 int tries=(n<75?0:openRoute?24:mixed?(scanDef?5:9):0);
 int tryMax=(openRoute?min(64,n/6):16);
-int tryFreq=(openRoute?81:56);if(sparseS&&tlsR)tryFreq=min(100,(int)lround(tryFreq*0.946772));
-double weight=(openRoute?.46:.33);if(sparseS&&tlsR)weight*=1.29255;
+int tryFreq=(openRoute?81:56);if(sparseS&&tl6)tryFreq=min(100,(int)lround(tryFreq*0.946772));
+double weight=(openRoute?.46:.33);if(sparseS&&tl6)weight*=1.29255;
 auto startAt=[&](int length){return 1+(int)rnk(n-length+1);};
 auto pickCut=[&](int&aR,int&lenR){
 if(phase0||tries<=0||(int)rnk(100)>=tryFreq)return;
@@ -636,12 +636,12 @@ bool ada=n>=adaN;
 int tourN=0;if(n<tourN)tourP=0;
 double adA0=0.03,adA1=0.004,adG=0.1,adHi=2.0,adHi1=16.0,adLo=0.1,adLo1=0.5;ll adWin=openRoute||mixed?3072:12288;double qF=0.03,qM=0.2;bool qDone=false;bool fqDone=false;int fqOn=1,fqMu=1;ll adIt=-1,adAcc=0;double Tad=T0;
 if(midF){adA0=0.07;pHB=82;pHS=18;{int t=0;for(int i=0;i<n;i++)t+=hi[i]-lo[i]<=3;if(t*20<n)skipRate=0;}}
-if(sparseS&&tlsR){adA0=0.0394442;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}
+if(sparseS&&tl6){adA0=0.0436522;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}
 const double T0c=T0/(n>=200?t0Big:1.0)*(1.0);
-const double cutK=sparseS&&tlsR?8.19491:14.0;const int pBlockEnd=100-pSw-pRv-pCy;int pBx=(n<200?10:0);if(pBx>pCy)pBx=pCy;
-const double gSamp=sparseS&&tlsR?253:200;const float gThr=sparseS&&tlsR?(float)0.34:(float)0.4,gDen=sparseS&&tlsR?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
+const double cutK=sparseS&&tl6?8.19491:14.0;const int pBlockEnd=100-pSw-pRv-pCy;int pBx=(n<200?10:0);if(pBx>pCy)pBx=pCy;
+const double gSamp=sparseS&&tl6?253:200;const float gThr=sparseS&&tl6?(float)0.3505:(float)0.4,gDen=sparseS&&tl6?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=.2*base;bool gp60=true;
-if(sparseS)GB=(tlsB?(tlsR?0.39436:0.551134):(tlsR?0.321994:0.45))*base;if(sparseS&&tlsR)fU=0.128558;
+if(sparseS)GB=(tl6?0.359994:0.45)*base;if(sparseS&&tl6)fU=0.128558;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 while(true){
 if(phase0){
