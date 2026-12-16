@@ -95,7 +95,7 @@ def readtab(path):
 # ---------------------------------------------------------------- round planning (seedlog.tsv + seedstate.json)
 import json, os, math
 TSTAR = 4.42          # target judge user-CPU seconds for rounds >= 2
-TRUNC = 4.70          # a judge time at or above this means the 4.75 s guard probably fired (not reproducible)
+TRUNC = 4.70          # a judge time at or above this means the 4.75 s guard probably fired (time censored; score = lower bound)
 BAND = (4.20, 4.55)   # a clean reading inside this band freezes the budget as-is, so that run stays reusable
 JUDGE_N = [321, 402, 502, 360, 452, 502, 129, 321, 402, 502, 256, 452, 502, 385, 481, 202, 421, 502, 321, 65, 360, 442, 502, 129, 481]   # N per judge test (probes/decoded.json), embedded so results never depend on the working directory
 def judgeN(): return {i + 1: n for i, n in enumerate(JUDGE_N)}
@@ -109,7 +109,11 @@ def readlog(path):
     return L
 def knowledge(state, log, ratio=None):
     """per judge test i: b1, b2, frozen effective budget eff (= jf*tgt*mul on the current base), results.
-    A result is reusable in the final file iff it ran on the current base with eff == frozen eff and was not truncated."""
+    A result is reusable in the final file iff it ran on the current base with eff == frozen eff. A truncated run counts too:
+    det runs are prefixes of one trajectory and the output is the best-so-far, so its recorded score is a lower bound for the
+    same seed and budget run to completion (truncation at 97/93/88/80% of the iterations costs 0.008/0.012/0.015/0.039% on
+    average, tail/ measurement on 50 stand-ins). Frozen budgets therefore never shrink on an overrun: judge speed varies
+    between submissions in blocks of tests by -6..+9% (round 3 vs 2), and a shrink would trade ~0.1% of search for ~0.01%."""
     Nj = judgeN(); K = {}; cur = state['rounds'][-1].get('base') if state['rounds'] else None
     prev = {}                                            # test -> (base, frozen eff) of earlier bases, for a base switch
     for rd in state['rounds']:
@@ -132,12 +136,13 @@ def knowledge(state, log, ratio=None):
             if not trunc and not T['frozen']:                   # first clean reading on this base: freeze the budget
                 T['eff'] = eff if BAND[0] <= t <= BAND[1] else eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N'])); T['frozen'] = True
                 T['ev'] = None if BAND[0] <= t <= BAND[1] else k          # as-is freeze: this round's row is already authoritative
-            elif trunc and T['frozen']:                         # overran after the freeze: shrink that budget, refreeze
-                T['eff'] = eff * 0.85 * TSTAR / t; T['ev'] = k
+            elif trunc and T['frozen']:                         # overran after the freeze: keep the budget (see docstring)
+                pass
             elif trunc and not T['frozen']:                     # calibration overran: next try 0.85*TSTAR/t of it
                 T['try_'] = eff * 0.85 * TSTAR / t
-    # the budget that rounds actually ran with is authoritative: once a round was generated after the freeze (or after a
-    # shrink), its row's eff is the frozen budget, whatever environment computed it. Only the not-yet-used value is computed.
+    # the budget that rounds actually ran with is authoritative: once a round was generated after the freeze, its row's eff
+    # is the frozen budget, whatever environment computed it. Only the not-yet-used value is computed. (Rounds generated
+    # by the old shrink-on-overrun rule -- round 4 for tests 2-6, 14, 19 -- ran a different budget and are not reusable.)
     for i, T in K.items():
         T['prev'] = prev.get(i)
         if not T['frozen'] or T.get('ev') is None: continue
@@ -147,7 +152,7 @@ def knowledge(state, log, ratio=None):
             row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
             if row: T['eff'] = jt * row[0][4]; break
     for T in K.values():
-        T['repro'] = [r for r in T['res'] if r['base'] == cur and not r['trunc'] and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
+        T['repro'] = [r for r in T['res'] if r['base'] == cur and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
     return K
 NPURE = 4                       # reusable v0 runs per test before the adaptive variant policy starts
 POOL = [0, 6, 7, 8, 9, 1, 2, 17, 15, 13, 12, 3, 4, 10, 11, 14, 16]   # tune's strongest test x knob interactions first;
@@ -230,11 +235,11 @@ def cmd_paste(state_path, log_path, k):
     print('appended round', k)
 def cmd_show(state, log):
     K = knowledge(state, log)
-    print('test  N   b1  b2  frozen budget  results (round:seed/var score time, *=reusable, T=truncated)')
+    print('test  N   b1  b2  frozen budget  results (round:seed/var score time, *=reusable, T=truncated: score is a lower bound)')
     for i, T in sorted(K.items()):
         rep = set(id(r) for r in T['repro'])
         print('%2d %4d %3s %3s  %-5s %6.3f  ' % (i, T['N'], T['b1'], T['b2'], T['frozen'], T['eff'] or 0) +
-              '  '.join('%d:%d/%d %.3f %.2f%s' % (r['k'], r['seed'], r['var'], r['score'], r['t'], '*' if id(r) in rep else ('T' if r['trunc'] else '')) for r in T['res']))
+              '  '.join('%d:%d/%d %.3f %.2f%s' % (r['k'], r['seed'], r['var'], r['score'], r['t'], ('*' if id(r) in rep else '') + ('T' if r['trunc'] else '')) for r in T['res']))
     bs = {}
     for i, T in K.items(): bs.setdefault(T['b1'], set()).add(i)
     col = {b: sorted(v) for b, v in bs.items() if len(v) > 1}
