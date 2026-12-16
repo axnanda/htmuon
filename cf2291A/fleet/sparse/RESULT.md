@@ -60,3 +60,5 @@ sol_merge single runs (s1 / s2): 10: 60 s 37.550 / 37.142, 300 s 37.419 / 37.284
 `dagc.cpp` (forward-DAG chain cover, chains by ratio) · `chains.py` · `wdp.cpp` (exact window DP polish) · `msx.cpp`
 (sol_merge v3 + `INIT=` seed + `ELOFF=` schedule offset) · `run.sh` (seeded/multi-seed experiment) · outputs `*.txt`.
 Uses `../basin/inst.py`, `../basin/seed.py` (repair) and `../bb2/bs` (BS DP). Run outputs are in `run/` (not committed).
+
+Best-known orders (sol_merge single runs): `best/pNN_sK_best_<time>.ord` (instances: proxy v2.1 = v2 s1/s2).
