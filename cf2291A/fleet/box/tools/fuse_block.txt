@@ -1,0 +1,42 @@
+if(fuseOn&&Lfrom==1&&Lto>=2&&Lto<=3){
+int kI[4][2],inOk[4];double inF[4];for(int t=0;t<6;t++){ucR[t].mode=ucL[t].mode=0;ucR[t].n=ucL[t].n=0;}
+for(int L=1;L<=Lto;L++){
+int fN=p[a],lN=p[a+L-1],prevN=p[a-1],nextN=p[a+L];
+precBounds(a,L);
+int mSr=precOut[2],mSl=precOut[3],succMin=precOut[0],predMax=precOut[1],mSrR=precOut[4],mSlR=precOut[5],rvOk=precOut[6];
+double POS=POd[a+L]-POd[a],PPS=PPd[a+L]-PPd[a];double aP=PPS*invB,bO=POS*invB;
+double baseV=(double)V[lab[prevN]*ST+lab[nextN]]-eV[a-1]-eV[a+L-1];
+kI[L][0]=kI[L][1]=-1;inOk[L]=0;
+for(int o=0;o<2;o++){
+int f2=fN,l2=lN;double iV=0,iCt=0;int rSr=mSr,rSl=mSl;
+if(o==1){
+if(L==1||L>revMax||!rvOk)break;
+f2=lN;l2=fN;rSr=mSrR;rSl=mSlR;
+ll iC=0;for(int x=a;x<a+L;x++){int u=p[x];iC+=Ov[u]*(PP[x]-PP[a])-PIv[u]*(PO[x]-PO[a]);}
+iCt=(double)iC*invB;
+for(int x=a;x<a+L-1;x++)iV+=(double)V[lab[p[x+1]]*ST+lab[p[x]]]-eV[x];
+if(rSr>=0&&rSl>=0){double dF=iV+V[lab[prevN]*ST+lab[f2]]+V[lab[l2]*ST+lab[nextN]]-eV[a-1]-eV[a+L-1]-iCt;if(iCt>slackB&&!overNow)dF=-1e300;if(dF>cut){inOk[L]=1;inF[L]=dF;}}
+}
+const float*rowT=VT+lab[f2]*ST,*row=V+lab[l2]*ST;double bV=baseV+iV-iCt;
+int k=(L-1)+3*o;kI[L][o]=k;
+{UCmb&c=ucR[k];c.n=0;c.mode=0;c.L=L;c.o=o;c.rT=rowT;c.rw=row;c.aP=aP;c.bO=bO;c.bV=bV;c.iCt=iCt;
+int qmax=min(min(n,succMin-1),a+L-1+rSr);c.bo=POd[a+L];c.bp=PPd[a+L];
+int qstart=a+L;if(rSl<0)qstart=max(qstart,a+L-1-rSl);
+bool bl=false;for(int q=a+L;q<qstart&&q<=qmax;q++)if(sl[q]<L){bl=true;break;}
+c.qs=qstart;c.qm=qmax;
+if(!bl){if(simd&&qmax-qstart>=simdMin){double kk=c.bo*aP-c.bp*bO;c.c0=bV+kk;c.lim=overNow?1e300:slackB-iCt+kk;ucPrep(c,cut);c.mode=1;}else if(qmax>=qstart)c.mode=2;}}
+{UCmb&c=ucL[k];c.n=0;c.mode=0;c.L=L;c.o=o;c.rT=rowT;c.rw=row;c.aP=aP;c.bO=bO;c.bV=bV;c.iCt=iCt;
+int qmin=max(predMax,a-1-rSl);c.bo=POd[a];c.bp=PPd[a];
+int qstart=a-2;if(rSr<0)qstart=min(qstart,a-1+rSr);
+bool bl=false;for(int q=a-2;q>qstart&&q>=qmin;q--)if(sr[q+1]<L){bl=true;break;}
+c.qs=qstart;c.qm=qmin;
+if(!bl){if(simd&&qstart-qmin>=simdMin){double kk=c.bo*aP-c.bp*bO;c.c0=bV+kk;c.lim=overNow?1e300:slackB-iCt+kk;ucPrep(c,cut);c.mode=1;}else if(qstart>=qmin)c.mode=2;}}
+}}
+if(Lto==3){fuseRk<3>(a,ucR,cut);fuseLk<3>(a,ucL,cut);}else{fuseRk<2>(a,ucR,cut);fuseLk<2>(a,ucL,cut);}
+for(int k=0;k<6;k++){
+{UCmb&c=ucR[k];if(c.mode==2){const int L=c.L;for(int q=c.qs;q<=c.qm;q++){if(sl[q]<L)break;double ct=(POd[q+1]-c.bo)*c.aP-(PPd[q+1]-c.bp)*c.bO;double dF=c.bV+((double)c.rT[pl[q]]+c.rw[pl[q+1]]-eV[q])-ct;if(ct+c.iCt>slackB&&!overNow)continue;if(dF>cut){c.q[c.n]=q;c.F[c.n]=dF;c.n++;}}}}
+{UCmb&c=ucL[k];if(c.mode==2){const int L=c.L;for(int q=c.qs;q>=c.qm;q--){if(sr[q+1]<L)break;double ct=(c.bp-PPd[q+1])*c.bO-(c.bo-POd[q+1])*c.aP;double dF=c.bV+((double)c.rT[pl[q]]+c.rw[pl[q+1]]-eV[q])-ct;if(ct+c.iCt>slackB&&!overNow)continue;if(dF>cut){c.q[c.n]=q;c.F[c.n]=dF;c.n++;}}}}
+}
+auto app=[&](const UCmb&c){for(int i=0;i<c.n;i++){cq[nc]=c.q[i];cF[nc]=c.F[i];nc++;}};
+for(int L=1;L<=Lto;L++){segS[L]=nc;const int k0=kI[L][0];app(ucR[k0]);app(ucL[k0]);segO[L]=nc;if(inOk[L]){cq[nc]=a-1;cF[nc]=inF[L];nc++;}const int k1=kI[L][1];if(k1>=0){app(ucR[k1]);app(ucL[k1]);}}
+}else 

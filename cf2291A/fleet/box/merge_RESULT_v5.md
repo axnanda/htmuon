@@ -1,0 +1,393 @@
+# fleet/merge: one submission file from the verified, independent gains
+
+## Result
+
+**`cf2291A/sol_merge.cpp`** (v5, 61,129 bytes, under the 64,000 limit with about 2.9 KB to spare). v5 is v4 plus final100's
+mid-gate widening and gap60's thermal candidate set. Each was kept because it is non-negative at TL 8.8 on proxy v2.1;
+termT was not kept. v4 was v3 without px13 and gls, dropped after re-measuring at TL = 8.8 (the judge is about 1.9×
+faster than these containers; see the TL = 8.8 sections). The pieces:
+
+| feature | branch / pinned commit | what it does | where it acts |
+|---|---|---|---|
+| spd2 (base) | claude/fleet-spd e6db1cc | sol_spd plus a global AVX2 target and inlined kernels; same algorithm as g4, about 1.18 × 1.047 iterations | everywhere |
+| scan | claude/fleet-pxb 74ffe1c | loose defaults: pickCut 5 tries instead of 9, no skip-path move, tournament of 3 | loose (mixed/openRoute) N ≥ 200, not mid |
+| ~~px13~~ (dropped in v4) | claude/fleet-px13 29ad995 | temperature base from the double-centred S/R spread | additive (row + column) S/R structure. It does not fire on the true test-13 model (Gaussian copula, ρ = 0.97), and the judge probes find no additive structure in any test |
+| rev | claude/fleet-rev 57c6459 | exact-wall final phase and equal-length block exchange | N < 200 |
+| mid | claude/fleet-mid (this branch) | A0 0.07, no skip moves, no Metropolis moves, bonus to 0.94 | mid family (tests 3, 4, 8, 16, 17, 21) |
+| loo | claude/fleet-loo 4751e66 | cost weight ×1.5 until 40% of the schedule, back to 1 at 80% | loose family, n ≥ 350, corr(S,R) ≤ 0.15 |
+| xfer | claude/fleet-pxb 44b9496 | the bonus gate is armed when phase 0 ends (g4 left it off for the whole run); a bonus refresh that finds the fast path off waits for the next 5% mark instead of switching the bonus off for good | only when the start is over budget (phase 0) or the fast path is off at a refresh: on no local file |
+| sparse | claude/fleet-rev 8b18eb2 | bonus strength 0.45·base instead of 0.3·base | more than half of the off-diagonal S exactly 0 (tests 10, 23), not mid |
+| ~~gls~~ (dropped in v4) | claude/fleet-loo 6066537 | each persistent edge's bonus × max(0, 1 − deficit/0.5); deficit = the edge's reduced cost in the startup windowed assignment (duals exported), in units of base | < 60% full windows, not sparse. +0.034 at 4.6 s, +0.001 ± 0.018 at TL 8.8 |
+| mid gate widened (v5) | claude/fleet-rev 92437d1 (final100 midgate.patch) | mid's gate without `m/n ≤ 4` and `(full ≥ 37.5% or Smith/B < 0.87)` | adds tests 5, 9, 12, 18, 22, 25 to the mid family |
+| gap60 (v5) | claude/fleet-gap60 b45a46d | thermal candidate set: edge counts sampled every 0.5% over 5-35% of the schedule; edges seen in ≥ 5% of samples get a bonus 0.2·base·share from 35% to 87% | loose (looseF: n ≥ 350, ≥ 60% full windows, corr(S,R) ≤ 0.15) |
+| ~~termT~~ (not kept) | claude/fleet-px13 fleet/termT | loo's cost-weight schedule also on mid (applied under the old mid gate only) | -0.004 ± 0.025 at TL 8.8 on top of the merge |
+
+Versions:
+- **v1** (c6215e3) had the first six rows.
+- **v2** (90913ac) adds xfer. It keeps scan after a direct test with loo present (below). v2 gives the same output as v1 on
+  all 335 local files at a fixed MAXIT, because xfer's paths never fire there, so v1's paired results carry over to v2.
+- **v3** (9cdcb3e) adds sparse and gls. On the 184 local files where neither acts (n < 200, or neither gate fires), v3
+  gives the same output as v2 at a fixed MAXIT. Their effect was measured as v3 against v2 where they act (below).
+- **v4** (bf3353d) is v3 without gls and px13. At a fixed MAXIT it equals the v3 readable build run with `GQD=0 DCB=0` on
+  all 399 local files.
+- **v5** (this one) is v4 + the mid-gate widening + gap60. With both switched off by their knobs (`MIDW=0 GAP60=0`) it equals
+  v4 on all 499 local files, including proxy v2.1.
+
+### v5 candidates at TL 8.8 on proxy v2.1
+
+Proxy v2.1 is claude/fleet-bb2 3b00717 `fleet/pv2/specs_v21.txt`, generated with `fleet/merge/pv21/mk.sh` into
+`cf2291A/proxy21/inst`. Method: concurrent pairs at `TL=8.8`, A = the v5 candidate build with one piece switched off by
+its knob, B = the same build as is; 6 tests × 4 instances × seeds 91-92.
+
+| candidate (knob) | tests | result | decision |
+|---|---|---|---|
+| gap60 (`GAP60=0`), with sparse present on 10/23 | 02 06 10 14 15 23 | **+0.070 ± 0.052** (29/48); 15 +0.19, 23 +0.24, 10 +0.10, 02 -0.06, 06 -0.01, 14 -0.03 | **keep**. Its author had +0.146 ± 0.029 over 120 pairs against v1, which has no sparse. Here 10 gains less (+0.10 vs +0.33), likely because sparse already raises the bonus there (not tested separately) |
+| mid-gate widening (`MIDW=0`) | 05 09 12 18 22 25 | **+0.042 ± 0.021** (29/48); 18 +0.14, every test ≥ +0.01 | **keep** |
+| termT, midF line only (`TERMT=0`) | 03 04 08 16 17 21 | -0.004 ± 0.025 (19/48); 03 +0.09, others -0.04..0 | **not kept**: no gain on top of the merge at TL 8.8 |
+
+termT was applied under the OLD mid gate only, so even with the wider gate the cost schedule could not switch on for
+05 09 12 18 22 25 (termT found test 18 loses 0.24 with it).
+
+**bb1 was left out because of size.** With bb1 the compacted file is 64,949 bytes before loo was added, and 65,754 bytes
+with loo (spd base). Removing newlines could make it fit, but it would leave no room for later winners. bb1 is inert on all current
+tests (insurance for budget-cliff siblings), so it is the right one to drop. `merge.py --feats px13,rev,mid,loo,bb1` still
+builds it.
+
+### TL = 8.8: every piece re-measured at judge-equivalent time
+
+The judge is about 1.9× faster than these containers (bb2 timecal: fit 1.91, CI 1.57-2.39), so judge 4.6 s ≈ local TL 8.8.
+
+Method:
+- Concurrent pairs at `TL=8.8` on proxy v2.
+- Each piece is switched off by its own env knob in the same v3 readable binary (A), against that binary as is (B), on the
+  files where the piece acts. Positive means the piece helps.
+- spd2 is compared as sol_g4 against spd2 alone.
+- The true test-13 model is pxb's `gen4.py OUT 500 526 0.8 0.613 0.70 S=corr:0.97`, seeds 1-8 (`inst13c/`, not committed).
+
+| piece (knob) | files | at 4.6 s (earlier, v2) | **at TL 8.8** | decision |
+|---|---|---|---|---|
+| spd2 (sol_g4 → spd2) | all 25 tests × 2 | -0.016 ± 0.026 (none class) | **+0.037 ± 0.024** (26/50) | keep |
+| mid (`MIDF=0`) | 03 04 08 16 17 21 × 4, seeds 81-82 and 85-86 | +0.142 ± 0.040 | +0.031 ± 0.026 and +0.069 ± 0.032; **pooled +0.050 ± 0.021** (96 pairs); 03 +0.22 / +0.43, rest ≈ 0 | keep: all of its parts hold (next rows) |
+| · mid's A0 0.07 (A0 0.03) | same, seeds 85-86 | | **+0.053 ± 0.021** (33/48) | keep; A0 0.05 vs 0.07: +0.006 ± 0.019, no change |
+| · mid's move mix: no skip, no Metropolis (`MMV=0`) | same | | **+0.043 ± 0.021** (30/48) | keep |
+| · mid's bonus to 0.94 (0.87) | same | | +0.004 ± 0.020 | neutral, kept |
+| loo (`LAMG=0`) | 02 06 10 14 15 23 × 4, 2 seeds | +0.104 ± 0.050 | **+0.170 ± 0.036** (35/48); 06 +0.25, 10 +0.28, 23 +0.38 | keep |
+| scan (`SCANDEF=0`) | loose 01 02 06 10 11 13 14 15 19 23 × 4, 2 seeds | +0.164 ± 0.037 (n ≥ 350) | **+0.053 ± 0.022** (49/80); n ≥ 350 +0.079 ± 0.034, N < 350 +0.021, true t13 +0.010 ± 0.018 | keep |
+| sparse (`SPARSE=0`) | 10 23 × 4, 4 seeds | +0.221 ± 0.056 | **+0.208 ± 0.061** (25/32) | keep |
+| xfer, phase 0 forced (`XFIX=0`, both `BADSTART=1`) | 04 09 17 22 × 2, 2 seeds | +0.379 ± 0.045 | **+0.554 ± 0.085** (16/16) | keep |
+| rev (`FQ=0 PBX=0`) | 07 20 24 × 4, seeds 81-84 | +0.003 ± 0.014 | -0.018 ± 0.016 and +0.013 ± 0.020 (two seed pairs); FQ alone +0.001, PBX alone -0.005 | neutral, kept as the robustness fix it is |
+| gls (`GQD=0`) | 12 constrained tests × 4, 2 seeds | +0.035 ± 0.017 | **+0.001 ± 0.018** (46/96); mid -0.013, none +0.016 | **dropped**: the gain vanishes |
+| px13 | true test-13 model, 8 instances | +0.126 ± 0.030 (old additive p13) | does not fire (dcb = 0 on 8/8) | **dropped**: inert on the true model, 971 bytes |
+
+**Overall at TL 8.8** (concurrent pairs, proxy v2, 100 files):
+- v3 against sol_g4: **+0.173 ± 0.035** (71/100 wins, 0 invalid). By class: mid +0.090, loo+scan+sparse +0.508 (10
+  +1.19, 23 +1.01), scan-only +0.124, rev +0.027, none +0.017.
+- v4 against sol_g4 (seed 82): **+0.161 ± 0.033** (69/100 wins, 0 invalid). By class: mid +0.099 ± 0.049,
+  loo+scan+sparse +0.520 ± 0.093 (23/24; 10 +0.79, 23 +1.16), none +0.044 ± 0.021, rev +0.001, scan-only +0.014. On the
+  true test-13 model (8 instances): +0.018 ± 0.034. Within noise of v3's number on another seed. gls was ≈ 0 at 8.8,
+  and px13 only acts on the old additive p13.
+- On the judge, v1 scored 907.978 against sol_g4's 3-run mean of 906.4, i.e. +0.17%: close to these numbers.
+
+**px13 trade-off.**
+- It costs nothing on the judge if the probes are right (it never fires there).
+- If some judge test did have additive S/R structure, px13 would gain about +0.15% on it: on the old additive p13 it gave
+  +0.17 at TL 8.8 in v3.
+- v4 follows the rule and leaves it out, which saves 971 bytes. `merge.py --feats px13,rev,mid,loo,scanlite,xfer,sparselite`
+  puts it back.
+
+Nothing reverses at TL 8.8.
+- **Smaller:** mid as a whole, gls (to zero) and scan.
+- **Larger:** loo and xfer.
+
+mid's whole-piece number is lower than the sum of its parts. Checked: this is not scan switching on when mid is off, since
+scan stays off on all 24 v2 mid files with `MIDF=0`. The gap (about 1.6 se) is noise or parts that do not add up. Each
+of mid's parts, taken out of v3 alone, still pays. Rerun as a whole on the parts' seeds (85-86), mid is +0.069 ± 0.032
+(03 +0.43). Pooled with the first run, **mid at TL 8.8 is +0.050 ± 0.021 over 96 pairs (2.4 se)**. Test 3 carries it,
+as it does at 4.6 s; the other mid tests are about 0.
+
+### Paired benchmarks against sol_g4
+
+Method: A and B run at the same time on neighbouring cores, on the same file with the same seed (`pair.sh`, method from
+fleet/loo). Solver seeds 31-34 were never used before. Values are % in log score, mean ± se.
+
+| set | pairs | all | mid | loo+scan | px13+scan | scan only (loose N<350) | rev (N<200) | nothing gated (spd2 only) |
+|---|---|---|---|---|---|---|---|---|
+| old proxies (50 + 8 pinned mid), 4 seeds | 232 | **+0.222 ± 0.024** (166 wins) | +0.242 ± 0.034 | +0.519 ± 0.066 | n/a | +0.054 ± 0.042 | -0.018 ± 0.018 | +0.044 ± 0.027 |
+| proxy v2 (100 files), 2 seeds | 200 | **+0.144 ± 0.022** (125 wins) | +0.173 ± 0.044 | +0.382 ± 0.058 | +0.136 ± 0.029 | +0.075 ± 0.027 | -0.000 ± 0.024 | -0.016 ± 0.026 |
+
+Zero invalid outputs in every run (about 1,100 pairs including the earlier spd-based build: +0.148 ± 0.028 over 176 pairs).
+
+**Per piece.** Each piece was isolated by benchmarking against a build without it; the gated pieces act on disjoint
+instance classes.
+
+| piece | old proxies | proxy v2 | verdict |
+|---|---|---|---|
+| mid (vs spd2 alone) | +0.210 ± 0.045 | +0.142 ± 0.040 (test 3 +0.44) | keep |
+| loo (on top of scan) | +0.248 ± 0.095 | +0.104 ± 0.050 | keep (smaller on v2, as expected for a cost-related gain, still positive) |
+| loo+scan together (vs spd2) | +0.223 ± 0.063 | +0.306 ± 0.052 | keep |
+| scan with loo present (loose n ≥ 350: merge without scan → merge, seeds 51-54) | +0.076 ± 0.034 (112 pairs) | **+0.164 ± 0.037** (96 pairs, 66 wins) | keep: proxy v2 supports it at 4.4 se |
+| scan alone on loose N<350 (dedicated, 6 seeds) | +0.004 ± 0.032 | -0.001 ± 0.020 | neutral there; its gain is on n ≥ 350, where loo also fires |
+| xfer, phase 0 forced (`BADSTART=1` on both sides, A = `XFIX=0`; v2, seeds 61-62) | n/a | **+0.379 ± 0.045** on the 4 tests that enter phase 0 (04 +0.33, 09 +0.26, 17 +0.64, 22 +0.29; 29/32 wins); +0.009 ± 0.035 on the 4 that stay feasible | keep: zero cost where it does not fire (identical outputs on all 335 local files) |
+| sparse on top of v2 (p10/p23, 4 instances each, seeds 71-78; v2 → v3) | -0.006 ± 0.076 (64 pairs, 33 wins) | **+0.221 ± 0.056** (64 pairs, 46 wins; p10 +0.12, p23 +0.32) | keep: 3.9 se on the judge-calibrated set. Null on the v1 instances, where its author measured +0.17..0.46 on top of g4; not investigated |
+| gls on top of v2 (all 136 constrained n ≥ 200 files, seeds 71-72; v2 → v3) | +0.033 ± 0.015 (176 pairs) | +0.035 ± 0.017 (96 pairs) | keep: **+0.034 ± 0.012 over 272 pairs (2.8 se)**, 152 wins; none class +0.056 ± 0.019, mid +0.018 ± 0.014 (mid already takes part of it); 12 of 14 test groups positive, 04 -0.02 and 17 -0.03 |
+| px13 (+scan) on test-13 shape | n/a (no old proxy) | +0.126 ± 0.030 (7/8) | keep |
+| rev (dedicated, p07/p24, 8 seeds) | -0.013 ± 0.021 | +0.003 ± 0.014 | neutral. It is a robustness fix (1152/1152 optimal on rev's exact checker vs 1147 for g4), not a score gain. Kept |
+| spd2 base (classes where nothing is gated, vs g4) | +0.044 ± 0.027 | -0.016 ± 0.026 | throughput only, same decisions; keep |
+
+**No piece turns negative on proxy v2, so nothing was dropped on that criterion.** The only piece left out is bb1, for
+size. On scan: another worker's v2 A/B of sol_scan alone against sol_g4 was not significant (+0.069 ± 0.045). Measured where
+it acts in the merge (loose n ≥ 350, with loo present, removing only scan), it is +0.164 ± 0.037 on v2 and
++0.076 ± 0.034 on the old proxies (+0.117 ± 0.025 over all 208 pairs). So it stays.
+
+xfer inside the merge also covers mid tests: v2 04 and 17 are mid-family and enter phase 0 under `BADSTART`, so
+mid's longer bonus window (to 0.94) runs with xfer's late arming there. They gain the most (+0.33, +0.64).
+
+sparse and gls, compared with their authors' numbers against g4 / sol_loo, are smaller on top of the merge:
+- sparse: v2 +0.22 vs +0.2..0.56. On the old v1 instances it is null.
+- gls: +0.034 vs +0.06..0.07.
+
+A likely reason, not tested separately: the pieces that already act on the same tests overlap with them (loo+scan on
+10/23, mid on the mid tests). Neither turns negative on proxy v2.
+
+Rough judge expectation if the proxies carry over: about +0.15..0.2% over sol_g4 overall, i.e. +1.3..1.8 points on the
+25-test set. The largest gains are on the loose tests with sparse S (10, 23), test 3 and the other mid tests.
+
+Averaged over the 25 tests, v3 adds about +0.03% to v2: sparse +0.22 on 2 tests, gls +0.034 on about 12. On proxy v2
+that puts it near +0.18% over sol_g4.
+
+## How the merge is built (scripted, repeatable)
+
+`python3 fleet/merge/merge.py` writes two files:
+- `sol_merge_full.cpp`: readable, with every env knob and the VERB diagnostics.
+- `sol_merge.cpp`: compacted, the submission.
+
+The default pieces (v5) are `rev,mid,loo,scanlite,xfer,sparselite,midgate,gap60` on sol_spd2.
+- `midgate` and `termt` are one-line rules (`RULES` in merge.py).
+- gap60 is ported from its diff against merge v1 (`BASEOF`).
+- `--feats rev,mid,loo,scanlite,xfer,sparselite` rebuilds v4, and `--feats px13,rev,mid,loo,scanlite,xfer,sparselite,gls`
+  rebuilds v3.
+
+The steps:
+1. **Pinned sources.** Each feature file is copied from its pinned commit into `fleet/merge/src/` (git-ignored). The
+   commits are in `PIN` in merge.py.
+2. **Porting.** `port.py G4 FEATURE TARGET OUT` turns each feature's line diff against sol_g4 into string replacements
+   and applies them to the current target, starting from sol_spd2. Each replacement carries enough unchanged g4 context to
+   match exactly once, and is asserted to. If another feature changed the lines on one side, it anchors on the other
+   side. All features were written against sol_g4, so this works for any later g4-based winner.
+3. **Seam fixes.** These are rewrites with assertions:
+   - **Precedence-position slots.** sol_spd keeps per-agent precedence-position slots (`PPs`) that are valid only if
+     every position change goes through `setPos(v,x)`. rev's block exchange wrote `pos[v]=x` directly. That leaves stale
+     slots, and the precedence kernel would then work with wrong positions, which can produce invalid orders. All raw
+     `pos[]=` stores are rewritten to `setPos`, and the script asserts that none remain outside `setPos` itself.
+   - **Float prefix sums.** sol_spd keeps `POf/PPf` next to `POd/PPd` for its float prefilter. rev's exact-wall reset
+     (and bb1's phase-0 rescue) refreshed only the double copies. Every such refresh now updates both, and the script
+     asserts that every `POd/PPd` store has its float twin.
+   - **Disjoint gates.** mid's gate allowed up to 65% full windows and loo's needs at least 60%, so for 60-65% both could
+     fire. mid now requires < 60%; its judge tests have 25% and 50%.
+   - **scan vs mid.** Both switch skip moves off. scan's loose defaults could in principle also fire on a mid-family
+     instance with weak precedence (mixed is true when ≤ 50% of the tightened windows are narrow). scan now requires
+     `!midF`, so only tested combinations run. No judge test or proxy is affected.
+   - **scan as a parameter-only port.** sol_scan's kernel changes (pz masks, multi-length scans) are off at its default
+     settings. Only its three loose defaults were ported (`mkscanlite.py`). On all 27 proxy files at 1M iterations this
+     is output-identical to sol_scan.
+   - **xfer needed no seam fix.** Its four hunks port unchanged: the `XFIX` switch, the `BADSTART` test start, the arming at
+     phase-0 end, and the refresh skip. Setting `gS=1` late is safe in the merge for these reasons:
+     - the bonus arrays (`gn`, `cand`, `gw`, `ema`), `lastEma` and `gE2` are set unconditionally before the loop, and
+       phase 0 does not touch them;
+     - mid only moves the bonus window's end (0.94 instead of 0.87);
+     - rev's N < 200 never arms (n ≥ 200 in both places);
+     - the `double gS` in px13's double-centring block is a different, inner-scope variable.
+
+     `BADSTART` rebuilds through `rebuildAll()`, which uses `setPos`, before the first `POd/POf` initialisation.
+   - **sparse as a parameter-only port** (`mksparselite.py`). The detector and `GB=0.45*base` sit on lines no other
+     piece touches; sol_sparse's `QGF` floor is off by default and was not ported. It is output-identical to sol_sparse
+     on the sparse files.
+   - **sparse vs mid, and gls vs sparse.** All three change the bonus: mid its window, sparse its strength, gls its
+     per-edge weight. Sparse instances are loose in practice (80% full windows), so neither mid (< 60%) nor gls (< 60%)
+     fires there. They are now disjoint by construction: sparse requires `!midF`, and gls requires `!sparseS`.
+     - gls+scan and gls+px13 act through different mechanisms (move parameters, temperature scale). No local file has
+       both, and they were not made disjoint.
+     - gls never acts below n = 200, because the bonus is off there.
+   - **gls is written against sol_loo**: it uses loo's `fullW`. merge.py ports it from the sol_loo diff (`BASEOF`) and
+     asserts that loo comes first.
+   - The readable build prints one `GATES` line under `VERB` (mid, loo, scan, sparse, gls, px13). The per-file checks
+     use it to choose the reference build; compaction drops it.
+4. **Compaction.** `compact.py` removes comments, every env knob except `TL`/`SEED`/`MAXIT`, the VERB diagnostics and
+   indentation. Test switches written as blocks (`if(getenv("K")){...}`, xfer's `BADSTART`) are dropped with their block.
+   Default behaviour is unchanged: outputs are identical to the full build at a fixed MAXIT (see (a)).
+
+To add a later winner `sol_X.cpp` (g4-based, or based on another piece via `BASEOF`):
+1. Add it to `PIN` and to the default feature list in merge.py, and rerun.
+2. Add its gate flag to the `GATES` line and a class to `verify_v3.sh` (or `verify_a.sh`): the files where X acts, compared
+   with `merge.py --feats <the pieces acting there> --name ref_...`.
+3. Rerun `pair.sh` / `cmpp.py` / `split_ov.py` (new build against the previous one, where X acts) and `gates.sh`.
+
+If the winner changes shared per-move state the way spd did, extend the seam rules.
+
+## Verification
+
+**(a) Equality at a fixed MAXIT** (`verify_a.sh`). The spd-based build was run at 0.3M iterations seed 3 and 2M iterations
+seeds 11 and 5; the final spd2-based build at 1M iterations seed 7, over 82 files including proxy v2. The merged build was
+compared, per instance class, with the build that has only the firing pieces on the same base:
+
+| class | files | merge vs reference | compacted vs readable |
+|---|---|---|---|
+| mid proxies (p03 p04 p08 p16 p17 p21 + pinned p03q p16q) | 8 | 0 differences | 0 |
+| test-13 stand-ins (px13's gen13 families A, R) | 4 | 0 | 0 |
+| loose n ≥ 350 (p02 p06 p10 p13 p14 p15 p23) | 9 | 0 | 0 |
+| N < 200 (p07 p20 p24, small, tight, pinned, samples) | 28 | 0 | 0 |
+| none fires (other proxies, main/tight/pinned n ≥ 400) | 17-24 | 0 (merge = sol_spd / sol_spd2) | 0 |
+| final build: scan only (loose N<350), loo+scan, px13+scan (incl. v2 p13) | 6 / 14 / 6 | 0 | 0 |
+
+Each spd-based single-feature build was also compared with its g4-based original, and spd2 with spd and g4. They are identical, with one
+exception: px13 on R_s1 at 2M iterations, seed 5. That exception disappears with `SKIPRATE=0`, so it is sol_spd's
+documented rounding-level skip-stretch change (about 3% of fixed-MAXIT runs diverge), not a porting error.
+
+**xfer** (`verify_x.sh`, `verify_x2.sh`, 1M iterations, seed 9):
+- **Unforced runs.** Merge v2 against v1 (the same merge without xfer) on all 335 local files: 0 differences. The files are
+  old proxies with mid seeds, proxy v2, pinned mid, tight, pinned, small, the test-13 stand-ins and the samples. Compacted
+  against readable: 0 differences.
+- **Phase 0 forced** (`BADSTART=1`). The comparisons are merge against spd2+xfer (none class: v2 05 09 12 18 22 25, old
+  09 22) and merge against spd2+mid+xfer (mid class: 04, 17). 44 files were run and 28 entered phase 0.
+  - Phase 0's temperature cycle runs on wall-clock time even at a fixed MAXIT, so these runs are not repeatable. With
+    plain builds run 4 at a time, 14 files differed between builds. Rerun one at a time, the first of them (old p09_s3)
+    matched.
+  - `mkdet.py` makes test-only builds where that cycle counts iterations, with the same patch in every build compared.
+    With those builds: repeat runs 0 differences, merge against the firing-piece reference 0 differences, spd2+xfer against
+    the g4-based sol_xfer 0 differences (32 files).
+- **Seam checker** on the merge with `BADSTART=1` (v2 04 09 17 22, 2 instances each, full time): 0 mismatches in
+  156,296 checks.
+
+**v2 against the per-class references:** `verify_a.sh` at 1M iterations, seed 7, rerun on the final file. Every class
+(scan 6, px13+scan 6, mid 14, loo+scan 14, rev 22, none 18 files) has 0 differences against its firing-piece reference,
+and compacted against readable is also 0. All port checks (scan, rev, mid, loo, px13, spd2 vs spd vs g4) are 0 as well.
+
+**v3** (`verify_v3.sh`, 1M iterations, seed 11). Every local file (391: old proxies, v2, pinned mid, main, tight, pinned,
+small, the test-13 stand-ins, samples) was compared with the build that has only the pieces acting on it. The `GATES`
+line chooses that build.
+
+| files | reference | differ | compacted vs readable |
+|---|---|---|---|
+| 184 with n < 200, or with neither sparse nor gls | v2 | 0 | 0 |
+| 16 sparse (p10, p23, old and v2) | spd2+loo+scan+sparse | 0 | 0 |
+| 80 mid+gls | spd2+mid+loo+gls | 0 | 0 |
+| 111 gls only | spd2+loo+gls | 0 | 0 |
+
+Port checks:
+- spd2+sparse against sol_sparse: 0 of 16 differ.
+- The g4-based parameter-only sparse against sol_sparse: 0 differ.
+- spd2+loo+gls against sol_gls: 2 of 155 differ (tight t8_n200, t8_n500). With `SKIPRATE=0` both are identical, and on
+  t8_n200 spd2 already differs from g4 without gls. So these are sol_spd's documented skip-stretch rounding, not porting
+  errors.
+
+Seam checker on v3: 16 runs (sparse, gls, mid, pinned mid, tight, pinned, and `BADSTART` on 04/09/17/22), 0
+mismatches in about 340k checks.
+
+**v4** (`verify_v4.sh`, 1M iterations, seed 13). v4 only removes two pieces, so it must equal the v3 readable build with
+those two pieces switched off by their knobs (`GQD=0 DCB=0`). Checked on every local file (399: old proxies, v2, pinned
+mid, main, tight, pinned, small, the gen13 stand-ins, the 8 true test-13 instances, samples): 0 differences. The
+compacted v4 also equals the readable v4 on all of them.
+
+**v5** (`verify_v5.sh`, 1M iterations, seed 17):
+- The v5 readable build with `GAP60=0 MIDW=0` equals v4 on every local file: 499, now including proxy v2.1. 0
+  differences.
+- Compacted v5 equals readable v5 on all of them.
+- The new pieces change the output on 156 files.
+- gap60 port check: spd2 + v1's pieces + gap60 against sol_gap60 on 31 loose files, 0 differences.
+
+**(d) Seams, checked at run time.** `mkdbg.py` builds a test binary that checks, every 1024 iterations:
+- POd/PPd/POf/PPf against PO/PP;
+- pos against p;
+- sl/sr/pl;
+- every precedence slot against pos of its agent;
+- the exact cost.
+
+About 200k checks ran across all feature classes, including tight-budget N < 200 runs where rev's reset fires: 0
+mismatches. The same checker on the merge *without* the setPos fix finds 27 mismatches on p07, so the fix is required
+and the checker works.
+
+Code read of every seam:
+- the order of the gates before window tightening;
+- the midF overrides on variables that exist in spd;
+- rev's block exchange: bounds, sentinels, precedence checks, and the state update through `setPos` and `syncFast`, which
+  in spd also refreshes the float sums;
+- px13's arrays, which are MAXN-sized; n = 1 exits earlier;
+- loo's `invB` factor, which only applies while μ = 1, with integer budget checks unchanged.
+- v3:
+  - gls's duals `apU/apV[MAXN]` are written for i ≤ n ≤ 500 < MAXN = 502.
+  - `apOK` is set only after the Hungarian loop has finished; if the assignment did not run or ran out of time, the top-8
+    fallback is used.
+  - The bonus `b` gls writes into V is ≤ GB·gw, so spd's `vMaxAbs` bound, which adds GB, still holds; the same goes for
+    sparse's larger GB.
+  - `computeDef` runs once, at the first bonus refresh, O(n²).
+  - The sparse detector reads W only, with no RNG.
+
+No issues remain.
+
+**(c) Gates on sol_merge.cpp v5** (`gates.sh`):
+- Size 61,129 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.84 / 743.53 / 1662.40). With the gates forced on the readable build
+  (`MIDF=1 LAMG=1 SPARSE=1`; `LAMG=1` also forces gap60), also 0 invalid.
+- Samples: 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Stress, plain, forced and `BADSTART=1`: 0 bad in every run.
+- CPU 4.563-4.576 s user + 0.028-0.040 s sys (about 4.60 s in total). Peak RSS 15.0-15.8 MB; gap60's 0.5 MB count table
+  is touched only on loose instances.
+- MinGW g++ 13 compiles and links. `chkw.sh`: 0 aligned ymm stack moves (119 unaligned).
+- Only `TL`, `SEED` and `MAXIT` are read from the environment.
+- Seam checker on v5: 8 runs on v2.1 (gap60 + sparse on 10/23; gap60 on 06/15; widened mid on 05/09/12/18): 0
+  mismatches in about 157k checks.
+- On v2.1, v2, tight and pinned, no file has the widened mid gate firing below n = 200, so rev and mid still never act
+  together.
+
+**Gates on v4** (`gates.sh`, the later steps rerun with `gates_rest.sh` after a worker restart):
+- Size 60,594 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.79 / 743.60 / 1662.42). With every gate forced on the readable build
+  (`MIDF=1 LAMG=1 SPARSE=1`; v4 has no `DCTH`/`GQD`), also 0 invalid.
+- Samples: 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Stress: 600 × n ≤ 14 at TL 0.03 and 200 × n ≤ 130 at TL 0.15 give 0 bad, with and without the forced gates.
+- Stress with `BADSTART=1`: 80 × n ≤ 500 at TL 0.3 and 200 × n ≤ 130 at TL 0.15 give 0 bad, as does sol_xfer.
+- CPU 4.544-4.591 s user + 0.012-0.059 s sys (about 4.60 s in total) on p03q, p06, p13, p25 and a test-13 stand-in.
+  Peak RSS 15.0-15.5 MB.
+- MinGW g++ 13 `-O2 -std=c++20` compiles and links (PE32+). `chkw.sh`: 0 aligned ymm stack moves (117 unaligned).
+- Only `TL`, `SEED` and `MAXIT` are read from the environment.
+
+**Gates on v3** (`gates.sh`; v1's and v2's numbers were the same within noise):
+- Size 62,834 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.79 / 743.44 / 1662.39). With every gate forced on the readable build
+  (`MIDF=1 LAMG=1 DCTH=10 SPARSE=1 GQD=0.5`), also 0 invalid.
+- Samples: 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Stress (`fleet/mid/stressb.sh`): 600 × n ≤ 14 at TL 0.03 and 200 × n ≤ 130 at TL 0.15 give 0 bad, with and without the
+  forced gates.
+- Stress with phase 0 forced (`BADSTART=1`): 80 × n ≤ 500 at TL 0.3 and 200 × n ≤ 130 at TL 0.15 give 0 bad, as does
+  sol_xfer on the same instances.
+- CPU 4.555-4.580 s user + 0.024-0.048 s sys (about 4.60 s in total) on N=500 files (p03q, p06, p13, p25, a test-13
+  stand-in). Peak RSS 15.0-15.6 MB.
+- `x86_64-w64-mingw32-g++ -O2 -std=c++20` (GCC 13-posix) compiles and links (PE32+). `chkw.sh` (from fleet/spd): 0 aligned
+  ymm stack moves; all 122 ymm stack moves are unaligned (vmovups), which is safe under the Windows ABI.
+- Only `TL`, `SEED` and `MAXIT` are read from the environment.
+
+## Files
+
+`fleet/merge/`:
+- `merge.py`, `port.py`, `compact.py`: the build.
+- `verify_a.sh`: fixed-MAXIT equality.
+- `verify_x.sh`, `verify_x2.sh`, `mkdet.py`: xfer checks; `mkdet.py` makes test builds where phase 0 is repeatable.
+- `verify_v3.sh`: per-file checks of v3 (reference chosen from the `GATES` line, `runs/gates_class.txt`).
+- `mkscanlite.py`, `mksparselite.py`: parameter-only versions of sol_scan and sol_sparse.
+- `bench_v3.sh`, `bench_v3b.sh`: v2 against v3 where sparse and gls act.
+- `bench_t88.sh`, `bench_t88m.sh`, `bench_t88m2.sh`, `bench_t88r.sh`, `bench_t88v4.sh`: the TL = 8.8 runs (per piece,
+  mid's and rev's parts, v4 against sol_g4).
+- `verify_v4.sh`: v4 against v3 with `GQD=0 DCB=0`. `gates_rest.sh` holds the later gate steps, for rerunning after an
+  interruption.
+- `tools/gen4.py` (from fleet/pxb): the true test-13 model (`S=corr:0.97`).
+- `pv21/` (from claude/fleet-bb2 3b00717): the proxy v2.1 generator (`mk.sh`, `gen5.py`, `gen13.py`, `specs_v21.txt`).
+- `bench_v5.sh`, `verify_v5.sh`: the v5 candidates at TL 8.8 on v2.1, and the v5 identity and port checks.
+- `mkdbg.py`: seam checker.
+- `pair.sh`, `cmpp.py`, `split_ov.py`: simultaneous paired benchmark, method from fleet/loo.
+- `bench_s3.sh` (scan with loo present), `bench_x.sh` (xfer with phase 0 forced), plus the earlier `bench_*.sh`.
+  Numbers are in `BENCH_NOTES.md`.
+- `gates.sh`: validity.
+- `chkw.sh`: from fleet/spd, MinGW ymm stack alignment.
+- `tools/gen13.py`, `tools/mk13.sh`: from fleet/px13, for the stand-ins.
+
+`cf2291A/sol_merge.cpp` is the submission; `cf2291A/sol_merge_full.cpp` is the same with knobs and diagnostics.

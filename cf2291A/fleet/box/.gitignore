@@ -1,0 +1,15 @@
+# binaries and scratch
+box
+boxf
+box6
+box6f
+un
+un_i
+un_i2
+prof
+v5
+v5f
+v6
+v6f
+*.exe
+*.out
