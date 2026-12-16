@@ -351,18 +351,23 @@ def cmd_compat(state, log, old_base, new_base, out, inst, seeds, par):
             p = subprocess.Popen([os.path.abspath(exe)], stdin=fi, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
             o = p.stdout.read(); _, _, ru = os.wait4(p.pid, 0); p.returncode = 0
         return o, ru.ru_utime + ru.ru_stime
-    def job(j):
+    def job(j, sandwich=False):
         i, f, sd, jfv = j
         o1, t1 = run1(out + '.old', f, sd, jfv); o2, t2 = run1(out + '.new', f, sd, jfv)
+        if sandwich: t1 = 0.5 * (t1 + run1(out + '.old', f, sd, jfv)[1])     # old-new-old cancels drift
         return i, o1 == o2 and len(o1) > 0, t1 / t2
     R = {}
     with cf.ThreadPoolExecutor(max_workers=par) as ex:
         for i, same, q in ex.map(job, jobs):
             a = R.setdefault(i, [0, 0, []]); a[0] += same; a[1] += 1; a[2].append(q)
-        # local CPU time drifts ~3% run to run (more with 4 jobs at once): changed tests, whose budget carries over by this
-        # ratio, get two more seeds of timing pairs; the ratio is the median over pairs
-        extra = [(i, f, sd + 1 + r, jfv) for (i, f, sd, jfv) in jobs if R[i][0] < R[i][1] for r in range(2)]
-        for i, same, q in ex.map(job, extra): R[i][2].append(q)
+    # local CPU time drifts ~3% run to run and more with 4 jobs at once (v7: test 10 read 1.33 at 4 jobs, 1.22 in
+    # sandwiches at 2): changed tests, whose budget carries over by this ratio, are re-timed with old-new-old sandwiches
+    # at 2 jobs, 2 more seeds per sibling; their ratio is the median of those sandwiches only
+    extra = [(i, f, sd + 1 + r, jfv) for (i, f, sd, jfv) in jobs if R[i][0] < R[i][1] for r in range(2)]
+    if extra:
+        for i in {e[0] for e in extra}: R[i][2] = []
+        with cf.ThreadPoolExecutor(max_workers=min(2, par)) as ex2:
+            for i, same, q in ex2.map(lambda e: job(e, True), extra): R[i][2].append(q)
     med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else 0.5 * (sorted(v)[len(v) // 2 - 1] + sorted(v)[len(v) // 2])
     with open(out, 'w') as fo, open(out + '.ratio', 'w') as fr:
         fo.write('# test same total rate_ratio(new/old, median of %s pairs)  old=%s new=%s\n' % ('n', old_base, new_base))

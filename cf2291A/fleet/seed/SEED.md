@@ -337,30 +337,39 @@ the final. Changed tests lose their old draws, as before.
 - 10 and 23 recalibrated from old budget × ratio;
 - 25/25 final rows reproduce their selected runs, which mix v5 and v6 rounds for carried tests.
 
-## Round 6: the v6 switch round (commands)
+## Round 6: the switch round to v7 (commands)
 
-Run from the directory that holds the state, with this branch's `mk_seed.py`, `base_merge_v6.cpp`, `compat_v6.txt` and
-`compat_v6.txt.ratio`:
+v7 (claude/fleet-mid 139edce `sol_merge.cpp`, 61,606 bytes) is v5 plus tune's c6b sparse set, gated on `sparseS && tl6`.
+It replaces v6 as the next base.
+
+`compat_v7.txt`: byte-identical to v5 on every stand-in run for 23 tests; changed on 10 and 23.
+- v7/v5 rate is ×1.2247 on 10 and ×1.2179 on 23, re-timed with old-new-old sandwiches at 2 jobs (8 each).
+- The first pass at 4 jobs read 1.33/1.20 for those two, and 0.87–1.19 for identical tests. That is machine noise, which is
+  why `compat` now re-times changed tests in sandwiches.
+
+Run from the directory that holds the state, with this branch's `mk_seed.py`, `base_merge_v7.cpp`, `compat_v7.txt` and
+`compat_v7.txt.ratio`:
 
 ```
 python3 mk_seed.py paste seedstate.json seedlog.tsv 5 < paste5.txt        # r5b's result (state round 5 = the r5b plan)
 python3 mk_seed.py check seedstate.json seedlog.tsv
-python3 mk_seed.py next seedstate.json seedlog.tsv base_merge_v6.cpp sol_seed_r6.cpp compat=compat_v6.txt ratio=compat_v6.txt.ratio tvar=6:16
+python3 mk_seed.py next seedstate.json seedlog.tsv base_merge_v7.cpp sol_seed_r6.cpp compat=compat_v7.txt ratio=compat_v7.txt.ratio tvar=6:16
 ```
 
 What it builds (dry run on the coordinator's state with a simulated round-5 result):
 - 22 replays: every carried test except 6 replays its best clean banked run with that run's own seed and mul. That includes
-  test 1's round-2 row (48.059) and test 2's round-4 row (43.729), the off-frozen-budget rows the panel asked about.
-- Test 6: fresh seed, variant 16 (gap60 off), at its frozen budget.
-- Tests 10 and 23: first v6 draws at old frozen budget × 1.20 / 1.22, the measured v6/v5 rate on their stand-ins.
+  test 1's round-2 row (48.059) and test 2's round-4 row (43.729).
+- Test 6: fresh seed, variant 16 (gap60 off), at its frozen budget. Variant 16 does change the run on p06.
+- Tests 10 and 23: first v7 draws at old frozen budget × 1.2247 / 1.2179 (budget 4.97 / 5.00).
 
 Checks on the dry-run file:
-- 61,302 bytes; g++ and MinGW both compile it; samples 14.2551175793.
-- At the replay budgets, the v6 round-6 binary is byte-identical to the v5 round-5 binary on p01, p02 and p19 stand-ins, and
-  differs on p10 (sparse).
+- 61,275 bytes; g++ and MinGW both compile it; samples 14.2551175793.
+- At the replay budgets, the v7 round-6 binary is byte-identical to the v5 round-5 binary on p01 and p19 stand-ins, and
+  differs on p10.
 
-After round 6, paste and `check`. "DID NOT REPRODUCE" with "SAME BASE" never applies in round 6, since all replays are v5
-runs on v6. If most replays fail, the judge is not deterministic across submissions: stop the table. If one or two fail,
-those tests trip a v6 gate the stand-ins miss; they are demoted automatically. Round 7 is a plain `next` with fresh seeds
-everywhere; add `replay=6` to verify test 6, and `tvar=6:16` again if variant 16 helped.
+After round 6, paste and `check`. Every round-6 replay is a v5 run on v7:
+- If most fail, the judge is not deterministic across submissions: stop the table.
+- If one or two fail, those tests trip a v7 gate the stand-ins miss; they are demoted automatically.
 
+Round 7 is a plain `next` with fresh seeds everywhere; add `replay=6` to verify test 6, and `tvar=6:16` again if variant 16
+helped. The v6 files (`base_merge_v6.cpp`, `compat_v6.txt`) stay for reference only.
