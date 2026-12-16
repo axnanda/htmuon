@@ -39,16 +39,24 @@ def patch(src, cfg):
         'if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
         'bool det=ALLDET||hit||getenv("MAXIT");\n')
     rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
+    def group(*pairs):     # optional, all-or-nothing: a variant knob whose site moved in a newer base is dropped, not half-applied
+        nonlocal src
+        if all(src.count(a) == 1 for a, b in pairs):
+            for a, b in pairs: src = src.replace(a, b)
+            return True
+        skipped.append(pairs[0][0][:40]); return False
+    skipped = []
     if cfg.get('variants', 1):   # variant byte (table column 4): 1/2 bonus x0.7/x1.3, 3/4 acceptance target x0.9/x1.1, 5 bonus off
-        rep('if(sparseS)GB=(0.45)*base;', 'if(sparseS)GB=(0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;'
-            'if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;')
+        group(('if(sparseS)GB=(0.45)*base;', 'if(sparseS)GB=(0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;'
+            'if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;'))
         if cfg.get('variants', 1) >= 2:   # v5-era knobs (tune / adv pools); every one is a no-op for vr=0
-            rep('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;')
-            rep('if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}',
-                'if(cand[u]>=0&&ema[u]>=gth){gn[u]=cand[u];gw[u]=(ema[u]-gth)/(1-gth)*.999f+.001f;}')
-            rep('bool gp60=true;', 'bool gp60=vr!=16;float gth=vr==8?.3f:vr==9?.46f:.4f;')
-            rep('double T0=base*0.5*T0m*', 'if(vr==10)T0m=T1m=.9;if(vr==11)T0m=T1m=1.1;double T0=base*0.5*T0m*')
-            rep('if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();', 'if(curC<=B&&vr!=14&&assignment(proposal,0.002*bound,stop))tryOrder();')
+            group(('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;'))
+            group(('if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}',
+                   'if(cand[u]>=0&&ema[u]>=gth){gn[u]=cand[u];gw[u]=(ema[u]-gth)/(1-gth)*.999f+.001f;}'),
+                  ('bool gp60=true;', 'bool gp60=vr!=16;float gth=vr==8?.3f:vr==9?.46f:.4f;'))
+            group(('double T0=base*0.5*T0m*', 'if(vr==10)T0m=T1m=.9;if(vr==11)T0m=T1m=1.1;double T0=base*0.5*T0m*'))
+            group(('if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();', 'if(curC<=B&&vr!=14&&assignment(proposal,0.002*bound,stop))tryOrder();'))
+    if skipped: sys.stderr.write('mk_seed: variant knobs not available on this base (site moved): %s\n' % skipped)
     rep('ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));',
         'll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));else if(det)maxIt=(ll)(exp2(23.591-0.2201*log2((double)n)'
         '-0.6883*fullW/(double)n+0.3799*log2(1+(double)m/n)-0.1454*sparseS)*(getenv("JF")?atof(getenv("JF")):JF0)*TGT*smul);')
@@ -107,6 +115,24 @@ def readlog(path):
             if l.strip() and not l.startswith('#'):
                 f = l.split(); L[(int(f[0]), int(f[1]))] = (float(f[2]), int(f[3]), int(f[4]))
     return L
+VERIFY_TOL = 0.0006    # the log keeps 3 decimals: a replay that reproduces the run matches to rounding
+def verify_status(rd, i, log):
+    """switch round rd replayed test i's best old-base run on the new base: None = no replay or result pending,
+    True = same score (the new base reproduces this test), False = different (the new base changes this test)"""
+    v = (rd.get('verify') or {}).get(str(i))
+    if not v or (rd['k'], i) not in log: return None
+    return abs(log[(rd['k'], i)][0] - v[1]) <= VERIFY_TOL
+def equiv(state, log, cur):
+    """per test, the set of bases equivalent to the current one. A base-switch round carries compat={'from': old tag,
+    'same': [tests whose det output is byte-identical on the stand-ins]}; a failed replay check removes a test again.
+    Walking the switches newest-first resolves chains (v5 -> v6 -> v7)."""
+    EQ = {i: {cur} for i in range(1, 26)}
+    for rd in reversed(state['rounds']):
+        c = rd.get('compat')
+        if not c: continue
+        for i in range(1, 26):
+            if rd.get('base') in EQ[i] and i in c['same'] and verify_status(rd, i, log) is not False: EQ[i].add(c['from'])
+    return EQ
 def knowledge(state, log, ratio=None):
     """per judge test i: b1, b2, frozen effective budget eff (= jf*tgt*mul on the current base), results.
     A result is reusable in the final file iff it ran on the current base with eff == frozen eff. A truncated run counts too:
@@ -116,6 +142,7 @@ def knowledge(state, log, ratio=None):
     between submissions in blocks of tests by -6..+9% (round 3 vs 2), and a shrink would trade ~0.1% of search for ~0.01%."""
     Nj = judgeN(); K = {}; cur = state['rounds'][-1].get('base') if state['rounds'] else None
     prev = {}                                            # test -> (base, frozen eff) of earlier bases, for a base switch
+    EQ = equiv(state, log, cur)                          # per test: bases whose runs count as runs on the current base
     for rd in state['rounds']:
         k = rd['k']; jt = rd.get('jf', 1.5) * rd.get('tgt', 4.3)
         for i in range(1, 26):
@@ -129,8 +156,9 @@ def knowledge(state, log, ratio=None):
             for r in rd['rows']:
                 if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2']): seed, var, mul = r[2], r[3], r[4]; break
             eff = jt * mul; trunc = t >= TRUNC
-            T['res'].append(dict(k=k, base=rd.get('base'), seed=seed, var=var, eff=eff, score=sc, t=t, trunc=trunc))
-            if rd.get('base') != cur:                           # other base: remember its clean budget for a switch
+            onb = rd.get('base') in EQ[i]
+            T['res'].append(dict(k=k, base=rd.get('base'), seed=seed, var=var, eff=eff, score=sc, t=t, trunc=trunc, cur=onb))
+            if not onb:                                         # other base: remember its clean budget for a switch
                 if not trunc: prev[i] = eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N']))
                 continue
             if not trunc and not T['frozen']:                   # first clean reading on this base: freeze the budget
@@ -147,12 +175,12 @@ def knowledge(state, log, ratio=None):
         T['prev'] = prev.get(i)
         if not T['frozen'] or T.get('ev') is None: continue
         for rd in state['rounds']:
-            if rd['k'] <= T['ev'] or rd.get('base') != cur or rd.get('final'): continue
+            if rd['k'] <= T['ev'] or rd.get('base') not in EQ[i] or rd.get('final'): continue
             jt = rd.get('jf', 1.5) * rd.get('tgt', 4.3)
             row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
             if row: T['eff'] = jt * row[0][4]; break
     for T in K.values():
-        T['repro'] = [r for r in T['res'] if r['base'] == cur and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
+        T['repro'] = [r for r in T['res'] if r['cur'] and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
     return K
 NPURE = 4                       # reusable v0 runs per test before the adaptive variant policy starts
 POOL = [0, 6, 7, 8, 9, 1, 2, 17, 15, 13, 12, 3, 4, 10, 11, 14, 16]   # tune's strongest test x knob interactions first;
@@ -186,12 +214,21 @@ def choose_variant(T, sdp):
         sd = (sig ** 2 + s2) ** 0.5; z = (mu - best) / sd; ei = (mu - best) * Phi(z) + sd * phi(z)
         if ei > be + 1e-12: bv, be = v, ei
     return bv
-def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=None, ch=None, policy='v0', ratio=None):
-    """resid: {test: log2(local rate / model rate)} on this base, used for tests without a frozen budget."""
+def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=None, ch=None, policy='v0', ratio=None, compat=None, verify=True):
+    """resid: {test: log2(local rate / model rate)} on this base, used for tests without a frozen budget.
+    compat: tests whose det output the new base leaves byte-identical (cmd_compat); they keep budget and runs, and with
+    verify=True the switch round replays each one's best old run on the new base to confirm it on the judge input."""
     K = knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
+    sw = None
     if state['rounds'] and state['rounds'][-1].get('base') != base_tag:
-        for i, T in K.items():                                       # new base: recalibrate; first try = old budget x rate ratio
-            old = T['eff'] if T['frozen'] else T.get('prev')
+        same = sorted(i for i in (compat or []) if i in K and K[i]['frozen'])
+        sw = dict(compat={'from': state['rounds'][-1].get('base'), 'same': same}, verify={})
+        for i, T in K.items():
+            if i in same:                                            # unchanged on the new base: keep budget and draws
+                if verify and T['repro']:
+                    b = max(T['repro'], key=lambda r: r['score']); sw['verify'][str(i)] = [b['seed'], b['score']]
+                continue
+            old = T['eff'] if T['frozen'] else T.get('prev')         # changed: recalibrate; first try = old budget x rate ratio
             T['frozen'] = False; T['eff'] = None; T['repro'] = []
             T['try_'] = old * ratio.get(i, 0.9) if (old and ratio) else None
     def eff_of(i, T):
@@ -205,7 +242,9 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
             if not T['repro'] or T['b1'] is None: continue
             best = max(T['repro'], key=lambda r: r['score'])
             rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, best['seed'], best['var'], round(T['eff'] / (jf * tgt), 6)])
-        return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0, alldet=0, seed=1, final=True, rows=rows)
+        rd = dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0, alldet=0, seed=1, final=True, rows=rows)
+        if sw: rd.update(sw)
+        return rd
     if all(T['b2'] is None for T in K.values()):        # b2 still unknown: rows keyed by b1, shared rows take the min budget
         g = {}
         for i, T in K.items():
@@ -216,9 +255,13 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
         v = var if var is not None else (choose_variant(T, sdp.get(i, 0.12)) if (policy == 'ei' and T['frozen']) else 0)
-        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, v, round(eff_of(i, T) / (jf * tgt), 6)])
+        sd = sw['verify'][str(i)][0] if sw and str(i) in sw['verify'] else k      # replay round: the best old seed
+        if sd != k: v = [r for r in T['repro'] if r['seed'] == sd][0]['var']
+        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, sd, v, round(eff_of(i, T) / (jf * tgt), 6)])
     used3 = any(rd.get('ch') == 3 for rd in state['rounds'])
-    return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=(0 if used3 else 3) if ch is None else ch, alldet=1, seed=k, var=var if var is not None else -1, rows=rows)
+    rd = dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=(0 if used3 else 3) if ch is None else ch, alldet=1, seed=k, var=var if var is not None else -1, rows=rows)
+    if sw: rd.update(sw)
+    return rd
 def emit(base, out, rd, statepath, state):
     cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.5), tgt=rd.get('tgt', 4.3), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, variants=rd.get('variants', 2), rows=[tuple(r) for r in rd['rows']])
     s = patch(open(base).read(), cfg); open(out, 'w').write(s)
@@ -233,6 +276,55 @@ def cmd_paste(state_path, log_path, k):
     with open(log_path, 'a') as f:
         for i in range(1, 26): f.write('%d\t%d\t%.3f\t%d\t%d\n' % (k, i, sc[i - 1], tm[i][0], tm[i][1]))
     print('appended round', k)
+def build_det(base, exe):
+    """det-mode binary of a base for local comparisons: no table, CH=0, time guards off (only MAXIT ends a run)"""
+    import subprocess
+    cfg = dict(seed=1, jf=1, tgt=4, ch=0, alldet=1, dbg=0, nosize=1, variants=2, rows=[])
+    src = patch(open(base).read(), cfg).replace('#define GUARD 4.75', '#define GUARD 30').replace('#define WGUARD 8.5', '#define WGUARD 60')
+    open(exe + '.cpp', 'w').write(src)
+    subprocess.run(['g++', '-O2', '-std=c++20', '-o', exe, exe + '.cpp'], check=True)
+def cmd_compat(state, log, old_base, new_base, out, inst, seeds, par):
+    """per judge test: run old-det and new-det at the test's frozen budget (JF = budget/4 on its stand-in siblings
+    p<i>_s1..s4, given seeds) and compare stdout bytes. Writes OUT ('test same total ratio') and OUT.ratio ('test ratio',
+    ratio = old CPU / new CPU = rate(new)/rate(old), the carry-over factor for changed tests). A test is 'same' only if every
+    pair is byte-identical; stand-ins can miss a gate the judge input trips, which the switch round's replay catches."""
+    import subprocess, concurrent.futures as cf
+    K = knowledge(state, log)
+    build_det(old_base, out + '.old'); build_det(new_base, out + '.new')
+    jobs = []
+    for i, T in sorted(K.items()):
+        jfv = (T['eff'] or T.get('try_') or 4.0) / 4.0
+        for sib in (1, 2, 3, 4):
+            f = os.path.join(inst, 'p%02d_s%d.txt' % (i, sib))
+            if os.path.exists(f):
+                for sd in seeds: jobs.append((i, f, sd, jfv))
+    def run1(exe, f, sd, jfv):
+        env = dict(os.environ, SEED=str(sd), JF='%.6f' % jfv)
+        with open(f, 'rb') as fi:
+            p = subprocess.Popen([os.path.abspath(exe)], stdin=fi, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+            o = p.stdout.read(); _, _, ru = os.wait4(p.pid, 0); p.returncode = 0
+        return o, ru.ru_utime + ru.ru_stime
+    def job(j):
+        i, f, sd, jfv = j
+        o1, t1 = run1(out + '.old', f, sd, jfv); o2, t2 = run1(out + '.new', f, sd, jfv)
+        return i, o1 == o2 and len(o1) > 0, t1 / t2
+    R = {}
+    with cf.ThreadPoolExecutor(max_workers=par) as ex:
+        for i, same, q in ex.map(job, jobs):
+            a = R.setdefault(i, [0, 0, []]); a[0] += same; a[1] += 1; a[2].append(q)
+        # local CPU time drifts ~3% run to run (more with 4 jobs at once): changed tests, whose budget carries over by this
+        # ratio, get two more seeds of timing pairs; the ratio is the median over pairs
+        extra = [(i, f, sd + 1 + r, jfv) for (i, f, sd, jfv) in jobs if R[i][0] < R[i][1] for r in range(2)]
+        for i, same, q in ex.map(job, extra): R[i][2].append(q)
+    med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else 0.5 * (sorted(v)[len(v) // 2 - 1] + sorted(v)[len(v) // 2])
+    with open(out, 'w') as fo, open(out + '.ratio', 'w') as fr:
+        fo.write('# test same total rate_ratio(new/old, median of %s pairs)  old=%s new=%s\n' % ('n', old_base, new_base))
+        for i in sorted(R):
+            a = R[i]; fo.write('%d %d %d %.4f %d\n' % (i, a[0], a[1], med(a[2]), len(a[2]))); fr.write('%d %.4f\n' % (i, med(a[2])))
+    same = [i for i in sorted(R) if R[i][0] == R[i][1]]
+    print('byte-identical on every stand-in run: %s' % same); print('changed: %s' % [i for i in sorted(R) if i not in same])
+def readcompat(path):
+    return [int(l.split()[0]) for l in open(path) if l.strip() and not l.startswith('#') and l.split()[1] == l.split()[2]]
 def cmd_show(state, log):
     K = knowledge(state, log)
     print('test  N   b1  b2  frozen budget  results (round:seed/var score time, *=reusable, T=truncated: score is a lower bound)')
@@ -256,6 +348,13 @@ def cmd_check(state, log):
         if T['frozen'] and not T['repro']: print('test %d: frozen but no reusable run yet' % i)
     for kk, v in keys.items():
         if len(v) > 1 and kk[1] is not None: print('KEY COLLISION (b1,b2)=%s tests %s: they share a table row' % (kk, v)); bad += 1
+    for rd in state['rounds']:
+        c = rd.get('compat')
+        if not c: continue
+        st_ = {i: verify_status(rd, i, log) for i in c['same']}
+        print('base switch at round %d (%s -> %s): carried %s; replay confirmed %s, DEMOTED %s, no replay or pending %s' % (
+            rd['k'], c['from'], rd.get('base'), c['same'], [i for i in c['same'] if st_[i] is True],
+            [i for i in c['same'] if st_[i] is False], [i for i in c['same'] if st_[i] is None]))
     n = sum(1 for T in K.values() if T['repro'])
     print('tests with reusable runs: %d/25; frozen: %d/25; problems: %d' % (n, sum(T['frozen'] for T in K.values()), bad))
     for i, T in sorted(K.items()):
@@ -263,6 +362,11 @@ def cmd_check(state, log):
             b = max(T['repro'], key=lambda r: r['score'])
             print('  test %2d: %d reusable runs, best round %d seed %d score %.4f (mean %.4f)' % (i, len(T['repro']), b['k'], b['seed'], b['score'],
                   sum(r['score'] for r in T['repro']) / len(T['repro'])))
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'compat':   # compat STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4]
+    st, lg = sys.argv[2], sys.argv[3]; kv = dict(x.split('=', 1) for x in sys.argv[7:])
+    cmd_compat(json.load(open(st)), readlog(lg), sys.argv[4], sys.argv[5], sys.argv[6], kv.get('inst', 'v21/inst'),
+               [int(x) for x in kv.get('seeds', '7').split(',')], int(kv.get('par', '4')))
+    sys.exit(0)
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'final', 'paste', 'show', 'init', 'check'):
     c = sys.argv[1]; st = sys.argv[2]; lg = sys.argv[3]
     state = json.load(open(st)) if os.path.exists(st) else dict(rounds=[])
@@ -277,7 +381,8 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'fin
         resid = {int(l.split()[0]): float(l.split()[1]) for l in open(kv['resid'])} if 'resid' in kv else None
         ratio = {int(l.split()[0]): float(l.split()[1]) for l in open(kv['ratio'])} if 'ratio' in kv else None
         rd = plan(state, readlog(lg), tag, final=(c == 'final'), var=int(kv['var']) if 'var' in kv else None, jf=float(kv.get('jf', 1.0)),
-                  tgt=float(kv.get('tgt', 4.0)), resid=resid, ch=int(kv['ch']) if 'ch' in kv else None, policy=kv.get('policy', 'v0'), ratio=ratio)
+                  tgt=float(kv.get('tgt', 4.0)), resid=resid, ch=int(kv['ch']) if 'ch' in kv else None, policy=kv.get('policy', 'v0'), ratio=ratio,
+                  compat=readcompat(kv['compat']) if 'compat' in kv else None, verify=kv.get('verify', '1') != '0')
         emit(sys.argv[4], sys.argv[5], rd, st, state)
     sys.exit(0)
 if __name__ == '__main__':

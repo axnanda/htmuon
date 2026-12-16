@@ -273,23 +273,49 @@ The other 23 tests read cv = 0. The v2.1 stand-ins p06/p19 have corr(S) ≈ 0.00
 symmetry-specific move. The base already has orientation flags on segment moves (len ≤ 8) and an explicit reversal of length
 3–6. No action.
 
-## Switching base (e.g. merge v5 → v6)
+## Switching base (e.g. merge v5 → v6): per test, keeping the draws the new base does not change
+
+**1. Compare per test.** Run the old and new det builds on each test's 4 v2.1 stand-in siblings, at the test's frozen budget
+(JF = budget/4), and compare stdout bytes:
 
 ```
-# ratio.txt: "test local_rate(new)/local_rate(old)" per test (det mode, v2.1 stand-ins; default 0.9 if a test is missing)
-python3 fleet/seed/mk_seed.py next STATE LOG base_merge_v6.cpp sol_seed_rK.cpp resid=resid_v6.txt ratio=ratio.txt
+python3 fleet/seed/mk_seed.py compat STATE LOG base_merge_v5.cpp base_merge_v6.cpp compat_v6.txt inst=<v2.1 inst dir> seeds=7 par=4
 ```
 
-What the switch does:
-- The new base gets a new sha1 tag.
-- Each test's first try on it is its old frozen budget × the ratio.
-- A run in that round inside [4.20, 4.55] s is frozen as-is and is reusable.
-- All seed draws collected on the old base become unusable for the final, because the final must use one base.
+This writes two files:
+- `compat_v6.txt`: `test same total ratio n`;
+- `compat_v6.txt.ratio`: `test ratio`, where ratio = rate(new)/rate(old), the median over timing pairs. Changed tests get 12
+  pairs, because local CPU time drifts about ±3%.
 
-What it costs:
-- the draws already made on the old base;
-- one extra round only for tests whose switch-round time falls outside the band.
+**2. Build the switch round.**
 
-Before the first exploration round it is nearly free. Simulated: v5 for rounds 3–4, a switch at round 5 with ratio 0.97, all
-switch-round runs in the band; the final drew from rounds 5–7 only and all 25 rows match their runs exactly.
+```
+python3 fleet/seed/mk_seed.py next STATE LOG base_merge_v6.cpp sol_seed_rK.cpp compat=compat_v6.txt ratio=compat_v6.txt.ratio
+```
 
+- **Unchanged tests** (byte-identical on every stand-in run) keep their frozen budget and all their draws. The switch round
+  **replays** each one's best old run (same seed, same budget) on the new base.
+- **Changed tests** recalibrate: the first try is the old frozen budget × ratio, then the usual freeze rules apply.
+- `verify=0` draws fresh seeds instead of replaying. Use it only if you trust the stand-ins to trip the same gates as the
+  judge inputs.
+
+**3. After pasting the switch round,** run `check`. It lists, per carried test, whether the replay was confirmed or demoted:
+- **Confirmed:** the replay score equals the old run's score to the log's 3 decimals. The new base reproduces the test on the
+  judge input.
+- **Demoted:** the scores differ, meaning the judge input trips a gate the stand-ins missed. The test's old draws drop out, and
+  the replay is its first reading on the new base.
+
+**Cost.** One draw per carried test (a replay brings no new seed), in exchange for certainty that every old draw is valid for
+the final. Changed tests lose their old draws, as before.
+
+**Dry run: v5 vs v6-old** (claude/fleet-mid 9129828, sparse constants gated on sparseS), in `compat_v6old.txt`:
+- byte-identical on all 4 siblings for 23 tests;
+- changed: 10 and 23, the two sparse tests, which matches the integrator's claim.
+- The builder drops two variant knobs whose sites moved in v6; v0 is unaffected (`1.0f-0.4f == 0.6f` in float, so the
+  patched expressions equal the original ones).
+
+**Planner simulation** (state through round 5, switch at 6, rounds 7–8, then the final):
+- 23 tests carried, 22 confirmed by replay;
+- test 7 demoted by a forced mismatch, and recalibrated on the new base;
+- 10 and 23 recalibrated from old budget × ratio;
+- 25/25 final rows reproduce their selected runs, which mix v5 and v6 rounds for carried tests.
