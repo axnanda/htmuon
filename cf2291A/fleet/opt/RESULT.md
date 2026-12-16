@@ -108,4 +108,19 @@ UB = lagt3 (K = 250N for N <= 80, 100N at 160; 500 iterations). Means over the 3
 
 ## (1) long runs, pool, recombination
 
-(filled below)
+The first four 1 h runs (started 23:46) were killed by a container restart at minute 48 before writing results; rerun on
+3 cores for the loose/mid stand-ins (00:35-01:36, full cores, no oversubscription). Stand-ins = proxy v2.1 specs 14, 06, 10,
+03, seed 1 (gen5). 4.6 s / 8.8 s = mean of 4 seeds; 1 h = 1 seed.
+
+| stand-in | 4.6 s | 8.8 s | 1 h | 1 h vs 8.8 s mean |
+|---|---|---|---|---|
+| 14 (loose, log-uniform O, N=383) | 46.9073 | 46.9450 | 47.1829 | +0.51% |
+| 06 (low S, loose, N=500) | 38.7722 | 38.9341 | 39.1660 | +0.60% |
+| 03 (mid, N=500) | 34.7300 | 34.8578 | 35.2041 | +0.99% |
+| 10 (sparse, N=500) | 37.2372 | 37.3450 | - | (300 s pool) |
+
+-> the optimum on the N = 383-500 loose/mid stand-ins is at least +0.5% to +1.0% above the 8.8 s (judge 4.6 s) result: as
+large as the leaders' +0.66% average. With this annealer it takes ~400x the time (+0.06-0.11% per doubling past 8.8 s).
+Family 01 at N = 319 (more sweeps per agent at 8.8 s) gains only +0.10% (none) / +0.25% (orig) from 8.8 s to 300 s.
+
+(pool, recombination, asymptote fit below when they land)
