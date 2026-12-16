@@ -5,48 +5,54 @@ Setup: proxy v2.1 stand-ins (pxb `specs_v21.txt`), all 25 families × instance s
 instance with 4 processes on 4 cores (`maxit88.txt`). One process per core. Judge points use the judge's per-test score
 of the 22:45 sprobe run (merge v1, TL 4.40).
 
-## (1) Across-seed spread and expected best-of-k gain (10 seeds × 2 instances per family; `bestk_seedA.txt`)
+## (1) Across-seed spread and expected best-of-k gain (20 seeds × 2 instances per family; `bestk_seedAB.txt`)
 
-Same seed and same MAXIT give bit-identical output (checked on v05_s1 and v10_s1): seed is a deterministic key locally.
+Same seed and same MAXIT give bit-identical output. This was checked on v05_s1 and v10_s1, and again after a container
+restart. So seed is a deterministic key locally.
 
 | test | seed sd % | best-of-k gain, judge points: k = 5 / 10 / 20 / 40 / 80 |
 |---|---|---|
-| 1 | 0.103 | 0.057 / 0.076 / 0.092 / 0.106 / 0.119 |
-| 2 | 0.098 | 0.049 / 0.065 / 0.079 / 0.092 / 0.103 |
-| 3 | 0.201 | 0.081 / 0.107 / 0.130 / 0.150 / 0.169 |
-| 4 | 0.112 | 0.043 / 0.057 / 0.069 / 0.080 / 0.089 |
-| 5 | 0.122 | 0.042 / 0.056 / 0.068 / 0.079 / 0.088 |
-| 6 | 0.214 | 0.096 / 0.127 / 0.154 / 0.178 / 0.200 |
-| 7 | 0.041 | 0.015 / 0.020 / 0.024 / 0.028 / 0.032 |
-| 8 | 0.048 | 0.022 / 0.029 / 0.036 / 0.041 / 0.046 |
-| 9 | 0.090 | 0.031 / 0.041 / 0.049 / 0.057 / 0.064 |
-| 10 | 0.269 | 0.117 / 0.155 / 0.189 / 0.218 / 0.245 |
-| 11 | 0.077 | 0.042 / 0.056 / 0.068 / 0.078 / 0.088 |
+| 1 | 0.113 | 0.063 / 0.083 / 0.101 / 0.117 / 0.131 |
+| 2 | 0.092 | 0.047 / 0.062 / 0.075 / 0.087 / 0.097 |
+| 3 | 0.182 | 0.074 / 0.097 / 0.118 / 0.137 / 0.154 |
+| 4 | 0.123 | 0.047 / 0.062 / 0.075 / 0.087 / 0.098 |
+| 5 | 0.124 | 0.043 / 0.057 / 0.070 / 0.080 / 0.090 |
+| 6 | 0.181 | 0.081 / 0.107 / 0.130 / 0.150 / 0.169 |
+| 7 | 0.038 | 0.014 / 0.019 / 0.023 / 0.026 / 0.030 |
+| 8 | 0.041 | 0.019 / 0.025 / 0.031 / 0.036 / 0.040 |
+| 9 | 0.096 | 0.033 / 0.043 / 0.053 / 0.061 / 0.068 |
+| 10 | 0.247 | 0.108 / 0.143 / 0.173 / 0.200 / 0.225 |
+| 11 | 0.074 | 0.040 / 0.053 / 0.065 / 0.075 / 0.084 |
 | 12 | 0.056 | 0.018 / 0.024 / 0.029 / 0.033 / 0.037 |
-| 13 | 0.062 | 0.018 / 0.024 / 0.029 / 0.034 / 0.038 |
-| 14 | 0.117 | 0.064 / 0.084 / 0.103 / 0.119 / 0.133 |
-| 15 | 0.222 | 0.114 / 0.151 / 0.184 / 0.212 / 0.239 |
-| 16 | 0.073 | 0.031 / 0.041 / 0.049 / 0.057 / 0.064 |
-| 17 | 0.186 | 0.072 / 0.095 / 0.115 / 0.134 / 0.150 |
-| 18 | 0.105 | 0.037 / 0.049 / 0.059 / 0.068 / 0.077 |
-| 19 | 0.103 | 0.048 / 0.064 / 0.078 / 0.090 / 0.101 |
+| 13 | 0.052 | 0.015 / 0.020 / 0.025 / 0.028 / 0.032 |
+| 14 | 0.111 | 0.060 / 0.080 / 0.097 / 0.112 / 0.126 |
+| 15 | 0.203 | 0.105 / 0.139 / 0.168 / 0.195 / 0.219 |
+| 16 | 0.087 | 0.037 / 0.048 / 0.059 / 0.068 / 0.076 |
+| 17 | 0.179 | 0.069 / 0.091 / 0.111 / 0.128 / 0.144 |
+| 18 | 0.099 | 0.034 / 0.046 / 0.055 / 0.064 / 0.072 |
+| 19 | 0.116 | 0.054 / 0.071 / 0.087 / 0.100 / 0.113 |
 | 20 | 0.000 | 0.000 / 0.000 / 0.000 / 0.000 / 0.000 |
-| 21 | 0.044 | 0.021 / 0.028 / 0.034 / 0.040 / 0.044 |
-| 22 | 0.091 | 0.031 / 0.041 / 0.050 / 0.058 / 0.065 |
-| 23 | 0.257 | 0.107 / 0.142 / 0.172 / 0.199 / 0.224 |
-| 24 | 0.077 | 0.043 / 0.056 / 0.068 / 0.079 / 0.089 |
-| 25 | 0.111 | 0.036 / 0.047 / 0.057 / 0.067 / 0.075 |
+| 21 | 0.050 | 0.024 / 0.032 / 0.039 / 0.045 / 0.050 |
+| 22 | 0.102 | 0.035 / 0.046 / 0.056 / 0.065 / 0.073 |
+| 23 | 0.245 | 0.102 / 0.136 / 0.165 / 0.190 / 0.214 |
+| 24 | 0.076 | 0.042 / 0.055 / 0.067 / 0.078 / 0.087 |
+| 25 | 0.122 | 0.039 / 0.052 / 0.063 / 0.073 / 0.082 |
 
-**Total over the 25 tests: 1.24 / 1.64 / 1.98 / 2.30 / 2.58 judge points for k = 5 / 10 / 20 / 40 / 80** (normal
-approximation from the pooled within-instance sd; the nonparametric order-statistic estimate from the 10 seeds gives
-1.23 at k = 5 and 1.67 at k = 10). The spread is largest on 10, 23, 15, 6, 3, 17 (sd 0.19–0.27 %), smallest on 7, 8, 21
-(≈ 0.04 %) and zero on 20 (converged, every seed identical).
+**Total over the 25 tests: 1.20 / 1.59 / 1.93 / 2.24 / 2.51 judge points for k = 5 / 10 / 20 / 40 / 80.** These are
+normal approximations from the pooled within-instance sd. The nonparametric order-statistic estimate from the 20 seeds
+gives 1.17 / 1.55 / 1.88 at k = 5 / 10 / 20, and the first 10 seeds alone gave 1.24 / 1.64 / 1.98 / 2.30 / 2.58.
+
+Where the spread is:
+* largest on tests 10, 23, 15, 3, 6 and 17 (sd 0.18–0.25 %);
+* smallest on 7, 8 and 21 (≈ 0.04 %);
+* zero on 20, which is converged: every seed gives the same order.
+
+Seed selection alone does not reach 3–6 points even at k = 80.
 
 Caveats:
 * This counts only the preliminary 25. On fresh final siblings a seed chosen on the preliminary instance is just
-  another random seed: expected gain 0, unless the final set contains the preliminary instances themselves.
-* sd from 10 seeds has about ±22 % relative error; the 20-seed extension is running.
-* Assumes the judge runs the identical iteration count; see (3).
+  another random seed, so the expected gain there is 0, unless the final set contains the preliminary instances.
+* It assumes the judge runs the identical iteration count bit-reproducibly; see (3).
 
 ## (3) Persistence: does the best seed at MAXIT m stay best at 1.03·m? **No.**
 
