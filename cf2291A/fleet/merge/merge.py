@@ -42,7 +42,7 @@ if 'sparselite' in feats and not os.path.exists(f'{H}/src/sol_sparselite.cpp'):
     subprocess.run(['python3', f'{H}/mksparselite.py', f'{H}/src/sol_g4.cpp', f'{H}/src/sol_sparselite.cpp'], check=True)
 assert 'gls' not in feats or ('loo' in feats and feats.index('loo') < feats.index('gls')), 'gls is written against sol_loo: needs loo first'
 BASEOF = {'gls': 'sol_loo.cpp', 'gap60': 'sol_merge_v1.cpp'}
-RULES = ('midgate', 'termt', 'tunels', 'tunelsr', 'tunels6', 'gapsym')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
+RULES = ('midgate', 'termt', 'tunels', 'tunelsr', 'tunels6', 'gapsym', 'tuneld')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
 src = lambda f: f'{H}/src/{f}'
 tmp = f'{H}/build'; os.makedirs(tmp, exist_ok=True)
 def run(*a): subprocess.run(['python3', *a], check=True)
@@ -155,6 +155,30 @@ if 'tunels6' in feats:
     assert s.count(a) == 1; s = s.replace(a, 'if(gS&&(int)(el*gSamp)!=lastEma){lastEma=(int)(el*gSamp);')
     a = 'if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}'
     assert s.count(a) == 1; s = s.replace(a, 'if(cand[u]>=0&&ema[u]>=gThr){gn[u]=cand[u];gw[u]=(ema[u]-gThr)/gDen*.999f+.001f;}}')
+# (15) tune's ld set (claude/fleet-tune port5ld.json; audit 5(b) at TL 4.8 under q4: +0.059 +- 0.014 without 06/19, 4.3 se):
+#      the loose-dense class n >= 200 && !midF && !sparseS. The sparse test moves ahead of the base computation (GFLOOR is used
+#      there); PLONG/PHB/LENMAX/PCY are only used in the SA loop, so setting them after the class block equals tune's env runs.
+#      DS=12 in port5ld.json is the default. LD=0 switches the set off (readable build only; compacted to on).
+if 'tuneld' in feats:
+    assert 'sparselite' in feats and 'tunels6' in feats and hasMid
+    a = 'bool sparseS=false;{long long z=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j&&W[i*ST+j].s==0.0f)z++;sparseS=z*2>(long long)n*(n-1)&&!midF;if(getenv("SPARSE"))sparseS=atoi(getenv("SPARSE"))!=0;}\n'
+    assert s.count(a) == 1; s = s.replace(a, '')
+    b = 'double muR=0.002,zLo=3.0,zHi=10.0,muMax=1e4;'
+    assert s.count(b) == 1
+    s = s.replace(b, a + 'const bool ldF=n>=200&&!midF&&!sparseS&&(getenv("LD")?atoi(getenv("LD"))!=0:true);\n' + b)
+    for a, add in [('if(getenv("MUMAX"))muMax=atof(getenv("MUMAX"));', 'if(ldF)zHi=9.66913;'),
+                   ('double gFloor=0.5;if(getenv("GFLOOR"))gFloor=atof(getenv("GFLOOR"));', 'if(ldF)gFloor=0.457305;'),
+                   ('if(base<1e-7)base=1e-7;', 'if(ldF){base*=1.08123;pLong=14;pHB=68;lenMax=27;}'),
+                   ('int pCy=20;if(getenv("PCY"))pCy=atoi(getenv("PCY"));', 'if(ldF)pCy=23;'),
+                   ('if(sparseS&&tl6){adA0=0.0436522;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}', 'if(ldF){adA0=0.045;adA1=0.00499931;adHi=1.77828;adHi1=22.2333;}'),
+                   ('if(sparseS&&tl6)weight*=1.29255;', 'if(ldF)weight*=1.15609;'),
+                   ('int tryMax=param("TRYMAX",openRoute?min(64,n/6):16);', 'if(ldF)tryMax=max(1,(int)lround(tryMax*1.10621));'),
+                   ('if(sparseS&&tl6)fU=0.128558;', 'if(ldF)fU=0.11371;')]:
+        assert s.count(a) == 1, a; s = s.replace(a, a + add)
+    a = 'const double cutK=sparseS&&tl6?8.19491:14.0;'
+    assert s.count(a) == 1; s = s.replace(a, 'const double cutK=sparseS&&tl6?8.19491:ldF?10.5923:14.0;')
+    a = 'const float gThr=sparseS&&tl6?(float)0.3505:(float)0.4,gDen=sparseS&&tl6?1.0f-gThr:.6f;'
+    assert s.count(a) == 1; s = s.replace(a, 'const float gThr=sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;')
 # (13) gap60 off on symmetric S: corr(S_ij, S_ji) over all pairs i<j, once at startup; gap60 only if it is <= 0.3
 #      (judge tests 6/19 read 0.5-0.7, the iid proxies about 0). GSYM=0/1 forces the gate (readable build only).
 if 'gapsym' in feats:
@@ -177,8 +201,8 @@ if WSLACK:
 if 'scanlite' in feats:
     a = 'const bool scanDef='
     i = s.index(a); j = s.index('\n', i)
-    g = ' '.join(k for k, f in [('mid=%d', 'mid*'), ('loo=%d', 'loo'), ('scan=%d', 'scanlite'), ('sparse=%d', 'sparselite'), ('gls=%d', 'gls'), ('dcb=%d', 'px13')] if (f in feats or (f == 'mid*' and hasMid)))
-    v = ','.join(x for x, f in [('midF', 'mid*'), ('(int)looseF', 'loo'), ('(int)scanDef', 'scanlite'), ('(int)sparseS', 'sparselite'), ('(int)(gQD>0)', 'gls'), ('dcb', 'px13')] if (f in feats or (f == 'mid*' and hasMid)))
+    g = ' '.join(k for k, f in [('mid=%d', 'mid*'), ('loo=%d', 'loo'), ('scan=%d', 'scanlite'), ('sparse=%d', 'sparselite'), ('gls=%d', 'gls'), ('dcb=%d', 'px13'), ('ld=%d', 'tuneld')] if (f in feats or (f == 'mid*' and hasMid)))
+    v = ','.join(x for x, f in [('midF', 'mid*'), ('(int)looseF', 'loo'), ('(int)scanDef', 'scanlite'), ('(int)sparseS', 'sparselite'), ('(int)(gQD>0)', 'gls'), ('dcb', 'px13'), ('(int)ldF', 'tuneld')] if (f in feats or (f == 'mid*' and hasMid)))
     s = s[:j + 1] + 'if(verbose)fprintf(stderr,"GATES n=%d ' + g + '\\n",n,' + v + ');\n' + s[j + 1:]
 print(f'seam fixes: POf/PPf refresh x{n1}, setPos x{n2 - 1}')
 # checks: every POd/PPd store has its float twin; no raw pos[] store outside setPos
@@ -190,7 +214,7 @@ desc = {'scanlite': 'scan (loose N>=200 defaults: pickCut 5 tries, no skip path,
         'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)',
         'xfer': 'xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark)',
         'sparselite': 'sparse (bonus 0.45*base when more than half of S is exactly 0)', 'midgate': 'final100 mid-gate widening', 'termt': 'termT (cost schedule on the old mid gate)',
-        'gap60': 'gap60 (thermal candidate set on loose instances)', 'tunels': "tune's loose-sparse constants (sparse class)", 'tunelsr': "tune's loose-sparse constants without the bonus raise (sparse class)", 'tunels6': "tune's sparse-class set c6b", 'gapsym': 'gap60 off on symmetric S (corr(S_ij,S_ji) > 0.3)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
+        'gap60': 'gap60 (thermal candidate set on loose instances)', 'tunels': "tune's loose-sparse constants (sparse class)", 'tunelsr': "tune's loose-sparse constants without the bonus raise (sparse class)", 'tunels6': "tune's sparse-class set c6b", 'tuneld': "tune's loose-dense set (n>=200, not mid, not sparse)", 'gapsym': 'gap60 off on symmetric S (corr(S_ij,S_ji) > 0.3)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
 hdr = '// ' + name + ': ' + BASE[:-4] + ' (throughput)' + ''.join(' + ' + (desc[f] if f in desc else 'mid retuned for TL 8.8 (' + f + ')') for f in feats) + '; built by fleet/merge/merge.py\n'
 odir = C if name == 'sol_merge' else tmp
 open(f'{odir}/{name}_full.cpp', 'w').write(hdr + s)
