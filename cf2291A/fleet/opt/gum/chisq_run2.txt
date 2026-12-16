@@ -1,0 +1,12 @@
+gt_03s6.err a8  nc  25 | p old 0.8734 proto 0.0006 exactrng 0.0000 | P(stay) exact 0.99584 old 0.99584 proto 0.99585 exactrng 0.99581
+gt_03s6.err a6  nc   7 | p old 0.7684 proto 0.0273 exactrng 0.0739 | P(stay) exact 0.99269 old 0.99269 proto 0.99267 exactrng 0.99268
+gt_03s8.err a1  nc  18 | p old 0.7768 proto 0.0342 exactrng 0.0000 | P(stay) exact 0.99359 old 0.99362 proto 0.99360 exactrng 0.99353
+gt_03s8.err a20 nc   9 | p old 0.9312 proto 0.0371 exactrng 0.0044 | P(stay) exact 0.99982 old 0.99982 proto 0.99981 exactrng 0.99981
+gt_03s7.err a2  nc  10 | p old 0.0978 proto 0.0505 exactrng 0.0000 | P(stay) exact 0.99841 old 0.99841 proto 0.99843 exactrng 0.99840
+gt_03s8.err a10 nc   4 | p old 0.6174 proto 0.0518 exactrng 0.0000 | P(stay) exact 0.99963 old 0.99964 proto 0.99961 exactrng 0.99957
+gt_03s5.err a1  nc  11 | p old 0.0148 proto 0.0543 exactrng 0.0000 | P(stay) exact 0.81222 old 0.81172 proto 0.81189 exactrng 0.81207
+gt_03s8.err a12 nc  14 | p old 0.9071 proto 0.0686 exactrng 0.4610 | P(stay) exact 0.98838 old 0.98835 proto 0.98830 exactrng 0.98842
+{'n': 80, 'old_p<0.001': np.int64(4), 'old_p<0.01': np.int64(6), 'proto_p<0.001': np.int64(1), 'proto_p<0.01': np.int64(1), 'exactrng_p<0.001': np.int64(54), 'exactrng_p<0.01': np.int64(61)}
+Fisher combined old      chi2 279.8 df 160 p 1.444e-08
+Fisher combined proto    chi2 176.4 df 160 p 0.1777
+Fisher combined exactrng chi2 10927.9 df 160 p 0

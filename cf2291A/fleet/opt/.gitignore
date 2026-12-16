@@ -22,3 +22,8 @@ xr/v7xr
 xr/v7full
 xr/v7.cpp
 xr/v7_full.cpp
+gum/smgum_ab
+gum/smgum_test
+gum/v7.cpp
+gum/smgum_split.txt
+gum/ab150.log

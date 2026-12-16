@@ -1,0 +1,42 @@
+# gum: threshold-first (Gumbel-max) heat-bath on sol_merge v7 — steps 1 and 2
+
+Prototype: claude/ecstatic-knuth-o41fzi e21be96 `fleet/gum/smgum.cpp` (= v7 compact + GUM, fast insertion path only),
+copied here as `smgum.cpp`; `smgum_ab.cpp` adds env WSL (wallSlack) for a CPU-only clock; `smgum_test.cpp` adds the
+exactness harness (env GTEST; GND draws).
+
+## Step 1: exactness (`chisq2.py`, `chisq_run1.txt`, `chisq_run2.txt`, raw `gt/`)
+
+Frozen state and T at 20 anchors per run (every 250k iterations from 1.5M on), insertion candidate list from the base scan,
+then N draws each from the old sampler (sampleHB, as in v7), the new sampler (prototype code path: table Gumbels G0 and
+M = ln K + Gumbel, cut max(-cutK T, T (G0 - M)), uniform slot J holds M, truncated Gumbels for the other survivors) and the
+exact softmax in double. Slot map valid and injective in 160/160 anchors.
+
+| run | anchors | draws | old vs exact: p<0.001 / Fisher p | new vs exact: p<0.001 / Fisher p |
+|---|---|---|---|---|
+| 1 (p03 p02 p06 p14, seed 5) | 80 | 1e6 | 0 / 0.0065 | 1 / 0.0011 |
+| 2 (p03, seeds 5-8) | 80 | 4e6 | 4 / 1.4e-8 | 0 (min 0.0006) / 0.18 |
+
+Both samplers sit within ~0.1% (relative) of the exact distribution on the hottest anchors (e.g. P(stay) 0.78345 exact,
+0.78252 old, 0.78434 new); the old one is the measurably biased one at 4e6 draws (its exptab is floor-quantised at 1/128).
+Verdict: PASS (the new sampler is as exact as the old).
+Caution: a control that drew every Gumbel from consecutive rnd() calls failed badly (54/80 anchors) while an independent
+numpy simulation of the same scheme is exact: the solver's 2-shift xorshift (rs^=rs<<7; rs^=rs>>9) has correlated
+consecutive outputs. Keep the prototype's bit-field use; do not "simplify" it to consecutive rnd() calls.
+
+## Step 2: 150 interleaved triples (`gumab.py`, `ab150.csv`, `ab150_stat.txt`, `ab150_byspec.txt`)
+
+25 v2.1 specs x 2 instances x 3 seeds, TL 4.8, arms A (GUM 0), B (GUM 1), A2 (GUM 0 duplicate) consecutive in one queue
+(order rotated per triple), 4 workers on 4 cores, CPU-only clock (WSL=1000) in all arms. Classes from v7's gates
+(VERB): mid = midF (12 specs), loose = loose or open-route scan gate (01 02 06 10 11 13 14 15 23), constrained = rest
+(07 19 20 24).
+
+| class | n | B vs mean(A,A2) | B vs A | A2 vs A (null) | iterations B/base |
+|---|---|---|---|---|---|
+| loose | 54 | +0.006 +- 0.030% | -0.004 +- 0.033% | -0.020 +- 0.032% | 1.129 |
+| mid | 72 | +0.047 +- 0.015% (+3.1 se) | +0.033 +- 0.017% | -0.028 +- 0.017% | 1.232 |
+| constrained | 24 | +0.006 +- 0.020% | -0.008 +- 0.027% | -0.028 +- 0.036% | 1.105 |
+| total | 150 | +0.026 +- 0.013% (+1.9 se) | +0.013 +- 0.015% | -0.025 +- 0.015% | 1.175 |
+
+Kill criteria: chi-square passes; iteration ratio 1.175 >= 1.12; total +0.026% < +0.03% (borderline kill on the total).
+The prototype's mid warning (-0.05) is not reproduced: mid is the only class with signal (+0.047%, 3.1 se); step 3 (mid
+negative) does not apply.
