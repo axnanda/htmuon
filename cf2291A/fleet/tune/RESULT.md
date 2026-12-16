@@ -86,6 +86,23 @@ Gate coverage on proxy v2.1 (v5's own gates, seed 1): mid → 03 04 05 08 09 12 
 not mid, n ≥ 200 → 01 02 06 11 13 14 15 19 (06 and 19 are not `mixed` on v2.1, unlike on proxy v1); untuned n < 200 → 07 20 24. The ld set on test 13 (true model, inst seeds 1–8 × 12 run seeds, vs v5): +0.010 ± 0.007 (96 pairs):
 harmless, so the ld set can be gated as n ≥ 200 && !midF && !sparseS.
 
+Mid gate on v5 (`v5mid1`: 12 v2.1 tests incl. budget-bound 05/09/12/18/22/25, 36 fresh instances × 10 units, 24 knobs with ladders
+centred on v5's mid defaults A0 0.07, PHB 82, PHS 18, GEND 0.06, incl. budget knobs MUR/ZLO/ZHI/WALL/WALLCAP): **flat** — residual
+0.144 (noise), largest slopes GSAMP +0.021 ± 0.008, MUR +0.021 ± 0.008, CUT −0.022 ± 0.009 per step, predicted step gain +0.003 %.
+Nothing to verify; v5's mid settings are a local optimum at TL 8.8.
+
+**Summary of the v5 phase** (all paired vs sol_merge v5 at TL 8.8 on proxy v2.1, 0 invalid in 4,152 runs):
+
+| class (v5 gate) | tests | best set | vs v5 |
+|---|---|---|---|
+| sparse | 10 23 | c6b (`c6b5.json`) | +0.163 ± 0.033 (selection seeds), **+0.135 ± 0.034** (independent seeds) |
+| loose, not sparse, not mid | 01 02 06 11 14 15 19 (+13) | port ld set (`port5ld.json`) | **+0.038 ± 0.011** (224 pairs); 13: +0.010 ± 0.007 |
+| mid | 03 04 05 08 09 12 16 17 18 21 22 25 | v5 as is | port +0.007 ± 0.015; round flat |
+
+Judge translation (≈ 36 points per test): sparse +0.14 % × 2 tests ≈ +0.10, ld +0.04 % × 7 tests ≈ +0.11 → about **+0.2 judge points**
+over v5. Small: at judge-equivalent time the constants of v5 are close to optimal everywhere; tuning gains at 4.6 s mostly vanish at
+8.8 s except in the sparse class.
+
 ## What was built (all in `fleet/tune/` unless noted)
 
 | file | what |

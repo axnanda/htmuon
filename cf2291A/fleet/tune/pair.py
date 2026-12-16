@@ -33,7 +33,8 @@ GATE = {'13': 'ld', '05': 'mid', '09': 'mid', '12': 'mid', '18': 'mid', '22': 'm
 def cls_of(b):            # class the tuned solver's gate assigns (n<200 families: untuned)
     return CLASS.get(b[1:3], GATE.get(b[1:3], 'none'))
 def grp_of(b):            # reporting group
-    return CLASS.get(b[1:3], 'oth-' + GATE.get(b[1:3], 'none'))
+    from analyze import TRAIN
+    return CLASS[b[1:3]] if b[1:3] in TRAIN else 'oth-' + GATE.get(b[1:3], 'none')
 
 def env_of(cfg, b):
     if cfg == 'base': return {}, H + '/sol_knob'

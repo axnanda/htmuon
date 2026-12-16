@@ -15,6 +15,9 @@ CLASS = {}
 for f in ['01', '02', '06', '11', '14', '15', '19']: CLASS[f] = 'ld'   # loose dense
 for f in ['10', '23']: CLASS[f] = 'ls'                                # loose sparse S, Q=0
 for f in ['03', '04', '16', '17', '08', '21']: CLASS[f] = 'mid'      # mid constrained
+TRAIN = set(CLASS)                                                   # the 15 training families (proxy v1 tuning)
+GATE5 = {'05': 'mid', '09': 'mid', '12': 'mid', '18': 'mid', '22': 'mid', '25': 'mid', '13': 'ld'}   # sol_merge v5 gates on v2.1
+CLASS.update(GATE5)
 def fam(inst): return inst[1:3]
 
 def load(names, res_override=None):

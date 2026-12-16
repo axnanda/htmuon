@@ -4,6 +4,7 @@ usage: design3.py NAME TL UNITS_PER_INSTANCE SEED0 CENTER.json STEP @ACTIVE.json
 Same conventions as design2.py; knob table = knobs5 (g4 knobs + GBS, LAM0, LAMP, THB)."""
 import sys, os, json, glob, random
 from knobs5 import NAMES5, env_for5
+from knobs5m import env_for5m
 from analyze import CLASS
 H = os.path.dirname(os.path.abspath(__file__))
 name, tl, m, seed0, cf, step, spec = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5], float(sys.argv[6]), sys.argv[7]
@@ -28,7 +29,7 @@ with open(f'{H}/jobs/{name}.jsonl', 'w') as fo:
         for sign in (1, -1):
             xs = dict(center.get(c, {}))
             for k in actc[c]: xs[k] = xs.get(k, 0) + sign * step * z[k]
-            env = env_for5(xs); env['TL'] = tl; env['SEED'] = sd
+            env = (env_for5m if c == 'mid' else env_for5)(xs); env['TL'] = tl; env['SEED'] = sd
             fo.write(json.dumps({'id': f'{name}_{u}_{"p" if sign > 0 else "m"}', 'bin': H + '/v5knob2', 'inst': f, 'env': env}) + '\n')
 json.dump(design, open(f'{H}/jobs/{name}.design.json', 'w'))
 print(name, 'units', U, 'runs', 2 * U, 'active', len(act), 'files', len(files))
