@@ -126,3 +126,19 @@ large as the leaders' +0.66% average. With this annealer it takes ~400x the time
 Family 01 at N = 319 (more sweeps per agent at 8.8 s) gains only +0.10% (none) / +0.25% (orig) from 8.8 s to 300 s.
 
 (pool, recombination, asymptote fit below when they land)
+
+### (c) where the 1 h solution differs from the 4.6 s ones (`decomp1h.py`, `decomp1h.txt`)
+
+Judge-equivalent time is the 4.6 s column (coordinator: judge throughput ~0.99x local, median). 1 h vs 4.6 s mean,
+% of ln points:
+
+| stand-in | total | gain term | cost term | risk term | 1 h edges present at 4.6 s | new edges: local re-pairing / coarse move |
+|---|---|---|---|---|---|---|
+| 03 (mid, N=500) | +1.356 | +0.660 | +0.057 | +0.639 | 45% | 7% / 61% |
+| 06 (low S, N=500) | +1.011 | +0.264 | +0.149 | +0.598 | 51% | 3% / 75% |
+| 14 (loose, N=383) | +0.586 | +0.505 | +0.027 | +0.053 | 46% | 3% / 76% |
+
+- risk is half of the long-run gain on 03 and 06 (1 unit of R ~ 120 units of S there); cost is nearly neutral;
+- coarse re-arrangement, not local re-pairing: free agents move a median 14-19 positions (41-49% move > 20), precedence-only
+  agents 13-17, windowed 5-8, pinned 0;
+- four 4.6 s solutions of 03 share only 91 of 499 edges (union 1251 edges): short runs disagree on the coarse arrangement.

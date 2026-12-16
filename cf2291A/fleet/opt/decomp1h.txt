@@ -1,0 +1,18 @@
+== v21_03_s1  n=500  pinned 17 windowed 368 prec-only 98 free 17
+  score difference (%, ln points): total +1.356 = gain +0.660 + cost +0.057 + risk +0.639   (dG per edge +0.92; C/B 4.6s 0.8569)
+  position shift 1h vs 4.6s: pinned med 0 >20: 0% <=5: 100%; windowed med 5 >20: 15% <=5: 53%; prec(full win) med 17 >20: 45% <=5: 33%; free med 18 >20: 49% <=5: 29%
+  edges: shared 45%; of the new 1 h edges 7% are local re-pairings (both ends moved <=5), 61% involve a coarse move (>20)
+  by 1 h position decile, gain contribution: +0.10 -0.07 +0.09 +0.01 -0.06 +0.08 +0.15 +0.14 +0.16 +0.05
+  by 1 h position decile, cost contribution: +0.03 +0.02 +0.01 +0.04 +0.04 -0.07 +0.11 -0.01 -0.07 -0.06
+== v21_06_s1  n=500  pinned 0 windowed 92 prec-only 349 free 59
+  score difference (%, ln points): total +1.011 = gain +0.264 + cost +0.149 + risk +0.598   (dG per edge +0.35; C/B 4.6s 0.7170)
+  position shift 1h vs 4.6s: windowed med 8 >20: 18% <=5: 40%; prec(full win) med 13 >20: 36% <=5: 28%; free med 19 >20: 47% <=5: 21%
+  edges: shared 51%; of the new 1 h edges 3% are local re-pairings (both ends moved <=5), 75% involve a coarse move (>20)
+  by 1 h position decile, gain contribution: -0.12 +0.18 +0.13 +0.07 +0.18 -0.02 +0.01 -0.02 -0.06 -0.08
+  by 1 h position decile, cost contribution: +0.15 +0.28 +0.28 +0.15 +0.14 -0.15 +0.03 -0.34 -0.30 -0.10
+== v21_14_s1  n=383  pinned 0 windowed 78 prec-only 262 free 43
+  score difference (%, ln points): total +0.586 = gain +0.505 + cost +0.027 + risk +0.053   (dG per edge +0.72; C/B 4.6s 0.6194)
+  position shift 1h vs 4.6s: windowed med 6 >20: 9% <=5: 47%; prec(full win) med 14 >20: 38% <=5: 29%; free med 14 >20: 41% <=5: 27%
+  edges: shared 46%; of the new 1 h edges 3% are local re-pairings (both ends moved <=5), 76% involve a coarse move (>20)
+  by 1 h position decile, gain contribution: +0.00 -0.02 +0.07 +0.07 +0.08 -0.05 +0.10 +0.21 +0.11 -0.07
+  by 1 h position decile, cost contribution: +0.02 +0.03 +0.08 +0.03 +0.05 -0.04 -0.04 +0.01 -0.08 -0.04
