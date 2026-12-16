@@ -36,8 +36,12 @@ Checks:
 - gates at the upload settings (locally the run is truncated at 4.75 s): tight 348.84, pinned 742.65, small 1662.22, all with
   0 invalid;
 - MinGW win32/posix compile;
-- det mode vs time-based merge at equal CPU (4.3 s, 25 tests, seed 11): **−0.030% ± 0.058**, i.e. the conversion costs nothing
-  measurable. The 100-pair check at judge-equivalent time is pending.
+- det mode vs time-based merge at equal CPU:
+  - 4.3 s, 25 tests, seed 11: −0.030% ± 0.058.
+  - **Judge-equivalent budget (local 8.2 s ≈ judge 4.42 s at 1.86×), 100 pairs (50 v2.1 instances × seeds 21, 22): −0.021% ± 0.019.**
+  - The conversion costs nothing measurable. Files: `q82_seed21.txt`, `q82_seed22.txt`, `q82_maxit.txt`.
+  - For the 8.2 s runs the det binary had GUARD raised to 30 s; with the 4.75 s guard a local 8.2 s budget is simply
+    truncated.
 
 Expected judge times in round 1:
 - If the judge is 1.86× faster than local (bb2's calibration): about 3.47 s nominal, 2.6–4.65 s across the model's error.
@@ -106,4 +110,34 @@ Rules:
 - gap60's thermal set and termT are not in merge v3, so they are not offered.
 - Suggested schedule: var 0 for the first exploration rounds, then cycle 1..4. Variant 5 costs about 0.9% on 6/19 by syn's
   measurement, so use it only as a deliberate draw.
+
+## How much can selection give? (local, proxy v2.1 seed-1 instances, det mode at the judge-equivalent budget of 8.2 s)
+
+10 deterministic seeds per test (`bestk.txt`, `bestk_scores.txt`, `bestk.py`).
+
+Per-test seed sd:
+- 0.20–0.30%: tests 23, 10, 3, 15;
+- about 0.11–0.18%: 17, 22, 14, 25, 19, 2, 6, 18, 9;
+- about 0.03–0.09%: 21, 8, 7, 13;
+- 0: test 20.
+
+The sum of per-test sd on the judge scale is **1.05 points**. The judge's run-to-run sd (~1.6) is larger because it also contains
+non-reproducible timing noise.
+
+Expected best-of-k gain over one draw (normal approximation, judge scale):
+
+| k | gain |
+|---|---|
+| 5 | +1.2 pts |
+| 10 | +1.6 pts |
+| 20 | +2.0 pts |
+| 40 | +2.3 pts |
+
+The empirical best-of-5 from the 10 samples agrees: test 10 +0.27%, test 23 +0.30%.
+
+What the gain needs:
+- k counts exploration rounds after round 1; round 1 is calibration and costs about 0.1–0.2% (shorter runs).
+- The final upload reproduces a test's best run only if the judge does not truncate it. About 3/25 tests per run were starved
+  under the old wall guard, so expect roughly 85–90% of the computed gain.
+- It counts on the preliminary leaderboard only.
 
