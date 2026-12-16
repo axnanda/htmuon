@@ -15,7 +15,7 @@ done
 ./chkw.sh ${SRC:-$C/sol_merge.cpp} | tail -1
 # xfer: phase 0 forced (BADSTART=1, readable build only) must still give valid orders; compared with the g4-based sol_xfer on the same instances
 ( ../mid/stressb.sh bin/${BF:-sol_merge_full} 80 500 0.3 BADSTART=1 & ../mid/stressb.sh bin/sol_xfer 80 500 0.3 BADSTART=1 & ../mid/stressb.sh bin/${BF:-sol_merge_full} 200 130 0.15 BADSTART=1 & ../mid/stressb.sh bin/sol_xfer 200 130 0.15 BADSTART=1 & wait ) 2>&1 | grep stress
-# contention gate (audit 2, item 1): 2 copies pinned to one core; each must reach user CPU >= CG_MIN s with a valid order.
+# contention gate (audit 2, item 1; coordinator 04:30: >= 4.2 s with the judge-proven 8.5 s wall guard): 2 copies pinned to one core; each must reach user CPU >= CG_MIN s with a valid order.
 # Only meaningful for final-form builds (TL 4.75, large wallSlack); with wallSlack 1.0 the wall guard stops them at about 2.8 s.
-CG=${CG_MIN:-4.5}; f=$C/fleet/mid/pinst/p03q_s1.txt; for c in 1 2; do ( TIMEFORMAT='%U'; { time taskset -c 0 bin/${BC:-sol_merge} < $f > runs/cg_$c.out ; } 2> runs/cg_$c.time ) & done; wait
+CG=${CG_MIN:-4.2}; f=$C/fleet/mid/pinst/p03q_s1.txt; for c in 1 2; do ( TIMEFORMAT='%U'; { time taskset -c 0 bin/${BC:-sol_merge} < $f > runs/cg_$c.out ; } 2> runs/cg_$c.time ) & done; wait
 for c in 1 2; do u=$(tail -1 runs/cg_$c.time); v=$($C/scorer $f runs/cg_$c.out | head -1); echo "contention copy $c: user ${u}s $v $(echo "$u >= $CG" | bc -l | sed 's/1/PASS/;s/0/FAIL/') (min $CG)"; done

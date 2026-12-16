@@ -129,6 +129,8 @@ equals v7 at a fixed MAXIT, and compacted equals readable. Protocol run: arms v7
   - 0 aligned ymm stack moves; MinGW OK; only `TL`/`SEED`/`MAXIT` read;
   - **contention: 4.21 / 4.22 s user, valid**.
 - With `wallSlack` 4.5 (guard 9.25 s) the contention case reaches 4.6 s; that is one rebuild.
+- **Coordinator, 04:30: `wallSlack` 3.75 / 8.5 s guard, contention gate at ≥ 4.2 s (judge-proven over unproven); `sol_final`
+  878a446 is the current final candidate.** `gates.sh` now defaults to `CG_MIN` 4.2.
 
 ### gap60 and judge test 6 (clustered, symmetric S)
 
