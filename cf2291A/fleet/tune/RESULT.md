@@ -43,6 +43,24 @@ So only the sparse-class constants keep a large gain at judge-equivalent time; t
 this work most likely to add to it is the sparse-class set (bonus 0.55·base with BASEM 1.40, CUT 8.2, GTHR 0.34, A0/A1, PHB 66, fewer
 pickCut tries). Not tested on top of sol_merge.
 
+## Update 2: port onto sol_merge v5 at TL 8.8 (proxy v2.1)
+
+The fleet's current solver is `sol_merge` v5 (claude/fleet-mid 96d86d8: g4 + spd2 + scan + loo + sparse bonus 0.45·base + gap60 +
+mid gate with A0 0.07 + xfer + rev). `mkknob5.py` turns its readable form into `v5knob.cpp`/`v5knob2.cpp` (my knobs + GBS, LAM0, LAMP,
+THB), output-identical to v5 at fixed MAXIT (16/16 each). My per-class constants, applied on top of v5 (mid without A0, keeping v5's
+0.07; sparse bonus as GBS 0.394 × BASEM 1.398 = 0.55·base instead of v5's 0.45), TL 8.8, proxy v2.1 built from claude/fleet-bb2 3b00717
+`specs_v21.txt` (inst seeds 1–4, tests 10/23 also 5–8), run seeds 801–806, paired vs v5 (`res/q6.jsonl`, `port5.json`):
+
+| class | pairs | vs v5 at TL 8.8 |
+|---|---|---|
+| sparse (10, 23) | 96 | **+0.122 ± 0.035** (t 3.5; 10 +0.16, 23 +0.09) |
+| loose-dense | 112 | +0.044 ± 0.017 (t 2.6) |
+| mid | 96 | +0.007 ± 0.015 |
+
+The sparse set was handed to the integrator as a v6 candidate. Test × knob interactions for the seed-selection line (pxb):
+`hetero.py` → `hetero.txt` (TOUR mid p = 3e-8 and ld p = 1e-4, GTHR ld p = 8e-6, bonus size mid p = 0.001, A0).
+A TL 8.8 response-surface round on v5 for the sparse class (`v5ls1`, 22 knobs, 24 fresh sparse instances seeds 11–22) is running.
+
 ## What was built (all in `fleet/tune/` unless noted)
 
 | file | what |

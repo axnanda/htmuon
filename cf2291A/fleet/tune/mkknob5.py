@@ -40,5 +40,6 @@ rep('if(cand[u]==v)ema[u]=ema[u]*.9f+.1f;else{ema[u]*=.9f;if(ema[u]<.15f){cand[u
 rep('if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}',
     'if(cand[u]>=0&&ema[u]>=gThr){gn[u]=cand[u];gw[u]=(ema[u]-gThr)/gDen*.999f+.001f;}}')
 rep('glueOn=true;rebuildV();gE2+=.05;', 'glueOn=true;rebuildV();gE2+=gRef;')
+rep('thB=.2*base;', 'thB=KN_("THB",.2)*base;')   # gap60 thermal-set bonus scale
 open(sys.argv[2], 'w').write(src)
 print(sys.argv[2], len(src.encode()), 'bytes')
