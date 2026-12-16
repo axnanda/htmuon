@@ -1,0 +1,48 @@
+== p05_s1
+N=450 M=2245 comparable=0.849 width q50 39 q90 70 max 168 (orig q50 54) | band mean 42.5 max 59 | max antichain: global 27, bands 26
+frontier: layer 17 exceeds cap 1000000 (states at that layer 1316955; total so far 2.77e+06; 9.0 s)
+== p05_s2
+N=450 M=2245 comparable=0.850 width q50 39 q90 71 max 302 (orig q50 49) | band mean 41.8 max 59 | max antichain: global 26, bands 25
+frontier: layer 11 exceeds cap 1000000 (states at that layer 1424326; total so far 2.99e+06; 11.6 s)
+== p18_s1
+N=500 M=2519 comparable=0.846 width q50 44 q90 83 max 199 (orig q50 57) | band mean 47.0 max 65 | max antichain: global 31, bands 30
+frontier: layer 18 exceeds cap 1000000 (states at that layer 1382426; total so far 5.35e+06; 20.6 s)
+== p18_s2
+N=500 M=2519 comparable=0.841 width q50 47 q90 80 max 500 (orig q50 60) | band mean 49.2 max 66 | max antichain: global 31, bands 29
+frontier: layer 11 exceeds cap 1000000 (states at that layer 1099204; total so far 1.71e+06; 5.1 s)
+== p21_s1
+N=358 M=1112 comparable=0.777 width q50 40 q90 82 max 355 (orig q50 45) | band mean 46.3 max 60 | max antichain: global 34, bands 33
+frontier: layer 11 exceeds cap 1000000 (states at that layer 1573617; total so far 2.96e+06; 11.9 s)
+== p21_s2
+N=358 M=1112 comparable=0.801 width q50 33 q90 73 max 358 (orig q50 40) | band mean 41.0 max 54 | max antichain: global 31, bands 28
+frontier: layer 13 exceeds cap 1000000 (states at that layer 1399161; total so far 2.52e+06; 7.3 s)
+== p08_s1
+N=319 M=976 comparable=0.803 width q50 31 q90 62 max 319 (orig q50 37) | band mean 37.0 max 50 | max antichain: global 29, bands 28
+frontier: layer 20 exceeds cap 1000000 (states at that layer 1212996; total so far 7.04e+06; 30.1 s)
+== p08_s2
+N=319 M=976 comparable=0.820 width q50 31 q90 60 max 202 (orig q50 37) | band mean 34.5 max 45 | max antichain: global 25, bands 23
+frontier: layer 22 exceeds cap 1000000 (states at that layer 1253354; total so far 4.4e+06; 16.0 s)
+== p12_s1
+N=450 M=4941 comparable=0.915 width q50 29 q90 51 max 110 (orig q50 76) | band mean 30.2 max 43 | max antichain: global 17, bands 16
+frontier: exact count done: max layer 170677 at p=434, total 8.147e+06 states, 5.844e+07 transitions, 22.02 s (masks only)
+== p12_s2
+N=450 M=4941 comparable=0.906 width q50 33 q90 54 max 105 (orig q50 450) | band mean 34.1 max 48 | max antichain: global 17, bands 17
+frontier: exact count done: max layer 321998 at p=406, total 1.647e+07 states, 1.282e+08 transitions, 55.74 s (masks only)
+== p25_s1
+N=479 M=4960 comparable=0.881 width q50 42 q90 72 max 118 (orig q50 479) | band mean 43.6 max 57 | max antichain: global 24, bands 22
+frontier: layer 25 exceeds cap 1000000 (states at that layer 1032190; total so far 4.39e+06; 20.6 s)
+== p25_s2
+N=479 M=4960 comparable=0.883 width q50 40 q90 70 max 146 (orig q50 91) | band mean 41.4 max 59 | max antichain: global 21, bands 20
+frontier: layer 61 exceeds cap 1000000 (states at that layer 1106354; total so far 7.13e+06; 29.5 s)
+== p09_s1
+N=400 M=410 comparable=0.574 width q50 46 q90 326 max 400 (orig q50 46) | band mean 95.3 max 116 | max antichain: global 89, bands 89
+frontier: layer 5 exceeds cap 1000000 (states at that layer 8277105; total so far 8.99e+06; 35.0 s)
+== p09_s2
+N=400 M=410 comparable=0.612 width q50 44 q90 284 max 399 (orig q50 46) | band mean 85.7 max 101 | max antichain: global 85, bands 83
+frontier: layer 5 exceeds cap 1000000 (states at that layer 3952914; total so far 4.3e+06; 12.4 s)
+== p22_s1
+N=440 M=449 comparable=0.579 width q50 49 q90 365 max 440 (orig q50 50) | band mean 103.7 max 122 | max antichain: global 100, bands 98
+frontier: layer 5 exceeds cap 1000000 (states at that layer 8032203; total so far 8.65e+06; 27.9 s)
+== p22_s2
+N=440 M=449 comparable=0.599 width q50 47 q90 309 max 440 (orig q50 48) | band mean 97.3 max 114 | max antichain: global 92, bands 91
+frontier: layer 5 exceeds cap 1000000 (states at that layer 5897212; total so far 6.41e+06; 21.8 s)
