@@ -1,8 +1,50 @@
-# fleet/tune — statistical tuning of sol_g4's constants
+# fleet/tune — statistical tuning of sol_g4's constants, ported onto sol_merge
 
-## Bottom line
+## Bottom line (rewritten 2026-12-16 05:00, after the coordinator's audit 2)
 
-`sol_tune.cpp` (60,896 bytes) is sol_g4 with per-class tuned constants baked in. It is confirmed against the real sol_g4 binary
+**Time regime.** The judge runs at about 1.0–1.2× local speed (coordinator, seed round 1), so judge 4.6 s ≈ local TL 4.6–5.3. The
+TL 4.6 results below are the relevant ones. The two TL 8.8 sections further down were run on an earlier 1.9× estimate and are
+**superseded** (kept for the record only).
+
+**Decisive tests at TL 4.8** (audit 2 item 5; `q4/`): integrator's q4 protocol, i.e. every job runs all 4 arms at once on rotated
+cores, with a duplicated base arm and CPU-only clock builds (wallSlack 100), on fresh proxy v2.1 instances never used before. 0 invalid.
+
+| test | arms (vs base = mean of the two base arms) | result | verdict |
+|---|---|---|---|
+| (a) sparse, 10/23 × inst seeds 9–16 × 6 seeds (96 jobs), real v5/v6/v7 compact files | v7 (= c6b) − v6 set | **+0.109 ± 0.040** at TL 4.8 (10 +0.158, 23 +0.060); +0.029 ± 0.047 at TL 2.4 | **keep c6b** (in v7 / sol_final) |
+| | v7 − v5 / v6 − v5 | +0.407 ± 0.038 / +0.298 ± 0.039 at 4.8; +0.679 / +0.650 at 2.4 | floor +0.044 ± 0.042 |
+| (b) loose-dense, 01 02 06 11 14 15 19 × inst seeds 9–12 × 6 seeds (168 jobs), v5 knob build | full ld set − v5 | **+0.085 ± 0.013** all; **+0.059 ± 0.014 without 06/19** (4.3 se) | **passes** (bar +0.04 and 2.5 se) |
+| | {A0, CUT, GTHR, AHI1} − v5 | +0.076 ± 0.014 all; +0.039 ± 0.015 without 06/19 | full − subset +0.010 ± 0.014; floor −0.008 ± 0.014 |
+| (c) mid A0, 03 04 08 16 17 21 × inst seeds 9–12 × 6 seeds (144 jobs) | A0 0.055 / 0.045 − v5's 0.07 | −0.010 ± 0.014 / −0.001 ± 0.016 | **keep 0.07** (no change); floor +0.015 ± 0.016 |
+
+Per test (b), full set: 01 +0.099, 02 +0.111, 06 +0.178, 11 +0.041, 14 +0.020, 15 +0.023, 19 +0.124. Per test (c): test 17 gains at
+A0 0.045 (+0.172 ± 0.043) while test 03 loses (−0.137 ± 0.058): a per-test variant candidate, not a class setting.
+
+**Status of my constants in the fleet solver:** sparse c6b is in v7 (claude/fleet-mid 139edce) and the final candidate sol_final
+(878a446). The full loose-dense set (A0 0.045, A1 0.005, AHI 1.78, AHI1 22.2, BASEM 1.08, CUT 10.6, EDGEF ×1.16, GEND 0.114,
+GFLOOR 0.457, GTHR 0.343, LENMAX 27, PCY 23, PHB 68, PLONG 14, TRYMAX ×1.11, ZHI 9.67; gate n ≥ 200 && !midF && !sparseS) passed
+and was handed to the integrator. Mid: nothing (v5's mid settings stay).
+
+**`sol_tune.cpp`** (my g4-based deliverable, 60,793 bytes): per the audit its mid constant set is deleted (mid instances now run
+sol_g4 exactly); the loose-dense and sparse tables are unchanged from the version confirmed on held-out data at TL 4.6 vs sol_g4:
+loose-dense +0.123 ± 0.017, sparse +0.750 ± 0.077 (360 pairs in all, +0.165 ± 0.019 overall incl. the old mid set). Superseded for
+submission by sol_final, which contains the sparse part.
+
+**Which tuned constants depend on run length** (optimum moved between 1.15 s, 4.6 s and 8.8 s in my data): the controller's
+acceptance targets A0/A1 (loose-dense A1 + at 4.6 s, − at 8.8 s; A0 slopes halve per 4× time), the temperature bounds
+(AHI/AHI1/ADAT0/T1M, same pattern), and the persistence-bonus size (sparse optimum 0.55·base at 4.6 s on g4, 0.45 at 8.8 s on v5).
+Structural knobs (CUT, EDGEF, GSAMP, GTHR, PHB, LENMAX, TOUR) kept their direction across lengths. These are the ones to re-check if
+the time budget changes again (e.g. the 2.2–3.4 s starved tests; (a) at 2.4 s shows the sparse set holds there).
+**Not swept** by me: the shape of the controller schedule (target A0→A1 is geometric in el; a warp el^g is untested), the
+short-segment length mix (P(len=1,2,3) = ½,¼,¼), phase-0 constants (inactive on feasible starts), and any v5 piece constant other than
+LAM0/LAMP/THB/GBS. The persistence bonus (9 constants), start/end temperatures and bounds, controller gain/window/step, move mix,
+pickCut and budget-multiplier knobs were all swept (tables below).
+
+---
+
+## Original campaign (vs sol_g4, TL 4.6 — still the relevant regime)
+
+`sol_tune.cpp` (60,896 bytes at the time) is sol_g4 with per-class tuned constants baked in. It is confirmed against the real sol_g4 binary
 on data never used for any decision, with fresh run seeds and paired runs (same SEED):
 
 | test set | pairs | mean % (100·ln ratio) | se | t | wins | points |
@@ -18,12 +60,7 @@ Gates: zero_or_invalid = 0 on tight (16), pinned (24), small (49), the 50 proxie
 0.1836316438 = 14.2551175793; 4.58–4.60 s CPU and 15 MB at N = 500; compiles with g++ 13 and with `x86_64-w64-mingw32-g++` 13 (posix)
 at `-O2 -std=c++20` (not run under Windows: no wine here).
 
-Rough judge translation (per-class held-out gains, and the 50-proxy gains for the 7 non-training families, × the judge's per-test points
-of submit7): loose-dense tests ≈ +0.38, tests 10/23 ≈ +0.54, mid tests ≈ +0.04, test 13 ≈ +0.11, tests 5/9/12/18/22/25 ≈ +0.24 (the last
-two only if their proxies are right; tests 9, 12, 13, 22, 25 are known to be harder on the judge than their proxies) → about **+1.3 points**
-on the 25-test total at TL 4.6. **At judge-equivalent TL 8.8 the gain is smaller (next section): about +0.6 points.**
-
-## Update: re-check at TL = 8.8 (judge-equivalent time) — the gain shrinks outside the sparse class
+## Update (SUPERSEDED: based on the 1.9× speed estimate): re-check at TL = 8.8
 
 After the campaign the coordinator reported that the judge machine is about 1.9× faster than these containers (claude/fleet-bb2
 timecal), so judge 4.6 s ≈ local TL 8.8 s. Re-check of the same `sol_tune` vs sol_g4 at TL = 8.8, held-out 60 files × fresh run seeds
@@ -43,7 +80,7 @@ So only the sparse-class constants keep a large gain at judge-equivalent time; t
 this work most likely to add to it is the sparse-class set (bonus 0.55·base with BASEM 1.40, CUT 8.2, GTHR 0.34, A0/A1, PHB 66, fewer
 pickCut tries). Not tested on top of sol_merge.
 
-## Update 2: port onto sol_merge v5 at TL 8.8 (proxy v2.1)
+## Update 2 (SUPERSEDED: TL 8.8 regime): port onto sol_merge v5 at TL 8.8 (proxy v2.1)
 
 The fleet's current solver is `sol_merge` v5 (claude/fleet-mid 96d86d8: g4 + spd2 + scan + loo + sparse bonus 0.45·base + gap60 +
 mid gate with A0 0.07 + xfer + rev). `mkknob5.py` turns its readable form into `v5knob.cpp`/`v5knob2.cpp` (my knobs + GBS, LAM0, LAMP,

@@ -1,0 +1,4 @@
+a070|TL=4.8|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k2b
+a070dup|TL=4.8|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k2b
+a055|TL=4.8 A0=0.055|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k2b
+a045|TL=4.8 A0=0.045|/home/user/htmuon/cf2291A/fleet/tune/ext/b/v5k2b
