@@ -66,6 +66,14 @@ Where the looseness comes from (family 01):
 
 (N = 319 results below.)
 
+## Sparse traps (coordinator follow-up): see `sparse_traps/README.md`
+
+- Trap rate per run (k = 3000 sweeps/agent): 3% / 9% / 18% / 18% at N = 12 / 16 / 20 / 24; at k = 45000: 0 / 10 / 10 / 10%.
+- No single compound move escapes (segment move any length plain or reversed, reversal, block exchange <= 4x4, pair-pair,
+  3-rotation, two insertions: 8 of 68 trapped runs); an exact window must cover 60-80% of the order; the minimal set of agents
+  that must move is 6-7 at N = 16-24. Global re-linking traps.
+- Restarts beat effort: best of 4 x k=3000 is optimal on 119/120 instances; one k=45000 run is trapped on 10%.
+
 ## (1) long runs, pool, recombination
 
 (filled below)
