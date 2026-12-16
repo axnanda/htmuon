@@ -46,7 +46,7 @@ Method:
 | piece (knob) | files | at 4.6 s (earlier, v2) | **at TL 8.8** | decision |
 |---|---|---|---|---|
 | spd2 (sol_g4 → spd2) | all 25 tests × 2 | -0.016 ± 0.026 (none class) | **+0.037 ± 0.024** (26/50) | keep |
-| mid (`MIDF=0`) | 03 04 08 16 17 21 × 4, 2 seeds | +0.142 ± 0.040 | **+0.031 ± 0.026** (27/48); 03 +0.22, 17 -0.06, rest ≈ 0 | keep: all of its parts hold (next rows) |
+| mid (`MIDF=0`) | 03 04 08 16 17 21 × 4, seeds 81-82 and 85-86 | +0.142 ± 0.040 | +0.031 ± 0.026 and +0.069 ± 0.032; **pooled +0.050 ± 0.021** (96 pairs); 03 +0.22 / +0.43, rest ≈ 0 | keep: all of its parts hold (next rows) |
 | · mid's A0 0.07 (A0 0.03) | same, seeds 85-86 | | **+0.053 ± 0.021** (33/48) | keep; A0 0.05 vs 0.07: +0.006 ± 0.019, no change |
 | · mid's move mix: no skip, no Metropolis (`MMV=0`) | same | | **+0.043 ± 0.021** (30/48) | keep |
 | · mid's bonus to 0.94 (0.87) | same | | +0.004 ± 0.020 | neutral, kept |
@@ -61,7 +61,18 @@ Method:
 **Overall at TL 8.8** (concurrent pairs, proxy v2, 100 files):
 - v3 against sol_g4: **+0.173 ± 0.035** (71/100 wins, 0 invalid). By class: mid +0.090, loo+scan+sparse +0.508 (10
   +1.19, 23 +1.01), scan-only +0.124, rev +0.027, none +0.017.
-- v4 against sol_g4: V4_T88_PLACEHOLDER
+- v4 against sol_g4 (seed 82): **+0.161 ± 0.033** (69/100 wins, 0 invalid). By class: mid +0.099 ± 0.049,
+  loo+scan+sparse +0.520 ± 0.093 (23/24; 10 +0.79, 23 +1.16), none +0.044 ± 0.021, rev +0.001, scan-only +0.014. On the
+  true test-13 model (8 instances): +0.018 ± 0.034. Within noise of v3's number on another seed. gls was ≈ 0 at 8.8,
+  and px13 only acts on the old additive p13.
+- On the judge, v1 scored 907.978 against sol_g4's 3-run mean of 906.4, i.e. +0.17%: close to these numbers.
+
+**px13 trade-off.**
+- It costs nothing on the judge if the probes are right (it never fires there).
+- If some judge test did have additive S/R structure, px13 would gain about +0.15% on it: on the old additive p13 it gave
+  +0.17 at TL 8.8 in v3.
+- v4 follows the rule and leaves it out, which saves 971 bytes. `merge.py --feats px13,rev,mid,loo,scanlite,xfer,sparselite`
+  puts it back.
 
 Nothing reverses at TL 8.8.
 - **Smaller:** mid as a whole, gls (to zero) and scan.
@@ -69,7 +80,9 @@ Nothing reverses at TL 8.8.
 
 mid's whole-piece number is lower than the sum of its parts. Checked: this is not scan switching on when mid is off, since
 scan stays off on all 24 v2 mid files with `MIDF=0`. The gap (about 1.6 se) is noise or parts that do not add up. Each
-of mid's parts, taken out of v3 alone, still pays. MID_RERUN_PLACEHOLDER
+of mid's parts, taken out of v3 alone, still pays. Rerun as a whole on the parts' seeds (85-86), mid is +0.069 ± 0.032
+(03 +0.43). Pooled with the first run, **mid at TL 8.8 is +0.050 ± 0.021 over 96 pairs (2.4 se)**. Test 3 carries it,
+as it does at 4.6 s; the other mid tests are about 0.
 
 ### Paired benchmarks against sol_g4
 
@@ -126,6 +139,9 @@ that puts it near +0.18% over sol_g4.
 `python3 fleet/merge/merge.py` writes two files:
 - `sol_merge_full.cpp`: readable, with every env knob and the VERB diagnostics.
 - `sol_merge.cpp`: compacted, the submission.
+
+The default pieces (v4) are `rev,mid,loo,scanlite,xfer,sparselite` on sol_spd2. `--feats
+px13,rev,mid,loo,scanlite,xfer,sparselite,gls` rebuilds v3 byte for byte.
 
 The steps:
 1. **Pinned sources.** Each feature file is copied from its pinned commit into `fleet/merge/src/` (git-ignored). The
@@ -243,6 +259,11 @@ Port checks:
 Seam checker on v3: 16 runs (sparse, gls, mid, pinned mid, tight, pinned, and `BADSTART` on 04/09/17/22), 0
 mismatches in about 340k checks.
 
+**v4** (`verify_v4.sh`, 1M iterations, seed 13). v4 only removes two pieces, so it must equal the v3 readable build with
+those two pieces switched off by their knobs (`GQD=0 DCB=0`). Checked on every local file (399: old proxies, v2, pinned
+mid, main, tight, pinned, small, the gen13 stand-ins, the 8 true test-13 instances, samples): 0 differences. The
+compacted v4 also equals the readable v4 on all of them.
+
 **(d) Seams, checked at run time.** `mkdbg.py` builds a test binary that checks, every 1024 iterations:
 - POd/PPd/POf/PPf against PO/PP;
 - pos against p;
@@ -272,7 +293,19 @@ Code read of every seam:
 
 No issues remain.
 
-**(c) Gates on sol_merge.cpp v3** (`gates.sh`; v1's and v2's numbers were the same within noise):
+**(c) Gates on sol_merge.cpp v4** (`gates.sh`, the later steps rerun with `gates_rest.sh` after a worker restart):
+- Size 60,594 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.79 / 743.60 / 1662.42). With every gate forced on the readable build
+  (`MIDF=1 LAMG=1 SPARSE=1`; v4 has no `DCTH`/`GQD`), also 0 invalid.
+- Samples: 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Stress: 600 × n ≤ 14 at TL 0.03 and 200 × n ≤ 130 at TL 0.15 give 0 bad, with and without the forced gates.
+- Stress with `BADSTART=1`: 80 × n ≤ 500 at TL 0.3 and 200 × n ≤ 130 at TL 0.15 give 0 bad, as does sol_xfer.
+- CPU 4.544-4.591 s user + 0.012-0.059 s sys (about 4.60 s in total) on p03q, p06, p13, p25 and a test-13 stand-in.
+  Peak RSS 15.0-15.5 MB.
+- MinGW g++ 13 `-O2 -std=c++20` compiles and links (PE32+). `chkw.sh`: 0 aligned ymm stack moves (117 unaligned).
+- Only `TL`, `SEED` and `MAXIT` are read from the environment.
+
+**Gates on v3** (`gates.sh`; v1's and v2's numbers were the same within noise):
 - Size 62,834 bytes.
 - tight / pinned / small: zero_or_invalid = 0 (348.79 / 743.44 / 1662.39). With every gate forced on the readable build
   (`MIDF=1 LAMG=1 DCTH=10 SPARSE=1 GQD=0.5`), also 0 invalid.
@@ -296,6 +329,11 @@ No issues remain.
 - `verify_v3.sh`: per-file checks of v3 (reference chosen from the `GATES` line, `runs/gates_class.txt`).
 - `mkscanlite.py`, `mksparselite.py`: parameter-only versions of sol_scan and sol_sparse.
 - `bench_v3.sh`, `bench_v3b.sh`: v2 against v3 where sparse and gls act.
+- `bench_t88.sh`, `bench_t88m.sh`, `bench_t88m2.sh`, `bench_t88r.sh`, `bench_t88v4.sh`: the TL = 8.8 runs (per piece,
+  mid's and rev's parts, v4 against sol_g4).
+- `verify_v4.sh`: v4 against v3 with `GQD=0 DCB=0`. `gates_rest.sh` holds the later gate steps, for rerunning after an
+  interruption.
+- `tools/gen4.py` (from fleet/pxb): the true test-13 model (`S=corr:0.97`).
 - `mkdbg.py`: seam checker.
 - `pair.sh`, `cmpp.py`, `split_ov.py`: simultaneous paired benchmark, method from fleet/loo.
 - `bench_s3.sh` (scan with loo present), `bench_x.sh` (xfer with phase 0 forced), plus the earlier `bench_*.sh`.

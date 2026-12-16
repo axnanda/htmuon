@@ -39,3 +39,6 @@ T88 rev (FQ=0 PBX=0): seeds 81-82 -0.018 +/- 0.016 (6/24); seeds 83-84 +0.013 +/
 T88 xfer (BADSTART=1, XFIX=0 vs 1): +0.554 +/- 0.085 (16/16); 04 +0.70, 09 +0.37, 17 +0.63, 22 +0.52
 T88 px13: dcb=0 on 8/8 true test-13 model instances (inert) -> dropped in v4
 T88 v3 vs sol_g4 (100 v2 files, seed 81): +0.173 +/- 0.035 (71/100); mid +0.090, loo+scan(+sparse) +0.508, scan +0.124, rev +0.027, none +0.017
+T88 v4 vs sol_g4 (100 v2 files + 8 true test-13 instances, seed 82): v2 +0.161 +/- 0.033 (69/100); mid +0.099, loo+scan+sparse +0.520,
+   none +0.044, rev +0.001, scan +0.014; true t13 (c13) +0.018 +/- 0.034 (6/8). 0 invalid.
+T88 mid (MIDF=0) rerun, seeds 85-86: +0.069 +/- 0.032 (23/48); 03 +0.43, 04 -0.02, 08 +0.03, 16 -0.07, 17 +0.04, 21 +0.01; pooled with 81-82: +0.050 +/- 0.021 (96 pairs)
