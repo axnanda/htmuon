@@ -42,3 +42,7 @@ T88 v3 vs sol_g4 (100 v2 files, seed 81): +0.173 +/- 0.035 (71/100); mid +0.090,
 T88 v4 vs sol_g4 (100 v2 files + 8 true test-13 instances, seed 82): v2 +0.161 +/- 0.033 (69/100); mid +0.099, loo+scan+sparse +0.520,
    none +0.044, rev +0.001, scan +0.014; true t13 (c13) +0.018 +/- 0.034 (6/8). 0 invalid.
 T88 mid (MIDF=0) rerun, seeds 85-86: +0.069 +/- 0.032 (23/48); 03 +0.43, 04 -0.02, 08 +0.03, 16 -0.07, 17 +0.04, 21 +0.01; pooled with 81-82: +0.050 +/- 0.021 (96 pairs)
+--- v5 candidates at TL=8.8 on proxy v2.1 (bb2 3b00717 specs_v21), knob off (A) vs on (B) in the v5 candidate readable build, 6 tests x 4 inst x seeds 91-92:
+V5 gap60 (GAP60=0), sparse present: +0.070 +/- 0.052 (29/48); 02 -0.06, 06 -0.01, 10 +0.10, 14 -0.03, 15 +0.19, 23 +0.24 -> kept
+V5 mid-gate widening (MIDW=0), 05 09 12 18 22 25: +0.042 +/- 0.021 (29/48); 05 +0.03, 09 +0.02, 12 +0.01, 18 +0.14, 22 +0.04, 25 +0.01 -> kept
+V5 termT (TERMT=0, old mid gate only), 03 04 08 16 17 21: -0.004 +/- 0.025 (19/48); 03 +0.09, 04 -0.03, 08 -0.04, 16 -0.00, 17 -0.03, 21 -0.00 -> not kept

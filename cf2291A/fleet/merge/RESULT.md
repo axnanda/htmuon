@@ -2,9 +2,10 @@
 
 ## Result
 
-**`cf2291A/sol_merge.cpp`** (v4, 60,594 bytes, under the 64,000 limit with about 3.4 KB to spare). v4 is v3 without px13 and
-gls, dropped after re-measuring at TL = 8.8 (the judge is about 1.9× faster than these containers; see the TL = 8.8
-section). The pieces:
+**`cf2291A/sol_merge.cpp`** (v5, 61,129 bytes, under the 64,000 limit with about 2.9 KB to spare). v5 is v4 plus final100's
+mid-gate widening and gap60's thermal candidate set. Each was kept because it is non-negative at TL 8.8 on proxy v2.1;
+termT was not kept. v4 was v3 without px13 and gls, dropped after re-measuring at TL = 8.8 (the judge is about 1.9×
+faster than these containers; see the TL = 8.8 sections). The pieces:
 
 | feature | branch / pinned commit | what it does | where it acts |
 |---|---|---|---|
@@ -17,6 +18,9 @@ section). The pieces:
 | xfer | claude/fleet-pxb 44b9496 | the bonus gate is armed when phase 0 ends (g4 left it off for the whole run); a bonus refresh that finds the fast path off waits for the next 5% mark instead of switching the bonus off for good | only when the start is over budget (phase 0) or the fast path is off at a refresh: on no local file |
 | sparse | claude/fleet-rev 8b18eb2 | bonus strength 0.45·base instead of 0.3·base | more than half of the off-diagonal S exactly 0 (tests 10, 23), not mid |
 | ~~gls~~ (dropped in v4) | claude/fleet-loo 6066537 | each persistent edge's bonus × max(0, 1 − deficit/0.5); deficit = the edge's reduced cost in the startup windowed assignment (duals exported), in units of base | < 60% full windows, not sparse. +0.034 at 4.6 s, +0.001 ± 0.018 at TL 8.8 |
+| mid gate widened (v5) | claude/fleet-rev 92437d1 (final100 midgate.patch) | mid's gate without `m/n ≤ 4` and `(full ≥ 37.5% or Smith/B < 0.87)` | adds tests 5, 9, 12, 18, 22, 25 to the mid family |
+| gap60 (v5) | claude/fleet-gap60 b45a46d | thermal candidate set: edge counts sampled every 0.5% over 5-35% of the schedule; edges seen in ≥ 5% of samples get a bonus 0.2·base·share from 35% to 87% | loose (looseF: n ≥ 350, ≥ 60% full windows, corr(S,R) ≤ 0.15) |
+| ~~termT~~ (not kept) | claude/fleet-px13 fleet/termT | loo's cost-weight schedule also on mid (applied under the old mid gate only) | -0.004 ± 0.025 at TL 8.8 on top of the merge |
 
 Versions:
 - **v1** (c6215e3) had the first six rows.
@@ -24,8 +28,25 @@ Versions:
   all 335 local files at a fixed MAXIT, because xfer's paths never fire there, so v1's paired results carry over to v2.
 - **v3** (9cdcb3e) adds sparse and gls. On the 184 local files where neither acts (n < 200, or neither gate fires), v3
   gives the same output as v2 at a fixed MAXIT. Their effect was measured as v3 against v2 where they act (below).
-- **v4** (this one) is v3 without gls and px13. At a fixed MAXIT it equals the v3 readable build run with `GQD=0 DCB=0` on
+- **v4** (bf3353d) is v3 without gls and px13. At a fixed MAXIT it equals the v3 readable build run with `GQD=0 DCB=0` on
   all 399 local files.
+- **v5** (this one) is v4 + the mid-gate widening + gap60. With both switched off by their knobs (`MIDW=0 GAP60=0`) it equals
+  v4 on all 499 local files, including proxy v2.1.
+
+### v5 candidates at TL 8.8 on proxy v2.1
+
+Proxy v2.1 is claude/fleet-bb2 3b00717 `fleet/pv2/specs_v21.txt`, generated with `fleet/merge/pv21/mk.sh` into
+`cf2291A/proxy21/inst`. Method: concurrent pairs at `TL=8.8`, A = the v5 candidate build with one piece switched off by
+its knob, B = the same build as is; 6 tests × 4 instances × seeds 91-92.
+
+| candidate (knob) | tests | result | decision |
+|---|---|---|---|
+| gap60 (`GAP60=0`), with sparse present on 10/23 | 02 06 10 14 15 23 | **+0.070 ± 0.052** (29/48); 15 +0.19, 23 +0.24, 10 +0.10, 02 -0.06, 06 -0.01, 14 -0.03 | **keep**. Its author had +0.146 ± 0.029 over 120 pairs against v1, which has no sparse. Here 10 gains less (+0.10 vs +0.33), likely because sparse already raises the bonus there (not tested separately) |
+| mid-gate widening (`MIDW=0`) | 05 09 12 18 22 25 | **+0.042 ± 0.021** (29/48); 18 +0.14, every test ≥ +0.01 | **keep** |
+| termT, midF line only (`TERMT=0`) | 03 04 08 16 17 21 | -0.004 ± 0.025 (19/48); 03 +0.09, others -0.04..0 | **not kept**: no gain on top of the merge at TL 8.8 |
+
+termT was applied under the OLD mid gate only, so even with the wider gate the cost schedule could not switch on for
+05 09 12 18 22 25 (termT found test 18 loses 0.24 with it).
 
 **bb1 was left out because of size.** With bb1 the compacted file is 64,949 bytes before loo was added, and 65,754 bytes
 with loo (spd base). Removing newlines could make it fit, but it would leave no room for later winners. bb1 is inert on all current
@@ -140,8 +161,11 @@ that puts it near +0.18% over sol_g4.
 - `sol_merge_full.cpp`: readable, with every env knob and the VERB diagnostics.
 - `sol_merge.cpp`: compacted, the submission.
 
-The default pieces (v4) are `rev,mid,loo,scanlite,xfer,sparselite` on sol_spd2. `--feats
-px13,rev,mid,loo,scanlite,xfer,sparselite,gls` rebuilds v3 byte for byte.
+The default pieces (v5) are `rev,mid,loo,scanlite,xfer,sparselite,midgate,gap60` on sol_spd2.
+- `midgate` and `termt` are one-line rules (`RULES` in merge.py).
+- gap60 is ported from its diff against merge v1 (`BASEOF`).
+- `--feats rev,mid,loo,scanlite,xfer,sparselite` rebuilds v4, and `--feats px13,rev,mid,loo,scanlite,xfer,sparselite,gls`
+  rebuilds v3.
 
 The steps:
 1. **Pinned sources.** Each feature file is copied from its pinned commit into `fleet/merge/src/` (git-ignored). The
@@ -264,6 +288,13 @@ those two pieces switched off by their knobs (`GQD=0 DCB=0`). Checked on every l
 mid, main, tight, pinned, small, the gen13 stand-ins, the 8 true test-13 instances, samples): 0 differences. The
 compacted v4 also equals the readable v4 on all of them.
 
+**v5** (`verify_v5.sh`, 1M iterations, seed 17):
+- The v5 readable build with `GAP60=0 MIDW=0` equals v4 on every local file: 499, now including proxy v2.1. 0
+  differences.
+- Compacted v5 equals readable v5 on all of them.
+- The new pieces change the output on 156 files.
+- gap60 port check: spd2 + v1's pieces + gap60 against sol_gap60 on 31 loose files, 0 differences.
+
 **(d) Seams, checked at run time.** `mkdbg.py` builds a test binary that checks, every 1024 iterations:
 - POd/PPd/POf/PPf against PO/PP;
 - pos against p;
@@ -293,7 +324,22 @@ Code read of every seam:
 
 No issues remain.
 
-**(c) Gates on sol_merge.cpp v4** (`gates.sh`, the later steps rerun with `gates_rest.sh` after a worker restart):
+**(c) Gates on sol_merge.cpp v5** (`gates.sh`):
+- Size 61,129 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.84 / 743.53 / 1662.40). With the gates forced on the readable build
+  (`MIDF=1 LAMG=1 SPARSE=1`; `LAMG=1` also forces gap60), also 0 invalid.
+- Samples: 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Stress, plain, forced and `BADSTART=1`: 0 bad in every run.
+- CPU 4.563-4.576 s user + 0.028-0.040 s sys (about 4.60 s in total). Peak RSS 15.0-15.8 MB; gap60's 0.5 MB count table
+  is touched only on loose instances.
+- MinGW g++ 13 compiles and links. `chkw.sh`: 0 aligned ymm stack moves (119 unaligned).
+- Only `TL`, `SEED` and `MAXIT` are read from the environment.
+- Seam checker on v5: 8 runs on v2.1 (gap60 + sparse on 10/23; gap60 on 06/15; widened mid on 05/09/12/18): 0
+  mismatches in about 157k checks.
+- On v2.1, v2, tight and pinned, no file has the widened mid gate firing below n = 200, so rev and mid still never act
+  together.
+
+**Gates on v4** (`gates.sh`, the later steps rerun with `gates_rest.sh` after a worker restart):
 - Size 60,594 bytes.
 - tight / pinned / small: zero_or_invalid = 0 (348.79 / 743.60 / 1662.42). With every gate forced on the readable build
   (`MIDF=1 LAMG=1 SPARSE=1`; v4 has no `DCTH`/`GQD`), also 0 invalid.
@@ -334,6 +380,8 @@ No issues remain.
 - `verify_v4.sh`: v4 against v3 with `GQD=0 DCB=0`. `gates_rest.sh` holds the later gate steps, for rerunning after an
   interruption.
 - `tools/gen4.py` (from fleet/pxb): the true test-13 model (`S=corr:0.97`).
+- `pv21/` (from claude/fleet-bb2 3b00717): the proxy v2.1 generator (`mk.sh`, `gen5.py`, `gen13.py`, `specs_v21.txt`).
+- `bench_v5.sh`, `verify_v5.sh`: the v5 candidates at TL 8.8 on v2.1, and the v5 identity and port checks.
 - `mkdbg.py`: seam checker.
 - `pair.sh`, `cmpp.py`, `split_ov.py`: simultaneous paired benchmark, method from fleet/loo.
 - `bench_s3.sh` (scan with loo present), `bench_x.sh` (xfer with phase 0 forced), plus the earlier `bench_*.sh`.

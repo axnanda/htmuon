@@ -18,6 +18,8 @@ PIN = {  # file: (git ref, path)
     'sol_xfer.cpp': ('44b9496', 'cf2291A/sol_xfer.cpp'),
     'sol_sparse.cpp': ('8b18eb2', 'cf2291A/sol_sparse.cpp'),
     'sol_gls.cpp':  ('6066537', 'cf2291A/sol_gls.cpp'),   # written against sol_loo (BASEOF)
+    'sol_gap60.cpp': ('b45a46d', 'cf2291A/sol_gap60.cpp'),   # written against merge v1 (BASEOF)
+    'sol_merge_v1.cpp': ('c6215e3', 'cf2291A/sol_merge.cpp'),
 }
 os.makedirs(H + '/src', exist_ok=True)
 for f, (ref, path) in PIN.items():
@@ -26,7 +28,7 @@ for f, (ref, path) in PIN.items():
     data = open(f'{R}/{path}').read() if ref is None else subprocess.run(['git', '-C', R, 'show', f'{ref}:{path}'], capture_output=True, text=True, check=True).stdout
     open(dst, 'w').write(data)
 args = sys.argv[1:]
-feats = (args[args.index('--feats') + 1] if '--feats' in args else 'rev,mid,loo,scanlite,xfer,sparselite').split(',')   # v4: gls and px13 dropped after the TL=8.8 re-measurement
+feats = (args[args.index('--feats') + 1] if '--feats' in args else 'rev,mid,loo,scanlite,xfer,sparselite,midgate,gap60').split(',')   # v5 (v4: gls, px13 dropped at TL 8.8; termT not kept)
 BASE = args[args.index('--base') + 1] if '--base' in args else 'sol_spd2.cpp'
 feats = [f for f in feats if f]
 name = args[args.index('--name') + 1] if '--name' in args else 'sol_merge'
@@ -37,12 +39,14 @@ if 'scanlite' in feats and not os.path.exists(f'{H}/src/sol_scanlite.cpp'):
 if 'sparselite' in feats and not os.path.exists(f'{H}/src/sol_sparselite.cpp'):
     subprocess.run(['python3', f'{H}/mksparselite.py', f'{H}/src/sol_g4.cpp', f'{H}/src/sol_sparselite.cpp'], check=True)
 assert 'gls' not in feats or ('loo' in feats and feats.index('loo') < feats.index('gls')), 'gls is written against sol_loo: needs loo first'
-BASEOF = {'gls': 'sol_loo.cpp'}   # the file each feature was written against (default sol_g4)
+BASEOF = {'gls': 'sol_loo.cpp', 'gap60': 'sol_merge_v1.cpp'}
+RULES = ('midgate', 'termt')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
 src = lambda f: f'{H}/src/{f}'
 tmp = f'{H}/build'; os.makedirs(tmp, exist_ok=True)
 def run(*a): subprocess.run(['python3', *a], check=True)
 cur = src(BASE)
 for k, ft in enumerate(feats):
+    if ft in RULES: continue
     out = f'{tmp}/{name}_step{k}_{ft}.cpp'; run(f'{H}/port.py', src(BASEOF.get(ft, 'sol_g4.cpp')), src(f'sol_{ft}.cpp'), cur, out); cur = out
 s = open(cur).read()
 # --- seam fixes: spd keeps (1) float copies POf/PPf of the prefix sums next to POd/PPd and (2) per-agent precedence
@@ -69,6 +73,24 @@ if hasMid and 'sparselite' in feats:
 if 'gls' in feats and 'sparselite' in feats:
     a = '(fullW*10<6*n?0.5:0.0)'
     assert s.count(a) == 1; s = s.replace(a, '(fullW*10<6*n&&!sparseS?0.5:0.0)')
+# (8) final100 (claude/fleet-rev 92437d1, fleet/final100/midgate.patch): mid gate without the m/n <= 4 and the
+#     (full >= 37.5% or Smith/B < 0.87) conditions; MIDW=0 restores the old gate (test knob, compacted away)
+if 'midgate' in feats:
+    a = 'midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);'
+    assert s.count(a) == 1; s = s.replace(a, 'midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&((getenv("MIDW")?atoi(getenv("MIDW")):1)||(mr<=4.&&(ff>=.375||sb<.87)));')
+# (9) termT (claude/fleet-px13 fleet/termT/merge_termT.patch, midF line only): loo's cost-weight schedule also on mid, but only
+#     under the OLD mid gate (termT measured that it must stay off on 05 09 12 18 22 25 07 20 13); TERMT=0 switches it off
+if 'termt' in feats:
+    assert 'loo' in feats
+    a = 'if(getenv("MIDF"))midF=atoi(getenv("MIDF"));'
+    assert s.count(a) == 1
+    s = s.replace(a, a + 'if(midF&&mr<=4.&&(ff>=.375||sb<.87)&&(getenv("TERMT")?atoi(getenv("TERMT")):1))lamL=log(1.5);')
+# (10) gap60: test knob GAP60=0 switches the thermal candidate set off (hoisted out of the loop; compacted away)
+if 'gap60' in feats:
+    a = 'thB=.2*base;'
+    assert s.count(a) == 1; s = s.replace(a, 'thB=.2*base;bool gp60=getenv("GAP60")?atoi(getenv("GAP60"))!=0:true;')
+    a = 'if(looseF){if(el>=.05&&el<.35&&'
+    assert s.count(a) == 1; s = s.replace(a, 'if(looseF&&gp60){if(el>=.05&&el<.35&&')
 # (7) readable build only (compact drops it): one line saying which gated pieces fire, for the per-class checks
 if 'scanlite' in feats:
     a = 'const bool scanDef='
@@ -85,7 +107,8 @@ assert len(raw) == 1, [s[i - 40:i + 30] for i in raw]
 desc = {'scanlite': 'scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3)', 'loo': 'loo (cost weight schedule, loose n>=350)', 'px13': 'px13 (double-centred temperature base)', 'rev': 'rev (N<200 exact-wall final phase, equal-length block exchange)',
         'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)',
         'xfer': 'xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark)',
-        'sparselite': 'sparse (bonus 0.45*base when more than half of S is exactly 0)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
+        'sparselite': 'sparse (bonus 0.45*base when more than half of S is exactly 0)', 'midgate': 'final100 mid-gate widening', 'termt': 'termT (cost schedule on the old mid gate)',
+        'gap60': 'gap60 (thermal candidate set on loose instances)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
 hdr = '// ' + name + ': ' + BASE[:-4] + ' (throughput)' + ''.join(' + ' + (desc[f] if f in desc else 'mid retuned for TL 8.8 (' + f + ')') for f in feats) + '; built by fleet/merge/merge.py\n'
 odir = C if name == 'sol_merge' else tmp
 open(f'{odir}/{name}_full.cpp', 'w').write(hdr + s)

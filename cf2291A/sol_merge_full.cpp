@@ -1,4 +1,4 @@
-// sol_merge: sol_spd2 (throughput) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350) + scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3) + xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark) + sparse (bonus 0.45*base when more than half of S is exactly 0); built by fleet/merge/merge.py
+// sol_merge: sol_spd2 (throughput) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350) + scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3) + xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark) + sparse (bonus 0.45*base when more than half of S is exactly 0) + final100 mid-gate widening + gap60 (thermal candidate set on loose instances); built by fleet/merge/merge.py
 #include <bits/stdc++.h>
 #include <immintrin.h>
 #pragma GCC target("avx2")
@@ -447,7 +447,7 @@ int midF=0;{int fu=0,nw=0;double ws=0;for(int i=0;i<n;i++){if(lo[i]<=1&&hi[i]>=n
 vector<int>ord(n);for(int i=0;i<n;i++)ord[i]=i;sort(ord.begin(),ord.end(),[](int i,int j){return Ov[i]*PIv[j]<Ov[j]*PIv[i];});
 ll Tk=L0,c=0;for(int i:ord){c+=PIv[i]*Tk+POUTv[i]*Ov[i];Tk+=Ov[i];}
 double ff=(double)fu/n,nwm=nw?ws/nw/n:0,mr=(double)m/n,sb=(double)c/(double)B;
-midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&mr<=4.&&(ff>=.375||sb<.87);
+midF=n>=150&&ff>=.12&&ff<.6&&nwm>=.03&&nwm<=.25&&mr>=.5&&((getenv("MIDW")?atoi(getenv("MIDW")):1)||(mr<=4.&&(ff>=.375||sb<.87)));
 if(getenv("MIDF"))midF=atoi(getenv("MIDF"));
 if(verbose)fprintf(stderr,"GATE full=%.3f nw=%.3f m/n=%.2f smith/B=%.4f mid=%d\n",ff,nwm,mr,sb,midF);}
 if(n==1){printf("1\n");return 0;}
@@ -574,7 +574,7 @@ bool simd=__builtin_cpu_supports("avx2");if(getenv("SIMD"))simd=simd&&atoi(geten
 bool phase0=hard&&curC>B;double gm=phase0?0.0:1.0;
 double P0_START=now();ll minC=curC;static int minCP[MAXN+2];memcpy(minCP,p,sizeof(int)*(n+2));
 double Tc0=0.5/((double)n*n),cyc=n>=200?0.25:0.08;if(getenv("TC0"))Tc0*=atof(getenv("TC0"));
-static int gn[MAXN+1],cand[MAXN+1];static float gw[MAXN+1],ema[MAXN+1];bool glueOn=false;float GB=0;
+static int gn[MAXN+1],cand[MAXN+1];static float gw[MAXN+1],ema[MAXN+1];bool glueOn=false;float GB=0;static unsigned short thC[MAXN*MAXN];int thN=0,thL=-1;bool thOn=false;double thB=0;
 double maxSabs=0,maxRabs=0;for(int i=0;i<=n;i++)for(int j=0;j<=n;j++){maxSabs=max(maxSabs,fabs((double)W[i*ST+j].s));maxRabs=max(maxRabs,fabs((double)W[i*ST+j].r));}
 auto rebuildV=[&](){
 invV=invQG;
@@ -584,8 +584,9 @@ lab[n]=labInv[n]=n;
 for(int x=0;x<=n+1;x++)pl[x]=lab[p[x]];
 for(int i=0;i<=n;i++){const SR*w=W+labInv[i]*ST,*wt=WT+labInv[i]*ST;float*v=V+i*ST,*vt=VT+i*ST;for(int j=0;j<=n;j++){int c=labInv[j];v[j]=w[c].s*iv-rm*w[c].r;vt[j]=wt[c].s*iv-rm*wt[c].r;}}
 if(glueOn)for(int u=0;u<n;u++)if(gn[u]>=0){float b=GB*gw[u];V[lab[u]*ST+lab[gn[u]]]+=b;VT[lab[gn[u]]*ST+lab[u]]+=b;}
+if(thOn)for(int u=0;u<n;u++)for(int v=0;v<n;v++){unsigned c=thC[u*MAXN+v];if(c&&c*20>=(unsigned)thN){float b=(float)(thB*c/thN);V[lab[u]*ST+lab[v]]+=b;VT[lab[v]*ST+lab[u]]+=b;}}
 for(int x=0;x<=n;x++)eV[x]=V[pl[x]*ST+pl[x+1]];
-vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0))*1.001f+1e-30f;
+vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(thOn?thB:0.0))*1.001f+1e-30f;
 };
 {rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}}
 int lastReb=0;
@@ -668,7 +669,7 @@ const int pBlockEnd=100-pSw-pRv-pCy;int pBx=getenv("PBX")?atoi(getenv("PBX")):(n
 // (sampled 200 times per run); edges with presence >= 0.4 get a graded bonus (up to 0.3*base) in the annealer's
 // value matrix from 10% of the schedule on, refreshed every 5%, removed for the final 13%.
 int gS=n>=200&&haveStart,lastEma=-1;
-double gE2=.1,fU=midF?.06:.13;GB=.3*base;
+double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=.2*base;bool gp60=getenv("GAP60")?atoi(getenv("GAP60"))!=0:true;
 if(sparseS)GB=(getenv("GBS")?atof(getenv("GBS")):0.45)*base;
 if(verbose)fprintf(stderr,"sparseS=%d GB/base=%.3f\n",(int)sparseS,GB/base);
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
@@ -706,6 +707,7 @@ glueOn=true;rebuildV();gE2+=.05;
 }else if(xfix)gE2+=.05;else gS=0;
 }
 if(glueOn&&el>1.0-fU){glueOn=false;rebuildV();}
+if(looseF&&gp60){if(el>=.05&&el<.35&&(int)(el*200)!=thL){thL=(int)(el*200);thN++;for(int x=1;x<n;x++)thC[p[x]*MAXN+p[x+1]]++;}if(!thOn&&el>=.35&&el<.87&&thN){thOn=true;rebuildV();}if(thOn&&el>=.87){thOn=false;rebuildV();}}
 if(!ada){
 if(fqOn&&!fqDone&&el>1.0-qFrac){fqDone=true;if(curC>B&&haveBest){memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}}}
 if(qFrac>0){double Te=T1*tEndM;T=el<1.0-qFrac?T0*pow(Te/T0,el/(1.0-qFrac)):Te*pow(T1/Te,(el-(1.0-qFrac))/qFrac);}
