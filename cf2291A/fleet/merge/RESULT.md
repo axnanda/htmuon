@@ -102,6 +102,26 @@ order valid.
 Each copy gets about half the core, so CPU ≈ guard / 2: the 8.5 s guard and a 4.5 s gate cannot both hold. The choice is
 the coordinator's. `gates.sh` now ends with the contention case (`CG_MIN`, default 4.5).
 
+**box's union move on v7** (claude/fleet-box 7715420). `mkship.py` was applied to v7's readable file; with `UNION=0` it
+equals v7 at a fixed MAXIT, and compacted equals readable. Protocol run: arms v7, v7 duplicate, union, union duplicate; TL
+4.75; 100 v2.1 files × seeds 221-222 = 200 jobs; 0 invalid.
+- **union - v7 = +0.016 ± 0.009 (1.8 se, 115/200). Below the 2.5 se bar, so it is not taken.** box measured +0.014 ± 0.009.
+- By class: loose n ≥ 350 +0.041 ± 0.023, sparse +0.036 ± 0.071, others within ±0.02.
+- Duplicate floors: v7 -0.004 ± 0.015, union +0.015 ± 0.013.
+
+**Final candidate: `cf2291A/sol_final.cpp`** (61,608 bytes; `merge.py --tl 4.75 --wallslack 3.75 --name sol_final`).
+- What it is: table-free and time-based, v7 with TL 4.75 and the judge-proven 8.5 s wall guard. A diff against
+  `sol_merge.cpp` shows only these two constants. No gapsym (waiting for the judge's test-6 draw) and no union move.
+- Gates (`gates_v.sh`, contention minimum 4.2):
+  - size 61,608;
+  - tight / pinned / small 0 invalid (348.82 / 743.79 / 1662.50), also with gates forced;
+  - samples 14.2551175793;
+  - stress 0 bad, plain, forced and `BADSTART`;
+  - CPU 4.72-4.75 s user + 0.01-0.04 s sys; RSS ≤ 15.9 MB;
+  - 0 aligned ymm stack moves; MinGW OK; only `TL`/`SEED`/`MAXIT` read;
+  - **contention: 4.21 / 4.22 s user, valid**.
+- With `wallSlack` 4.5 (guard 9.25 s) the contention case reaches 4.6 s; that is one rebuild.
+
 ### gap60 and judge test 6 (clustered, symmetric S)
 
 The judge scored v5 on test 6 at 38.112, 38.167 and 38.171, against 38.387 for v1 and 38.38 for the deterministic v3: about

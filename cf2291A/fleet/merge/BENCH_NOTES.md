@@ -69,3 +69,5 @@ FN final-form time constants (TL 4.75, wallSlack 3.0) vs v7 (4.6, 1.0), built-in
 Q4 v7 - v1: +0.065 +/- 0.018 (124/234); sparse +0.499, loose n>=350 +0.060, widened mid +0.052, old-gate mid -0.003, scan-only -0.030, rev -0.030 (v1==v7 at fixed MAXIT there)
 Q4 v7 - v7dup: +0.009 +/- 0.012 (234). scan on-off on scan files: +0.051 +/- 0.023 (58/102); scan-off as 2nd dup on other files +0.006 +/- 0.013
 contention (2 copies on one core, p03q, TL 4.75): wallSlack 3.75 -> 4.23 s user; 4.25 -> 4.46-4.49 s; 4.5 -> 4.60-4.61 s; all valid
+Q4 union move (box 7715420) on v7, TL 4.75, 200 jobs (v7, v7dup, un, undup): union - v7 +0.016 +/- 0.009 (115/200) -> not taken (< 2.5 se); loose n>=350 +0.041 +/- 0.023
+sol_final (v7, TL 4.75, wallSlack 3.75): gates pass; contention 2-on-1-core 4.205/4.217 s user, valid
