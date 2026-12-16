@@ -48,3 +48,29 @@ B vs mean(A,A2) +0.025 +- 0.018% (+1.4 se), iterations x1.245. The first mid est
 Combined mid (144 triples): +0.036 +- 0.012% (+3.1 se), B vs A alone +0.025 +- 0.013%; all 222 triples: +0.026 +- 0.011%
 (+2.4 se), iterations x1.198. The duplicated base arm reads A2 - A = -0.022 +- 0.013% overall: a small position effect
 in the queue, removed by using mean(A, A2) as the base.
+
+## Step 4 (coordinator GO at 04:30): swap and skip kernels, clean patch, final stack
+
+Swap kernel: K = bhi - blo + 1 position slots (slot = b - blo); skip-insertion kernel: K = qmax - qmin + 1 (slot = h - qmin);
+insertion as in the prototype (2 gW slots, orientation offset). Bit-field Gumbel draws as in the prototype. A slot-range
+counter stayed 0 on every test run. `mkgum.py` applies all three kernels to sol_final (claude/fleet-mid 878a446):
+`sol_final_gum.cpp`, 62,709 bytes, byte-identical output to the test build (`smgum_s3.cpp`, GUM=7) at fixed MAXIT on 3/3
+instances. Only TL/SEED/MAXIT are read; no env knob is left in the patch.
+
+Cumulative vs v7 on FRESH instances each step (interleaved A/B/A2, CPU-only clock, TL 4.75; B vs mean(A,A2)):
+
+| step | triples | loose | mid | constrained | total | iterations |
+|---|---|---|---|---|---|---|
+| insertion only (GUM=1, steps 2-2b) | 222 | +0.006 +- 0.030 | +0.036 +- 0.012 | +0.006 +- 0.020 | +0.026 +- 0.011 | x1.198 |
+| + swap (GUM=3, instances s5) | 75 | +0.020 +- 0.043 | +0.039 +- 0.034 | +0.055 +- 0.026 | +0.035 +- 0.023 | x1.246 |
+| + skip (GUM=7, instances s6) | 75 | +0.017 +- 0.034 | -0.001 +- 0.025 | +0.072 +- 0.045 | +0.017 +- 0.018 | x1.234 |
+| final stack GUM=7 (instances s7, s8) | 150 | +0.054 +- 0.027 | +0.050 +- 0.016 | +0.018 +- 0.022 | **+0.046 +- 0.013 (3.6 se)** | x1.255 |
+| GUM=7 pooled (s6 + s7 + s8) | 225 | see `ab_g7_all_stat.txt` | | | | |
+
+Final stack, B vs A alone: +0.055 +- 0.016 (3.4 se); duplicated base A2 - A: +0.017 +- 0.016.
+Not done: the precBounds position cache (step 3) and box's union move (step 4): the union move samples over lengths 1-3
+at one start, so stacking needs a joint slot map across the three lengths; mkship.py targets the readable file. No time.
+
+Gates on `sol_final_gum.cpp` (benchp.sh, SEED 1): tight 16 / pinned 24 / small 49 instances, zero_or_invalid 0 / 0 / 0
+(348.80 / 743.59 / 1662.23 vs sol_final's 348.82 / 743.79 / 1662.50); samples 14.0714859355 + 0.1836316438 =
+14.2551175793. Not run here: stress, forced gates on the readable build, MinGW, contention (integrator's gates_v.sh).
