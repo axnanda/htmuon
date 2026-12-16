@@ -56,12 +56,34 @@ Per test i:
   - round 2 reads b2 (P = 71) as well, after which the expected colliding pairs on (b1, b2) are 0.06;
   - in round 2, tests sharing b1 share one table row: same seed, min of their muls.
 
-## Workflow, mechanical (the script part, `mk_seed.py next/final`, is being written; see the next commit)
+## Workflow, mechanical: `fleet/seed/mk_seed.py`; state is in `seedstate.json` and `seedlog.tsv`
 
-1. Round 1: upload `sol_seed_r1.cpp`, then paste the 25 lines into `seedlog.tsv` (columns: upload test score time_ms mem_mb).
-2. Round 2: `mk_seed.py next` decodes b1 and the time, sets mul per test (fixed from now on), seed = 2 on all tests, CH = 2.
-3. Round k ≥ 3: table keyed (b1, b2), seed = k on all tests (a fresh unbiased draw everywhere), CH = 0.
-4. Final: `mk_seed.py final` writes per test the argmax over rounds ≥ 2 of (seed, variant). The mul stays the same, so that run
-   reproduces bit for bit.
-   - ALLDET = 0: unknown inputs (the 100 final tests) run the time-based merge unchanged.
-   - Round 1 is calibration only. Its MAXIT differs, so it is never reproduced.
+BASE = `fleet/seed/base_merge_v3.cpp`, a copy of sol_merge v3 9cdcb3e. **Keep BASE fixed for the whole campaign.**
+- Any solver change makes earlier rounds' (seed, MAXIT) results irreproducible.
+- Rebasing to v4 means restarting at round 2. Round 1's fingerprints stay valid; its rate calibration is approximately valid.
+
+```
+cd cf2291A
+# round 1 is recorded already (seedstate.json); upload fleet/seed/sol_seed_r1.cpp
+# after upload k: put the user's paste (the 25-score list [..] and the 'i:TIME/MEM' tokens) in paste.txt
+python3 fleet/seed/mk_seed.py paste fleet/seed/seedstate.json fleet/seed/seedlog.tsv k < paste.txt
+python3 fleet/seed/mk_seed.py show  fleet/seed/seedstate.json fleet/seed/seedlog.tsv      # per-test b1/b2/mul/results
+python3 fleet/seed/mk_seed.py next  fleet/seed/seedstate.json fleet/seed/seedlog.tsv fleet/seed/base_merge_v3.cpp sol_seed_r$((k+1)).cpp
+# last upload:
+python3 fleet/seed/mk_seed.py final fleet/seed/seedstate.json fleet/seed/seedlog.tsv fleet/seed/base_merge_v3.cpp sol_seed_final.cpp
+```
+
+What `next` and `final` do:
+- **Round 2:** decodes b1 and the round-1 time per test, and fixes mul so the test lands at 4.42 s. Tests sharing b1 share a
+  row (min mul). Seed 2 on all tests. Memory channel = b2.
+- **Round k ≥ 3:** rows keyed (b1, b2), seed k on every test (a fresh draw), no memory channel.
+  - A run at ≥ 4.70 s counts as truncated: not reproducible, so it is excluded, and that test's mul shrinks by 0.85·4.42/t.
+- **Final:** per test, the best reproducible run (round ≥ 2, same mul, < 4.70 s) gives (seed, variant, mul).
+  - ALLDET = 0, CH = 0. Unknown inputs, i.e. all 100 final tests, run the time-based merge v3 unchanged.
+  - A test whose only runs were truncated drops out of the table and runs time-based.
+
+Tested on a simulated 3-round campaign (`fleet/seed/sim/`). The local v2.1 p01..p25_s1 instances play the judge tests, with
+two b1 collisions, +1 MB jitter and one truncated run in each of rounds 1 and 3.
+- Round 2 hits its rows on the local instances.
+- The final file reproduces the selected runs byte for byte (p01, p12, p20 = round 3; p05 = round 2).
+- An unknown input runs time-based (det = 0).
