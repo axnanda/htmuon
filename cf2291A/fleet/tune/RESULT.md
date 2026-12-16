@@ -77,6 +77,15 @@ finds the ld knobs nearly flat there (A1 −0.041 ± 0.008 /step back toward 0.0
 gain +0.014 %). Replicate on fresh instances (inst seeds 5–8, run seeds 831–834, 112 pairs): port +0.032 ± 0.015, port + step
 +0.031 ± 0.016. Port pooled over both replicates (set fixed before both): **+0.038 ± 0.011 (t 3.4, 224 pairs)**. Sent to the integrator.
 
+Second sparse round on v5 around c6b (`v5ls2`, 360 units): the bonus is at its optimum (BASEM, GBS flat); A1 −0.087 ± 0.013 and
+A0 −0.078 ± 0.013 /step (the targets zig-zag between rounds), CUT −0.047, GSAMP +0.042, EDGEF +0.041, PHB +0.038. Verification on
+independent run seeds 841–846 (96 pairs each, vs v5): **c6b +0.135 ± 0.034** (unbiased replicate; it was chosen on seeds 821–826),
+half step c8b +0.148 ± 0.033 (c8b − c6b = +0.013 ± 0.033), full step +0.074 ± 0.033. The sparse class has converged at c6b.
+
+Gate coverage on proxy v2.1 (v5's own gates, seed 1): mid → 03 04 05 08 09 12 16 17 18 21 22 25; sparse → 10 23; loose, not sparse,
+not mid, n ≥ 200 → 01 02 06 11 13 14 15 19 (06 and 19 are not `mixed` on v2.1, unlike on proxy v1); untuned n < 200 → 07 20 24. The ld set on test 13 (true model, inst seeds 1–8 × 12 run seeds, vs v5): +0.010 ± 0.007 (96 pairs):
+harmless, so the ld set can be gated as n ≥ 200 && !midF && !sparseS.
+
 ## What was built (all in `fleet/tune/` unless noted)
 
 | file | what |

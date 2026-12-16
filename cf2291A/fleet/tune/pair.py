@@ -18,6 +18,7 @@ def files(setname):
         cl = setname.split('_')[1:]
         return sorted(f for f in glob.glob(H + '/inst/*.txt') if int(f.split('_s')[1][:-4]) < 20 and CLASS[os.path.basename(f)[1:3]] in cl)
     if setname == 'other': return sorted(glob.glob(H + '/insto/*.txt'))
+    if setname == 'p21t13': return sorted(glob.glob(H + '/proxy21/inst/p13_s*.txt'))
     if setname.startswith('p21new_'):   # proxy v2.1 inst seeds 5-8 only
         cl = setname.split('_')[1:]
         return sorted(f for f in glob.glob(H + '/proxy21/inst/*.txt') if CLASS.get(os.path.basename(f)[1:3]) in cl and int(f.split('_s')[-1][:-4]) >= 5)
