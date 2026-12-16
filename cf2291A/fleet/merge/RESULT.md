@@ -38,6 +38,33 @@ Versions:
 - **v6** (this one) is v5 + tune's loose-sparse constants without the bonus raise. With them switched off (`TLSB=0 TLSR=0`)
   it equals v5 on all 507 local files; as is it differs from v5 only on the 32 sparse files.
 
+### TL = 5.0: re-decision after the judge-speed correction
+
+A direct throughput measurement put the judge at only about 1.0-1.2× these containers, not 1.9×, so judge 4.6 s ≈ local
+TL 4.6-5.3. The TL 8.8 decisions therefore overstate the time budget. Every piece whose verdict could change between 4.6 and
+8.8 was re-decided at **TL 5.0 on proxy v2.1, on top of v5**, keeping a piece only if it reaches at least +1 se.
+
+Method: one test build (`merge.py --feats ...,gls,tunels,termt --name t5`) with every candidate behind its own switch.
+With all of them off it equals v5. A = candidate off, B = on, concurrent pairs, seeds 121-124 (`bench_t50.sh`).
+
+| candidate | files | at TL 5.0 | at TL 8.8 | decision |
+|---|---|---|---|---|
+| tune's sparse set, everything except the bonus raise | 10/23 × 8 instances × 4 seeds | **+0.236 ± 0.054** (45/64; 10 +0.32, 23 +0.15) | +0.168 ± 0.028 | **in (v6)** |
+| tune's sparse set, whole | same | +0.127 ± 0.051 | +0.050 / +0.084 | the variant above is better |
+| tune's sparse set, bonus raise only | same | **-0.064 ± 0.059** | -0.075 ± 0.046 | out |
+| gls | 12 constrained tests × 4 × 2 | -0.004 ± 0.017 (96 pairs) | +0.001 ± 0.018 | **out** |
+| termT (old mid gate only) | 6 old-mid tests × 4 × 2 | +0.008 ± 0.033 | -0.004 ± 0.025 | **out** |
+| gap60 | 6 loose tests × 4 × 2 | **+0.074 ± 0.040** (36/48) | +0.070 ± 0.052 | in |
+| mid-gate widening | 05 09 12 18 22 25 × 4 × 2 | **+0.100 ± 0.023** (36/48; 18 +0.23, 22 +0.14, 25 +0.14) | +0.042 ± 0.021 | in |
+| scan | 10 loose tests × 4 × 1 | +0.040 ± 0.033 (21/40) | +0.053 ± 0.022 | in |
+
+The remaining pieces were not retested at TL 5.0, because they are positive at both 4.6 s and 8.8, which bracket 5.0:
+loo, sparse (0.45), mid and each of its parts, xfer, spd2. rev is neutral at both. px13 was dropped for the test-13
+model, not for time.
+
+**Result: v6 (9129828) stands unchanged at TL 5.0.** tune's loose-dense set is being measured by tune at TL 5.0 on top
+of v5. If it reaches +1 se it will be ported the same way as the sparse set.
+
 ### v6: tune's loose-sparse set on top of v5 (TL 8.8, proxy v2.1, tests 10/23)
 
 Split with tune: tune ported its constants onto v5 as env knobs (`mkknob5.py`) and measured the whole set, while I baked

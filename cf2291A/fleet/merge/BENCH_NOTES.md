@@ -55,3 +55,7 @@ V6 bonus only (GB 0.551*base): -0.075 +/- 0.046 (26/64); 10 -0.09, 23 -0.06
 V6 rest only (bonus kept at v5's 0.45*unscaled base): +0.125 +/- 0.042 (43/64); 10 +0.14, 23 +0.11
 V6b fresh instances s5-8, seeds 111-118: rest +0.211 +/- 0.037 (50/64; 10 +0.27, 23 +0.15); whole +0.084 +/- 0.039 (34/64)
 -> rest pooled +0.168 +/- 0.028 (128 pairs) -> v6 = v5 + rest (tunelsr)
+--- TL=5.0 re-decision (judge ~1.0-1.2x these containers), proxy v2.1, on top of v5, test build t5 (all candidates switchable; off == v5), seeds 121-124
+T50 tune sparse set: whole +0.127 +/- 0.051 (37/64); bonus only -0.064 +/- 0.059 (30/64); rest (no bonus raise) +0.236 +/- 0.054 (45/64; 10 +0.32, 23 +0.15)
+T50 gls (GQD): -0.004 +/- 0.017 (53/96) -> out.   T50 termT (old gate): +0.008 +/- 0.033 (27/48) -> out
+T50 gap60: +0.074 +/- 0.040 (36/48).   T50 mid-gate widening: +0.100 +/- 0.023 (36/48).   T50 scan: +0.040 +/- 0.033 (21/40)  -> all stay
