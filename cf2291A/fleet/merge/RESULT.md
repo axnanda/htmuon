@@ -60,6 +60,51 @@ Decided at TL 5.0 (`bench_v7.sh`):
 | **c6b against v6's set** (v6 → v7) | 10/23 × 8 instances × seeds 131-138 = 128 | **+0.085 ± 0.032** (80/128; 10 +0.09, 23 +0.08) |
 | c6b against v5 | 10/23 × 8 × seeds 141-144 = 64 | **+0.219 ± 0.053** (44/64; 10 +0.21, 23 +0.23) |
 
+### gap60 and judge test 6 (clustered, symmetric S)
+
+The judge scored v5 on test 6 at 38.112, 38.167 and 38.171, against 38.387 for v1 and 38.38 for the deterministic v3: about
+-0.55%. Of v5's additions, only gap60 fires on test 6, and the probes found that tests 6 and 19 have symmetric S
+(corr(S_ij, S_ji) in [0.5, 0.7)), which the iid p06 proxy lacks.
+
+Stand-ins: loo's `gen6.py` (claude/fleet-loo, fleet/v3) with v2.1's test-06 spec plus `R=band:0.02:0.98` and either
+`clc=2:0.7 rank=1` or `clc=4:0.6` (`instclc/`, not committed). At TL 5.0, gap60 off vs on in v7 (`bench_gapclc.sh`):
+
+| stand-in | corr(S_ij, S_ji) | gap60 on - off |
+|---|---|---|
+| clc=2:0.7 rank=1, 8 instances × 8 seeds | 0.63 on every instance, as on the judge | **+0.012 ± 0.024** (34/64) |
+| clc=4:0.6, 4 instances × 8 seeds | 0.46, -0.25, 0.00, 0.08: not a clean stand-in | +0.022 ± 0.045 (21/32) |
+
+px13 doesn't fire on these stand-ins or on p06, so locally gap60 is the only v3 → v5 difference on test 6, and it is
+neutral there. **The stand-ins do not reproduce the judge's drop, so v7 keeps gap60.**
+
+Prepared alternative (`alt/sol_merge_v8_gapsym.cpp`, 61,916 bytes; `merge.py --feats ...,tunels6,gapsym`):
+- What it does: v7 plus a symmetric-S gate. corr(S_ij, S_ji) is computed once over all pairs i<j, and gap60 is switched
+  off above 0.3.
+- Where it fires: on no proxy (max 0.225, on the local main sets f5/g5), and on all c2 stand-ins.
+- Checks (`verify_v8.sh`): with the gate forced open (`GSYM=1`) it equals v7 on all 519 local files, and compacted equals
+  readable. As is, it differs from v7 only on the 9 files where the gate closes.
+- Gates (`gates_v.sh`, the same as `gates.sh` for any build):
+  - tight / pinned / small 0 invalid (348.83 / 743.64 / 1662.42), also with gates forced;
+  - samples 14.2551175793;
+  - stress 0 bad, including forced gates and `BADSTART`;
+  - CPU about 4.60 s, RSS ≤ 16.1 MB;
+  - MinGW OK, 0 aligned ymm stack moves;
+  - only `TL`/`SEED`/`MAXIT` read from the environment.
+- Use: swap it in if pxb's judge round with gap60 off on test 6 confirms the drop.
+
+### Time limits (for the final file)
+
+`sol_merge.cpp` (v6, v7 and the alternative alike) has `TL = 4.6` (env `TL` overrides) and `wallSlack = 1.0`, with
+`now() = max(CPU, wall - 1.0)`. So the run stops at 4.6 s of CPU or 5.6 s of wall, whichever comes first.
+
+Recommendation for the final file:
+- `TL 4.75`: the judge has taken 4.75 s of CPU safely for five rounds.
+- `wallSlack 3.0`: CPU stays the binding limit unless wall time runs more than 3 s ahead. With 1.0, about 3/25 judge runs
+  were cut by the wall cap.
+- Not unbounded, because the judge's own wall limit is unknown.
+
+These are two constants; not applied yet.
+
 ### TL = 5.0: re-decision after the judge-speed correction
 
 A direct throughput measurement put the judge at only about 1.0-1.2× these containers, not 1.9×, so judge 4.6 s ≈ local

@@ -61,3 +61,5 @@ T50 gls (GQD): -0.004 +/- 0.017 (53/96) -> out.   T50 termT (old gate): +0.008 +
 T50 gap60: +0.074 +/- 0.040 (36/48).   T50 mid-gate widening: +0.100 +/- 0.023 (36/48).   T50 scan: +0.040 +/- 0.033 (21/40)  -> all stay
 --- v7: tune's c6b sparse set (response-surface round on v5), TL=5.0, v2.1 p10/p23 s1-8
 V7 c6b vs v6 (v6 -> v7), seeds 131-138: +0.085 +/- 0.032 (80/128; 10 +0.09, 23 +0.08). c6b vs v5, seeds 141-144: +0.219 +/- 0.053 (44/64)
+--- gap60 on loo's clustered test-6 stand-ins (gen6, test-06 spec + R=band:0.02:0.98), TL=5.0, GAP60=0 vs on in v7
+GC clc=2:0.7 rank=1 (corr(S_ij,S_ji)=0.63), 8 inst x 8 seeds: +0.012 +/- 0.024 (34/64); clc=4:0.6 (symmetry 0.46/-0.25/0.00/0.08), 4 x 8: +0.022 +/- 0.045 (21/32)
