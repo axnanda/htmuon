@@ -25,3 +25,17 @@ V3 gls (v2 -> v3 on the 136 constrained n>=200 files: old 03 04 05 08 09 12 16 1
    pinned p03q/p16q; seeds 71-72; on these files v3 = v2 + gls): all +0.034 +/- 0.012 (152/272); old +0.033 +/- 0.015, v2 +0.035 +/- 0.017;
    none class +0.056 +/- 0.019, mid +0.018 +/- 0.014; per test 03 +0.06, 03q +0.08, 04 -0.02, 05 +0.06, 08 +0.02, 09 +0.05, 12 +0.02,
    16 +0.01, 16q +0.11, 17 -0.03, 18 +0.11, 21 +0.01, 22 +0.02, 25 +0.09. Keep (2.8 se, positive on v2).
+--- TL=8.8 (judge ~1.9x faster: judge 4.6 s ~ local 8.8 s). Concurrent pairs on proxy v2; A = v3 readable build with the piece's knob off, B = as is.
+T88 loo (LAMG=0): +0.170 +/- 0.036 (35/48); 02 +0.02, 06 +0.25, 10 +0.28, 14 +0.04, 15 +0.06, 23 +0.38
+T88 mid (MIDF=0), seeds 81-82: +0.031 +/- 0.026 (27/48); 03 +0.22, 04 +0.02, 08 -0.00, 16 +0.00, 17 -0.06, 21 +0.00
+T88 mid parts (seeds 85-86, A = one part reverted in test build v3mk): A0 0.07 vs 0.03 +0.053 +/- 0.021 (33/48); move mix (MMV=0)
+   +0.043 +/- 0.021 (30/48); bonus to 0.94 vs 0.87 +0.004 +/- 0.020; A0 0.07 vs 0.05 +0.006 +/- 0.019
+T88 sparse (SPARSE=0), seeds 81-84: +0.208 +/- 0.061 (25/32); 10 +0.24, 23 +0.18
+T88 scan (SCANDEF=0): v2 +0.053 +/- 0.022 (49/80): n>=350 with loo +0.079 +/- 0.034, N<350 +0.021 +/- 0.022, v2 p13 -0.001;
+   true test-13 model (gen4 S=corr:0.97, 8 inst) +0.010 +/- 0.018 (16 pairs)
+T88 spd2 (sol_g4 -> ref_spd2), all 25 tests x s1-2: +0.037 +/- 0.024 (26/50)
+T88 gls (GQD=0): +0.001 +/- 0.018 (46/96); mid -0.013 +/- 0.026, none +0.016 +/- 0.024 -> dropped in v4
+T88 rev (FQ=0 PBX=0): seeds 81-82 -0.018 +/- 0.016 (6/24); seeds 83-84 +0.013 +/- 0.020; FQ=0 alone +0.001 +/- 0.017; PBX=0 alone -0.005 +/- 0.010
+T88 xfer (BADSTART=1, XFIX=0 vs 1): +0.554 +/- 0.085 (16/16); 04 +0.70, 09 +0.37, 17 +0.63, 22 +0.52
+T88 px13: dcb=0 on 8/8 true test-13 model instances (inert) -> dropped in v4
+T88 v3 vs sol_g4 (100 v2 files, seed 81): +0.173 +/- 0.035 (71/100); mid +0.090, loo+scan(+sparse) +0.508, scan +0.124, rev +0.027, none +0.017

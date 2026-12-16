@@ -2,31 +2,74 @@
 
 ## Result
 
-**`cf2291A/sol_merge.cpp`** (v3, 62,834 bytes, under the 64,000 limit with about 1.2 KB to spare). It combines:
+**`cf2291A/sol_merge.cpp`** (v4, 60,594 bytes, under the 64,000 limit with about 3.4 KB to spare). v4 is v3 without px13 and
+gls, dropped after re-measuring at TL = 8.8 (the judge is about 1.9× faster than these containers; see the TL = 8.8
+section). The pieces:
 
 | feature | branch / pinned commit | what it does | where it acts |
 |---|---|---|---|
 | spd2 (base) | claude/fleet-spd e6db1cc | sol_spd plus a global AVX2 target and inlined kernels; same algorithm as g4, about 1.18 × 1.047 iterations | everywhere |
 | scan | claude/fleet-pxb 74ffe1c | loose defaults: pickCut 5 tries instead of 9, no skip-path move, tournament of 3 | loose (mixed/openRoute) N ≥ 200, not mid |
-| px13 | claude/fleet-px13 29ad995 | temperature base from the double-centred S/R spread | test-13-like (agent-structured) matrices |
+| ~~px13~~ (dropped in v4) | claude/fleet-px13 29ad995 | temperature base from the double-centred S/R spread | additive (row + column) S/R structure. It does not fire on the true test-13 model (Gaussian copula, ρ = 0.97), and the judge probes find no additive structure in any test |
 | rev | claude/fleet-rev 57c6459 | exact-wall final phase and equal-length block exchange | N < 200 |
 | mid | claude/fleet-mid (this branch) | A0 0.07, no skip moves, no Metropolis moves, bonus to 0.94 | mid family (tests 3, 4, 8, 16, 17, 21) |
 | loo | claude/fleet-loo 4751e66 | cost weight ×1.5 until 40% of the schedule, back to 1 at 80% | loose family, n ≥ 350, corr(S,R) ≤ 0.15 |
 | xfer | claude/fleet-pxb 44b9496 | the bonus gate is armed when phase 0 ends (g4 left it off for the whole run); a bonus refresh that finds the fast path off waits for the next 5% mark instead of switching the bonus off for good | only when the start is over budget (phase 0) or the fast path is off at a refresh: on no local file |
 | sparse | claude/fleet-rev 8b18eb2 | bonus strength 0.45·base instead of 0.3·base | more than half of the off-diagonal S exactly 0 (tests 10, 23), not mid |
-| gls | claude/fleet-loo 6066537 | each persistent edge's bonus × max(0, 1 − deficit/0.5); deficit = the edge's reduced cost in the startup windowed assignment (duals exported), in units of base | < 60% full windows, not sparse; acts only where the bonus does (n ≥ 200) |
+| ~~gls~~ (dropped in v4) | claude/fleet-loo 6066537 | each persistent edge's bonus × max(0, 1 − deficit/0.5); deficit = the edge's reduced cost in the startup windowed assignment (duals exported), in units of base | < 60% full windows, not sparse. +0.034 at 4.6 s, +0.001 ± 0.018 at TL 8.8 |
 
 Versions:
 - **v1** (c6215e3) had the first six rows.
 - **v2** (90913ac) adds xfer. It keeps scan after a direct test with loo present (below). v2 gives the same output as v1 on
   all 335 local files at a fixed MAXIT, because xfer's paths never fire there, so v1's paired results carry over to v2.
-- **v3** (this one) adds sparse and gls. On the 184 local files where neither acts (n < 200, or neither gate fires), v3
+- **v3** (9cdcb3e) adds sparse and gls. On the 184 local files where neither acts (n < 200, or neither gate fires), v3
   gives the same output as v2 at a fixed MAXIT. Their effect was measured as v3 against v2 where they act (below).
+- **v4** (this one) is v3 without gls and px13. At a fixed MAXIT it equals the v3 readable build run with `GQD=0 DCB=0` on
+  all 399 local files.
 
 **bb1 was left out because of size.** With bb1 the compacted file is 64,949 bytes before loo was added, and 65,754 bytes
 with loo (spd base). Removing newlines could make it fit, but it would leave no room for later winners. bb1 is inert on all current
 tests (insurance for budget-cliff siblings), so it is the right one to drop. `merge.py --feats px13,rev,mid,loo,bb1` still
 builds it.
+
+### TL = 8.8: every piece re-measured at judge-equivalent time
+
+The judge is about 1.9× faster than these containers (bb2 timecal: fit 1.91, CI 1.57-2.39), so judge 4.6 s ≈ local TL 8.8.
+
+Method:
+- Concurrent pairs at `TL=8.8` on proxy v2.
+- Each piece is switched off by its own env knob in the same v3 readable binary (A), against that binary as is (B), on the
+  files where the piece acts. Positive means the piece helps.
+- spd2 is compared as sol_g4 against spd2 alone.
+- The true test-13 model is pxb's `gen4.py OUT 500 526 0.8 0.613 0.70 S=corr:0.97`, seeds 1-8 (`inst13c/`, not committed).
+
+| piece (knob) | files | at 4.6 s (earlier, v2) | **at TL 8.8** | decision |
+|---|---|---|---|---|
+| spd2 (sol_g4 → spd2) | all 25 tests × 2 | -0.016 ± 0.026 (none class) | **+0.037 ± 0.024** (26/50) | keep |
+| mid (`MIDF=0`) | 03 04 08 16 17 21 × 4, 2 seeds | +0.142 ± 0.040 | **+0.031 ± 0.026** (27/48); 03 +0.22, 17 -0.06, rest ≈ 0 | keep: all of its parts hold (next rows) |
+| · mid's A0 0.07 (A0 0.03) | same, seeds 85-86 | | **+0.053 ± 0.021** (33/48) | keep; A0 0.05 vs 0.07: +0.006 ± 0.019, no change |
+| · mid's move mix: no skip, no Metropolis (`MMV=0`) | same | | **+0.043 ± 0.021** (30/48) | keep |
+| · mid's bonus to 0.94 (0.87) | same | | +0.004 ± 0.020 | neutral, kept |
+| loo (`LAMG=0`) | 02 06 10 14 15 23 × 4, 2 seeds | +0.104 ± 0.050 | **+0.170 ± 0.036** (35/48); 06 +0.25, 10 +0.28, 23 +0.38 | keep |
+| scan (`SCANDEF=0`) | loose 01 02 06 10 11 13 14 15 19 23 × 4, 2 seeds | +0.164 ± 0.037 (n ≥ 350) | **+0.053 ± 0.022** (49/80); n ≥ 350 +0.079 ± 0.034, N < 350 +0.021, true t13 +0.010 ± 0.018 | keep |
+| sparse (`SPARSE=0`) | 10 23 × 4, 4 seeds | +0.221 ± 0.056 | **+0.208 ± 0.061** (25/32) | keep |
+| xfer, phase 0 forced (`XFIX=0`, both `BADSTART=1`) | 04 09 17 22 × 2, 2 seeds | +0.379 ± 0.045 | **+0.554 ± 0.085** (16/16) | keep |
+| rev (`FQ=0 PBX=0`) | 07 20 24 × 4, seeds 81-84 | +0.003 ± 0.014 | -0.018 ± 0.016 and +0.013 ± 0.020 (two seed pairs); FQ alone +0.001, PBX alone -0.005 | neutral, kept as the robustness fix it is |
+| gls (`GQD=0`) | 12 constrained tests × 4, 2 seeds | +0.035 ± 0.017 | **+0.001 ± 0.018** (46/96); mid -0.013, none +0.016 | **dropped**: the gain vanishes |
+| px13 | true test-13 model, 8 instances | +0.126 ± 0.030 (old additive p13) | does not fire (dcb = 0 on 8/8) | **dropped**: inert on the true model, 971 bytes |
+
+**Overall at TL 8.8** (concurrent pairs, proxy v2, 100 files):
+- v3 against sol_g4: **+0.173 ± 0.035** (71/100 wins, 0 invalid). By class: mid +0.090, loo+scan+sparse +0.508 (10
+  +1.19, 23 +1.01), scan-only +0.124, rev +0.027, none +0.017.
+- v4 against sol_g4: V4_T88_PLACEHOLDER
+
+Nothing reverses at TL 8.8.
+- **Smaller:** mid as a whole, gls (to zero) and scan.
+- **Larger:** loo and xfer.
+
+mid's whole-piece number is lower than the sum of its parts. Checked: this is not scan switching on when mid is off, since
+scan stays off on all 24 v2 mid files with `MIDF=0`. The gap (about 1.6 se) is noise or parts that do not add up. Each
+of mid's parts, taken out of v3 alone, still pays. MID_RERUN_PLACEHOLDER
 
 ### Paired benchmarks against sol_g4
 
