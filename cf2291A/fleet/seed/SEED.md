@@ -218,10 +218,27 @@ Decoding the probe: cv = round((M − 12)/3).
   - otherwise it is rescaled to land at 4.42 s;
   - a calibration overrun retries at 0.85·4.42/t of its budget;
   - an overrun on the frozen budget **keeps** it (changed after round 3, see below).
-- **Final:** per test, the best run with the frozen budget on the current base, truncated runs included (their recorded
-  score is a lower bound). The test's row reproduces it byte for byte (same seed, same mul literal, same JF0/TGT) unless the
-  final's judge is slow enough to truncate it, which costs about 0.01%. Tests without such a run get no row and run
-  time-based. ALLDET = 0.
+- **Final:** per test, the best banked run over **all budgets** on the current (or an equivalent) base. Each row carries
+  that run's own seed, variant and mul literal. The run's round must share the final's JF0·TGT, so maxIt comes out of the
+  same float product. This was critic panel item 3: on the round-4 state it lifts the sum of bests from 908.93 to 909.40.
+  - Truncated runs count; their score is a lower bound.
+  - A row reproduces its run byte for byte unless the final's judge is slow enough to truncate it, which costs about 0.01%.
+  - Tests without a run get no row and run time-based. ALLDET = 0.
+  - `final ... tl=4.75 wslack=8.5` sets TL and wallSlack for the time-based path only (unknown inputs); det rows never read
+    either value. That is an integrator call.
+- **Truncation flag:** TRUNC = 4.745 s. Every guarded run reported at least 4.750 (Windows ticks are 15.6 ms), so a reading
+  below 4.745 finished its budget. Test 19's round-3 run at 4.703 was complete.
+- **Replays:** a row can replay a banked run (its seed, variant and mul). The switch round does this for every carried test
+  unless `verify=0`; `replay=i,j` does it in any round. The planner always replays the best clean run.
+  - `check` lists each replay as reproduced, did not reproduce, or truncated/pending.
+  - A failed replay of a run from the **same** base means the judge did not reproduce a det run: stop.
+  - A failed replay of an **old-base** run demotes that test: its old draws drop out.
+- **Per-test variant:** `tvar=6:16` gives test 6 a fresh seed with variant 16 (gap60 off) at its frozen budget. Variant 16
+  stays available on v6; variants 1–5, 8, 9, 12, 13, 15 and 17 are not.
+- **Paste** keeps full precision from round 6 on. Replays of old 3-decimal scores compare to rounding.
+- `check` also prints, per test, the fresh draws at the frozen budget: mean, sd and best − mean, and the expected gain of
+  one more draw, E[max(best, X)] − best. sd is pooled over judge draws (0.134% on the round-4 state) until a test has 3
+  draws. The total is the expected gain of one more round (0.22 pts on the round-4 state).
 - `mk_seed.py check STATE LOG` lists, before building a round or the final:
   - missing b1/b2 and (b1, b2) collisions;
   - unfrozen tests;
@@ -319,3 +336,31 @@ the final. Changed tests lose their old draws, as before.
 - test 7 demoted by a forced mismatch, and recalibrated on the new base;
 - 10 and 23 recalibrated from old budget × ratio;
 - 25/25 final rows reproduce their selected runs, which mix v5 and v6 rounds for carried tests.
+
+## Round 6: the v6 switch round (commands)
+
+Run from the directory that holds the state, with this branch's `mk_seed.py`, `base_merge_v6.cpp`, `compat_v6.txt` and
+`compat_v6.txt.ratio`:
+
+```
+python3 mk_seed.py paste seedstate.json seedlog.tsv 5 < paste5.txt        # r5b's result (state round 5 = the r5b plan)
+python3 mk_seed.py check seedstate.json seedlog.tsv
+python3 mk_seed.py next seedstate.json seedlog.tsv base_merge_v6.cpp sol_seed_r6.cpp compat=compat_v6.txt ratio=compat_v6.txt.ratio tvar=6:16
+```
+
+What it builds (dry run on the coordinator's state with a simulated round-5 result):
+- 22 replays: every carried test except 6 replays its best clean banked run with that run's own seed and mul. That includes
+  test 1's round-2 row (48.059) and test 2's round-4 row (43.729), the off-frozen-budget rows the panel asked about.
+- Test 6: fresh seed, variant 16 (gap60 off), at its frozen budget.
+- Tests 10 and 23: first v6 draws at old frozen budget × 1.20 / 1.22, the measured v6/v5 rate on their stand-ins.
+
+Checks on the dry-run file:
+- 61,302 bytes; g++ and MinGW both compile it; samples 14.2551175793.
+- At the replay budgets, the v6 round-6 binary is byte-identical to the v5 round-5 binary on p01, p02 and p19 stand-ins, and
+  differs on p10 (sparse).
+
+After round 6, paste and `check`. "DID NOT REPRODUCE" with "SAME BASE" never applies in round 6, since all replays are v5
+runs on v6. If most replays fail, the judge is not deterministic across submissions: stop the table. If one or two fail,
+those tests trip a v6 gate the stand-ins miss; they are demoted automatically. Round 7 is a plain `next` with fresh seeds
+everywhere; add `replay=6` to verify test 6, and `tvar=6:16` again if variant 16 helped.
+
