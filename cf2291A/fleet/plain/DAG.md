@@ -12,6 +12,24 @@ sol_merge = claude/fleet-mid 9cdcb3e (v3). Instances come from bb2's gen5.py (pv
 seed 1; each shape replaces only the precedence model. "Consistent" means the TL 8.8 score, S/edge and R/edge are close to
 the judge's (12: 27.52 / 80 / 0.18–0.20). Format of the score cells: pts (S/edge, R/edge).
 
+## Update: exact optima and multi-seed checks (bb2's `bandb.cpp`, claude/fleet-bb2 842f8c8 fleet/hr21)
+- **Stages of 15:** `bandb` proves UB = found = **27.179588**, identical to my `dagdp` result. sol_merge 8.8 s (seed 1) is
+  **0.081%** below the optimum.
+- **Stages of 20:** `bandb` with a 2e8 state cap, 320 s, proves UB = found = **28.226135**. sol_merge 8.8 s is **0.123%** below;
+  sol_merge 300 s is 0.004% below; my beam DP was 0.02% below.
+- **Fork-join, 8 chains of 22: exact is infeasible.** `width` gives max antichain 8, but the frontier has 0.8M masks per layer
+  on 12 and > 1M by position 35 on 25. The best-known order is therefore only a lower bound on the optimum. sol_merge at
+  8.8 s, 5 seeds (gaps below are against the mean):
+
+| shape | mean of 5 at 8.8 s | best-known order | gap |
+|---|---|---|---|
+| test 12, 8 chains | 27.627 | 27.800 (beam DP) | **+0.62%** |
+| test 25, 8 chains | 27.195 | 27.371 (300 s, seed 3) | **+0.65%** |
+
+  The 300 s / 900 s runs reach 27.75 / 27.76 / 27.77 / 27.79 on test 12 and 27.34 / 27.37 / 27.37 on test 25. Long runs
+  and the beam agree to within ~0.1%, so the optimum is very probably below +1%. This is the largest gap of any
+  consistent shape.
+
 ## Test 12 (N 450, M 4941, 50% full windows, Smith/B 0.976)
 | shape | M | merge 8.8 s | consistent | merge 300 s | structured method | best-known gap |
 |---|---|---|---|---|---|---|
