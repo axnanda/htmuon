@@ -15,7 +15,8 @@
   edge-value floor, far moves at another temperature, temperature level, schedule warps.
   The one cheap positive is a within-run *thermal candidate set*: edges seen often during the quasi-equilibrium phase (el 0.05–0.35) get a frequency-weighted bonus afterwards.
 - **Solver: `cf2291A/sol_gap60.cpp` = sol_merge + thermal candidate set, gated to the loose family (`looseF`).**
-  - Time-based paired A/B vs sol_merge on fresh seeds: **+0.101 ± 0.021% (240 pairs, 144 wins, 0 invalid)**.
+  - Time-based paired A/B vs sol_merge on fresh seeds: **+0.101 ± 0.021% (240 pairs, 144 wins, 0 invalid)** at TL 4.6.
+  - At TL 8.8, the judge-equivalent time: **+0.146 ± 0.029% (120 pairs, 77 wins)**.
   - All of it is on loose tests: 10 +0.34, 23 +0.20, 06 +0.08, 15 +0.05, 02 −0.03, 14 −0.03. That is roughly +0.2 judge points.
   - Every other instance is byte-identical to sol_merge at fixed MAXIT.
   - 61,833 bytes, CPU 4.60–4.61 s, compiles with MinGW, 0 invalid on tight/pinned/small and all 100 v2 files.
@@ -99,6 +100,23 @@
 | first half of positions pinned to the guide (48) | +0.221 ± 0.035 | −0.202 ± 0.054 | 0.42 |
 | second half pinned (48) | +0.209 ± 0.037 | −0.107 ± 0.028 | 0.32 |
 
+**How few guide edges suffice, and does it matter which?** Bonus 0.3·base on a subset of the 60 s solution's edges, mean % vs plain.
+"Far" means the two endpoints sit more than 15 positions apart in the 4.6 s solution S1; 36.8% of the 60 s edges are far.
+
+| subset of L's edges | n | result | closure |
+|---|---|---|---|
+| random 50% | 24 | +0.393 ± 0.059 | 0.99 |
+| random 25% | 48 | +0.196 ± 0.032 | 0.48 |
+| random 10% | 48 | +0.035 ± 0.037 | 0.08 |
+| random 5% | 48 | −0.031 ± 0.030 | −0.08 |
+| 10% of n−1 chosen among far edges | 48 | +0.007 ± 0.033 | 0.02 |
+| 10% chosen among near edges | 48 | +0.023 ± 0.037 | 0.06 |
+| 5% among far edges | 48 | −0.042 ± 0.035 | −0.10 |
+
+- The response is a threshold: nothing at 5–10%, half the gap at 25%, the whole gap at 50%.
+- Long-range pairings are no more informative than random ones. So there is no small set of key long-range pairings (no "~50 specific pairs").
+- The 60 s basin is specified only collectively. Below about a quarter of its adjacencies the run falls into a basin of its own.
+
 **The box result relative to its own guide** (does the run re-find the guide's quality?):
 
 | box | with L | with S |
@@ -165,6 +183,7 @@ cores (`pairab.sh`). Fresh solver seeds 61–75 were never used in screening. Fi
 | seeds 61–65 | 120 | +0.102 ± 0.024 | 77 | 02 −0.05, 06 +0.14, 10 +0.29, 14 0.00, 15 +0.06, 23 +0.17 |
 | seeds 71–75 (confirmation) | 120 | +0.099 ± 0.034 | 67 | 02 −0.01, 06 +0.03, 10 +0.39, 14 −0.07, 15 +0.04, 23 +0.22 |
 | **pooled** | **240** | **+0.101 ± 0.021** | 144 | 02 −0.03, 06 +0.08, **10 +0.34**, 14 −0.03, 15 +0.05, **23 +0.20** |
+| **TL 8.8 s** (≈ judge 4.6 s; the judge is about 1.9× faster), seeds 81–85 | 120 | **+0.146 ± 0.029** | 77 | 02 −0.02, 06 +0.15, 10 +0.33, 14 +0.01, 15 +0.08, 23 +0.33 |
 
 Gates:
 - byte-identical to sol_merge at fixed MAXIT on every non-loose v2 file checked (p01 p03 p05 p09 p11 p12 p13 p19 p21 p24);
