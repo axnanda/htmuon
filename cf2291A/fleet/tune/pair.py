@@ -18,6 +18,9 @@ def files(setname):
         cl = setname.split('_')[1:]
         return sorted(f for f in glob.glob(H + '/inst/*.txt') if int(f.split('_s')[1][:-4]) < 20 and CLASS[os.path.basename(f)[1:3]] in cl)
     if setname == 'other': return sorted(glob.glob(H + '/insto/*.txt'))
+    if setname.startswith('p21_'):      # proxy v2.1 stand-ins of one or more classes, e.g. p21_ls, p21_ld_mid
+        cl = setname.split('_')[1:]
+        return sorted(f for f in glob.glob(H + '/proxy21/inst/*.txt') if CLASS.get(os.path.basename(f)[1:3]) in cl)
     if setname == 'proxy': return sorted(glob.glob(R + '/proxy/inst/*.txt'))
     if setname == 'proxy15': return sorted(f for f in glob.glob(R + '/proxy/inst/*.txt') if os.path.basename(f)[1:3] in CLASS)
     raise ValueError(setname)
@@ -33,6 +36,7 @@ def env_of(cfg, b):
     d = json.load(open(cfg)) if isinstance(cfg, str) else cfg
     binp = d.get('bin', H + '/sol_knob')
     if 'env' in d: return dict(d['env']), binp
+    if 'envc' in d: return dict(d['envc'].get(cls_of(b), {})), binp
     c = cls_of(b)
     return env_for(d.get(c, {})), binp
 

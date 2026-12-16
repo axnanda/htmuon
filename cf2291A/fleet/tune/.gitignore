@@ -4,3 +4,5 @@ mkset.log
 sol_knob
 sol_tune_bin
 *.out
+ext/
+v5knob
