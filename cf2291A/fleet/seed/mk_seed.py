@@ -57,6 +57,7 @@ def patch(src, cfg):
         if cfg.get('variants', 1) >= 2:   # v5-era knobs (tune / adv pools); every one is a no-op for vr=0
             group(('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;'))
             group(('bool gp60=true;', 'bool gp60=vr!=16;'))                                     # 16: gap60 off
+            group(('if(midF){adA0=0.07;', 'if(midF){adA0=vr==19?0.045:0.07;'))                    # 19: mid-gate A0 0.045
             group(('if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}',   # 8/9: glue threshold
                    'if(cand[u]>=0&&ema[u]>=gth){gn[u]=cand[u];gw[u]=(ema[u]-gth)/(1-gth)*.999f+.001f;}'),
                   ('bool gp60=vr!=16;', 'bool gp60=vr!=16;float gth=vr==8?.3f:vr==9?.46f:.4f;'))
@@ -257,6 +258,7 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
     replay: tests whose best clean banked run is replayed in this round (outside a switch, e.g. a test skipped by tvar).
     final: per test the best banked run over ALL budgets on an equivalent base, emitted with its own seed, variant and mul."""
     K = knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
+    K0 = {i: dict(T) for i, T in K.items()}                 # before any switch logic: what is banked at all
     tvar = tvar or {}; jt = jf * tgt
     sw = None; ver = {}
     if state['rounds'] and state['rounds'][-1].get('base') != base_tag:
@@ -282,11 +284,24 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
         return 0.95 * 4.0 * 2 ** r                          # calibration run: ~3.8 s locally, judge ~1.0-1.15x local
     rows = []
     if final:
+        # a row may replay a run from another (equivalent) base only after a judge replay on this base reproduced one of
+        # that test's old-base runs; otherwise the test falls back to its best run made on this base, or gets no row
+        ok_cross = {i for rd_ in state['rounds'] if rd_.get('base') == base_tag
+                    for si, v in (rd_.get('verify') or {}).items() if len(v) > 2 and v[2] != base_tag and verify_status(rd_, int(si), log) is True
+                    for i in [int(si)]}
+        notes = []
         for i, T in sorted(K.items()):
+            if T['b1'] is None: continue
             b = best_cand(T, jt)
-            if not b or T['b1'] is None: continue
+            if b and b['base'] != base_tag and i not in ok_cross:
+                T2 = dict(T, cands=[r for r in T['cands'] if r['base'] == base_tag]); b2 = best_cand(T2, jt)
+                notes.append('test %d: best run (round %d, %.4f) is from another base with no reproduced replay here -> %s' % (
+                    i, b['k'], b['score'], 'round %d (%.4f) from this base' % (b2['k'], b2['score']) if b2 else 'no row'))
+                b = b2
+            if not b: continue
             rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'], b['mul']])
-        rd = dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0, alldet=0, seed=1, final=True, rows=rows)
+        rd = dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0, alldet=0, seed=1, final=True, rows=rows, notes=notes,
+                  banked=sum(1 for T in K0.values() if T['cands']))
         if sw: rd.update(sw)
         return rd
     if all(T['b2'] is None for T in K.values()):        # b2 still unknown: rows keyed by b1, shared rows take the min budget
@@ -308,12 +323,13 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
     if sw: rd.update(sw)
     if verify_rows: rd['verify'] = verify_rows
     return rd
-def emit(base, out, rd, statepath, state):
+def emit(base, out, rd, statepath, state, save=True):
     cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.5), tgt=rd.get('tgt', 4.3), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, variants=rd.get('variants', 2),
                rows=[tuple(r) for r in rd['rows']], tl=rd.get('tl'), wslack=rd.get('wslack'))
     s = patch(open(base).read(), cfg); open(out, 'w').write(s)
-    state['rounds'].append(rd); json.dump(state, open(statepath, 'w'), indent=1)
-    print(out, len(s.encode()), 'bytes; round', rd['k'], 'rows', len(rd['rows']))
+    if save: state['rounds'].append(rd); json.dump(state, open(statepath, 'w'), indent=1)
+    print(out, len(s.encode()), 'bytes; round', rd['k'], 'rows', len(rd['rows']), '' if save else '(state not written)',
+          ('TL %s wallSlack %s for unknown inputs' % (rd.get('tl') or 'base', rd.get('wslack') or 'base')) if rd.get('final') else '')
 def cmd_paste(state_path, log_path, k):
     """stdin: the user's paste -- a list of 25 scores (e.g. '[47.869,43.641,...]') and 'i:TIME/MEM' tokens"""
     txt = sys.stdin.read()
@@ -472,10 +488,17 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'fin
                   compat=readcompat(kv['compat']) if 'compat' in kv else None, verify=kv.get('verify', '1') != '0',
                   tvar={int(a): int(b) for a, b in (x.split(':') for x in kv['tvar'].split(','))} if 'tvar' in kv else None,
                   replay=[int(x) for x in kv['replay'].split(',')] if 'replay' in kv else None)
-        if c == 'final':                  # time-based path of the final (unknown inputs): tl=4.75 wslack=8.5, say; det rows unaffected
+        save = True
+        if c == 'final':
+            # the time-based path of the final serves every unknown input (all 100 system tests): no silent default
             for key in ('tl', 'wslack'):
-                if key in kv: rd[key] = float(kv[key])
-        emit(sys.argv[4], sys.argv[5], rd, st, state)
+                if key not in kv: raise SystemExit('final: give %s= explicitly (e.g. tl=4.75 wslack=8.5, or %s=base to keep the base value)' % (key, key))
+                if kv[key] != 'base': rd[key] = float(kv[key])
+            for n_ in rd.get('notes', []): print(n_)
+            if len(rd['rows']) < rd.get('banked', 0) and kv.get('allow_drop') != '1':
+                raise SystemExit('final: %d rows but %d tests have banked runs; pass allow_drop=1 to build anyway' % (len(rd['rows']), rd['banked']))
+            save = kv.get('save') == '1'                  # trial builds leave the campaign state alone
+        emit(sys.argv[4], sys.argv[5], rd, st, state, save=save)
     sys.exit(0)
 if __name__ == '__main__':
     a = sys.argv

@@ -373,3 +373,32 @@ After round 6, paste and `check`. Every round-6 replay is a v5 run on v7:
 
 Round 7 is a plain `next` with fresh seeds everywhere; add `replay=6` to verify test 6, and `tvar=6:16` again if variant 16
 helped. The v6 files (`base_merge_v6.cpp`, `compat_v6.txt`) stay for reference only.
+
+## Audit 2 fixes to `final`, and variant 19 (04:55)
+
+**`final` is safe to run for a trial.**
+- **TL and wallSlack must be explicit:** `tl=4.75 wslack=8.5`, or `tl=base wslack=base`. They serve every unknown input,
+  i.e. all 100 system tests, and the build line prints them.
+- **No state write** unless `save=1`, so trial builds leave the campaign state alone.
+- **No silent drops:** it refuses when it would emit fewer rows than there are tests with banked runs, unless
+  `allow_drop=1`. On the live state, a `final` on v7 with no switch round used to give 0 rows silently.
+- **Carried rows need a judge replay.** A row may replay a run from another, equivalent base only after a replay on the
+  target base has reproduced one of that test's old-base runs. Otherwise the test falls back to its best run made on the
+  target base, or gets no row. Each such case is printed.
+
+**Same-base replay round** (audit 2 item 7, on v5 before any switch):
+
+```
+python3 mk_seed.py next seedstate.json seedlog.tsv base_merge_v5.cpp sol_seed_r6.cpp replay=19,10,23,1,2,11 tvar=6:16
+```
+
+On the coordinator's state this replays exactly 1 r2, 2 r4, 10 r3, 11 r3, 19 r3 and 23 r3 on v5, unless round 5 beats
+those rows. A failure is reported as SAME BASE, meaning the judge is not deterministic.
+
+**Variant 19: mid-gate A0 0.045** instead of 0.07.
+- Data: tune q4 outC, claude/fleet-tune `cf2291A/fleet/tune/q4/RESULTS.txt`. Test 17 +0.172 ± 0.043% (A0 0.055:
+  +0.082 ± 0.036); test 3 −0.137 ± 0.058; 4/8/16/21 flat.
+- Usage: `tvar=17:19`. Present in v5 and v7 builds.
+- Variant 0 is byte-identical to the previous builds on p17 and p01; the source grows by 13 bytes. Variant 19 changes the
+  p17 run.
+
