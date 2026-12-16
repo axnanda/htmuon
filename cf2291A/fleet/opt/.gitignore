@@ -18,3 +18,7 @@ rec300.csv
 chain300.csv
 *.done
 pool2eb.log
+xr/v7xr
+xr/v7full
+xr/v7.cpp
+xr/v7_full.cpp
