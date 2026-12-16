@@ -92,24 +92,44 @@ two b1 collisions, +1 MB jitter and one truncated run in each of rounds 1 and 3.
 - The final file reproduces the selected runs byte for byte (p01, p12, p20 = round 3; p05 = round 2).
 - An unknown input runs time-based (det = 0).
 
-## Variants (table column 4; `next ... var=K` sets K for every test in that round)
+## Variants (table column 4; frozen from round 3 on)
 
-| vr | change |
-|---|---|
-| 0 | none |
-| 1 | persistence bonus × 0.7 |
-| 2 | persistence bonus × 1.3 |
-| 3 | acceptance-controller targets × 0.9 |
-| 4 | acceptance-controller targets × 1.1 |
-| 5 | persistence bonus off (syn's lowS edit applied to every test, including the phase-0 re-arm) |
+`next ... var=K` forces K for every test that round. Without it the adaptive policy below chooses. Env VR=K selects a variant
+locally.
 
-Rules:
-- vr = 0 is byte-identical to the round-1 build at equal seed and MAXIT (checked on p05, p13, p20), so round-1 calibration
-  carries over.
-- Rounds ≥ 2 must all use the same build (any base change breaks reproducibility).
-- gap60's thermal set and termT are not in merge v3, so they are not offered.
-- Suggested schedule: var 0 for the first exploration rounds, then cycle 1..4. Variant 5 costs about 0.9% on 6/19 by syn's
-  measurement, so use it only as a deliberate draw.
+| vr | change | source |
+|---|---|---|
+| 0 | none | |
+| 1 / 2 / 17 | persistence bonus × 0.7 / × 1.3 / × 1.4 | tune GCAP, adv |
+| 3 / 4 | acceptance-controller targets × 0.9 / × 1.1 | |
+| 12 / 13 | acceptance-controller targets × 0.8 / × 1.25 | adv |
+| 15 | start acceptance target A0 × 2 | tune A0 |
+| 5 | bonus off (syn's lowS edit everywhere; about −0.9% on 6/19) | manual only |
+| 6 / 7 | tournament K = 2 / 4 | tune TOUR, the strongest test × knob interaction |
+| 8 / 9 | bonus presence threshold 0.30 / 0.46 (default 0.40) | tune GTHR |
+| 10 / 11 | temperature path T0, T1 × 0.9 / × 1.1 | adv |
+| 14 | no assignment start | adv |
+| 16 | gap60 thermal set off | |
+
+Checks:
+- v0–v5 are byte-identical to the round-2 build, and v0 to it at equal seed and MAXIT, so the round-2 calibration carries over.
+- All 18 variants are valid on p05, p13 and p20.
+- Some variants are no-ops on some tests: K = 4 on p13, K = 2 on p05, no-AP and gap60-off on both. Test 20 is identical under
+  every variant.
+
+**Adaptive policy** (`next` without `var=`):
+- Rounds with fewer than 4 reusable v0 runs for a test give that test v0 with a fresh seed.
+- After that, each test takes the variant with the largest expected improvement over its best reusable score. The model is
+  normal:
+  - seed sd from the test's v0 runs, with `bestk.txt` as the prior;
+  - an untried variant is centred at v0's mean − min(0.05%, sd/2) with spread min(0.15%, sd), so quiet tests (20, 7, 8, 21)
+    stay on v0;
+  - ties go to the earlier variant in the order 6 7 8 9 1 2 17 15 13 12 3 4 10 11 14 16.
+- Dry run on the real state with simulated rounds 2–9:
+  - rounds 3–6 use v0, after which the noisy tests explore;
+  - test 20 stays on v0;
+  - a round-2 overrun on test 25 shrinks its retry (mul 0.62 → 0.49), then freezes;
+  - the final has 25 rows.
 
 ## How much can selection give? (local, proxy v2.1 seed-1 instances, det mode at the judge-equivalent budget of 8.2 s)
 

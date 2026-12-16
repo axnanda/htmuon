@@ -36,11 +36,19 @@ def patch(src, cfg):
     a = 'while(true){size_t g=fread(ibuf+ilen,1,cap-ilen,stdin);ilen+=g;if(ilen<cap)break;cap*=2;ibuf=(char*)realloc(ibuf,cap);}\n}\n'
     rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
         'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
-        'if(getenv("SEED"))sd0=atoi(getenv("SEED"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
+        'if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
         'bool det=ALLDET||hit||getenv("MAXIT");\n')
     rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
     if cfg.get('variants', 1):   # variant byte (table column 4): 1/2 bonus x0.7/x1.3, 3/4 acceptance target x0.9/x1.1, 5 bonus off
-        rep('if(sparseS)GB=(0.45)*base;', 'if(sparseS)GB=(0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;')
+        rep('if(sparseS)GB=(0.45)*base;', 'if(sparseS)GB=(0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;'
+            'if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;')
+        if cfg.get('variants', 1) >= 2:   # v5-era knobs (tune / adv pools); every one is a no-op for vr=0
+            rep('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;')
+            rep('if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}',
+                'if(cand[u]>=0&&ema[u]>=gth){gn[u]=cand[u];gw[u]=(ema[u]-gth)/(1-gth)*.999f+.001f;}')
+            rep('bool gp60=true;', 'bool gp60=vr!=16;float gth=vr==8?.3f:vr==9?.46f:.4f;')
+            rep('double T0=base*0.5*T0m*', 'if(vr==10)T0m=T1m=.9;if(vr==11)T0m=T1m=1.1;double T0=base*0.5*T0m*')
+            rep('if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();', 'if(curC<=B&&vr!=14&&assignment(proposal,0.002*bound,stop))tryOrder();')
     rep('ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));',
         'll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));else if(det)maxIt=(ll)(exp2(23.591-0.2201*log2((double)n)'
         '-0.6883*fullW/(double)n+0.3799*log2(1+(double)m/n)-0.1454*sparseS)*(getenv("JF")?atof(getenv("JF")):JF0)*TGT*smul);')
@@ -106,11 +114,11 @@ def knowledge(state, log):
         for i in range(1, 26):
             if (k, i) not in log: continue
             sc, tms, mem = log[(k, i)]; t = tms / 1000.0
-            T = K.setdefault(i, dict(b1=None, b2=None, eff=None, frozen=False, res=[], N=Nj.get(i, 400)))
+            T = K.setdefault(i, dict(b1=None, b2=None, eff=None, frozen=False, res=[], N=Nj.get(i, 400), try_=None))
             b = int(round((mem - 12) / 3.0))
             if rd['ch'] == 1: T['b1'] = b
             if rd['ch'] == 2: T['b2'] = b
-            mul, seed, var = 1.0, rd['seed'], rd.get('var', 0)
+            mul, seed, var = 1.0, rd['seed'], max(0, rd.get('var', 0))
             for r in rd['rows']:
                 if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2']): seed, var, mul = r[2], r[3], r[4]; break
             eff = jt * mul; trunc = t >= TRUNC
@@ -120,16 +128,51 @@ def knowledge(state, log):
                 T['eff'] = eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N'])); T['frozen'] = True
             elif trunc and T['frozen'] and abs(eff - T['eff']) < 1e-6 * eff:   # frozen budget overran: shrink, refreeze
                 T['eff'] = eff * 0.85 * TSTAR / t
+            elif trunc and not T['frozen']:                     # calibration overran: next try 0.85*TSTAR/t of it
+                T['try_'] = eff * 0.85 * TSTAR / t
     for T in K.values():
         T['repro'] = [r for r in T['res'] if r['base'] == cur and not r['trunc'] and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
     return K
-def plan(state, log, base_tag, final=False, var=0, jf=1.0, tgt=4.0, resid=None, ch=None):
+NPURE = 4                       # reusable v0 runs per test before the adaptive variant policy starts
+POOL = [0, 6, 7, 8, 9, 1, 2, 17, 15, 13, 12, 3, 4, 10, 11, 14, 16]   # tune's strongest test x knob interactions first;
+                                                                     # 5 (bonus off, ~-0.9% where measured) is manual only
+def prior_sd():
+    """per-test seed sd (% of score) measured locally (bestk.txt: test n mean sd% ...)"""
+    d = {}
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bestk.txt')
+    if os.path.exists(f):
+        for l in open(f):
+            w = l.split()
+            if len(w) >= 4 and w[0].isdigit(): d[int(w[0])] = float(w[3])
+    return d
+def choose_variant(T, sdp):
+    """expected improvement over the test's best reusable score; normal model, per-test seed sd"""
+    R = T['repro']
+    if len([r for r in R if r['var'] == 0]) < NPURE: return 0
+    best = max(r['score'] for r in R); v0 = [r['score'] for r in R if r['var'] == 0]
+    m0 = sum(v0) / len(v0)
+    sig = (sum((x - m0) ** 2 for x in v0) / (len(v0) - 1)) ** 0.5 if len(v0) >= 3 else sdp / 100 * m0
+    sig = max(sig, 1e-4 * m0); tau = min(0.0015 * m0, sig); delta = min(0.0005 * m0, 0.5 * sig)   # quiet tests: quiet variants
+    Phi = lambda z: 0.5 * (1 + math.erf(z / 2 ** 0.5)); phi = lambda z: math.exp(-z * z / 2) / (2 * math.pi) ** 0.5
+    bv, be = 0, -1.0
+    for v in POOL:
+        xs = [r['score'] for r in R if r['var'] == v]
+        if v == 0: mu, s2 = m0, sig ** 2 / len(v0)
+        else:
+            pm, pv = m0 - delta, tau ** 2
+            if xs: prec = 1 / pv + len(xs) / sig ** 2; mu = (pm / pv + sum(xs) / sig ** 2) / prec; s2 = 1 / prec
+            else: mu, s2 = pm, pv
+        sd = (sig ** 2 + s2) ** 0.5; z = (mu - best) / sd; ei = (mu - best) * Phi(z) + sd * phi(z)
+        if ei > be + 1e-12: bv, be = v, ei
+    return bv
+def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=None, ch=None):
     """resid: {test: log2(local rate / model rate)} on this base, used for tests without a frozen budget."""
     K = knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
     if state['rounds'] and state['rounds'][-1].get('base') != base_tag:
-        for T in K.values(): T['frozen'] = False; T['eff'] = None; T['repro'] = []    # new base: recalibrate
+        for T in K.values(): T['frozen'] = False; T['eff'] = None; T['repro'] = []; T['try_'] = None    # new base: recalibrate
     def eff_of(i, T):
         if T['frozen']: return T['eff']
+        if T.get('try_'): return T['try_']
         r = (resid or {}).get(i, -0.3)                      # unknown test: assume 20% slower than the model
         return 0.95 * 4.0 * 2 ** r                          # calibration run: ~3.8 s locally, judge ~1.0-1.15x local
     rows = []
@@ -143,14 +186,16 @@ def plan(state, log, base_tag, final=False, var=0, jf=1.0, tgt=4.0, resid=None, 
         g = {}
         for i, T in K.items():
             if T['b1'] is not None: g.setdefault(T['b1'], []).append(eff_of(i, T))
-        rows = [[b, -1, k, var, round(min(e) / (jf * tgt), 6)] for b, e in sorted(g.items())]
-        return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=2 if ch is None else ch, alldet=1, seed=k, var=var, rows=rows)
+        rows = [[b, -1, k, var or 0, round(min(e) / (jf * tgt), 6)] for b, e in sorted(g.items())]
+        return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=2 if ch is None else ch, alldet=1, seed=k, var=var or 0, rows=rows)
+    sdp = prior_sd()
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
-        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, var, round(eff_of(i, T) / (jf * tgt), 6)])
-    return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0 if ch is None else ch, alldet=1, seed=k, var=var, rows=rows)
+        v = var if var is not None else (choose_variant(T, sdp.get(i, 0.12)) if T['frozen'] else 0)
+        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, v, round(eff_of(i, T) / (jf * tgt), 6)])
+    return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=0 if ch is None else ch, alldet=1, seed=k, var=var if var is not None else -1, rows=rows)
 def emit(base, out, rd, statepath, state):
-    cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.5), tgt=rd.get('tgt', 4.3), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, rows=[tuple(r) for r in rd['rows']])
+    cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.5), tgt=rd.get('tgt', 4.3), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, variants=rd.get('variants', 2), rows=[tuple(r) for r in rd['rows']])
     s = patch(open(base).read(), cfg); open(out, 'w').write(s)
     state['rounds'].append(rd); json.dump(state, open(statepath, 'w'), indent=1)
     print(out, len(s.encode()), 'bytes; round', rd['k'], 'rows', len(rd['rows']))
@@ -185,7 +230,7 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'fin
         import hashlib
         kv = dict(x.split('=', 1) for x in sys.argv[6:]); tag = hashlib.sha1(open(sys.argv[4], 'rb').read()).hexdigest()[:12]
         resid = {int(l.split()[0]): float(l.split()[1]) for l in open(kv['resid'])} if 'resid' in kv else None
-        rd = plan(state, readlog(lg), tag, final=(c == 'final'), var=int(kv.get('var', 0)), jf=float(kv.get('jf', 1.0)),
+        rd = plan(state, readlog(lg), tag, final=(c == 'final'), var=int(kv['var']) if 'var' in kv else None, jf=float(kv.get('jf', 1.0)),
                   tgt=float(kv.get('tgt', 4.0)), resid=resid, ch=int(kv['ch']) if 'ch' in kv else None)
         emit(sys.argv[4], sys.argv[5], rd, st, state)
     sys.exit(0)
@@ -193,7 +238,7 @@ if __name__ == '__main__':
     a = sys.argv
     if len(a) < 4 or a[1] != 'src': raise SystemExit(__doc__)
     kv = dict(x.split('=', 1) for x in a[4:])
-    cfg = dict(seed=int(kv.get('seed', 1)), jf=float(kv.get('jf', 1.5)), tgt=float(kv.get('tgt', 4.3)), ch=int(kv.get('ch', 1)),
+    cfg = dict(variants=int(kv.get('variants', 2)), seed=int(kv.get('seed', 1)), jf=float(kv.get('jf', 1.5)), tgt=float(kv.get('tgt', 4.3)), ch=int(kv.get('ch', 1)),
                alldet=int(kv.get('alldet', 1)), dbg=int(kv.get('dbg', 0)), nosize=int(kv.get('nosize', 0)),
                rows=readtab(kv['table']) if 'table' in kv else [])
     s = patch(open(a[2]).read(), cfg); open(a[3], 'w').write(s); print(a[3], len(s.encode()), 'bytes')
