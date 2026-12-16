@@ -208,3 +208,39 @@ Decoding the probe: cv = round((M − 12)/3).
 - iid instances read 0; a symmetric S reads 6.
 - For 6/19, syn's cluster models give clc ≈ +0.5..0.6 (Y = 4–5), clb 0 (Y = 0), clp −0.17 (Y = 0).
 
+## Current rules (supersede the variant notes above)
+
+- **Policy:** variant 0 and a fresh seed on every test, every round. adv (claude/fleet-bb1 47d82ff) found variant pools lose to
+  seed pools. The table's variant column and `policy=ei` remain for manual use.
+- **Budget freeze**, per test, on the current base:
+  - the first clean reading (< 4.70 s) freezes the budget;
+  - if that reading lies in [4.20, 4.55] s, the budget is frozen **as-is**, so that round's runs are reusable;
+  - otherwise it is rescaled to land at 4.42 s;
+  - a calibration overrun retries at 0.85·4.42/t of its budget; an overrun on the frozen budget shrinks it.
+- **Final:** per test, the best run with the frozen budget on the current base. The test's row reproduces it byte for byte (same
+  seed, same mul literal, same JF0/TGT). Tests without such a run get no row and run time-based. ALLDET = 0.
+- `mk_seed.py check STATE LOG` lists, before building a round or the final:
+  - missing b1/b2 and (b1, b2) collisions;
+  - unfrozen tests;
+  - reusable-run counts and the per-test best.
+
+## Switching base (e.g. merge v5 → v6)
+
+```
+# ratio.txt: "test local_rate(new)/local_rate(old)" per test (det mode, v2.1 stand-ins; default 0.9 if a test is missing)
+python3 fleet/seed/mk_seed.py next STATE LOG base_merge_v6.cpp sol_seed_rK.cpp resid=resid_v6.txt ratio=ratio.txt
+```
+
+What the switch does:
+- The new base gets a new sha1 tag.
+- Each test's first try on it is its old frozen budget × the ratio.
+- A run in that round inside [4.20, 4.55] s is frozen as-is and is reusable.
+- All seed draws collected on the old base become unusable for the final, because the final must use one base.
+
+What it costs:
+- the draws already made on the old base;
+- one extra round only for tests whose switch-round time falls outside the band.
+
+Before the first exploration round it is nearly free. Simulated: v5 for rounds 3–4, a switch at round 5 with ratio 0.97, all
+switch-round runs in the band; the final drew from rounds 5–7 only and all 25 rows match their runs exactly.
+

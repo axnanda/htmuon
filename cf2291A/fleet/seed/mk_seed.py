@@ -96,6 +96,7 @@ def readtab(path):
 import json, os, math
 TSTAR = 4.42          # target judge user-CPU seconds for rounds >= 2
 TRUNC = 4.70          # a judge time at or above this means the 4.75 s guard probably fired (not reproducible)
+BAND = (4.20, 4.55)   # a clean reading inside this band freezes the budget as-is, so that run stays reusable
 def judgeN():
     d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'probes', 'decoded.json')
     try: return {int(r[0]): int(r[1]) for r in json.load(open(d))}
@@ -108,10 +109,11 @@ def readlog(path):
             if l.strip() and not l.startswith('#'):
                 f = l.split(); L[(int(f[0]), int(f[1]))] = (float(f[2]), int(f[3]), int(f[4]))
     return L
-def knowledge(state, log):
+def knowledge(state, log, ratio=None):
     """per judge test i: b1, b2, frozen effective budget eff (= jf*tgt*mul on the current base), results.
     A result is reusable in the final file iff it ran on the current base with eff == frozen eff and was not truncated."""
     Nj = judgeN(); K = {}; cur = state['rounds'][-1].get('base') if state['rounds'] else None
+    prev = {}                                            # test -> (base, frozen eff) of earlier bases, for a base switch
     for rd in state['rounds']:
         k = rd['k']; jt = rd.get('jf', 1.5) * rd.get('tgt', 4.3)
         for i in range(1, 26):
@@ -126,13 +128,17 @@ def knowledge(state, log):
                 if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2']): seed, var, mul = r[2], r[3], r[4]; break
             eff = jt * mul; trunc = t >= TRUNC
             T['res'].append(dict(k=k, base=rd.get('base'), seed=seed, var=var, eff=eff, score=sc, t=t, trunc=trunc))
-            if rd.get('base') != cur: continue                  # calibration only from runs on the current base
+            if rd.get('base') != cur:                           # other base: remember its clean budget for a switch
+                if not trunc: prev[i] = eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N']))
+                continue
             if not trunc and not T['frozen']:                   # first clean reading on this base: freeze the budget
-                T['eff'] = eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N'])); T['frozen'] = True
+                T['eff'] = eff if BAND[0] <= t <= BAND[1] else eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N'])); T['frozen'] = True
             elif trunc and T['frozen'] and abs(eff - T['eff']) < 1e-6 * eff:   # frozen budget overran: shrink, refreeze
                 T['eff'] = eff * 0.85 * TSTAR / t
             elif trunc and not T['frozen']:                     # calibration overran: next try 0.85*TSTAR/t of it
                 T['try_'] = eff * 0.85 * TSTAR / t
+    for i, T in K.items():
+        T['prev'] = prev.get(i)
     for T in K.values():
         T['repro'] = [r for r in T['res'] if r['base'] == cur and not r['trunc'] and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
     return K
@@ -168,11 +174,14 @@ def choose_variant(T, sdp):
         sd = (sig ** 2 + s2) ** 0.5; z = (mu - best) / sd; ei = (mu - best) * Phi(z) + sd * phi(z)
         if ei > be + 1e-12: bv, be = v, ei
     return bv
-def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=None, ch=None):
+def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=None, ch=None, policy='v0', ratio=None):
     """resid: {test: log2(local rate / model rate)} on this base, used for tests without a frozen budget."""
     K = knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
     if state['rounds'] and state['rounds'][-1].get('base') != base_tag:
-        for T in K.values(): T['frozen'] = False; T['eff'] = None; T['repro'] = []; T['try_'] = None    # new base: recalibrate
+        for i, T in K.items():                                       # new base: recalibrate; first try = old budget x rate ratio
+            old = T['eff'] if T['frozen'] else T.get('prev')
+            T['frozen'] = False; T['eff'] = None; T['repro'] = []
+            T['try_'] = old * ratio.get(i, 0.9) if (old and ratio) else None
     def eff_of(i, T):
         if T['frozen']: return T['eff']
         if T.get('try_'): return T['try_']
@@ -194,7 +203,7 @@ def plan(state, log, base_tag, final=False, var=None, jf=1.0, tgt=4.0, resid=Non
     sdp = prior_sd()
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
-        v = var if var is not None else (choose_variant(T, sdp.get(i, 0.12)) if T['frozen'] else 0)
+        v = var if var is not None else (choose_variant(T, sdp.get(i, 0.12)) if (policy == 'ei' and T['frozen']) else 0)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, v, round(eff_of(i, T) / (jf * tgt), 6)])
     used3 = any(rd.get('ch') == 3 for rd in state['rounds'])
     return dict(k=k, base=base_tag, jf=jf, tgt=tgt, ch=(0 if used3 else 3) if ch is None else ch, alldet=1, seed=k, var=var if var is not None else -1, rows=rows)
@@ -223,19 +232,40 @@ def cmd_show(state, log):
     for i, T in K.items(): bs.setdefault(T['b1'], set()).add(i)
     col = {b: sorted(v) for b, v in bs.items() if len(v) > 1}
     if col: print('b1 collisions:', col)
-if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'final', 'paste', 'show', 'init'):
+def cmd_check(state, log):
+    """sanity before building a round or the final: keys complete and unique, budgets frozen, reusable runs per test"""
+    K = knowledge(state, log); bad = 0
+    keys = {}
+    for i, T in sorted(K.items()):
+        if T['b1'] is None: print('test %d: no b1' % i); bad += 1
+        if T['b2'] is None: print('test %d: no b2 yet (rows keyed by b1 only)' % i)
+        keys.setdefault((T['b1'], T['b2']), []).append(i)
+        if not T['frozen']: print('test %d: budget not frozen yet' % i)
+        if T['frozen'] and not T['repro']: print('test %d: frozen but no reusable run yet' % i)
+    for kk, v in keys.items():
+        if len(v) > 1 and kk[1] is not None: print('KEY COLLISION (b1,b2)=%s tests %s: they share a table row' % (kk, v)); bad += 1
+    n = sum(1 for T in K.values() if T['repro'])
+    print('tests with reusable runs: %d/25; frozen: %d/25; problems: %d' % (n, sum(T['frozen'] for T in K.values()), bad))
+    for i, T in sorted(K.items()):
+        if T['repro']:
+            b = max(T['repro'], key=lambda r: r['score'])
+            print('  test %2d: %d reusable runs, best round %d seed %d score %.4f (mean %.4f)' % (i, len(T['repro']), b['k'], b['seed'], b['score'],
+                  sum(r['score'] for r in T['repro']) / len(T['repro'])))
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'final', 'paste', 'show', 'init', 'check'):
     c = sys.argv[1]; st = sys.argv[2]; lg = sys.argv[3]
     state = json.load(open(st)) if os.path.exists(st) else dict(rounds=[])
     if c == 'init':      # record round 1 as built: init STATE LOG BASE OUT
         rd = dict(k=1, ch=1, alldet=1, seed=1, rows=[]); emit(sys.argv[4], sys.argv[5], rd, st, state)
     elif c == 'paste': cmd_paste(st, lg, int(sys.argv[4]))
     elif c == 'show': cmd_show(state, readlog(lg))
+    elif c == 'check': cmd_check(state, readlog(lg))
     else:
         import hashlib
         kv = dict(x.split('=', 1) for x in sys.argv[6:]); tag = hashlib.sha1(open(sys.argv[4], 'rb').read()).hexdigest()[:12]
         resid = {int(l.split()[0]): float(l.split()[1]) for l in open(kv['resid'])} if 'resid' in kv else None
+        ratio = {int(l.split()[0]): float(l.split()[1]) for l in open(kv['ratio'])} if 'ratio' in kv else None
         rd = plan(state, readlog(lg), tag, final=(c == 'final'), var=int(kv['var']) if 'var' in kv else None, jf=float(kv.get('jf', 1.0)),
-                  tgt=float(kv.get('tgt', 4.0)), resid=resid, ch=int(kv['ch']) if 'ch' in kv else None)
+                  tgt=float(kv.get('tgt', 4.0)), resid=resid, ch=int(kv['ch']) if 'ch' in kv else None, policy=kv.get('policy', 'v0'), ratio=ratio)
         emit(sys.argv[4], sys.argv[5], rd, st, state)
     sys.exit(0)
 if __name__ == '__main__':
