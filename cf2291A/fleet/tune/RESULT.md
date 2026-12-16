@@ -72,7 +72,10 @@ fresh run seeds 821–826, paired vs v5, 96 pairs each (`res/v5verls1.jsonl`):
 
 c6b (sparse only): A0 0.0437, A1 0.00456, AHI 2.78, AHI1 25.6, BASEM 1.25, GBS 0.36 (bonus 0.45·old base), CUT 8.19, EDGEF ×1.29,
 GEND 0.129, GSAMP 253, GTHR 0.35, LAM0 1.41, LENMAX 32, PHB 66, TFREQF ×0.947 — sent to the integrator for v6.
-Loose-dense round on v5 (`v5ld1`, 25 knobs, 28 fresh instances) running.
+Loose-dense on v5 at TL 8.8: a round around the port set (`v5ld1`, 25 knobs, 364 units on 28 fresh instances, residual 0.144 = noise)
+finds the ld knobs nearly flat there (A1 −0.041 ± 0.008 /step back toward 0.004, GSAMP +0.023 ± 0.008, A0 −0.018 ± 0.008; predicted step
+gain +0.014 %). Replicate on fresh instances (inst seeds 5–8, run seeds 831–834, 112 pairs): port +0.032 ± 0.015, port + step
++0.031 ± 0.016. Port pooled over both replicates (set fixed before both): **+0.038 ± 0.011 (t 3.4, 224 pairs)**. Sent to the integrator.
 
 ## What was built (all in `fleet/tune/` unless noted)
 
