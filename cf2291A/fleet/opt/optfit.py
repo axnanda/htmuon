@@ -11,6 +11,7 @@ def load(fn):
             if len(r) >= 3: d[os.path.basename(r[0]).replace('.txt', '')].append(float(r[2]))
     return d
 B46, B88, P300, L3600, REC, CHN = (load(x) for x in ['base46.csv', 'base88.csv', 'pool300.csv', 'long3600.csv', 'rec300.csv', 'chain300.csv'])
+for k, v in load('long3600_10.csv').items(): L3600[k] += v
 insts = sorted(set(B88) | set(L3600) | set(P300))
 m = lambda v: sum(v) / len(v) if v else float('nan')
 print('%-10s %9s %9s %9s %9s %9s %9s %9s %9s | %s' % ('inst', '4.6s', '8.8s', 'pool300m', 'pool300x', '3600s', 'rec300', 'chain300', 'bestknown', 'gaps vs 8.8s mean, %'))
