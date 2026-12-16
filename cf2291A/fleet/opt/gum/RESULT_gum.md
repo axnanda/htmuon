@@ -40,3 +40,11 @@ consecutive outputs. Keep the prototype's bit-field use; do not "simplify" it to
 Kill criteria: chi-square passes; iteration ratio 1.175 >= 1.12; total +0.026% < +0.03% (borderline kill on the total).
 The prototype's mid warning (-0.05) is not reproduced: mid is the only class with signal (+0.047%, 3.1 se); step 3 (mid
 negative) does not apply.
+
+## Step 2b: mid replication on fresh instances (`ab_midrep.csv`, `ab_all_stat.txt`)
+
+Same protocol, the 12 mid specs x instances 3-4 (new files) x 3 seeds = 72 triples:
+B vs mean(A,A2) +0.025 +- 0.018% (+1.4 se), iterations x1.245. The first mid estimate (+0.047) shrinks on replication.
+Combined mid (144 triples): +0.036 +- 0.012% (+3.1 se), B vs A alone +0.025 +- 0.013%; all 222 triples: +0.026 +- 0.011%
+(+2.4 se), iterations x1.198. The duplicated base arm reads A2 - A = -0.022 +- 0.013% overall: a small position effect
+in the queue, removed by using mean(A, A2) as the base.

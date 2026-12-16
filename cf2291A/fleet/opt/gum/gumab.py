@@ -5,9 +5,10 @@ rows: spec,inst,seed,arm,points,iters.  usage: gumab.py OUT.csv [BIN] [extra env
 import sys, os, subprocess, itertools, re, tempfile
 from concurrent.futures import ThreadPoolExecutor
 out = sys.argv[1]; BIN = sys.argv[2] if len(sys.argv) > 2 else 'gum/smgum_ab'; extra = dict(x.split('=', 1) for x in sys.argv[3:])
-specs = [l.split()[0] for l in open('xr/specs_v21.txt') if l.strip()]
+specs = os.environ['SPECS'].split() if os.environ.get('SPECS') else [l.split()[0] for l in open('xr/specs_v21.txt') if l.strip()]
+INS = [int(x) for x in os.environ.get('INSTS', '1 2').split()]
 D = tempfile.mkdtemp(dir='/tmp/claude-0/s/780846748192/scratchpad')
-tuples = [(sp, ins, sd) for sd in (1, 2, 3) for ins in (1, 2) for sp in specs]   # round-robin over specs
+tuples = [(sp, ins, sd) for sd in (1, 2, 3) for ins in INS for sp in specs]   # round-robin over specs
 arms = [('A', '0'), ('B', '1'), ('A2', '0')]
 jobs = []
 for k, t in enumerate(tuples):
