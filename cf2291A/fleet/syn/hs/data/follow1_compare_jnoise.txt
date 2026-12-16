@@ -1,0 +1,11 @@
+per test: lineage chi2 b (4 terms) | g4-observables chi2 a | time chi2 c ; delta b vs iid; * = b lower by > 4 with a <= a_ref + 4
+test 17:
+   iid        n 8 b    2.0 (pat   0.8 cm -0.88) a    1.5 c   0.1 | z sol -0.76 d1 -1.09 s7 +0.01 merge -0.44 gain +0.26 | g4 33.282 (z +0.65) S/e 89.47 R/e 0.0936
+   iid17b     n 8 b    1.8 (pat   1.2 cm -0.56) a    1.4 c   0.0  db   -0.2 | z sol -1.01 d1 -0.79 s7 +0.40 merge -0.09 gain -0.16 | g4 32.954 (z -1.19) S/e 88.09 R/e 0.0936
+   iid17c     n 8 b    2.2 (pat   1.8 cm -0.48) a   14.9 c   0.1  db   +0.2 | z sol -1.07 d1 -0.75 s7 +0.64 merge -0.19 gain -0.36 | g4 32.664 (z -3.65) S/e 86.62 R/e 0.0923
+   clc4_06    n 8 b    0.6 (pat   0.5 cm +0.19) a    0.1 c   0.4  db   -1.4 | z sol -0.07 d1 -0.32 s7 +0.69 merge +0.09 gain -0.62 | g4 33.232 (z +0.32) S/e 88.96 R/e 0.0922
+   clp4_06    n 8 b    1.4 (pat   1.0 cm -0.43) a    0.1 c   0.5  db   -0.6 | z sol -0.90 d1 -0.71 s7 +0.07 merge +0.27 gain -0.67 | g4 33.112 (z -0.38) S/e 88.84 R/e 0.0937
+test 3:
+   iid        n 8 b    6.2 (pat   3.5 cm +1.28) a    0.2 c   4.0 | z sol +0.99 d1 +2.28 s7 -0.17 merge +0.23 gain -2.01 | g4 34.544 (z -0.45) S/e 87.00 R/e 0.1127
+   clc4_06    n 8 b    7.1 (pat   3.1 cm +1.55) a    0.2 c   7.6  db   +0.9 | z sol +1.07 d1 +2.41 s7 -0.03 merge +0.38 gain -2.76 | g4 34.526 (z -0.45) S/e 86.70 R/e 0.1106
+   clp4_06    n 8 b    4.9 (pat   3.0 cm +1.03) a    0.2 c   3.5  db   -1.4 | z sol +0.78 d1 +2.00 s7 -0.46 merge +0.23 gain -1.87 | g4 34.554 (z -0.41) S/e 86.90 R/e 0.1126

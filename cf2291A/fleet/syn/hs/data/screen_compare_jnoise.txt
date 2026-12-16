@@ -1,0 +1,57 @@
+per test: lineage chi2 b (4 terms) | g4-observables chi2 a | time chi2 c ; delta b vs iid; * = b lower by > 4 with a <= a_ref + 4
+test 2:
+   iid        n 4 b    3.1 (pat   1.1 cm -0.89) a    0.0 c   0.0 | z sol -1.06 d1 -1.31 s7 -0.03 merge -0.53 gain -0.10 | g4 43.611 (z -0.07) S/e 91.03 R/e 0.0949
+   clc4_06    n 4 b    1.8 (pat   1.7 cm -0.22) a    0.1 c   1.8  db   -1.3 | z sol -0.71 d1 -0.86 s7 +0.68 merge +0.28 gain -1.34 | g4 43.586 (z -0.11) S/e 90.33 R/e 0.0892
+   clc4_03    n 4 b    2.1 (pat   1.8 cm -0.42) a    0.2 c   0.5  db   -1.0 | z sol -0.95 d1 -0.99 s7 +0.42 merge +0.21 gain -0.69 | g4 43.663 (z +0.25) S/e 91.13 R/e 0.0935
+   clb4_06    n 4 b    3.4 (pat   1.9 cm -0.83) a    1.9 c   0.7  db   +0.3 | z sol -1.19 d1 -1.40 s7 +0.15 merge +0.01 gain -0.85 | g4 43.781 (z +1.20) S/e 90.83 R/e 0.0879
+   clb4_03    n 4 b    6.9 (pat   3.4 cm -1.13) a    2.1 c   0.9  db   +3.8 | z sol -2.21 d1 -1.42 s7 -0.14 merge +0.03 gain -0.98 | g4 43.815 (z +1.24) S/e 91.36 R/e 0.0907
+   clp4_06    n 4 b    4.2 (pat   3.1 cm -0.66) a    0.6 c   1.2  db   +1.0 | z sol -1.44 d1 -1.43 s7 +0.17 merge +0.12 gain -1.11 | g4 43.746 (z +0.80) S/e 91.00 R/e 0.0914
+   clp4_03    n 4 b    2.9 (pat   2.3 cm -0.54) a    3.5 c   1.2  db   -0.2 | z sol -1.22 d1 -1.15 s7 +0.28 merge +0.17 gain -1.11 | g4 43.829 (z +1.52) S/e 91.48 R/e 0.0918
+test 10:
+   iid        n 4 b    6.8 (pat   0.7 cm -1.72) a    0.0 c   0.4 | z sol -0.91 d1 -1.76 s7 -1.42 merge -0.91 gain -0.62 | g4 36.812 (z -0.14) S/e 86.85 R/e 0.1922
+   clc4_06    n 4 b    2.2 (pat   2.2 cm -0.15) a  326.1 c   0.1  db   -4.6 | z sol +1.00 d1 -0.74 s7 +0.28 merge -0.78 gain -0.35 | g4 34.477 (z -14.88) S/e 81.71 R/e 0.1962
+   clc4_03    n 4 b    6.0 (pat   1.9 cm -1.45) a   14.3 c   1.0  db   -0.8 | z sol -0.17 d1 -1.62 s7 -0.72 merge -1.69 gain -1.02 | g4 36.209 (z -3.78) S/e 85.47 R/e 0.1930
+   clb4_06    n 4 b    2.3 (pat   0.9 cm -0.92) a   49.7 c   1.5  db   -4.5 | z sol -0.02 d1 -1.18 s7 -0.18 merge -0.93 gain -1.21 | g4 35.192 (z -5.55) S/e 82.79 R/e 0.1930
+   clb4_03    n 4 b    4.9 (pat   1.1 cm -1.41) a    4.7 c   0.7  db   -1.9 | z sol -0.48 d1 -1.44 s7 -0.55 merge -1.51 gain -0.86 | g4 36.402 (z -2.18) S/e 86.11 R/e 0.1971
+   clp4_06    n 4 b    5.2 (pat   0.9 cm -1.52) a    5.4 c   1.7  db   -1.5 | z sol -0.33 d1 -1.47 s7 -0.69 merge -1.58 gain -1.32 | g4 36.082 (z -2.10) S/e 84.42 R/e 0.1844
+   clp4_03    n 4 b    4.2 (pat   0.8 cm -1.30) a    4.6 c   1.8  db   -2.6 | z sol -0.50 d1 -1.38 s7 -0.82 merge -1.17 gain -1.33 | g4 36.417 (z -2.14) S/e 86.28 R/e 0.1969
+test 23:
+   iid        n 4 b    2.2 (pat   2.0 cm +0.26) a    4.0 c   0.0 | z sol +0.63 d1 -0.99 s7 +0.63 merge +0.65 gain +0.01 | g4 35.485 (z -1.86) S/e 85.42 R/e 0.2012
+   clc4_06    n 4 b    1.6 (pat   0.5 cm +0.69) a  140.2 c   0.0  db   -0.7 | z sol +0.80 d1 -0.08 s7 +0.78 merge +0.55 gain -0.16 | g4 33.715 (z -10.52) S/e 81.13 R/e 0.2002
+   clc4_03    n 4 b    1.8 (pat   1.6 cm +0.24) a    6.4 c   0.1  db   -0.4 | z sol +0.76 d1 -0.92 s7 +0.30 merge +0.50 gain +0.34 | g4 35.293 (z -2.54) S/e 84.57 R/e 0.2006
+   clb4_06    n 4 b    2.0 (pat   1.9 cm +0.20) a   15.7 c   0.1  db   -0.2 | z sol +0.81 d1 -0.97 s7 +0.64 merge +0.10 gain +0.34 | g4 34.155 (z -3.84) S/e 82.06 R/e 0.2029
+   clb4_03    n 4 b    2.9 (pat   2.7 cm +0.28) a    6.7 c   0.5  db   +0.7 | z sol +0.38 d1 -1.12 s7 +0.46 merge +1.14 gain -0.70 | g4 35.103 (z -2.59) S/e 84.97 R/e 0.2086
+   clp4_06    n 4 b    1.8 (pat   1.8 cm +0.13) a    7.7 c   0.0  db   -0.4 | z sol +0.28 d1 -1.05 s7 +0.78 merge +0.19 gain +0.02 | g4 35.173 (z -2.77) S/e 83.62 R/e 0.1936
+   clp4_03    n 4 b    4.9 (pat   4.9 cm +0.06) a    5.7 c   0.7  db   +2.7 | z sol +0.68 d1 -1.81 s7 +0.76 merge +0.74 gain -0.81 | g4 35.422 (z -1.93) S/e 85.42 R/e 0.2052
+test 3:
+   iid        n 8 b    6.2 (pat   3.5 cm +1.28) a    0.2 c   4.0 | z sol +0.99 d1 +2.28 s7 -0.17 merge +0.23 gain -2.01 | g4 34.544 (z -0.45) S/e 87.00 R/e 0.1127
+   clc4_06    n 8 b    7.1 (pat   3.1 cm +1.55) a    0.2 c   7.6  db   +0.9 | z sol +1.07 d1 +2.41 s7 -0.03 merge +0.38 gain -2.76 | g4 34.526 (z -0.45) S/e 86.70 R/e 0.1106
+   clc4_03    n 4 b    7.2 (pat   3.4 cm +1.48) a    0.3 c   3.9  db   +1.0 | z sol +1.69 d1 +2.06 s7 -0.37 merge +0.05 gain -1.97 | g4 34.542 (z -0.57) S/e 86.98 R/e 0.1137
+   clb4_06    n 4 b   11.7 (pat   5.1 cm +1.92) a    0.3 c   2.6  db   +5.5 | z sol +1.61 d1 +2.99 s7 +0.21 merge +0.34 gain -1.62 | g4 34.565 (z -0.35) S/e 87.19 R/e 0.1165
+   clb4_03    n 4 b    7.3 (pat   2.1 cm +1.89) a    0.4 c   2.1  db   +1.0 | z sol +1.06 d1 +2.42 s7 +0.22 merge +0.46 gain -1.45 | g4 34.419 (z -0.65) S/e 87.03 R/e 0.1179
+   clp4_06    n 8 b    4.9 (pat   3.0 cm +1.03) a    0.2 c   3.5  db   -1.4 | z sol +0.78 d1 +2.00 s7 -0.46 merge +0.23 gain -1.87 | g4 34.554 (z -0.41) S/e 86.90 R/e 0.1126
+   clp4_03    n 4 b   10.7 (pat   5.2 cm +1.84) a    0.8 c   8.1  db   +4.5 | z sol +0.94 d1 +3.06 s7 -0.53 merge +0.45 gain -2.84 | g4 34.424 (z -0.88) S/e 86.63 R/e 0.1143
+test 4:
+   iid        n 4 b    2.1 (pat   2.1 cm +0.06) a    1.9 c   0.0 | z sol +0.24 d1 -0.94 s7 +1.05 merge -0.30 gain nan | g4 32.614 (z -1.38) S/e 89.43 R/e 0.1138
+   clc4_06    n 4 b    1.2 (pat   1.1 cm +0.32) a    0.1 c   0.0  db   -0.9 | z sol +0.43 d1 -0.40 s7 +0.89 merge +0.25 gain nan | g4 32.834 (z -0.38) S/e 90.42 R/e 0.1124
+   clc4_03    n 4 b    2.2 (pat   2.2 cm -0.13) a    0.7 c   0.0  db   +0.1 | z sol +0.55 d1 -1.21 s7 +0.63 merge -0.26 gain nan | g4 32.726 (z -0.86) S/e 89.90 R/e 0.1139
+   clb4_06    n 4 b    1.9 (pat   1.8 cm +0.17) a    5.5 c   0.0  db   -0.2 | z sol +0.32 d1 -0.89 s7 +0.98 merge -0.13 gain nan | g4 32.640 (z -2.28) S/e 89.09 R/e 0.1083
+   clb4_03    n 4 b    1.3 (pat   1.3 cm +0.00) a    3.1 c   0.0  db   -0.8 | z sol +0.40 d1 -0.88 s7 +0.63 merge -0.02 gain nan | g4 32.706 (z -1.75) S/e 89.53 R/e 0.1114
+   clp4_06    n 4 b    0.8 (pat   0.7 cm -0.13) a    1.0 c   0.0  db   -1.4 | z sol +0.31 d1 -0.81 s7 +0.11 merge -0.04 gain nan | g4 32.797 (z -0.97) S/e 89.73 R/e 0.1093
+   clp4_03    n 4 b    1.6 (pat   1.4 cm +0.29) a    1.2 c   0.0  db   -0.5 | z sol +0.63 d1 -0.71 s7 +0.78 merge +0.31 gain nan | g4 32.798 (z -1.08) S/e 89.88 R/e 0.1100
+test 16:
+   iid        n 4 b    0.3 (pat   0.3 cm +0.05) a    0.6 c   0.6 | z sol +0.43 d1 -0.14 s7 +0.18 merge -0.28 gain +0.79 | g4 35.641 (z -0.71) S/e 88.30 R/e 0.2339
+   clc4_06    n 4 b    0.7 (pat   0.7 cm +0.02) a    0.8 c   0.1  db   +0.4 | z sol +0.58 d1 -0.23 s7 +0.26 merge -0.52 gain +0.32 | g4 35.620 (z -0.86) S/e 87.38 R/e 0.2126
+   clc4_03    n 4 b    0.9 (pat   0.7 cm +0.36) a    1.4 c   0.0  db   +0.6 | z sol +0.88 d1 -0.18 s7 +0.31 merge +0.04 gain +0.19 | g4 35.529 (z -1.16) S/e 87.79 R/e 0.2241
+   clb4_06    n 4 b    0.3 (pat   0.1 cm +0.36) a   21.2 c   0.0  db   -0.0 | z sol +0.37 d1 +0.34 s7 +0.20 merge +0.12 gain +0.17 | g4 35.880 (z -1.15) S/e 87.71 R/e 0.1966
+   clb4_03    n 4 b    0.2 (pat   0.1 cm -0.23) a    0.7 c   0.0  db   -0.1 | z sol +0.02 d1 -0.24 s7 -0.30 merge -0.11 gain +0.09 | g4 35.895 (z -0.82) S/e 88.09 R/e 0.2082
+   clp4_06    n 4 b    0.7 (pat   0.6 cm +0.30) a    0.9 c   0.3  db   +0.4 | z sol +0.81 d1 +0.17 s7 -0.15 merge -0.06 gain +0.53 | g4 35.828 (z -0.54) S/e 87.47 R/e 0.1983
+   clp4_03    n 4 b    0.2 (pat   0.2 cm -0.02) a    0.3 c   0.0  db   -0.1 | z sol +0.36 d1 -0.13 s7 -0.00 merge -0.30 gain +0.16 | g4 35.828 (z -0.56) S/e 88.08 R/e 0.2146
+test 17:
+   iid        n 8 b    2.0 (pat   0.8 cm -0.88) a    1.5 c   0.1 | z sol -0.76 d1 -1.09 s7 +0.01 merge -0.44 gain +0.26 | g4 33.282 (z +0.65) S/e 89.47 R/e 0.0936
+   clc4_06    n 8 b    0.6 (pat   0.5 cm +0.19) a    0.1 c   0.4  db   -1.4 | z sol -0.07 d1 -0.32 s7 +0.69 merge +0.09 gain -0.62 | g4 33.232 (z +0.32) S/e 88.96 R/e 0.0922
+   clc4_03    n 4 b    1.7 (pat   0.4 cm -0.86) a    1.7 c   0.0  db   -0.2 | z sol -0.99 d1 -0.80 s7 -0.25 merge -0.17 gain -0.06 | g4 33.373 (z +1.06) S/e 89.18 R/e 0.0882
+   clb4_06    n 4 b    3.2 (pat   3.1 cm -0.23) a    0.9 c   0.2  db   +1.2 | z sol -1.15 d1 -0.73 s7 +1.14 merge -0.02 gain -0.44 | g4 33.309 (z +0.89) S/e 89.23 R/e 0.0907
+   clb4_03    n 4 b    0.6 (pat   0.6 cm -0.09) a    0.9 c   0.1  db   -1.4 | z sol -0.46 d1 -0.39 s7 +0.45 merge +0.14 gain -0.24 | g4 33.257 (z +0.78) S/e 89.22 R/e 0.0929
+   clp4_06    n 8 b    1.4 (pat   1.0 cm -0.43) a    0.1 c   0.5  db   -0.6 | z sol -0.90 d1 -0.71 s7 +0.07 merge +0.27 gain -0.67 | g4 33.112 (z -0.38) S/e 88.84 R/e 0.0937
+   clp4_03    n 4 b    1.5 (pat   0.8 cm -0.62) a    1.0 c   0.0  db   -0.5 | z sol -0.42 d1 -1.13 s7 -0.09 merge +0.10 gain -0.08 | g4 33.261 (z +0.84) S/e 89.20 R/e 0.0910
