@@ -1,0 +1,12 @@
+p01_s2 SEED fp=bd08f5dada5c5a8a b1=32 b2=13 seed=1 hit=0 det=1 maxIt=9796252 iters=9796352 cpu=3.157
+p02_s1 SEED fp=7da6ede1a4411a30 b1=15 b2=59 seed=1 hit=0 det=1 maxIt=9334205 iters=9334272 cpu=3.844
+p03_s2 SEED fp=a9820bb3f073733c b1=40 b2=52 seed=1 hit=0 det=1 maxIt=11333897 iters=11334144 cpu=4.058
+p04_s1 SEED fp=94f7451dd7cfc780 b1=6 b2=38 seed=1 hit=0 det=1 maxIt=11291884 iters=11291904 cpu=4.092
+p04_s2 SEED fp=1472c98e3d945881 b1=18 b2=63 seed=1 hit=0 det=1 maxIt=11324366 iters=11324416 cpu=3.799
+p06_s1 SEED fp=80507a549ec5b506 b1=8 b2=1 seed=1 hit=0 det=1 maxIt=8579915 iters=8580096 cpu=3.687
+p07_s1 SEED fp=3fd8967ffc393991 b1=31 b2=16 seed=1 hit=0 det=1 maxIt=17333357 iters=17333504 cpu=4.195
+p07_s2 SEED fp=f48afb598675ea0f b1=70 b2=30 seed=1 hit=0 det=1 maxIt=16849018 iters=16849152 cpu=4.165
+p08_s1 SEED fp=783a88759cc874e1 b1=26 b2=35 seed=1 hit=0 det=1 maxIt=16537003 iters=16537088 cpu=3.155
+p16_s1 SEED fp=1f55940291d0b279 b1=3 b2=41 seed=1 hit=0 det=1 maxIt=15160923 iters=15161088 cpu=4.350
+p16_s2 SEED fp=6d5fda393fa051f5 b1=25 b2=63 seed=1 hit=0 det=1 maxIt=15555746 iters=15555840 cpu=4.253
+p24_s1 SEED fp=52ac0124b3e4645e b1=2 b2=26 seed=1 hit=0 det=1 maxIt=13559763 iters=13559808 cpu=4.204
