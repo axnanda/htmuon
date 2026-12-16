@@ -1,0 +1,37 @@
+# proxy v3 (fleet/pv3, 2026-12-16). Build: OUT=proxy3/inst SPECS=fleet/pv3/specs_v3.txt fleet/pv3/mk_v3.sh   (8 seeds default)
+# Generator gen6.py (= loo's gen6: gen5 superset with clc/plant/rank/cSR; pv3 adds qmean). Same file naming as v2/v2.1.
+# Fitted so that the solver lineage at the JUDGE-EQUIVALENT budget reproduces the judge per test:
+#   merge v5 det at the judge's iteration budgets (seed rounds 2-4), g4 TL 1.0 / 4.6, merge v1 TL 4.40, d1 at its judge ms,
+#   time-based runs at TL x (local/judge CPU ratio of v5 on the same instance).  See RESULT.md.
+# qmean = probe-3 mean Q minus the +1 MB decode bias (0.42): conditions each instance on the judge test's mean Q.
+# Changed vs v2.1 (reason): 01 S band (too easy, S/edge above bucket); 05 08 hnoise=0 (time sensitivity);
+#   06 19 two symmetric communities clc=2:0.7 (judge symmetry probe 0.5-0.7) + span 0.4 (level); 09 wdist=exp (too easy);
+#   10 23 kappa + OP=corr (too hard); 12 layered precedence (time sensitivity); 13 copula via cSR, kappa 0.675; 16 kappa;
+#   04 08 planted path along the hidden order, plant=G:1 rank=1 (level; marginals exact). 18: v2.1 line (OP=logu tried, no gain).
+#   All others: v2.1 line + qmean.
+# test  N M fullFrac rho kappa [gen6 keys]
+01 319 312 0.80 0.578 0.612 S=band:1.5:98.5 qmean=50.4
+02 400 429 0.80 0.676 0.680 OP=logu R=band:0.015:0.985 qmean=49.2
+03 500 469 0.25 0.848 0.850 pin=0.0333 OP=logu R=band:0.02:0.98 qmean=54.2
+04 358 410 0.50 0.953 0.955 OP=logu R=band:0.01:0.99 plant=0.7:1 rank=1 qmean=50.0
+05 450 2245 0.25 0.961 0.963 span=0.22 hnoise=0 qmean=50.0
+06 500 488 0.80 0.672 0.721 S=pow:95:2.333 R=band:0.02:0.98 clc=2:0.7 rank=1 span=0.5 qmean=47.5
+07 127 156 0.25 0.891 0.963 npin=8 qmean=50.8
+08 319 976 0.25 0.824 0.826 R=low span=0.2 hnoise=0 plant=1.0:1 rank=1 qmean=48.3
+09 400 410 0.25 0.906 0.910 S=band:22:78 pin=0.0042 wdist=exp qmean=49.6
+10 500 546 0.80 0.613 0.620 S=sparse:0.8:0:100 Q0=1 R=band:0.04:0.96 OP=corr:0.45
+11 254 312 0.80 0.598 0.622 R=band:0.044:0.956 qmean=49.2
+12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:16 qmean=51.7
+13 500 526 0.80 0.613 0.675 cSR=0.97 qmean=47.5
+14 383 370 0.80 0.609 0.612 OP=logu S=band:1:99 R=band:0.019:0.981 qmean=51.3
+15 479 508 0.80 0.656 0.656 OP=corr:0.98 S=band:1:99 R=band:0.035:0.965 qmean=50.0
+16 200 234 0.25 0.836 0.842 pin=0.0333 qmean=49.2
+17 419 449 0.50 0.941 0.941 OP=corr:0.98 S=band:1.5:98.5 R=band:0.015:0.985 qmean=50.4
+18 500 2519 0.25 0.953 0.955 pin=0.0042 span=0.22 qmean=50.4
+19 319 292 0.80 0.648 0.681 S=pow:95:2.333 R=band:0.02:0.98 clc=2:0.7 rank=1 span=0.4 qmean=51.7
+20 63 78 0.25 0.9375 1.0 npin=8 S=band:3:97 R=band:0.03:0.97 qmean=46.7
+21 358 1112 0.25 0.785 0.787 R=low span=0.2 qmean=48.8
+22 440 449 0.25 0.8905 0.907 S=band:22:78 pin=0.0042 qmean=50.8
+23 500 508 0.80 0.629 0.624 S=sparse:0.8:1.5:98.5 Q0=1 R=band:0.05:0.95 OP=corr:0.6
+24 127 175 0.80 0.578 0.640 qmean=50.0
+25 479 4960 0.50 0.988 0.988 span=0.3 R=band:0.03:0.97 hnoise=0 qmean=50.8
