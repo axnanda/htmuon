@@ -21,7 +21,27 @@ at `-O2 -std=c++20` (not run under Windows: no wine here).
 Rough judge translation (per-class held-out gains, and the 50-proxy gains for the 7 non-training families, × the judge's per-test points
 of submit7): loose-dense tests ≈ +0.38, tests 10/23 ≈ +0.54, mid tests ≈ +0.04, test 13 ≈ +0.11, tests 5/9/12/18/22/25 ≈ +0.24 (the last
 two only if their proxies are right; tests 9, 12, 13, 22, 25 are known to be harder on the judge than their proxies) → about **+1.3 points**
-on the 25-test total, i.e. about an eighth of the gap to first place: tuning alone does not close it.
+on the 25-test total at TL 4.6. **At judge-equivalent TL 8.8 the gain is smaller (next section): about +0.6 points.**
+
+## Update: re-check at TL = 8.8 (judge-equivalent time) — the gain shrinks outside the sparse class
+
+After the campaign the coordinator reported that the judge machine is about 1.9× faster than these containers (claude/fleet-bb2
+timecal), so judge 4.6 s ≈ local TL 8.8 s. Re-check of the same `sol_tune` vs sol_g4 at TL = 8.8, held-out 60 files × fresh run seeds
+701–702, paired (`res/fin88.jsonl`):
+
+| class | pairs | at TL 4.6 (above) | **at TL 8.8** |
+|---|---|---|---|
+| all | 120 | +0.165 ± 0.019 | **+0.103 ± 0.026** (t 3.9, wins 75/120) |
+| loose-sparse (p10, p23) | 16 | +0.750 ± 0.077 | **+0.597 ± 0.097** |
+| loose-dense | 56 | +0.123 ± 0.017 | +0.050 ± 0.027 (≈ 2 se) |
+| mid | 48 | +0.019 ± 0.013 | −0.001 ± 0.018 |
+
+So only the sparse-class constants keep a large gain at judge-equivalent time; the loose-dense gain roughly halves (as the 1.15 s →
+4.6 s comparison predicted: slopes halve per 4× time) and the mid gain is zero. Revised judge estimate: tests 10/23 ≈ +0.43, loose-dense
+≈ +0.15, the rest ≈ 0 → about **+0.6 points** vs sol_g4. The tuning should be redone at TL 8.8, and on top of `sol_merge` v4
+(claude/fleet-mid bf3353d), which already contains a sparse bonus of 0.45·base, A0 0.07 for mid, and a loose tournament of 3; the part of
+this work most likely to add to it is the sparse-class set (bonus 0.55·base with BASEM 1.40, CUT 8.2, GTHR 0.34, A0/A1, PHB 66, fewer
+pickCut tries). Not tested on top of sol_merge.
 
 ## What was built (all in `fleet/tune/` unless noted)
 
