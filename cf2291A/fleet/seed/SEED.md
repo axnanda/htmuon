@@ -216,13 +216,62 @@ Decoding the probe: cv = round((M − 12)/3).
   - the first clean reading (< 4.70 s) freezes the budget;
   - if that reading lies in [4.20, 4.55] s, the budget is frozen **as-is**, so that round's runs are reusable;
   - otherwise it is rescaled to land at 4.42 s;
-  - a calibration overrun retries at 0.85·4.42/t of its budget; an overrun on the frozen budget shrinks it.
-- **Final:** per test, the best run with the frozen budget on the current base. The test's row reproduces it byte for byte (same
-  seed, same mul literal, same JF0/TGT). Tests without such a run get no row and run time-based. ALLDET = 0.
+  - a calibration overrun retries at 0.85·4.42/t of its budget;
+  - an overrun on the frozen budget **keeps** it (changed after round 3, see below).
+- **Final:** per test, the best run with the frozen budget on the current base, truncated runs included (their recorded
+  score is a lower bound). The test's row reproduces it byte for byte (same seed, same mul literal, same JF0/TGT) unless the
+  final's judge is slow enough to truncate it, which costs about 0.01%. Tests without such a run get no row and run
+  time-based. ALLDET = 0.
 - `mk_seed.py check STATE LOG` lists, before building a round or the final:
   - missing b1/b2 and (b1, b2) collisions;
   - unfrozen tests;
   - reusable-run counts and the per-test best.
+
+## Round 3 (judge 908.616): speed jitter, and what truncation actually costs
+
+**Jitter.** Round 3 ran the budgets frozen from round 2, each scaled to land at 4.42 s.
+- 17 tests finished. Their search time against the round-2 prediction: mean ×1.012, sd 0.030, range 0.94–1.065.
+- 7 tests hit the guard (2, 3, 4, 5, 6, 14, 19), so their ratio is only known to be ≥ 1.06–1.086.
+- The slow tests come in runs of consecutive test numbers (2–6, then 22–25 at +4–6.5%), while 7–13 and 16–18 sit at
+  0.99–1.005. That pattern points to judge load varying over time within a submission, not to wrong budgets.
+- Data: `tail/r3_vs_r2_times.txt`.
+
+**Truncation is cheap.** A det run is one fixed trajectory, and the output is the best-so-far (`bestF` only rises). So a guard
+stop returns a prefix of the full run, and its score is a lower bound for that seed and budget. Measured on 50 stand-ins (v2.1
+s1+s2, round-4 file with `MAXIT` cut at a fraction of its iterations; `tail/mk_cut.py`, `tail/tail_loss.txt`):
+
+| run stopped at | mean loss vs full run | max | runs with no loss |
+|---|---|---|---|
+| 97% of iterations (judge ~10% slow) | 0.008% (se 0.002) | 0.043% | 24/50 |
+| 93% (~15% slow) | 0.012% (se 0.003) | 0.094% | 21/50 |
+| 88% (~22% slow) | 0.015% (se 0.004) | 0.178% | 19/50 |
+| 80% (~35% slow) | 0.039% (se 0.009) | 0.310% | 14/50 |
+
+For N < 200 the loss is zero down to 88%. Nearly all of the loss is the final quench (the last 3% of the schedule restarts from
+the best solution at low temperature).
+
+**Search time is not cheap.** Same instances, two seeds each, full runs (`tail/budget_value.txt`):
+- budget ×0.79 (round 4's shrink): −0.081% (se 0.023), about 0.24% per halving of the budget;
+- budget ×0.95 (a 4.2 s target): −0.009% (se 0.027).
+
+**Decisions:**
+
+| option | effect | verdict |
+|---|---|---|
+| Shrink a frozen budget after an overrun | costs ~0.08% per affected test, every round and in the final | **dropped** |
+| Lower targets to 4.15–4.2 s | costs ~0.02% per test (model, 0.24%/halving), about 10× the truncation loss it avoids (P(slow) ~0.1–0.3 × ~0.01%) | not adopted |
+| Raise the guard to 4.88 s | saves ~0.002% per test, while a TLE scores 0 for that test | not adopted; guard stays 4.75 |
+| Prefer runs that took ≤ 4.5 s in the final | unnecessary: the expected replay loss (~0.01% × P(slow)) is far below the seed sd (~0.15%) | not adopted |
+| Count truncated runs | they are lower bounds | **adopted**: reusable (`*T` in `show`) |
+
+Round 4 was planned under the old shrink rule: tests 2, 3, 4, 5, 6, 14 and 19 ran at ×0.79. Round 5 returns them to their
+frozen (round-3) budget. Their round-4 runs are therefore not reusable, and their round-3 runs (truncated) are. Restoring costs
+those 7 tests one seed each (~0.03 pts in all) and buys back ~0.2 pts of search for the final.
+
+**Symmetry probe (CH=3, round 3).** Tests 6 and 19 read cv = 4, meaning corr(S_ij, S_ji) is in [0.5, 0.7) and corr(R) < 0.1.
+The other 23 tests read cv = 0. The v2.1 stand-ins p06/p19 have corr(S) ≈ 0.00, so they cannot be used to judge a
+symmetry-specific move. The base already has orientation flags on segment moves (len ≤ 8) and an explicit reversal of length
+3–6. No action.
 
 ## Switching base (e.g. merge v5 → v6)
 

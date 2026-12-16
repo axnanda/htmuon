@@ -1,0 +1,2 @@
+JF 0.95 vs 1.0: mean -0.0088% se 0.0273 (n=50 instances x 2 seeds); per doubling of budget -0.119%
+JF 0.79 vs 1.0: mean -0.0813% se 0.0231 (n=50 instances x 2 seeds); per doubling of budget -0.239%
