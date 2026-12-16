@@ -42,6 +42,15 @@ At W = 2 g4 and sol_merge return the identical order (21.5016). A poset narrow e
 S/edge far below the judge's 81–83; only W ≥ 16 fits. The same holds for geometric ("near") precedence: span 0.05 gives a
 width-12 poset and 25.5 points. **The judge's test-5 score itself rules out an exactly solvable test 5.**
 
+**Boundary and exact-DP feasibility (bb2's question: does any consistent family have max antichain ≲ 15?).** More chain
+counts, g4 4.6 s (seed 3 / seed 4): W = 10: 28.68 (−4 %); W = 12: 29.23 / 29.07 (−2.1 / −2.6 %, below the ±1 % fit
+tolerance); W = 16: 29.82 / 29.74 (consistent). So the narrowest consistent chain family has width ≈ 14–16. Even
+there an exact DP is out of reach. bb2's `width.cpp` (exact frontier = reachable placed sets per layer, after closure
+and window tightening) exceeds **1 M states per layer at layer 18 (W = 16), at layer 22 (W = 12)** and at layer 17 on the
+v2.1 stand-in v05_s1 (width 27), out of 450 layers. A beam over ideals (pxb `beam2`) on the 16-chain family gives
+29.79 at K 20 000 (7.7 s) and 29.91 at K 100 000 (49 s), against sol_merge v3 29.89 at 4.6 s and 29.96 at 300 s. **No
+test-5-consistent family is exactly solvable in 5 s, and the near-exact beam does not beat SA on it.**
+
 Measured widths (max antichain, Dilworth; precedence only / with window-forced pairs) of the v2.1 stand-ins: 05 33/27,
 18 35/31, 12 17/17, 25 25/24, 09 210/89, 22 234/100, 03 259/110, 16 89/42. Test 12 (width 17) is the one bb2 solved
 exactly: optimum 0.18–0.23 % above g4.
