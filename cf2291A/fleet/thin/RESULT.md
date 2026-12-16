@@ -187,3 +187,10 @@ Each move type (heat-bath len 1, len 2–3, long draw, swap, exact moves, pickCu
 | best two-phase mix | −0.002 ± 0.021 % |
 
 Both pass all gates. Neither is worth uploading. The current mix is on a flat optimum: the marginal value per CPU second is equal across move types to within noise.
+
+## Follow-up: sparse tests 10/23 — restarts and exact re-linking at N = 500, both negative (see `sparse/RESULT.md`)
+
+- **Restarts.** At the judge-equivalent budget (TL 4.0 on the current container), k independent anneals lose to one run: −0.52 % for 2 runs, −0.97 % for 3, and recombination variants −0.77 / −1.07 % (40 pairs each).
+- **Exact ruin-and-recreate.** Ruining k agents and reinserting them by an exact subset DP escapes most of opt's 68 small traps (65/68 at k = 12). It finds nothing on sol_merge's N = 500 sparse outputs, windowed or global, with 6–12 agents.
+- **Distance to the best-known orders.** They are about 290 of 500 agents away and share only about half of the adjacent pairs.
+
