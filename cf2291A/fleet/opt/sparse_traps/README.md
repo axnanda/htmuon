@@ -30,3 +30,35 @@ insertion, swap, segment relocation (any length, plain or reversed), segment rev
 pair-with-pair, 3-agent rotation, two insertions, exact re-optimisation of any window of 6/8/10/12 consecutive positions
 (iterated to a fixed point). The smallest window that escapes is 14 of 16 positions (n16_i6). For n20_i4 no window of
 16 of 20 positions escapes. These are global re-linking traps, not something one missing local compound move fixes.
+
+## Trap study (b)+(c): `set/` (31 trapped instances, 68 stalled orders, exact optima)
+
+`../trapstudy.sh`: per N in {12, 16, 20, 24}, 30 instances (gen5 family-10 parameters, seeds 6001..6030, M = round(546 N/500)),
+annealer at k = 3000 sweeps/agent (seeds 1-4) and k = 45000 (seed 1), exact optimum by `dpx`, every run below the optimum
+classified by `trapmoves`. Files: `set/nN_iS.txt` (instance), `.opt.txt` (optimum), `.stalled_kK_sS.txt` (trapped orders),
+`traps.csv` (N,inst,k,seed,points,opt,gap%: all 600 runs), `trapclass.txt` (classification lines), `trapstat.txt` (tables).
+
+| N | trap rate k=3000 | trap rate k=45000 | mean gap k=3000 | mean gap k=45000 | gap of trapped runs | best of 4 x k=3000 trapped |
+|---|---|---|---|---|---|---|
+| 12 | 3.3% | 0% | 0.084% | 0 | 2.5% | 0/30 |
+| 16 | 9.2% | 10% | 0.255% | 0.274% | 2.8% | 0/30 |
+| 20 | 18.3% | 10% | 0.572% | 0.396% | 3.1% | 1/30 |
+| 24 | 18.3% | 10% | 0.363% | 0.186% | 2.0% | 0/30 |
+
+What escapes a trap (trapped runs with an improving move / that reach the optimum after insertion-swap descent):
+
+| N | trapped | ins, swap, segment move (any length, plain or reversed), reversal, block exchange <=4x4, pair-pair | 3-rotation | 2 insertions | window DP 8 / 12 / 14 / 16 (iterated) | ruin set n-LCS mean [max] |
+|---|---|---|---|---|---|---|
+| 12 | 4 | 0 / 0 | 0 / 0 | 3 / 3 | 4/4, 4/4, -, - | 2.8 [5] |
+| 16 | 14 | 0 / 0 | 3 / 1 | 3 / 1 | 3/1, 5/3, 12/12, 14/14 | 6.1 [8] |
+| 20 | 25 | 0 / 0 | 0 / 0 | 1 / 1 | 5/5, 11/11, 15/15, 17/17 | 5.6 [9] |
+| 24 | 25 | 0 / 0 | 0 / 0 | 3 / 2 | 0/0, 3/2, 10/5, 11/9 | 7.1 [11] |
+
+- No single compound move of the listed types removes the traps; relocating an S-linked chain is a segment move and
+  never helps. The exact window that escapes must cover 60-80% of the order, and the minimal set of agents that must move
+  (n - LCS of stalled and optimal order) is 6-7 at N = 16-24 (~30% of the agents). These are global re-linking traps.
+- Restarts beat effort: best of 4 x k=3000 (12000 sweeps in total) is optimal on 119/120 instances, while one k=45000 run is
+  trapped on 10% (N = 16-24).
+- Growth with N: the per-run trap rate rises 3% -> 9% -> 18% from N = 12 to 20 and stays at 18% at N = 24 (k=3000); at
+  k=45000 0% -> 10% -> 10% -> 10%. The gap of a trapped run shrinks (3.1% -> 2.0% from N = 20 to 24), consistent with
+  traps being regional defects whose count grows with N while each costs a smaller share.

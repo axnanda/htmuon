@@ -1,0 +1,15 @@
+N     k      runs  trap-rate  mean-gap%  mean-gap-trapped%  max%   | inst trapped in all 4 k=3000 seeds
+12    3000    120      3.3%     0.084        2.532          5.67  | 0/30 (best-of-4 mean gap 0.000%)
+12    45000    30      0.0%     0.000        0.000          0.00  | 
+16    3000    120      9.2%     0.255        2.779          4.90  | 0/30 (best-of-4 mean gap 0.000%)
+16    45000    30     10.0%     0.274        2.742          3.94  | 
+20    3000    120     18.3%     0.572        3.121          8.69  | 1/30 (best-of-4 mean gap 0.060%)
+20    45000    30     10.0%     0.396        3.965          8.69  | 
+24    3000    120     18.3%     0.363        1.982          4.61  | 0/30 (best-of-4 mean gap 0.000%)
+24    45000    30     10.0%     0.186        1.858          2.69  | 
+
+trapped runs: share with an improving move / share escaping to the optimum, by move type
+N=12 trapped=4  mean posdiff 5.5 edgediff 6.0 ruin(n-LCS) 2.8 [min 2 max 5] | INS 0/0  SWP 0/0  SEG 0/0  SEGR 0/0  REV 0/0  BX 0/0  PP 0/0  ROT3 0/0  INS2 3/3  WIN6 0/0  WIN8 4/4  WIN10 4/4  WIN12 4/4  WIN6it 0/0  WIN8it 4/4  WIN10it 4/4  WIN12it 4/4
+N=16 trapped=14  mean posdiff 10.5 edgediff 9.8 ruin(n-LCS) 6.1 [min 2 max 8] | INS 0/0  SWP 0/0  SEG 0/0  SEGR 0/0  REV 0/0  BX 0/0  PP 0/0  ROT3 3/1  INS2 3/1  WIN6 2/0  WIN8 3/1  WIN10 3/1  WIN12 5/2  WIN14 12/12  WIN16 14/14  WIN6it 2/0  WIN8it 3/1  WIN10it 3/1  WIN12it 5/3  WIN14it 12/12  WIN16it 14/14
+N=20 trapped=25  mean posdiff 10.7 edgediff 9.6 ruin(n-LCS) 5.6 [min 2 max 9] | INS 0/0  SWP 0/0  SEG 0/0  SEGR 0/0  REV 0/0  BX 0/0  PP 0/0  ROT3 0/0  INS2 1/1  WIN6 0/0  WIN8 5/5  WIN10 5/5  WIN12 11/11  WIN14 15/15  WIN16 17/15  WIN6it 0/0  WIN8it 5/5  WIN10it 5/5  WIN12it 11/11  WIN14it 15/15  WIN16it 17/17
+N=24 trapped=25  mean posdiff 15.8 edgediff 11.8 ruin(n-LCS) 7.1 [min 2 max 11] | INS 0/0  SWP 0/0  SEG 0/0  SEGR 0/0  REV 0/0  BX 0/0  PP 0/0  ROT3 0/0  INS2 3/2  WIN6 0/0  WIN8 0/0  WIN10 0/0  WIN12 3/2  WIN14 10/6  WIN16 11/6  WIN6it 0/0  WIN8it 0/0  WIN10it 0/0  WIN12it 3/2  WIN14it 10/5  WIN16it 11/9
