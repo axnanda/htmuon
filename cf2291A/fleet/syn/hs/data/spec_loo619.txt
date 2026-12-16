@@ -1,0 +1,1 @@
+extra: S=pow:95:2.33 R=band:0.02:0.98 clc=4:0.6 tlscale 1.9
