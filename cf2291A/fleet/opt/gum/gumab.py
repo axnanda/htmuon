@@ -9,14 +9,14 @@ specs = os.environ['SPECS'].split() if os.environ.get('SPECS') else [l.split()[0
 INS = [int(x) for x in os.environ.get('INSTS', '1 2').split()]
 D = tempfile.mkdtemp(dir='/tmp/claude-0/s/780846748192/scratchpad')
 tuples = [(sp, ins, sd) for sd in (1, 2, 3) for ins in INS for sp in specs]   # round-robin over specs
-arms = [('A', '0'), ('B', '1'), ('A2', '0')]
+arms = [('A', '0'), ('B', os.environ.get('GUMB', '1')), ('A2', '0')]
 jobs = []
 for k, t in enumerate(tuples):
     rot = arms[k % 3:] + arms[:k % 3]
     for arm, g in rot: jobs.append((t, arm, g))
 def run(job):
     (sp, ins, sd), arm, g = job; f = 'xr/inst/p%s_s%d.txt' % (sp, ins); o = '%s/%s_%d_%d_%s.out' % (D, sp, ins, sd, arm)
-    env = dict(os.environ, TL='4.8', WSL='1000', SEED=str(sd), GUM=g, **extra)
+    env = dict(os.environ, TL=os.environ.get('TLV', '4.8'), WSL='1000', SEED=str(sd), GUM=g, **extra)
     r = subprocess.run([BIN], stdin=open(f), stdout=open(o, 'w'), stderr=subprocess.PIPE, text=True, env=env)
     it = re.search(r'iters=(\d+)', r.stderr); it = int(it.group(1)) if it else -1
     sc = subprocess.run(['../../scorer', f, o], capture_output=True, text=True).stdout
