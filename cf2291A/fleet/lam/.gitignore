@@ -3,3 +3,6 @@ trace
 sol_lam_dev
 __pycache__/
 *.bin
+ev/sol_ev
+ev/bin_*
+ev/sol_merge_full

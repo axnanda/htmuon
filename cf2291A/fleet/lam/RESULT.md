@@ -1,5 +1,7 @@
 # fleet/lam: the cooling schedule from first principles
 
+(Round 2 — panel briefs 1 and 4, event rate at fixed temperature and vacancy floor — is in `RESULT2.md`.)
+
 **Result: negative.** No schedule beats `sol_g4`'s acceptance-rate controller, and I found the reason. Equilibrium
 measurements of the engine say the best schedule for a fixed budget is a constant-thermodynamic-speed schedule. On this
 engine that schedule means "keep the structural relaxation time proportional to the elapsed time", and `sol_g4`'s
