@@ -9,6 +9,7 @@ New keys (all default off; with none set the model equals gen5, RNG stream diffe
    plantr=G:K same along an independent random order
   R-latent: Rlr Rcl Rsym Rad Rplant (same syntax; Rplant applies -G), cSR=C  corr of R latent with S latent
   OP=pow:K  O=50000*U^K, pin=1+9999*U^K (skewed costs)
+  rank=1   map latent -> uniform by ranks (exact marginals for any structure) instead of Phi
 gen5.py (proxy v2) = fleet/pxb/gen4.py (by pxb) + pin=FRAC, S=pow:C:K, S=sparse:Z:LO:HI, R=pow... (bb2/pv2 additions).
 gen4.py: proxy generator with structural knobs (extends ../../proxy/gen3.py; defaults reproduce gen3's model, not its RNG stream).
 usage: gen4.py OUT.txt N M fullFrac rho kappa [key=value ...]
@@ -70,6 +71,7 @@ def comp(prefix,shape_n):
             Mk=Mk-Mk.mean(1,keepdims=True); Mk=Mk-Mk.mean(0,keepdims=True)
             Mk=Mk/np.sqrt((Mk**2).mean(1,keepdims=True)); Mk=Mk/np.sqrt((Mk**2).mean(0,keepdims=True))
         parts.append((A,Mk[c][:,c])); share+=A
+        if prefix=='' and kw.get('labels'): np.savetxt(kw['labels'],c,fmt='%d')
     if get('clb'):
         # bipartite clusters: independent labels for the predecessor (row) and successor (column) role; block matrix
         # double-centred and variance-normalised -> no main effects and no induced symmetry
@@ -178,7 +180,13 @@ def plant(spec,order,sign,target):
 if kw.get('plant'): plant(kw['plant'],hp,+1,S_lat_shift)
 if kw.get('plantr'): plant(kw['plantr'],rng.permutation(N),+1,S_lat_shift)
 if kw.get('Rplant'): plant(kw['Rplant'],hp,-1,R_lat_shift)
-S=toS(Phi2(zS+S_lat_shift)); R=toR(Phi2(zR+R_lat_shift))
+def U_of(z):
+    if kw.get('rank','0')=='1':
+        # exact marginal: empirical CDF over off-diagonal entries (ranks), independent of the latent's distribution
+        off=~np.eye(N,dtype=bool); v=z[off]; r=np.empty(v.size); r[np.argsort(v,kind='stable')]=np.arange(v.size)
+        u=np.zeros((N,N)); u[off]=(r+0.5)/v.size; return u
+    return Phi2(z)
+S=toS(U_of(zS+S_lat_shift)); R=toR(U_of(zR+R_lat_shift))
 S=np.clip(S,0,100); R=np.clip(R,0,1)
 np.fill_diagonal(S,0); np.fill_diagonal(R,0)
 with open(out,'w') as f:

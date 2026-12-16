@@ -111,3 +111,42 @@ Same two tests, 4 samples each:
 - On the structure that better reproduces the judge's lineage response on test 6, loo's schedule is worth about 0 there.
   This matches syn's "refinements tuned on v2 transfer at about 25%".
 - The merge keeps a clear gain on the candidate.
+
+## Two-community candidate and the headroom question (coordinator's questions 1-3)
+`gen6.py` gained `rank=1`: the latent maps to the target marginal by ranks, so marginals stay exact for any structure.
+`labels=FILE` writes the cluster labels.
+
+**Best probe-consistent model for 6/19:** `S=pow:95:2.33 R=band:0.02:0.98 clc=2:0.7 rank=1`.
+- Structure: two latent communities. Pairs within a community get a high gain latent, pairs across get a low one.
+- Probe statistics:
+  - additive share 0.3-0.5× iid;
+  - latent singular share 50-79×;
+  - t90 2.3%;
+  - so sprobe1 b = 5, the judge's reading.
+  - corr(S_ij, S_ji) ≈ 0.63; sprobe2 will test this.
+- Fit: TL scale 1.9, 8 samples per test.
+
+| model | chi² lineage (6 terms) | chi² g4/buckets | chi² time |
+|---|---|---|---|
+| v2 | 46.8 | 0.1 | 0.1 |
+| clc=4:0.6, rank=1 | 30.1 | 69.7 | 0.3 |
+| **clc=2:0.7, rank=1** | **14.6** | **0.7** | **0.1** |
+
+Solver gaps vs g4 under the two-community model (judge in brackets):
+- t6: sol −1.94 (−1.15), d1 −0.80 (+0.09), s7 −0.69 (+0.30).
+- t19: sol −1.00 (−0.15), d1 −0.38 (−0.06), s7 −0.21 (−0.37).
+- (3) Ceiling signature: this is the closest to "every generation scores the same" so far. Test 19 is nearly there; test 6
+  still spreads.
+
+**(1) Long-run headroom** (sol_merge v3, 8.74 s → 60 s, 4 instances per test):
+- candidate: t6 +0.36%, t19 +0.10%;
+- v2: t6 +0.23%, t19 +0.17%.
+- No larger than iid.
+
+**(2) Cluster-aware oracle** (`sol_orc.cpp` = sol_loo + β·base edge bonus for pairs within the same true community, until
+0.8 of the schedule; `run_orc.sh`; 16 concurrent pairs at 8.74 s vs the same binary without oracle):
+- β = 0.2: +0.08 ± 0.07;
+- β = 0.5: −0.06 ± 0.05;
+- β = 1.0: −0.53 ± 0.12.
+- Even perfect knowledge of the latent communities is worth nothing to the annealer. There is no exploitable headroom in
+  this structure, so a blind spectral-recovery version was not built.
