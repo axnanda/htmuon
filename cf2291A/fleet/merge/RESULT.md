@@ -60,6 +60,14 @@ Decided at TL 5.0 (`bench_v7.sh`):
 | **c6b against v6's set** (v6 → v7) | 10/23 × 8 instances × seeds 131-138 = 128 | **+0.085 ± 0.032** (80/128; 10 +0.09, 23 +0.08) |
 | c6b against v5 | 10/23 × 8 × seeds 141-144 = 64 | **+0.219 ± 0.053** (44/64; 10 +0.21, 23 +0.23) |
 
+Independent confirmation (tune, audit 2 item 5a, with `q4.sh`): CPU-only builds of the compacted v5/v6/v7, 16 fresh v2.1
+sparse instances (seeds 9-16) × run seeds 901-906, 96 jobs, 0 invalid.
+- TL 4.8: **v7 - v6 +0.109 ± 0.040** (10 +0.158, 23 +0.060); v7 - v5 +0.407 ± 0.038; v6 - v5 +0.298 ± 0.039; duplicate
+  floor +0.044.
+- TL 2.4: v7 - v6 +0.029 ± 0.047; v7 - v5 +0.679.
+
+c6b stays in v7 and `sol_final.cpp`.
+
 ### Audit 2: benchmark protocol, v7 vs v1 regression run, final time path
 
 **Protocol** (`q4.sh`, from now on):
