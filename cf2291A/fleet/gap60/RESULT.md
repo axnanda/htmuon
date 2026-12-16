@@ -66,6 +66,23 @@
 - **Temperature.** The acceptance-rate controller keeps T/base nearly constant from el 0.05 to 0.85 (p02 ≈ 0.15, p10 ≈ 0.27, p03 ≈ 0.22) while the acceptance rate falls 3% → 0.6%.
   The run is in effect *aging at a fixed temperature*, followed by a quench. A 60 s run ages 13× longer.
 
+### 1b. 300 s (seed 1 on the s1 files of 01 02 03 06 10 11; the other six 300 s runs were lost to a worker restart)
+| file | 60 s vs 4.6 s | 300 s vs 4.6 s | 300 vs 60 | edge overlap S–S / L–L / T–L / T–S | mean displacement S–S / L–L / T–L / T–S |
+|---|---|---|---|---|---|
+| p01_s1 | +0.31 | +0.25 | −0.07 | 0.45 / 0.59 / 0.57 / 0.51 | 18.6 / 11.5 / 13.3 / 16.4 |
+| p02_s1 | +0.27 | +0.42 | +0.15 | 0.46 / 0.55 / 0.66 / 0.52 | 22.9 / 20.2 / 15.5 / 21.0 |
+| p03_s1 | +0.53 | +0.97 | +0.45 | 0.40 / 0.48 / 0.52 / 0.44 | 18.6 / 16.1 / 15.5 / 16.3 |
+| p06_s1 | +0.68 | +0.83 | +0.15 | 0.44 / 0.58 / 0.60 / 0.50 | 27.5 / 20.4 / 21.4 / 25.6 |
+| p10_s1 | +0.65 | +1.02 | +0.37 | 0.42 / 0.51 / 0.53 / 0.44 | 39.7 / 37.0 / 35.7 / 37.7 |
+| p11_s1 | +0.20 | +0.21 | +0.01 | 0.55 / 0.73 / 0.73 / 0.59 | 11.9 / 6.1 / 7.7 / 11.0 |
+| mean | +0.44 | **+0.62** | +0.18 | 0.45 / 0.57 / **0.60** / 0.50 | 23.2 / 18.6 / 18.2 / 21.4 |
+
+(S = 4.6 s, L = 60 s, T = 300 s.)
+- The 300 s gain over 4.6 s is again all edges: ln(Q+G) +0.28, risk +0.36, cost −0.03.
+- The 300 s solution is closer to the 60 s solutions than they are to each other: the runs converge on one coarse structure.
+- **A ±20 box around the 300 s solution reproduces it bit-identically on all 6 files, at 4.6 s-equivalent iterations**
+  (+0.28 / +0.38 / +1.14 / +0.64 / +0.83 / +0.00% vs plain). So the 300 s advantage, too, is the coarse arrangement alone.
+
 ## 2. Restriction experiments (`runx.sh`, `cmpx.py`; MAXIT-equal, mean % vs plain ± se, n pairs)
 | guide information given to a 4.6 s-equivalent run | with L (60 s) | with S (4.6 s, control) | L − S |
 |---|---|---|---|
@@ -157,6 +174,11 @@ Gates:
 - CPU user+sys 4.60–4.61 s at N = 479–500;
 - samples 14.0714859355 + 0.1836316438 = 14.2551175793;
 - zero_or_invalid = 0 on tight (16), pinned (24), small (49) and all 100 v2 files.
+
+Outside the gate the mechanism does nothing (MAXIT screen, ungated diagnostic build, seed 21):
+- mid/constrained tests 04 05 08 09 12 16 17 18 22 25: +0.020 ± 0.021 (20 pairs);
+- mid 03/21: −0.009 ± 0.016 (8).
+So the loose gate is the right scope.
 
 Judge estimate if v2 carries over: 10 +0.12, 23 +0.07, 06 +0.03, 15 +0.02, 02/14 −0.03, i.e. **about +0.2 points**. A
 merge candidate, not the jump to 911+.
