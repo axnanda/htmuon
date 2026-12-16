@@ -20,7 +20,7 @@ def load(res_v5, res_lin, tag_v5, tag_lin):
     J = {(r['test'], str(r['seed']), '%.6f' % r['mul']): r for r in rows()}
     for l in open(res_v5):
         f = l.rstrip('\n').split('\t')
-        if not f[0].startswith(tag_v5): continue
+        if f[0] != tag_v5: continue
         b = os.path.basename(f[1]); t = int(b[1:3]); env = dict(x.split('=') for x in f[3].split())
         r = J.get((t, env['SEED'], env['JF']))
         if r is None: continue
@@ -29,6 +29,7 @@ def load(res_v5, res_lin, tag_v5, tag_lin):
         f = l.rstrip('\n').split('\t')
         if not f[0].startswith(tag_lin + '_'): continue
         b = os.path.basename(f[1]); t = int(b[1:3]); el = f[0][len(tag_lin) + 1:]
+        if el not in ('g4tl1', 'g4', 'mv1', 'd1'): continue
         S[t][el][b].append(100 * math.log(max(1e-9, float(f[7]))))
     return S
 

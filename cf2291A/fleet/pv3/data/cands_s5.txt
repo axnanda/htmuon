@@ -1,0 +1,14 @@
+# screen 5: layered precedence (pipeline stages) on dense-precedence tests; level fine-tuning for 9 10 13 23
+l12a 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:12
+l12b 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:25
+l12c 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:50
+l18a 18 500 2519 0.25 0.953 0.955 pin=0.0042 pmode=layer:10
+l18b 18 500 2519 0.25 0.953 0.955 pin=0.0042 pmode=layer:25
+l05a 5 450 2245 0.25 0.961 0.963 pmode=layer:10
+l05b 5 450 2245 0.25 0.961 0.963 pmode=layer:25
+h08 8 319 976 0.25 0.824 0.826 R=low span=0.2 hnoise=0
+l08 8 319 976 0.25 0.824 0.826 R=low pmode=layer:10
+k09 9 400 410 0.25 0.906 0.920 S=band:22:78 pin=0.0042
+v10 10 500 546 0.80 0.613 0.620 S=sparse:0.8:0:100 Q0=1 R=band:0.04:0.96 OP=corr:0.6
+v23 23 500 508 0.80 0.629 0.624 S=sparse:0.8:1.5:98.5 Q0=1 R=band:0.05:0.95 OP=corr:0.6
+m13 13 500 526 0.80 0.613 0.68 cSR=0.97 qmean=47.5
