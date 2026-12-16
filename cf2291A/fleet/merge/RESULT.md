@@ -60,6 +60,48 @@ Decided at TL 5.0 (`bench_v7.sh`):
 | **c6b against v6's set** (v6 → v7) | 10/23 × 8 instances × seeds 131-138 = 128 | **+0.085 ± 0.032** (80/128; 10 +0.09, 23 +0.08) |
 | c6b against v5 | 10/23 × 8 × seeds 141-144 = 64 | **+0.219 ± 0.053** (44/64; 10 +0.21, 23 +0.23) |
 
+### Audit 2: benchmark protocol, v7 vs v1 regression run, final time path
+
+**Protocol** (`q4.sh`, from now on):
+- One queue. Every job (file, seed) runs all four arms at the same time, one per core, with the arm-to-core assignment
+  rotated per job. The machine has 4 cores and no SMT siblings.
+- A duplicated base arm.
+- Bench builds use a CPU-only clock (`wallSlack` 100, so `now()` is CPU time), so machine load cannot turn into score.
+- `anq4.py` / `anq4u.py` analyse the runs.
+
+**v7 against v1** (c6215e3). TL 4.6, proxy v2.1. 100 files × seeds 211-212, plus the 34 files where scan acts × seed 213:
+234 jobs, 0 invalid. Arms: v1, v7, v7 duplicate, v7 with `SCANDEF=0`.
+
+| class (v7's gates) | v7 - v1 | wins |
+|---|---|---|
+| **all** | **+0.065 ± 0.018 (3.6 se)** | 124/234 |
+| sparse (10/23) | +0.499 ± 0.113 | 22/24 |
+| loose n ≥ 350 | +0.060 ± 0.028 | 29/45 |
+| mid, widened (05 09 12 18 22 25) | +0.052 ± 0.024 | 31/48 |
+| mid, old gate | -0.003 ± 0.023 | 24/48 |
+| scan only (01 11 13 19) | -0.030 ± 0.023 | 13/39 |
+| rev (n < 200) | -0.030 ± 0.016 | 3/24 |
+
+- **No class is below v1 at 2 se.** On the scan-only and rev stand-ins (p01 p11 p19 p07 p20 p24, and p13 and p08 before),
+  v1 and v7 are byte-identical at a fixed MAXIT, so they can differ only in throughput. Single-run iteration counts swing
+  ±3% between repeats, and the v1/v4/v5/v6/v7 differences have no fixed sign, so these -0.03 are noise.
+- **Duplicate floor:** v7 against its duplicate is +0.009 ± 0.012 (234). The scan-off arm on files where scan is inactive
+  is a second duplicate: +0.006 ± 0.013.
+- **Scan on - off: +0.051 ± 0.023 (2.2 se, 58/102)** on the scan files. It is above 2 se, so scan stays. Per test: 15
+  +0.19, 10 +0.14, 23 +0.08, 06 +0.06, 14 +0.05, 19 +0.03, 11 +0.02, 02 0.00, 13 -0.03, 01 -0.04.
+
+**Final time path.** `merge.py --tl 4.75 --wallslack X`, contention gate: 2 copies pinned to one core (p03q, N=500), every
+order valid.
+
+| wallSlack (wall guard) | user CPU per copy | gate ≥ 4.5 s |
+|---|---|---|
+| 3.75 (8.5 s, judge-proven) | 4.23 s | fails |
+| 4.25 (9.0 s) | 4.46-4.49 s | fails by a hair |
+| 4.5 (9.25 s) | 4.60-4.61 s | passes |
+
+Each copy gets about half the core, so CPU ≈ guard / 2: the 8.5 s guard and a 4.5 s gate cannot both hold. The choice is
+the coordinator's. `gates.sh` now ends with the contention case (`CG_MIN`, default 4.5).
+
 ### gap60 and judge test 6 (clustered, symmetric S)
 
 The judge scored v5 on test 6 at 38.112, 38.167 and 38.171, against 38.387 for v1 and 38.38 for the deterministic v3: about

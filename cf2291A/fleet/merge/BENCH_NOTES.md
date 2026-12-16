@@ -65,3 +65,7 @@ V7 c6b vs v6 (v6 -> v7), seeds 131-138: +0.085 +/- 0.032 (80/128; 10 +0.09, 23 +
 GC clc=2:0.7 rank=1 (corr(S_ij,S_ji)=0.63), 8 inst x 8 seeds: +0.012 +/- 0.024 (34/64); clc=4:0.6 (symmetry 0.46/-0.25/0.00/0.08), 4 x 8: +0.022 +/- 0.045 (21/32)
 FN mid-gate widening on test 12 (v2.1 p12 s1-8 x 8 seeds, TL=5.0, MIDW=0 vs on): +0.024 +/- 0.014 (36/64)
 FN final-form time constants (TL 4.75, wallSlack 3.0) vs v7 (4.6, 1.0), built-in defaults, all 100 v2.1 files x 2 seeds: -0.005 +/- 0.013 (96/200), 0 invalid
+--- audit 2 protocol (q4.sh: all 4 arms concurrently per job, rotated cores, CPU-only clock bench builds), TL 4.6, v2.1, seeds 211-213
+Q4 v7 - v1: +0.065 +/- 0.018 (124/234); sparse +0.499, loose n>=350 +0.060, widened mid +0.052, old-gate mid -0.003, scan-only -0.030, rev -0.030 (v1==v7 at fixed MAXIT there)
+Q4 v7 - v7dup: +0.009 +/- 0.012 (234). scan on-off on scan files: +0.051 +/- 0.023 (58/102); scan-off as 2nd dup on other files +0.006 +/- 0.013
+contention (2 copies on one core, p03q, TL 4.75): wallSlack 3.75 -> 4.23 s user; 4.25 -> 4.46-4.49 s; 4.5 -> 4.60-4.61 s; all valid
