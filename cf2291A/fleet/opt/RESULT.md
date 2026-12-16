@@ -142,3 +142,52 @@ Judge-equivalent time is the 4.6 s column (coordinator: judge throughput ~0.99x 
 - coarse re-arrangement, not local re-pairing: free agents move a median 14-19 positions (41-49% move > 20), precedence-only
   agents 13-17, windowed 5-8, pinned 0;
 - four 4.6 s solutions of 03 share only 91 of 499 edges (union 1251 edges): short runs disagree on the coarse arrangement.
+
+### (a) time curve on 03 and 06 (`results/curvestat.txt`; mean points, n = 4/4/3/3/3/3/6/1 seeds)
+
+| s | 4.6 | 8.8 | 18 | 37 | 75 | 150 | 300 | 3600 |
+|---|---|---|---|---|---|---|---|---|
+| 03 points | 34.730 | 34.858 | 34.995 | 35.046 | 35.100 | 35.107 | 35.151 | 35.204 |
+| 03 %/doubling | | +0.39 | +0.38 | +0.14 | +0.15 | +0.02 | +0.12 | +0.04 |
+| 06 points | 38.772 | 38.934 | 38.975 | 39.023 | 39.053 | 39.136 | 39.136 | 39.166 |
+| 06 %/doubling | | +0.45 | +0.10 | +0.12 | +0.07 | +0.22 | 0.00 | +0.02 |
+
+se per point 0.01-0.04 points. Not log-linear: 03 is steep (+0.38%/doubling) up to 18 s, then ~0.1%/doubling to 300 s, then
+flat; 06 bends after 9 s. Fit P(t) = Pinf - a t^-b: 03 Pinf 35.228 (+1.43% over 4.6 s), 06 39.159 (+1.00%), 14 47.220
+(+0.67%), each within 0.01-0.09% of the best-known (max over 6 x 300 s, 1 h, recombination): the annealer saturates at the
+best-known level. Pool of 6 x 300 s, best vs 4.6 s mean: 03 +1.46%, 06 +1.09%, 10 (sparse) +1.29%, 14 +0.68%.
+
+### (b) recombination (`results/rec_p*.csv`, `results/chn_p*.csv`, `results/rec300.csv`, `results/chain300.csv`)
+
+Pool of 6 short runs -> union of their edges as an edge bonus (weight = pool share, EBK x base) + best pool order as start ->
+one more run; chained control = same start, no bonus. Total time T = 6 x pool + last run; 'single' = the time curve at T.
+
+| inst | config | T (s) | rec (se) | chained (se) | single at T | rec - chained | rec - single |
+|---|---|---|---|---|---|---|---|
+| 03 | 6x4.6 + 9 s, EBK 0.3 | 36.6 | 34.970 (0.028) | 34.887 (0.017) | 35.045 | +0.24% | -0.22% |
+| 06 | 6x4.6 + 9 s, EBK 0.3 | 36.6 | 38.987 (0.025) | 38.902 (0.036) | 39.022 | +0.22% | -0.09% |
+| 03 | 6x4.6 + 18 s, EBK 0.3 | 45.6 | 35.021 (0.026) | | 35.062 | | -0.12% |
+| 06 | 6x4.6 + 18 s, EBK 0.3 | 45.6 | 39.016 (0.025) | | 39.032 | | -0.04% |
+| 03 | 6x9 + 9 s, EBK 0.3 | 63 | 34.966 (0.017) | 34.955 (0.020) | 35.086 | +0.03% | -0.34% |
+| 06 | 6x9 + 9 s, EBK 0.3 | 63 | 38.972 (0) | 38.972 (0) | 39.045 | 0 | -0.19% |
+
+EBK 1.0 is worse than 0.3 everywhere (locks the start). At 300 s (bonus from the union of six 300 s solutions, 300 s more,
+1 seed each): 03 rec 35.239 vs chained 35.236; 06, 10, 14: neither improves on the best pool solution at all.
+-> recombination beats chaining (+0.2% at 37 s total) but loses to one single run of the same total time in every
+configuration (-0.04% to -0.46%). Null as a way to buy time.
+
+### late-temperature acceptance by move distance (`merge3_hist_tool.cpp`, `results/movehist_*.txt`, 4.6 s, seed 2)
+
+Share of accepted insertion moves by displacement (positions):
+
+| | phase | n | 1 | 2-5 | 6-20 | 21-50 | 51-100 | >100 |
+|---|---|---|---|---|---|---|---|---|
+| 03 insertion | el 0.7-0.9 | 40029 | 6.1% | 20.5% | 64.5% | 7.4% | 0.7% | 0 |
+| 03 insertion | el >= 0.9 | 13497 | 4.5% | 18.3% | 73.8% | 2.4% | 0.8% | 0 |
+| 03 skip moves | all | 0 | (disabled on mid instances: < 5% tight windows -> skipRate 0) | | | | | |
+| 06 insertion | el >= 0.9 | 6266 | 1.9% | 15.4% | 29.1% | 32.5% | 13.8% | 6.9% |
+| 06 skip moves | el >= 0.9 | 636 | 0.9% | 11.3% | 18.1% | 33.0% | 22.6% | 14.0% |
+
+On 03 coarse moves (> 20 positions) are 3% of the late accepted moves, while the 1 h solution has moved 45-49% of the free
+and precedence-only agents by > 20 (windowed agents block long insertions). Turning skip moves on for 03 (SKIPRATE=26)
+at 4.6 s: -0.10% +- 0.14% (6 paired seeds): not the fix.

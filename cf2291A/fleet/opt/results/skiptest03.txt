@@ -1,0 +1,1 @@
+skip-move test on 03 at 4.6 s (SKIPRATE=26 vs default 0), 6 paired seeds: mean diff -0.0346 points (-0.099%), se 0.0476
