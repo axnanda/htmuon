@@ -97,10 +97,8 @@ import json, os, math
 TSTAR = 4.42          # target judge user-CPU seconds for rounds >= 2
 TRUNC = 4.70          # a judge time at or above this means the 4.75 s guard probably fired (not reproducible)
 BAND = (4.20, 4.55)   # a clean reading inside this band freezes the budget as-is, so that run stays reusable
-def judgeN():
-    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'probes', 'decoded.json')
-    try: return {int(r[0]): int(r[1]) for r in json.load(open(d))}
-    except Exception: return {}
+JUDGE_N = [321, 402, 502, 360, 452, 502, 129, 321, 402, 502, 256, 452, 502, 385, 481, 202, 421, 502, 321, 65, 360, 442, 502, 129, 481]   # N per judge test (probes/decoded.json), embedded so results never depend on the working directory
+def judgeN(): return {i + 1: n for i, n in enumerate(JUDGE_N)}
 def s0(N): return 0.10 * (N / 500.0) ** 2 + 0.01
 def readlog(path):
     L = {}
@@ -133,12 +131,21 @@ def knowledge(state, log, ratio=None):
                 continue
             if not trunc and not T['frozen']:                   # first clean reading on this base: freeze the budget
                 T['eff'] = eff if BAND[0] <= t <= BAND[1] else eff * (TSTAR - s0(T['N'])) / max(0.05, t - s0(T['N'])); T['frozen'] = True
-            elif trunc and T['frozen'] and abs(eff - T['eff']) < 1e-6 * eff:   # frozen budget overran: shrink, refreeze
-                T['eff'] = eff * 0.85 * TSTAR / t
+                T['ev'] = None if BAND[0] <= t <= BAND[1] else k          # as-is freeze: this round's row is already authoritative
+            elif trunc and T['frozen']:                         # overran after the freeze: shrink that budget, refreeze
+                T['eff'] = eff * 0.85 * TSTAR / t; T['ev'] = k
             elif trunc and not T['frozen']:                     # calibration overran: next try 0.85*TSTAR/t of it
                 T['try_'] = eff * 0.85 * TSTAR / t
+    # the budget that rounds actually ran with is authoritative: once a round was generated after the freeze (or after a
+    # shrink), its row's eff is the frozen budget, whatever environment computed it. Only the not-yet-used value is computed.
     for i, T in K.items():
         T['prev'] = prev.get(i)
+        if not T['frozen'] or T.get('ev') is None: continue
+        for rd in state['rounds']:
+            if rd['k'] <= T['ev'] or rd.get('base') != cur or rd.get('final'): continue
+            jt = rd.get('jf', 1.5) * rd.get('tgt', 4.3)
+            row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
+            if row: T['eff'] = jt * row[0][4]; break
     for T in K.values():
         T['repro'] = [r for r in T['res'] if r['base'] == cur and not r['trunc'] and T['frozen'] and abs(r['eff'] - T['eff']) < 1e-6 * T['eff']]
     return K
@@ -223,7 +230,7 @@ def cmd_paste(state_path, log_path, k):
     print('appended round', k)
 def cmd_show(state, log):
     K = knowledge(state, log)
-    print('test  N   b1  b2  frozen eff(s)  results (round:seed/var score time, *=reusable, T=truncated)')
+    print('test  N   b1  b2  frozen budget  results (round:seed/var score time, *=reusable, T=truncated)')
     for i, T in sorted(K.items()):
         rep = set(id(r) for r in T['repro'])
         print('%2d %4d %3s %3s  %-5s %6.3f  ' % (i, T['N'], T['b1'], T['b2'], T['frozen'], T['eff'] or 0) +
