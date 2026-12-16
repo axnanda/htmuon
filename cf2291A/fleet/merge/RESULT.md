@@ -48,6 +48,17 @@ its knob, B = the same build as is; 6 tests × 4 instances × seeds 91-92.
 termT was applied under the OLD mid gate only, so even with the wider gate the cost schedule could not switch on for
 05 09 12 18 22 25 (termT found test 18 loses 0.24 with it).
 
+**v5 against sol_g4 at TL 8.8 on all of proxy v2.1** (100 files, seed 93): **+0.168 ± 0.039** (61/100 wins, 0 invalid).
+- loose n ≥ 350: +0.570 ± 0.120 (10 +1.45, 23 +1.09, 06 +0.41, 15 +0.37, 14 +0.13, 02 -0.03)
+- mid under the old gate: +0.104 ± 0.040
+- the newly gated mid tests: +0.067 ± 0.032
+- rev: -0.005 ± 0.020
+- the scan-only tests (01 11 19 13): -0.059 ± 0.043
+
+A direct scan on/off check on those scan-only files at TL 8.8 on v2.1 gives -0.021 ± 0.025 (32 pairs). With the v2
+results (+0.021 at N < 350, +0.010 on the true test-13 model), scan is neutral where it acts alone. Its gain is on the
+loose n ≥ 350 tests next to loo, so no change was made.
+
 **bb1 was left out because of size.** With bb1 the compacted file is 64,949 bytes before loo was added, and 65,754 bytes
 with loo (spd base). Removing newlines could make it fit, but it would leave no room for later winners. bb1 is inert on all current
 tests (insurance for budget-cliff siblings), so it is the right one to drop. `merge.py --feats px13,rev,mid,loo,bb1` still
