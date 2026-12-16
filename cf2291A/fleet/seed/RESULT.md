@@ -47,3 +47,25 @@ Caveats:
   another random seed: expected gain 0, unless the final set contains the preliminary instances themselves.
 * sd from 10 seeds has about ±22 % relative error; the 20-seed extension is running.
 * Assumes the judge runs the identical iteration count; see (3).
+
+## (3) Persistence: does the best seed at MAXIT m stay best at 1.03·m? **No.**
+
+8 instances (v01, v03, v06, v10, v13, v15, v19, v23, all s1) × seeds 1–10 at MAXIT m (from (1)) and at 1.03·m:
+
+| instance | Spearman(seed scores at m, at 1.03 m) | rank at 1.03 m of the seed that was best at m (0 worst, 9 best) | that seed at 1.03 m vs mean | best-of-10 at 1.03 m vs mean |
+|---|---|---|---|---|
+| v01_s1 | −0.25 | 5 | −0.037 % | +0.204 % |
+| v03_s1 | −0.61 | 0 | −0.336 % | +0.295 % |
+| v06_s1 | −0.03 | 3 | +0.012 % | +0.213 % |
+| v10_s1 | +0.16 | 9 | +0.482 % | +0.482 % |
+| v13_s1 | −0.04 | 4 | −0.012 % | +0.075 % |
+| v15_s1 | +0.15 | 1 | −0.166 % | +0.236 % |
+| v19_s1 | +0.25 | 6 | +0.049 % | +0.086 % |
+| v23_s1 | +0.12 | 3 | +0.000 % | +0.294 % |
+| mean | ≈ 0 | | **−0.001 %** | **+0.236 %** |
+
+A 3 % change in the iteration budget decorrelates the seeds completely. The seed chosen at m is worth nothing at 1.03·m.
+So MAXIT has to be frozen per test before the seed search, and the run has to be bit-reproducible on the judge. That
+means replacing v3's 0.06 s wall-clock deadline in the AP start, phase 0's wall-time temperature cycle and every other
+time-based decision with iteration counts. The variant build `fleet/adv/sol_merge_v3v.cpp` (env knobs VTS, VT0, VT1,
+VGB, VAD, VLAM, VMIDX, VNOAP) is bit-identical to v3 with no knob set.
