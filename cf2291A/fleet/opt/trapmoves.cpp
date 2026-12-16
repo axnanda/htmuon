@@ -74,7 +74,9 @@ int main(int argc, char** argv) {
     set<pair<int, int>> es, eo; for (int k = 1; k < n; k++) { es.insert({st[k - 1], st[k]}); eo.insert({op[k - 1], op[k]}); }
     int ediff = 0; for (auto& e : eo) ediff += !es.count(e);
     int nzs = 0, nzo = 0; for (int k = 1; k < n; k++) { nzs += S[st[k - 1] * n + st[k]] > 0; nzo += S[op[k - 1] * n + op[k]] > 0; }
-    printf("n=%d gap=%.4f posdiff=%d edgediff=%d nzS_stalled=%d nzS_opt=%d", n, gap, posdiff, ediff, nzs, nzo);
+    // minimal ruin set = agents outside a longest common subsequence of stalled and optimum (they must move; the rest keep order)
+    int lcs; { vector<vector<int>> L(n + 1, vector<int>(n + 1, 0)); for (int a = 1; a <= n; a++) for (int b = 1; b <= n; b++) L[a][b] = st[a - 1] == op[b - 1] ? L[a - 1][b - 1] + 1 : max(L[a - 1][b], L[a][b - 1]); lcs = L[n][n]; }
+    printf("n=%d gap=%.4f posdiff=%d edgediff=%d ruin=%d nzS_stalled=%d nzS_opt=%d", n, gap, posdiff, ediff, n - lcs, nzs, nzo);
     struct Acc { int imp = 0; ld best = 0; bool esc = false, direct = false; };
     map<string, Acc> acc;
     vector<string> order = {"INS", "SWP", "SEG", "SEGR", "REV", "BX", "PP", "ROT3", "INS2"};
