@@ -1,0 +1,28 @@
+G only : AP max path-cover G = 49051.8 (S/edge 98.30, 3 subtours, largest 292) ; patched Hamiltonian path G = 49040.4 (0.023% below AP)
+F bound: G0=46069.6  AP(v)=0.88128 (G 46069.6 E 59.36, 6 subtours) patched(v)=0.87803 (G 45903.0 E 59.18)  Smith C/B 0.6130
+   separable UB pts = 44.4151   (ln: 3.79358)
+T8.8_seed1: pts 37.3033  G 43464.5 (87.10/edge, 11.39% below G-AP)  E 98.31  C/B 0.6514 (Smith +0.0384)  zero-S edges 2 | sum v 0.74683 vs AP(v) 0.88128: edge slack 13.444%, cost slack 3.839%, total to UB 17.450%
+T8.8_seed2: pts 37.3476  G 43456.7 (87.09/edge, 11.41% below G-AP)  E 97.46  C/B 0.6517 (Smith +0.0387)  zero-S edges 1 | sum v 0.74837 vs AP(v) 0.88128: edge slack 13.291%, cost slack 3.873%, total to UB 17.331%
+T60_seed1: pts 37.5503  G 43472.1 (87.12/edge, 11.38% below G-AP)  E 94.53  C/B 0.6525 (Smith +0.0395)  zero-S edges 2 | sum v 0.75457 vs AP(v) 0.88128: edge slack 12.671%, cost slack 3.953%, total to UB 16.790%
+T300_seed1: pts 37.4187  G 43122.3 (86.42/edge, 12.09% below G-AP)  E 91.82  C/B 0.6534 (Smith +0.0404)  zero-S edges 4 | sum v 0.75238 vs AP(v) 0.88128: edge slack 12.889%, cost slack 4.038%, total to UB 17.141%
+G only : AP max path-cover G = 49128.3 (S/edge 98.45, 4 subtours, largest 98) ; patched Hamiltonian path G = 49107.6 (0.042% below AP)
+F bound: G0=46243.3  AP(v)=0.88342 (G 46243.3 E 58.29, 9 subtours) patched(v)=0.87917 (G 46162.9 E 59.54)  Smith C/B 0.6130
+   separable UB pts = 44.6781   (ln: 3.79948)
+T8.8_seed1: pts 36.9160  G 43366.8 (86.91/edge, 11.73% below G-AP)  E 101.87  C/B 0.6525 (Smith +0.0395)  zero-S edges 1 | sum v 0.73405 vs AP(v) 0.88342: edge slack 14.937%, cost slack 3.945%, total to UB 19.084%
+T8.8_seed2: pts 36.6956  G 43338.6 (86.85/edge, 11.78% below G-AP)  E 104.63  C/B 0.6523 (Smith +0.0393)  zero-S edges 4 | sum v 0.72794 vs AP(v) 0.88342: edge slack 15.548%, cost slack 3.929%, total to UB 19.683%
+T60_seed1: pts 37.1424  G 43353.6 (86.88/edge, 11.75% below G-AP)  E 98.23  C/B 0.6533 (Smith +0.0403)  zero-S edges 1 | sum v 0.74105 vs AP(v) 0.88342: edge slack 14.237%, cost slack 4.032%, total to UB 18.472%
+T300_seed1: pts 37.2839  G 43322.6 (86.82/edge, 11.82% below G-AP)  E 93.38  C/B 0.6585 (Smith +0.0455)  zero-S edges 1 | sum v 0.75008 vs AP(v) 0.88342: edge slack 13.334%, cost slack 4.550%, total to UB 18.092%
+G only : AP max path-cover G = 48328.8 (S/edge 96.85, 3 subtours, largest 292) ; patched Hamiltonian path G = 48317.7 (0.023% below AP)
+F bound: G0=45452.6  AP(v)=0.87266 (G 45452.6 E 63.67, 3 subtours) patched(v)=0.87077 (G 45333.8 E 63.31)  Smith C/B 0.6290
+   separable UB pts = 42.7546   (ln: 3.75548)
+T8.8_seed1: pts 36.0301  G 42761.0 (85.69/edge, 11.52% below G-AP)  E 98.21  C/B 0.6700 (Smith +0.0410)  zero-S edges 1 | sum v 0.74436 vs AP(v) 0.87266: edge slack 12.829%, cost slack 4.100%, total to UB 17.112%
+T8.8_seed2: pts 35.8189  G 42851.7 (85.88/edge, 11.33% below G-AP)  E 101.29  C/B 0.6718 (Smith +0.0428)  zero-S edges 1 | sum v 0.74019 vs AP(v) 0.87266: edge slack 13.247%, cost slack 4.283%, total to UB 17.700%
+T60_seed1: pts 36.1796  G 42938.9 (86.05/edge, 11.15% below G-AP)  E 98.11  C/B 0.6702 (Smith +0.0412)  zero-S edges 0 | sum v 0.74847 vs AP(v) 0.87266: edge slack 12.419%, cost slack 4.121%, total to UB 16.698%
+T300_seed1: pts 36.3510  G 42875.8 (85.92/edge, 11.28% below G-AP)  E 95.12  C/B 0.6700 (Smith +0.0410)  zero-S edges 0 | sum v 0.75307 vs AP(v) 0.87266: edge slack 11.959%, cost slack 4.099%, total to UB 16.225%
+G only : AP max path-cover G = 48402.9 (S/edge 97.00, 4 subtours, largest 98) ; patched Hamiltonian path G = 48382.8 (0.041% below AP)
+F bound: G0=45604.5  AP(v)=0.87511 (G 45604.5 E 62.45, 9 subtours) patched(v)=0.87095 (G 45526.5 E 63.67)  Smith C/B 0.6290
+   separable UB pts = 43.0027   (ln: 3.76126)
+T8.8_seed1: pts 36.1692  G 42675.8 (85.52/edge, 11.83% below G-AP)  E 98.40  C/B 0.6638 (Smith +0.0348)  zero-S edges 0 | sum v 0.73897 vs AP(v) 0.87511: edge slack 13.613%, cost slack 3.477%, total to UB 17.305%
+T8.8_seed2: pts 36.0867  G 42938.7 (86.05/edge, 11.29% below G-AP)  E 101.56  C/B 0.6659 (Smith +0.0369)  zero-S edges 3 | sum v 0.73841 vs AP(v) 0.87511: edge slack 13.669%, cost slack 3.687%, total to UB 17.534%
+T60_seed1: pts 36.4928  G 42971.6 (86.12/edge, 11.22% below G-AP)  E 95.62  C/B 0.6673 (Smith +0.0383)  zero-S edges 2 | sum v 0.75102 vs AP(v) 0.87511: edge slack 12.409%, cost slack 3.833%, total to UB 16.415%
+T300_seed1: pts 36.4635  G 42960.3 (86.09/edge, 11.24% below G-AP)  E 95.20  C/B 0.6687 (Smith +0.0397)  zero-S edges 3 | sum v 0.75162 vs AP(v) 0.87511: edge slack 12.349%, cost slack 3.971%, total to UB 16.495%

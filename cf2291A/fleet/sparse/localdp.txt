@@ -1,0 +1,8 @@
+p10_s1 seed1: window-DP(16) gain 0.0000% | BS(14) 37.303273 37.303273
+p10_s1 seed2: window-DP(16) gain 0.0000% | BS(14) 37.347570 37.347570
+p10_s2 seed1: window-DP(16) gain 0.0000% | BS(14) 36.916033 36.916033
+p10_s2 seed2: window-DP(16) gain 0.0000% | BS(14) 36.695569 36.695569
+p23_s1 seed1: window-DP(16) gain 0.0000% | BS(14) 36.030071 36.030071
+p23_s1 seed2: window-DP(16) gain 0.0000% | BS(14) 35.818935 35.818935
+p23_s2 seed1: window-DP(16) gain 0.0000% | BS(14) 36.169204 36.169204
+p23_s2 seed2: window-DP(16) gain 0.0000% | BS(14) 36.086656 36.087371
