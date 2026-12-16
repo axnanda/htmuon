@@ -87,3 +87,23 @@ two b1 collisions, +1 MB jitter and one truncated run in each of rounds 1 and 3.
 - Round 2 hits its rows on the local instances.
 - The final file reproduces the selected runs byte for byte (p01, p12, p20 = round 3; p05 = round 2).
 - An unknown input runs time-based (det = 0).
+
+## Variants (table column 4; `next ... var=K` sets K for every test in that round)
+
+| vr | change |
+|---|---|
+| 0 | none |
+| 1 | persistence bonus × 0.7 |
+| 2 | persistence bonus × 1.3 |
+| 3 | acceptance-controller targets × 0.9 |
+| 4 | acceptance-controller targets × 1.1 |
+| 5 | persistence bonus off (syn's lowS edit applied to every test, including the phase-0 re-arm) |
+
+Rules:
+- vr = 0 is byte-identical to the round-1 build at equal seed and MAXIT (checked on p05, p13, p20), so round-1 calibration
+  carries over.
+- Rounds ≥ 2 must all use the same build (any base change breaks reproducibility).
+- gap60's thermal set and termT are not in merge v3, so they are not offered.
+- Suggested schedule: var 0 for the first exploration rounds, then cycle 1..4. Variant 5 costs about 0.9% on 6/19 by syn's
+  measurement, so use it only as a deliberate draw.
+

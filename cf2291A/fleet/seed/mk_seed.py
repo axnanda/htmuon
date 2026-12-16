@@ -39,13 +39,15 @@ def patch(src, cfg):
         'if(getenv("SEED"))sd0=atoi(getenv("SEED"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
         'bool det=ALLDET||hit||getenv("MAXIT");\n')
     rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
+    if cfg.get('variants', 1):   # variant byte (table column 4): 1/2 bonus x0.7/x1.3, 3/4 acceptance target x0.9/x1.1, 5 bonus off
+        rep('if(sparseS)GB=(0.45)*base;', 'if(sparseS)GB=(0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;')
     rep('ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));',
         'll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));else if(det)maxIt=(ll)(exp2(23.591-0.2201*log2((double)n)'
         '-0.6883*fullW/(double)n+0.3799*log2(1+(double)m/n)-0.1454*sparseS)*(getenv("JF")?atof(getenv("JF")):JF0)*TGT*smul);')
     rep('double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;\nSA_DUR/=runsLeft;\n',
         'double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;\nSA_DUR/=runsLeft;\nll runIt0=0,runBud=max(1LL,maxIt/runsLeft);\n')
     rep('memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200)gS=1;',
-        'memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200)gS=1;runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);')
+        'memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200&&vr!=5)gS=1;runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);')
     rep('double t=now();if(t-T_START>TL)break;\ndouble ph=fmod(t-P0_START,cyc)/cyc;',
         'double t=now();if(maxIt>0?iters>=maxIt||cpuNow()>GUARD||wallNow()-WALL0>WGUARD:t-T_START>TL)break;\n'
         'double ph=maxIt>0?fmod(iters/(maxIt/4.3*cyc),1.0):fmod(t-P0_START,cyc)/cyc;')
@@ -116,7 +118,7 @@ def knowledge(state, log):
             if t >= TRUNC: c = mul * 0.85 * TSTAR / t
             if T['mul'] is None or k == 1 or t >= TRUNC: T['mul'] = c   # set in round 1; only shrink later on a truncation
     return K
-def plan(state, log, final=False):
+def plan(state, log, final=False, var=0):
     K = knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
     rows = []
     if final:
@@ -134,8 +136,8 @@ def plan(state, log, final=False):
         return dict(k=2, ch=2, alldet=1, seed=2, rows=rows)
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
-        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, 0, round(T['mul'], 6)])
-    return dict(k=k, ch=0, alldet=1, seed=k, rows=rows)
+        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, k, var, round(T['mul'], 6)])
+    return dict(k=k, ch=0, alldet=1, seed=k, var=var, rows=rows)
 def emit(base, out, rd, statepath, state):
     cfg = dict(seed=rd['seed'], jf=1.5, tgt=4.3, ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=0, rows=[tuple(r) for r in rd['rows']])
     s = patch(open(base).read(), cfg); open(out, 'w').write(s)
@@ -169,7 +171,8 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] in ('next', 'fin
     elif c == 'paste': cmd_paste(st, lg, int(sys.argv[4]))
     elif c == 'show': cmd_show(state, readlog(lg))
     else:
-        rd = plan(state, readlog(lg), final=(c == 'final')); emit(sys.argv[4], sys.argv[5], rd, st, state)
+        kv = dict(x.split('=', 1) for x in sys.argv[6:])
+        rd = plan(state, readlog(lg), final=(c == 'final'), var=int(kv.get('var', 0))); emit(sys.argv[4], sys.argv[5], rd, st, state)
     sys.exit(0)
 if __name__ == '__main__':
     a = sys.argv
