@@ -28,7 +28,7 @@ for f, (ref, path) in PIN.items():
     data = open(f'{R}/{path}').read() if ref is None else subprocess.run(['git', '-C', R, 'show', f'{ref}:{path}'], capture_output=True, text=True, check=True).stdout
     open(dst, 'w').write(data)
 args = sys.argv[1:]
-feats = (args[args.index('--feats') + 1] if '--feats' in args else 'rev,mid,loo,scanlite,xfer,sparselite,midgate,gap60').split(',')   # v5 (v4: gls, px13 dropped at TL 8.8; termT not kept)
+feats = (args[args.index('--feats') + 1] if '--feats' in args else 'rev,mid,loo,scanlite,xfer,sparselite,midgate,gap60,tunelsr').split(',')   # v6 (v5 + tune's sparse set w/o bonus raise)
 BASE = args[args.index('--base') + 1] if '--base' in args else 'sol_spd2.cpp'
 feats = [f for f in feats if f]
 name = args[args.index('--name') + 1] if '--name' in args else 'sol_merge'
@@ -40,7 +40,7 @@ if 'sparselite' in feats and not os.path.exists(f'{H}/src/sol_sparselite.cpp'):
     subprocess.run(['python3', f'{H}/mksparselite.py', f'{H}/src/sol_g4.cpp', f'{H}/src/sol_sparselite.cpp'], check=True)
 assert 'gls' not in feats or ('loo' in feats and feats.index('loo') < feats.index('gls')), 'gls is written against sol_loo: needs loo first'
 BASEOF = {'gls': 'sol_loo.cpp', 'gap60': 'sol_merge_v1.cpp'}
-RULES = ('midgate', 'termt')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
+RULES = ('midgate', 'termt', 'tunels', 'tunelsr')   # one-line patches applied as rules below, not ported   # the file each feature was written against (default sol_g4)
 src = lambda f: f'{H}/src/{f}'
 tmp = f'{H}/build'; os.makedirs(tmp, exist_ok=True)
 def run(*a): subprocess.run(['python3', *a], check=True)
@@ -91,6 +91,38 @@ if 'gap60' in feats:
     assert s.count(a) == 1; s = s.replace(a, 'thB=.2*base;bool gp60=getenv("GAP60")?atoi(getenv("GAP60"))!=0:true;')
     a = 'if(looseF){if(el>=.05&&el<.35&&'
     assert s.count(a) == 1; s = s.replace(a, 'if(looseF&&gp60){if(el>=.05&&el<.35&&')
+# (11) tune's loose-sparse constants (claude/fleet-tune 6ccc687, mkknob5.py knobs, values from tune's ls row), only where v5's
+#      sparseS holds (> 1/2 of S exactly 0, not mid). Exact literals of tune's env run, so tune's mkknob5 build with that env is
+#      the identity reference. Test switches (readable build only): TLSB=0 keeps v5's bonus level (0.45 * unscaled base),
+#      TLSR=0 keeps everything else as in v5.
+if 'tunels' in feats or 'tunelsr' in feats:   # tunelsr: without the bonus raise (TLSB off by default)
+    assert 'sparselite' in feats
+    a = 'if(getenv("SPARSE"))sparseS=atoi(getenv("SPARSE"))!=0;}\n'
+    assert s.count(a) == 1
+    s = s.replace(a, a + 'bool tlsB=getenv("TLSB")?atoi(getenv("TLSB"))!=0:' + ('false' if 'tunelsr' in feats else 'true') + ',tlsR=getenv("TLSR")?atoi(getenv("TLSR"))!=0:true;'
+                  'if(sparseS&&tlsR){base*=1.39754;lenMax=31;pHB=66;}\n')
+    a = 'if(sparseS)GB=(getenv("GBS")?atof(getenv("GBS")):0.45)*base;'
+    assert s.count(a) == 1
+    s = s.replace(a, 'if(sparseS)GB=(getenv("GBS")?atof(getenv("GBS")):tlsB?(tlsR?0.39436:0.551134):(tlsR?0.321994:0.45))*base;'
+                     'if(sparseS&&tlsR)fU=0.128558;')
+    a = 'if(getenv("AHI1"))adHi1=atof(getenv("AHI1"));'
+    assert s.count(a) == 1
+    s = s.replace(a, a + 'if(sparseS&&tlsR){adA0=0.0394442;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}')
+    assert s.count('double cut=-14.0*T;') == 4
+    s = s.replace('double cut=-14.0*T;', 'double cut=-cutK*T;')
+    a = 'const int pBlockEnd='
+    assert s.count(a) == 1; s = s.replace(a, 'const double cutK=sparseS&&tlsR?8.19491:14.0;' + a)
+    a = 'double weight=param("EDGE",openRoute?.46:.33);'
+    assert s.count(a) == 1; s = s.replace(a, a + 'if(sparseS&&tlsR)weight*=1.29255;')
+    a = 'int tryFreq=param("TFREQ",openRoute?81:56);'
+    assert s.count(a) == 1; s = s.replace(a, a + 'if(sparseS&&tlsR)tryFreq=min(100,(int)lround(tryFreq*0.946772));')
+    a = 'int gS=n>=200&&haveStart,lastEma=-1;'
+    assert s.count(a) == 1
+    s = s.replace(a, 'const double gSamp=sparseS&&tlsR?253:200;const float gThr=sparseS&&tlsR?(float)0.34:(float)0.4,gDen=sparseS&&tlsR?1.0f-gThr:.6f;' + a)
+    a = 'if(gS&&(int)(el*200)!=lastEma){lastEma=(int)(el*200);'
+    assert s.count(a) == 1; s = s.replace(a, 'if(gS&&(int)(el*gSamp)!=lastEma){lastEma=(int)(el*gSamp);')
+    a = 'if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}'
+    assert s.count(a) == 1; s = s.replace(a, 'if(cand[u]>=0&&ema[u]>=gThr){gn[u]=cand[u];gw[u]=(ema[u]-gThr)/gDen*.999f+.001f;}}')
 # (7) readable build only (compact drops it): one line saying which gated pieces fire, for the per-class checks
 if 'scanlite' in feats:
     a = 'const bool scanDef='
@@ -108,7 +140,7 @@ desc = {'scanlite': 'scan (loose N>=200 defaults: pickCut 5 tries, no skip path,
         'mid': 'mid (mid-family gate)', 'bb1': 'bb1 (budget-cliff DP polish)',
         'xfer': 'xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark)',
         'sparselite': 'sparse (bonus 0.45*base when more than half of S is exactly 0)', 'midgate': 'final100 mid-gate widening', 'termt': 'termT (cost schedule on the old mid gate)',
-        'gap60': 'gap60 (thermal candidate set on loose instances)', 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
+        'gap60': 'gap60 (thermal candidate set on loose instances)', 'tunels': "tune's loose-sparse constants (sparse class)", 'tunelsr': "tune's loose-sparse constants without the bonus raise (sparse class)", 'gls': 'gls (bonus scaled by the edge deficit in the startup assignment, < 60% full windows)'}
 hdr = '// ' + name + ': ' + BASE[:-4] + ' (throughput)' + ''.join(' + ' + (desc[f] if f in desc else 'mid retuned for TL 8.8 (' + f + ')') for f in feats) + '; built by fleet/merge/merge.py\n'
 odir = C if name == 'sol_merge' else tmp
 open(f'{odir}/{name}_full.cpp', 'w').write(hdr + s)

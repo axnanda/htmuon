@@ -1,4 +1,4 @@
-// sol_merge: sol_spd2 (throughput) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350) + scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3) + xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark) + sparse (bonus 0.45*base when more than half of S is exactly 0) + final100 mid-gate widening + gap60 (thermal candidate set on loose instances); built by fleet/merge/merge.py
+// sol_merge: sol_spd2 (throughput) + rev (N<200 exact-wall final phase, equal-length block exchange) + mid (mid-family gate) + loo (cost weight schedule, loose n>=350) + scan (loose N>=200 defaults: pickCut 5 tries, no skip path, tournament 3) + xfer (bonus gate armed when phase 0 ends; a refresh with the fast path off waits for the next mark) + sparse (bonus 0.45*base when more than half of S is exactly 0) + final100 mid-gate widening + gap60 (thermal candidate set on loose instances) + tune's loose-sparse constants without the bonus raise (sparse class); built by fleet/merge/merge.py
 #include <bits/stdc++.h>
 #include <immintrin.h>
 #pragma GCC target("avx2")
@@ -560,6 +560,7 @@ double den=Qsum+curG,denF=gFloor*(Qsum+ub);if(den<denF)den=denF;
 base=vS/(den+1e-9)+0.002*vR;}
 if(base<1e-7)base=1e-7;
 bool sparseS=false;{long long z=0;for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j&&W[i*ST+j].s==0.0f)z++;sparseS=z*2>(long long)n*(n-1)&&!midF;if(getenv("SPARSE"))sparseS=atoi(getenv("SPARSE"))!=0;}
+bool tlsB=getenv("TLSB")?atoi(getenv("TLSB"))!=0:false,tlsR=getenv("TLSR")?atoi(getenv("TLSR"))!=0:true;if(sparseS&&tlsR){base*=1.39754;lenMax=31;pHB=66;}
 double t0Big=0.6;if(getenv("T0BIG"))t0Big=atof(getenv("T0BIG"));
 double T0=base*0.5*T0m*(n>=200?t0Big:1.0),T1=base*0.016*T1m;
 if(verbose)fprintf(stderr,"n=%d base=%.3e initC/B=%.4f\n",n,base,(double)curC/B);
@@ -603,8 +604,8 @@ const bool scanDef=(getenv("SCANDEF")?atoi(getenv("SCANDEF"))!=0:true)&&(openRou
 if(verbose)fprintf(stderr,"GATES n=%d mid=%d loo=%d scan=%d sparse=%d\n",n,midF,(int)looseF,(int)scanDef,(int)sparseS);
 int tries=param("TRY",n<75?0:openRoute?24:mixed?(scanDef?5:9):0);
 int tryMax=param("TRYMAX",openRoute?min(64,n/6):16);
-int tryFreq=param("TFREQ",openRoute?81:56);
-double weight=param("EDGE",openRoute?.46:.33);
+int tryFreq=param("TFREQ",openRoute?81:56);if(sparseS&&tlsR)tryFreq=min(100,(int)lround(tryFreq*0.946772));
+double weight=param("EDGE",openRoute?.46:.33);if(sparseS&&tlsR)weight*=1.29255;
 auto startAt=[&](int length){return 1+(int)rnk(n-length+1);};
 auto pickCut=[&](int&aR,int&lenR){
 if(phase0||tries<=0||(int)rnk(100)>=tryFreq)return;
@@ -662,15 +663,15 @@ double adA0=0.03,adA1=0.004,adG=0.1,adHi=2.0,adHi1=16.0,adLo=0.1,adLo1=0.5;ll ad
 // moves), memory bonus kept to 0.94 of the schedule.
 if(midF){adA0=0.07;if(!getenv("PHB"))pHB=82;if(!getenv("PHS"))pHS=18;{int t=0;for(int i=0;i<n;i++)t+=hi[i]-lo[i]<=3;if(!getenv("SKIPRATE")&&t*20<n)skipRate=0;}}
 if(getenv("A0"))adA0=atof(getenv("A0"));if(getenv("A1"))adA1=atof(getenv("A1"));if(getenv("AG"))adG=atof(getenv("AG"));
-if(getenv("AHI"))adHi=atof(getenv("AHI"));if(getenv("AHI1"))adHi1=atof(getenv("AHI1"));if(getenv("ALO"))adLo=atof(getenv("ALO"));if(getenv("ALO1"))adLo1=atof(getenv("ALO1"));if(getenv("AWIN"))adWin=atoll(getenv("AWIN"));
+if(getenv("AHI"))adHi=atof(getenv("AHI"));if(getenv("AHI1"))adHi1=atof(getenv("AHI1"));if(sparseS&&tlsR){adA0=0.0394442;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}if(getenv("ALO"))adLo=atof(getenv("ALO"));if(getenv("ALO1"))adLo1=atof(getenv("ALO1"));if(getenv("AWIN"))adWin=atoll(getenv("AWIN"));
 const double T0c=T0/(n>=200?t0Big:1.0)*(getenv("ADAT0")?atof(getenv("ADAT0")):1.0);
-const int pBlockEnd=100-pSw-pRv-pCy;int pBx=getenv("PBX")?atoi(getenv("PBX")):(n<200?10:0);if(pBx>pCy)pBx=pCy;
+const double cutK=sparseS&&tlsR?8.19491:14.0;const int pBlockEnd=100-pSw-pRv-pCy;int pBx=getenv("PBX")?atoi(getenv("PBX")):(n<200?10:0);if(pBx>pCy)pBx=pCy;
 // soft backbone: each agent tracks one candidate successor and an exponential moving presence of that edge
 // (sampled 200 times per run); edges with presence >= 0.4 get a graded bonus (up to 0.3*base) in the annealer's
 // value matrix from 10% of the schedule on, refreshed every 5%, removed for the final 13%.
-int gS=n>=200&&haveStart,lastEma=-1;
+const double gSamp=sparseS&&tlsR?253:200;const float gThr=sparseS&&tlsR?(float)0.34:(float)0.4,gDen=sparseS&&tlsR?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=.2*base;bool gp60=getenv("GAP60")?atoi(getenv("GAP60"))!=0:true;
-if(sparseS)GB=(getenv("GBS")?atof(getenv("GBS")):0.45)*base;
+if(sparseS)GB=(getenv("GBS")?atof(getenv("GBS")):tlsB?(tlsR?0.39436:0.551134):(tlsR?0.321994:0.45))*base;if(sparseS&&tlsR)fU=0.128558;
 if(verbose)fprintf(stderr,"sparseS=%d GB/base=%.3f\n",(int)sparseS,GB/base);
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 while(true){
@@ -697,12 +698,12 @@ memcpy(p,startP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);
 fast=n>=fastN&&Qsum+curG>8000.0;{rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}}
 SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;lastReb=0;adIt=-1;qDone=false;fqDone=false;pLq=pLq0;for(int t=0;t<2;t++)lsEP[t]=lsEA[t]=0;
 }
-if(gS&&(int)(el*200)!=lastEma){lastEma=(int)(el*200);
+if(gS&&(int)(el*gSamp)!=lastEma){lastEma=(int)(el*gSamp);
 for(int x=1;x<n;x++){int u=p[x],v=p[x+1];if(cand[u]==v)ema[u]=ema[u]*.9f+.1f;else{ema[u]*=.9f;if(ema[u]<.15f){cand[u]=v;ema[u]=.1f;}}}
 ema[p[n]]*=.9f;}
 if(gS&&el>=gE2&&el<1.0-fU){
 if(fast){
-for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=.4f){gn[u]=cand[u];gw[u]=(ema[u]-.4f)/.6f*.999f+.001f;}}
+for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=gThr){gn[u]=cand[u];gw[u]=(ema[u]-gThr)/gDen*.999f+.001f;}}
 glueOn=true;rebuildV();gE2+=.05;
 }else if(xfix)gE2+=.05;else gS=0;
 }
@@ -768,7 +769,7 @@ precBounds(a,1);int succMin=precOut[0],predMax=precOut[1];
 double ox=(double)Ov[x]*invB,px=(double)PIv[x]*invB;
 bool overNow=curC>Bw;double slackB=(double)(Bw-curC)*invB;
 const float*rowT=VT+lab[x]*ST,*row=V+lab[x]*ST;
-int nc=0;double cut=-14.0*T;
+int nc=0;double cut=-cutK*T;
 {
 const int qmax=min(min(n,succMin-1),hi[x]);
 int h=a,prevH=p[a-1],nsk=0;double Ls=0,Eq=(double)eV[a-1]+eV[a],jump=0,skO=0,skP=0,skE=0;
@@ -864,7 +865,7 @@ double aP=PPS*invB,bO=POS*invB;
 double baseV=(double)V[lab[prevN]*ST+lab[nextN]]-eV[a-1]-eV[a+len-1];
 bool overNow=curC>Bw;double penCur=penOf(curC);
 double slackB=(double)(Bw-curC)*invB;
-int nc=0,ncO0=0;double cut=-14.0*T;
+int nc=0,ncO0=0;double cut=-cutK*T;
 for(int ori=0;ori<2;ori++){
 int f2=fN,l2=lN;double iV=0,iCt=0;int rSr=mSr,rSl=mSl;
 if(ori==1){
@@ -962,7 +963,7 @@ SR wb=W[prevN*ST+nextN];
 double baseG=(double)wb.s-eS[a-1]-eS[a+len-1],baseE=(double)wb.r-eR[a-1]-eR[a+len-1];
 bool overNow=curC>Bw;
 double penCur=penOf(curC);
-int nc=0;double cut=-14.0*T;
+int nc=0;double cut=-cutK*T;
 for(int ori=0;ori<2;ori++){
 int f2=fN,l2=lN;double iG=0,iE=0;ll iC=0;int rSr=mSr,rSl=mSl;
 if(ori==1){
@@ -1037,7 +1038,7 @@ int D=n;
 precBounds(a,1);int succMin=precOut[0],predMax=precOut[1];
 int bhi=min(min(n,succMin-1),a+min(sr[a],D)),blo=max(max(1,predMax+1),a-min(sl[a],D));
 bool overNow=curC>Bw;double penCur=penOf(curC);
-int nc=0;double cut=-14.0*T;
+int nc=0;double cut=-cutK*T;
 const SR*rA=W+p[a-1]*ST,*rB=WT+p[a+1]*ST,*rC=WT+x*ST,*rD=W+x*ST;
 ll ox=Ov[x],px=PIv[x];
 double eA=(double)eS[a-1]+eS[a],eAr=(double)eR[a-1]+eR[a];

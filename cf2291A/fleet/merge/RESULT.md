@@ -2,7 +2,9 @@
 
 ## Result
 
-**`cf2291A/sol_merge.cpp`** (v5, 61,129 bytes, under the 64,000 limit with about 2.9 KB to spare). v5 is v4 plus final100's
+**`cf2291A/sol_merge.cpp`** (v6, 61,632 bytes, under the 64,000 limit with about 2.4 KB to spare). v6 is v5 plus tune's
+loose-sparse constants without their bonus raise. At TL 8.8 on proxy v2.1, tests 10/23, they add **+0.168 ± 0.028** on
+top of v5 over 128 pairs, confirmed on fresh instances; the bonus raise alone is negative there. v5 was v4 plus final100's
 mid-gate widening and gap60's thermal candidate set. Each was kept because it is non-negative at TL 8.8 on proxy v2.1;
 termT was not kept. v4 was v3 without px13 and gls, dropped after re-measuring at TL = 8.8 (the judge is about 1.9×
 faster than these containers; see the TL = 8.8 sections). The pieces:
@@ -21,6 +23,7 @@ faster than these containers; see the TL = 8.8 sections). The pieces:
 | mid gate widened (v5) | claude/fleet-rev 92437d1 (final100 midgate.patch) | mid's gate without `m/n ≤ 4` and `(full ≥ 37.5% or Smith/B < 0.87)` | adds tests 5, 9, 12, 18, 22, 25 to the mid family |
 | gap60 (v5) | claude/fleet-gap60 b45a46d | thermal candidate set: edge counts sampled every 0.5% over 5-35% of the schedule; edges seen in ≥ 5% of samples get a bonus 0.2·base·share from 35% to 87% | loose (looseF: n ≥ 350, ≥ 60% full windows, corr(S,R) ≤ 0.15) |
 | ~~termT~~ (not kept) | claude/fleet-px13 fleet/termT | loo's cost-weight schedule also on mid (applied under the old mid gate only) | -0.004 ± 0.025 at TL 8.8 on top of the merge |
+| tune's sparse set (v6) | claude/fleet-tune 6ccc687 (ls row, mkknob5.py knobs) | base ×1.39754 (all temperature bounds); A0 .0394442, A1 .00456341, AHI 2.77916, AHI1 25.6; heat-bath cutoff 8.19491·T (v5 14); pickCut weight ×1.29255, frequency ×0.946772; bonus end 1-0.128558, 253 presence samples, presence threshold 0.34; LENMAX 31; PHB 66. The bonus stays at v5's 0.45·(unscaled base) | sparseS (> 1/2 of S exactly 0, not mid): tests 10, 23 |
 
 Versions:
 - **v1** (c6215e3) had the first six rows.
@@ -30,8 +33,32 @@ Versions:
   gives the same output as v2 at a fixed MAXIT. Their effect was measured as v3 against v2 where they act (below).
 - **v4** (bf3353d) is v3 without gls and px13. At a fixed MAXIT it equals the v3 readable build run with `GQD=0 DCB=0` on
   all 399 local files.
-- **v5** (this one) is v4 + the mid-gate widening + gap60. With both switched off by their knobs (`MIDW=0 GAP60=0`) it equals
+- **v5** (96d86d8) is v4 + the mid-gate widening + gap60. With both switched off by their knobs (`MIDW=0 GAP60=0`) it equals
   v4 on all 499 local files, including proxy v2.1.
+- **v6** (this one) is v5 + tune's loose-sparse constants without the bonus raise. With them switched off (`TLSB=0 TLSR=0`)
+  it equals v5 on all 507 local files; as is it differs from v5 only on the 32 sparse files.
+
+### v6: tune's loose-sparse set on top of v5 (TL 8.8, proxy v2.1, tests 10/23)
+
+Split with tune: tune ported its constants onto v5 as env knobs (`mkknob5.py`) and measured the whole set, while I baked
+the set into merge.py (rule `tunels`/`tunelsr`, gated on v5's `sparseS`, tune's exact literals) and measured the halves.
+At a fixed MAXIT the baked build equals tune's knob build with tune's env on 20 sparse files: whole, bonus-only and
+rest-only.
+
+| variant (vs v5) | instances, seeds | result |
+|---|---|---|
+| whole set (tune's run) | 10/23 × 8 instances, seeds 801-806 | +0.126 ± 0.037 (96 pairs) |
+| whole set | s1-4, seeds 101-108 | +0.050 ± 0.041 (35/64) |
+| **bonus level only** (0.45 → 0.551·base) | s1-4, seeds 101-108 | **-0.075 ± 0.046** (26/64) |
+| **everything except the bonus raise** | s1-4, seeds 101-108 | **+0.125 ± 0.042** (43/64; 10 +0.14, 23 +0.11) |
+| confirmation, fresh instances s5-8 and seeds 111-118: rest | 64 pairs | **+0.211 ± 0.037** (50/64; 10 +0.27, 23 +0.15) |
+| same: whole | 64 pairs | +0.084 ± 0.039 (34/64) |
+
+The rest without the bonus raise is **+0.168 ± 0.028** over 128 pairs, and better than the whole set in both runs. The
+bonus raise alone is negative, probably because v5 already has sparse's 0.45·base bonus and gap60's thermal bonus on
+these tests (not tested further). So v6 takes the set without the raise: with base ×1.39754, the bonus coefficient
+becomes 0.321994, which keeps it at 0.45·(unscaled base). gap60's thB = 0.2·base does scale with base there, as it did
+in tune's runs.
 
 ### v5 candidates at TL 8.8 on proxy v2.1
 
@@ -299,6 +326,12 @@ those two pieces switched off by their knobs (`GQD=0 DCB=0`). Checked on every l
 mid, main, tight, pinned, small, the gen13 stand-ins, the 8 true test-13 instances, samples): 0 differences. The
 compacted v4 also equals the readable v4 on all of them.
 
+**v6** (`verify_v6q.sh`, `verify_v6.sh`, 1M iterations, seeds 19 and 23):
+- On 20 sparse files (p10/p23 of v2, v2.1 and old), the baked set equals tune's mkknob5 build of v5 with tune's env: whole,
+  bonus-only (`TLSR=0` vs `GBS=0.551134`) and rest-only (`TLSB=0` vs the rest with `GBS=0.321994`).
+- With both switches off, v6 equals v5 on all 507 local files; compacted equals readable.
+- v6 as is differs from v5 on 32 files, all with sparseS = 1.
+
 **v5** (`verify_v5.sh`, 1M iterations, seed 17):
 - The v5 readable build with `GAP60=0 MIDW=0` equals v4 on every local file: 499, now including proxy v2.1. 0
   differences.
@@ -335,7 +368,17 @@ Code read of every seam:
 
 No issues remain.
 
-**(c) Gates on sol_merge.cpp v5** (`gates.sh`):
+**(c) Gates on sol_merge.cpp v6** (`gates.sh`):
+- Size 61,632 bytes.
+- tight / pinned / small: zero_or_invalid = 0 (348.83 / 743.66 / 1662.22). With the gates forced on the readable build
+  (`MIDF=1 LAMG=1 SPARSE=1`; `SPARSE=1` also forces tune's sparse set), also 0 invalid.
+- Samples 14.2551175793. Stress, plain, forced and `BADSTART=1`: 0 bad in every run.
+- CPU 4.567-4.583 s user + 0.020-0.036 s sys (about 4.60 s). Peak RSS 15.1-16.0 MB.
+- MinGW g++ 13 compiles and links; `chkw.sh` 0 aligned ymm stack moves (117 unaligned). Only `TL`, `SEED` and `MAXIT` are
+  read from the environment.
+- Seam checker on v6, 8 sparse files (v2.1 s1/s6/s7, v2, old): 0 mismatches in about 147k checks.
+
+**Gates on v5** (`gates.sh`):
 - Size 61,129 bytes.
 - tight / pinned / small: zero_or_invalid = 0 (348.84 / 743.53 / 1662.40). With the gates forced on the readable build
   (`MIDF=1 LAMG=1 SPARSE=1`; `LAMG=1` also forces gap60), also 0 invalid.
@@ -393,6 +436,8 @@ No issues remain.
 - `tools/gen4.py` (from fleet/pxb): the true test-13 model (`S=corr:0.97`).
 - `pv21/` (from claude/fleet-bb2 3b00717): the proxy v2.1 generator (`mk.sh`, `gen5.py`, `gen13.py`, `specs_v21.txt`).
 - `bench_v5.sh`, `verify_v5.sh`: the v5 candidates at TL 8.8 on v2.1, and the v5 identity and port checks.
+- `bench_v6.sh`, `bench_v6b.sh`, `verify_v6q.sh`, `verify_v6.sh`: tune's sparse set (whole and halves, confirmation on fresh
+  instances) and the v6 checks. tune's `mkknob5.py` is copied into `src/` (not committed) for the identity reference.
 - `mkdbg.py`: seam checker.
 - `pair.sh`, `cmpp.py`, `split_ov.py`: simultaneous paired benchmark, method from fleet/loo.
 - `bench_s3.sh` (scan with loo present), `bench_x.sh` (xfer with phase 0 forced), plus the earlier `bench_*.sh`.

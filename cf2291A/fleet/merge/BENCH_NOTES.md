@@ -49,3 +49,9 @@ V5 termT (TERMT=0, old mid gate only), 03 04 08 16 17 21: -0.004 +/- 0.025 (19/4
 V5 vs sol_g4 at TL=8.8, all 100 v2.1 files, seed 93: +0.168 +/- 0.039 (61/100); loose n>=350 +0.570 +/- 0.120, mid (old gate) +0.104 +/- 0.040,
    widened mid +0.067 +/- 0.032, rev -0.005 +/- 0.020, scan-only (01 11 19 13) -0.059 +/- 0.043. 0 invalid.
 V5 scan on/off (SCANDEF=0) at TL=8.8 on v2.1 01 11 19 13 x s1-4, seeds 94-95: -0.021 +/- 0.025 (15/32); 01 -0.04, 11 -0.03, 13 -0.02, 19 +0.00 (neutral)
+--- v6: tune's loose-sparse set on top of v5, TL=8.8, proxy v2.1 p10/p23; A = v6 candidate with TLSB=0 TLSR=0 (== v5), B = variant
+V6 whole (s1-4, seeds 101-108): +0.050 +/- 0.041 (35/64); 10 +0.07, 23 +0.03. tune's own whole run (8 inst, seeds 801-806): +0.126 +/- 0.037 (96)
+V6 bonus only (GB 0.551*base): -0.075 +/- 0.046 (26/64); 10 -0.09, 23 -0.06
+V6 rest only (bonus kept at v5's 0.45*unscaled base): +0.125 +/- 0.042 (43/64); 10 +0.14, 23 +0.11
+V6b fresh instances s5-8, seeds 111-118: rest +0.211 +/- 0.037 (50/64; 10 +0.27, 23 +0.15); whole +0.084 +/- 0.039 (34/64)
+-> rest pooled +0.168 +/- 0.028 (128 pairs) -> v6 = v5 + rest (tunelsr)
