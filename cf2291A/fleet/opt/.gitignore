@@ -16,3 +16,5 @@ rec_p*.csv
 chn_p*.csv
 rec300.csv
 chain300.csv
+*.done
+pool2eb.log
