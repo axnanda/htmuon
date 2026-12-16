@@ -11,3 +11,10 @@ scorer
 *.out
 *.err
 proxy/inst/
+proxy21/
+proxy3/
+sol_det2
+sol_det4
+sol_mv1
+sol_mv5
+sol_d1b
