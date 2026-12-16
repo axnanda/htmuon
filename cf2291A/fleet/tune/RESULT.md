@@ -91,7 +91,7 @@ centred on v5's mid defaults A0 0.07, PHB 82, PHS 18, GEND 0.06, incl. budget kn
 0.144 (noise), largest slopes GSAMP +0.021 ± 0.008, MUR +0.021 ± 0.008, CUT −0.022 ± 0.009 per step, predicted step gain +0.003 %.
 Nothing to verify; v5's mid settings are a local optimum at TL 8.8.
 
-**Summary of the v5 phase** (all paired vs sol_merge v5 at TL 8.8 on proxy v2.1, 0 invalid in 4,152 runs):
+**Summary of the v5 phase** (all paired vs sol_merge v5 at TL 8.8 on proxy v2.1, 0 invalid in 4,792 runs):
 
 | class (v5 gate) | tests | best set | vs v5 |
 |---|---|---|---|
