@@ -1,0 +1,14 @@
+Ir                      file:function
+--------------------------------------------------------------------------------
+2,745,216,819 (50.81%)  gum/sol_final_gum.cpp:main [/tmp/claude-0/s/780846748192/scratchpad/cg/gum_g]
+  742,832,175 (13.75%)  /usr/lib/gcc/x86_64-linux-gnu/13/include/avxintrin.h:main
+  545,281,533 (10.09%)  gum/sol_final_gum.cpp:main::{lambda(int&, int&)#1}::operator()(int&, int&) const [/tmp/claude-0/s/780846748192/scratchpad/cg/gum_g]
+  314,000,362 ( 5.81%)  gum/sol_final_gum.cpp:precBounds(int, int) [/tmp/claude-0/s/780846748192/scratchpad/cg/gum_g]
+  312,105,112 ( 5.78%)  /usr/lib/gcc/x86_64-linux-gnu/13/include/avx2intrin.h:main
+  145,074,194 ( 2.69%)  gum/sol_final_gum.cpp:main::{lambda()#3}::operator()() const [/tmp/claude-0/s/780846748192/scratchpad/cg/gum_g]
+  138,436,570 ( 2.56%)  /usr/include/c++/13/bits/stl_algobase.h:precBounds(int, int)
+   90,441,453 ( 1.67%)  /usr/lib/gcc/x86_64-linux-gnu/13/include/smmintrin.h:precBounds(int, int)
+   66,129,341 ( 1.22%)  /usr/lib/gcc/x86_64-linux-gnu/13/include/emmintrin.h:precBounds(int, int)
+   61,285,927 ( 1.13%)  ./math/../sysdeps/ieee754/dbl-64/e_log.c:__ieee754_log_fma [/usr/lib/x86_64-linux-gnu/libm.so.6]
+   39,357,392 ( 0.73%)  gum/sol_final_gum.cpp:main::{lambda(int)#1}::operator()(int) const [clone .isra.0] [/tmp/claude-0/s/780846748192/scratchpad/cg/gum_g]
+   38,779,169 ( 0.72%)  /usr/include/c++/13/bits/stl_algobase.h:main

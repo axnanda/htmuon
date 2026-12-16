@@ -74,3 +74,20 @@ at one start, so stacking needs a joint slot map across the three lengths; mkshi
 Gates on `sol_final_gum.cpp` (benchp.sh, SEED 1): tight 16 / pinned 24 / small 49 instances, zero_or_invalid 0 / 0 / 0
 (348.80 / 743.59 / 1662.23 vs sol_final's 348.82 / 743.79 / 1662.50); samples 14.0714859355 + 0.1836316438 =
 14.2551175793. Not run here: stress, forced gates on the readable build, MinGW, contention (integrator's gates_v.sh).
+
+## Step 4b (coordinator 04:53): precBounds position cache — KILLED (exact but slower)
+
+Two exact variants on top of `sol_final_gum.cpp`, both byte-identical to it at fixed MAXIT (18/18 and 12/12 instances,
+all classes incl. M ~ 5N precedence-heavy specs):
+- `sol_final_gpc.cpp` (audit design): per-agent min successor / max predecessor position kept exact inside setPos (every
+  position change already goes through it: compare on write, row recompute when the old extreme is overwritten),
+  copied into position-indexed short arrays; precBounds uses them unless the segment has an internal pair or overflow.
+  Throughput at fixed MAXIT (CPU time, 48 concurrent pairs over 24 specs): gum/gpc = 0.963 +- 0.013 -> 3.7% SLOWER.
+- `sol_final_gpc2.cpp` (lean: owner index precomputed per slot, agent-indexed arrays, no position cache):
+  0.940 +- 0.005 -> 6.1% SLOWER.
+The maintenance cost sits in setPos, which runs for every agent of every accepted move's range; it outweighs the
+precBounds saving. Kill criterion (< +4% throughput) met.
+
+Steady-state callgrind of the gum build (3M iterations; `profile_gum_p03.txt`, `profile_gum_p02.txt`): precBounds ~10% of
+instructions on p03 and ~11% on p02, kernels (AVX intrinsics inlined in main) 16-20%, pickCut lambda 10% on loose (1% on
+mid), log 1-2% (gumPick truncated Gumbels plus table init). No other exact saving was attempted in the time left.
