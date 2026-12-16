@@ -20,6 +20,18 @@ cores, with a duplicated base arm and CPU-only clock builds (wallSlack 100), on 
 Per test (b), full set: 01 +0.099, 02 +0.111, 06 +0.178, 11 +0.041, 14 +0.020, 15 +0.023, 19 +0.124. Per test (c): test 17 gains at
 A0 0.045 (+0.172 ± 0.043) while test 03 loses (−0.137 ± 0.058): a per-test variant candidate, not a class setting.
 
+**Last two tests (coordinator 04:57; TL 4.75, same q4 protocol, base = sol_final with the ld set on, instances from proxy v2.1 AND
+pv3's v3, claude/fleet-pv3 8bc6dca; `q4/RESULTS_final.txt`):**
+
+| test | result | verdict |
+|---|---|---|
+| test 13 under the ld gate, 16 instances (8 v2.1 + 8 v3) × 4 seeds (64 jobs) | ld − base **+0.038 ± 0.008** (4.9 se; v2.1 +0.049 ± 0.011, v3 +0.027 ± 0.010); floors +0.003 / −0.001 | **13 stays in the ld gate** |
+| controller schedule shape el → el^g (target and bounds only), loose (01 02 06 14 15 19, ld set on) | g 0.7 / 0.85 / 1.2 / 1.4 vs 1: −0.044 ± 0.027 / −0.029 ± 0.022 / −0.002 ± 0.019 / −0.021 ± 0.027 | **kill** (bar +0.06 at 2.5 se) |
+| same, mid (03 04 08 16 17 21) | −0.011 ± 0.031 / +0.027 ± 0.028 / +0.013 ± 0.025 / −0.015 ± 0.027 | **kill** |
+
+(12 instances = 6 tests × (1 v2.1 + 1 v3) × 4 seeds per class and batch; two batches per class, each with its own duplicated g = 1
+base; floors −0.036 … +0.015, all within 1.3 se. No g won, so no replication was needed.)
+
 **Status of my constants in the fleet solver:** sparse c6b is in v7 (claude/fleet-mid 139edce) and the final candidate sol_final
 (878a446). The full loose-dense set (A0 0.045, A1 0.005, AHI 1.78, AHI1 22.2, BASEM 1.08, CUT 10.6, EDGEF ×1.16, GEND 0.114,
 GFLOOR 0.457, GTHR 0.343, LENMAX 27, PCY 23, PHB 68, PLONG 14, TRYMAX ×1.11, ZHI 9.67; gate n ≥ 200 && !midF && !sparseS) passed
@@ -35,7 +47,7 @@ acceptance targets A0/A1 (loose-dense A1 + at 4.6 s, − at 8.8 s; A0 slopes hal
 (AHI/AHI1/ADAT0/T1M, same pattern), and the persistence-bonus size (sparse optimum 0.55·base at 4.6 s on g4, 0.45 at 8.8 s on v5).
 Structural knobs (CUT, EDGEF, GSAMP, GTHR, PHB, LENMAX, TOUR) kept their direction across lengths. These are the ones to re-check if
 the time budget changes again (e.g. the 2.2–3.4 s starved tests; (a) at 2.4 s shows the sparse set holds there).
-**Not swept** by me: the shape of the controller schedule (target A0→A1 is geometric in el; a warp el^g is untested), the
+**Not swept** by me: the shape of the controller schedule was swept last (el^g, g 0.7–1.4: flat, see above); still unswept: the
 short-segment length mix (P(len=1,2,3) = ½,¼,¼), phase-0 constants (inactive on feasible starts), and any v5 piece constant other than
 LAM0/LAMP/THB/GBS. The persistence bonus (9 constants), start/end temperatures and bounds, controller gain/window/step, move mix,
 pickCut and budget-multiplier knobs were all swept (tables below).
