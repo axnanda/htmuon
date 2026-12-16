@@ -44,6 +44,136 @@ Versions:
   507 local files; as is it differs only on the 32 sparse files. At a fixed MAXIT it equals tune's mkknob5 build with the
   c6b env on 20 sparse files.
 
+**Status 05:30 (paused at the coordinator's 05:25 request):** `cf2291A/sol_final.cpp` (878a446) is unchanged and is still
+the accepted final candidate. The sections just below cover the work since then:
+- pv3's v3 stand-ins: every gated piece re-measured;
+- tune's ld set: ported and passed (+0.058 ± 0.008, 7.1 se);
+- gapsym: earned on symmetric S;
+- opt's gum patch: +0.019 ± 0.009, below the bar, and it does not stack with ld.
+
+Recommended next candidate: sol_final + ld + gapsym (not built into `cf2291A/`, not gated).
+
+### pv3's refit stand-ins (v3): every gated piece of sol_final, off vs on
+
+Instances: claude/fleet-pv3 8bc6dca, `OUT=proxy3/inst SPECS=fleet/merge/pv3/specs_v3.txt fleet/merge/pv3/mk_v3.sh`, 200 files,
+8 per family (not committed; the generator copy is in `pv3/`). Protocol: `q4.sh`, TL 4.75 from the build, CPU-only clock
+(`bin/finbf` = `sol_final_full.cpp` with `wallSlack` 100), duplicated base, one queue per class (`bench_v3pieces.sh`), seed 231,
+analysis `anv3.py`. Effects are on − off in % (100·ln ratio). "Points" is the sum over families of the mean
+point difference, so each family stands in for one judge test. "Weighted" applies pv3's transfer rule: time effects ×0.5 on
+the constrained families 5 7 8 9 12 13 16 18 21 25 and ×0.7 on 6/19. The weighting is applied to every piece here, which is
+conservative for the constrained families. 0 invalid in every arm.
+
+| piece (switch) | where it acts on v3 | jobs | on − off | points raw / weighted | per family |
+|---|---|---|---|---|---|
+| mid, old gate (`MIDF=0`) | 03 04 08 16 17 21 | 48 | **+0.080 ± 0.026 (3.1 se)** | +0.169 / +0.153 | 03 +0.39, 16 +0.04, 04 +0.04, 08 +0.03, 21 +0.02, 17 -0.04 ± 0.05 |
+| mid-gate widening (`MIDW=0`) | 05 09 12 18 22 25 | 48 | **+0.064 ± 0.017 (3.7 se)** | +0.114 / +0.063 | 05 +0.15, 18 +0.14, 09 +0.04, 22 +0.04, 12 +0.02, 25 -0.01 ± 0.03 |
+| loo + gap60 (`LAMG=0` = looseF off) | 02 06 10 14 15 23 | 48 | **+0.134 ± 0.049 (2.8 se)** | +0.321 / +0.338 | 10 +0.56, 15 +0.27, 23 +0.10, 14 +0.03, 02 -0.01, **06 -0.15 ± 0.06** |
+| loo alone (gap60 off in both) | same | 48 | +0.080 ± 0.042 (1.9 se) | | 10 +0.30, 15 +0.19, 02 +0.06, 06 -0.01, 14 -0.01, 23 -0.05 |
+| gap60 alone (`GAP60=0`) | same | 48 | +0.054 ± 0.041 (1.3 se) | +0.125 / +0.140 | 10 +0.26, 23 +0.15, 15 +0.08, 14 +0.03, 02 -0.07, **06 -0.13 ± 0.08** |
+| scan (`SCANDEF=0`) | 01 02 06 10 11 13 14 15 19 23 | 78 | **+0.103 ± 0.025 (4.2 se)** | +0.409 / +0.422 | 10 +0.40, 23 +0.27, 15 +0.25, 14 +0.11, 02 +0.04, 11 +0.03, 01 -0.01, 06 -0.01, 19 -0.04, **13 -0.04 ± 0.01** |
+| sparse 0.45 (`SPARSE=0`), c6b (`TL6=0`) | 10 23 | - | not run: queued last, stopped by the pause at 05:25 | | |
+
+Duplicate floors (base − dup, same binary): mid -0.010 ± 0.025, widening -0.035 ± 0.025, loose +0.020 ± 0.035, scan +0.032
+± 0.021.
+
+- **No class is negative.** Every measured piece is positive over its class. All are above 2.5 se except loo alone and
+  gap60 alone, which are measured inside the loose class.
+- `LAMG=0` sets looseF off, so it switches gap60 off as well (gap60 needs looseF). loo alone is read from the gap60-off arm
+  against the `LAMG=0` arm.
+- **06 (symmetric S, clc=2:0.7) and gap60.** 32 more jobs on 06 (seeds 232-235; arms base, `LAMG=0`, `GAP60=0`, `LAMG=0
+  GAP60=0`), pooled with the 8 above: **gap60 alone -0.072 ± 0.036 (-2.0 se, 40 jobs)**, loo alone +0.011 ± 0.028, both
+  -0.062 ± 0.035. My earlier clc stand-ins at TL 5.0 read +0.012 ± 0.024 for gap60. The judge had v5 at -0.55% against v1
+  and v3 on test 6, and gap60 is the only piece that differs there. At the coordinator's 2 se rule the recommended next candidate
+  takes **gapsym**: gap60 off where corr(S_ij, S_ji) > 0.3. That is 0.63 on every v3 06 and 19 file and about 0 on every other
+  family, v2.1's 06 included. It changes nothing outside loose files with symmetric S, so on the judge it acts on test 6
+  only. 19 is never loose (n = 319), so loo and gap60 do not act there; scan does.
+- **13 and scan.** -0.04 ± 0.01 on 8 jobs. That is small (about -0.015 points) and comes from one seed per instance. A
+  24-job replication was queued but not run (pause). Scan stays: +4.2 se over its class.
+
+### tune's loose-dense set (ld): ported, verified, passes (not yet in sol_final)
+
+tune's audit 5(b) result (claude/fleet-tune, `port5ld.json`, `v5knob2.cpp`): at TL 4.8 under q4 on 28 fresh v2.1 instances,
+full set − v5 is +0.085 ± 0.013, and +0.059 ± 0.014 without 06/19.
+
+**Port: merge rule `tuneld`.** It fires on the loose-dense class n ≥ 200 && !midF && !sparseS. The values:
+- A0 0.045, A1 0.00499931, AHI 1.77828, AHI1 22.2333;
+- base × 1.08123, applied right after the 1e-7 floor;
+- heat-bath cut 10.5923·T; pickCut weight × 1.15609; TRYMAX × 1.10621;
+- bonus end 1 − 0.11371, presence threshold 0.343;
+- LENMAX 27, PHB 68, PCY 23, PLONG 14;
+- GFLOOR 0.457305 and ZHI 9.66913.
+- DS 12 in `port5ld.json` is the default.
+
+GFLOOR is used in the base computation, so the sparse test moves ahead of it. The test reads only S and midF, and draws no
+random numbers. PLONG/PHB/LENMAX/PCY are used only in the SA loop and are set after the class block. `LD=0` switches the
+set off in the readable build.
+
+**Identity** (`verify_ld.sh`, MAXIT 300000, seed 37):
+- It equals tune's `v5knob2` with the `port5ld.json` env on all 239 ld=1 local files.
+- With `LD=0` it equals sol_final on all 723 local files.
+- Compact equals readable on all 723.
+- As is it differs from sol_final only on ld=1 files: 231 of 239. The other 8 are tiny-budget inst2/inst3 files where the
+  output does not move.
+
+**q4** (TL 4.75, `bin/ldbf`: LD on ×2 against `LD=0` ×2; v3 = 8 families × 8 instances × seeds 241-242, plus 13 × seeds
+243-244; v2.1 = the ld files × seeds 221-222; 0 invalid):
+
+| set | jobs | ld − off | without 06/19 | 13 |
+|---|---|---|---|---|
+| v3 | 144 | +0.054 ± 0.009 (5.8 se) | +0.040 ± 0.010 (4.1 se) | +0.022 ± 0.011 |
+| v2.1 | 64 | +0.066 ± 0.016 (4.1 se) | +0.058 ± 0.018 (3.3 se) | +0.033 ± 0.016 |
+| **pooled** | **208** | **+0.058 ± 0.008 (7.1 se)** | **+0.045 ± 0.009 (5.3 se)** | **+0.025 ± 0.009** |
+
+- Per family on v3: 02 +0.12, 06 +0.11, 19 +0.10, 11 +0.06, 01 +0.04, 14 +0.04, 13 +0.02, 15 -0.02 ± 0.04.
+- Points: v3 +0.195 ± 0.033 raw, +0.167 weighted; v2.1 +0.223 ± 0.059 raw, +0.199 weighted.
+- Duplicate floors -0.002 ± 0.013 (v3) and -0.028 ± 0.019 (v2.1).
+- tune measured 13 at TL 4.75 separately: +0.038 ± 0.008 (64 jobs). 13 stays in the gate.
+
+### opt's threshold-first heat-bath (gum): tested as a 2 × 2 with ld
+
+Patch: claude/fleet-rev d68dff4, `fleet/opt/gum/mkgum.py`, which uses threshold-first Gumbel sampling in the insertion, swap and
+skip-insertion kernels. It reproduces opt's `sol_final_gum.cpp` (62,709 B) byte for byte from sol_final 878a446. It applies
+unchanged to the readable file and to the ld build, so merge.py now runs it as the last step (feature `gum`, pinned).
+opt's numbers: ×1.255 iterations, +0.046 ± 0.013 on 150 fresh triples, and a chi-square check that the sampler is exact.
+
+**Design** (one q4 queue, compact bench builds with `wallSlack` 100, TL 4.75): arms sol_final, ld, gum, ld + gum.
+- Jobs: v2.1 100 files (4 per family) × seed 221 and v3 100 files (s1-s4 per family) × seed 241, 200 in all.
+- Per job, gum effect = ((gum − final) + (ld+gum − ld)) / 2, and ld effect the other way.
+- Interaction = (ld+gum − gum) − (ld − final).
+- Outside the ld class, ld ≡ final and ld+gum ≡ gum at a fixed MAXIT (checked), so there the design is gum ×2 against final ×2.
+
+**Result** (200 jobs, 0 invalid; `anfact.py`; runs/GUM21 + runs/GUM3):
+
+| | all 200 | v2.1 (100) | v3 (100) | ld-class files (64) |
+|---|---|---|---|---|
+| **gum effect** | **+0.019 ± 0.009 (2.0 se)** | +0.013 ± 0.014 | +0.025 ± 0.012 | +0.008 ± 0.013 |
+| ld × gum interaction | | | | **-0.074 ± 0.029 (-2.5 se)** |
+| ld + gum − final | +0.034 ± 0.015 | | | +0.033 ± 0.019 |
+
+- Family-summed gum effect: v2.1 +0.109 points raw / +0.050 weighted; v3 +0.190 / +0.172.
+- By class (pooled): constrained +0.019 ± 0.008, ld class +0.008 ± 0.013, others +0.030 ± 0.025.
+- **gum is below the 2.5 se bar, so it is not taken.** opt measured +0.046 ± 0.013 on its own fresh triples, which used a
+  different protocol (consecutive A/B/A2, not simultaneous arms).
+- **ld and gum do not stack.** On the ld files, ld − final is about +0.062 without gum but about -0.012 with gum present;
+  gum − final is about +0.045 without ld but about -0.029 with ld present. The two touch the same lever: ld lowers the
+  heat-bath cut to 10.59·T, and gum's threshold-first scan sets its cut from the stay Gumbel.
+- So the stack ld + gum (+0.033 ± 0.019 on ld files) is worse there than ld alone (+0.058 ± 0.008 in the dedicated runs).
+- Throughput check: on the 136 non-ld files, ld − final and ld+gum − gum compare binaries that are byte-identical in output
+  at a fixed MAXIT. They read +0.032 ± 0.020 and -0.012 ± 0.017, so binary layout adds no bias at 2 se.
+
+### State at the pause (coordinator 05:25: user-requested pause; nothing new started, sol_final unchanged)
+
+- **`cf2291A/sol_final.cpp` (878a446) is unchanged and is still the accepted final.**
+- **Recommended next candidate: sol_final + tuneld + gapsym** (no gum). It is not built into `cf2291A/` and not gated yet.
+  - Command: `merge.py --feats rev,mid,loo,scanlite,xfer,sparselite,midgate,gap60,tunels6,tuneld,gapsym --tl 4.75
+    --wallslack 3.75 --name <name>`. The compact file is 62,260 bytes; `build/` is not committed.
+  - Still to run before it can replace sol_final: `verify_fin3.sh`-style identity (gapsym forced open ≡ ld build; compact
+    ≡ readable) and all gates (`gates_v.sh`, including stress, forced, MinGW and contention ≥ 4.2 s).
+- The ld + gapsym + gum stack builds as `--feats ...,tuneld,gapsym,gum` (63,361 B). It is not recommended because of the
+  interaction above.
+- Not run because of the pause: the v3 sparse/c6b queue (48 jobs) and the 13 scan replication (24 jobs). Their job and arm
+  files are in `runs/`, and `chain4.sh` shows the order.
+
 ### v7: tune's c6b sparse set (TL 5.0, proxy v2.1, tests 10/23)
 
 tune ran one response-surface round on v5 for the sparse class at TL 8.8 and verified the half step c6b: +0.163 ± 0.033 vs
