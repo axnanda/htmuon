@@ -131,6 +131,21 @@ Confirmation of the only lead (stronger gap60 consensus bonus), fresh instances 
 | S18 | large | tournament size 2: -0.075 +- 0.038 (p15 -0.215 +- 0.078) | 4: +0.011 +- 0.026 | 5: +0.023 +- 0.030 |
 | S19 | p15 s5-s20 x 2 (32) | THB 0.6, count to 0.6: +0.073 +- 0.038 | THB 0.4, count to 0.87: +0.066 +- 0.040 | THB 0.8, count to 0.6: +0.023 +- 0.038 |
 
+## Optional patch (below the bar; not recommended unless the bytes are free)
+`fleet/c15/mk_wkc.py` (applied: `fleet/c15/sol_c15_wkc.cpp`, 63,527 B = r2 + 135 B). Gate `wkC = looseF && (cost of the input
+order - Smith cost) < B/7`: fires on p15-like instances (O and pin strongly correlated; input-order excess 0.047 B on p15_s1,
+0.29-0.35 B on sparse p23/p10, >= 0.47 B on every other stand-in). On wkC the gap60 consensus bonus is 0.6 base instead of
+0.2 and consensus counting continues to el 0.6 (bonus on 0.35-0.87 as before). No RNG draw added.
+- C3, fresh p15 s5-s20 x seeds 931-933 (48 jobs), referee 2+2 arms: cand-base +0.085 +- 0.033; **2+2 +0.067 +- 0.020
+  (3.3 se)**; floors base2-base +0.000 +- 0.032, cand2-cand -0.036 +- 0.030; 0 invalid; max user CPU 4.749 s.
+- Identity (MAXIT=300000 SEED=37, r2 CPU build vs patch): 146 files byte-identical (all 68 `fleet/ref` stand-ins except
+  p15_s1-s4, p01/p02/p11/p14/p24 stand-ins and fresh s5-s12, both samples); the 47 p15-derived files differ (the gate).
+  Samples 14.0714859355 + 0.1836316438 = 14.2551175793. The patch output equals the env-knob arm (THB 0.6, THC 0.6) byte for
+  byte at fixed MAXIT.
+- Planted p15 lab (4 planted instances x 4 seeds): the same variant does not move the glass floor (gap 1.10 % vs 1.10 %).
+- Expected judge value: about +0.03 points on test 15 (and about +0.12 on its four final siblings) if test 15 is weak-cost;
+  0 otherwise. Stand-in to judge transfer for the loose class was about x0.94 (pv3).
+
 ## What I would do next (not done)
 - Stop calibrating c15: the r2 settings are at the optimum for this class on every knob above.
 - The only sizeable c15 headroom is on weak-cost instances (p15-like): about +0.5 % to 60 s plus about 0.8 % below the
