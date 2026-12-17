@@ -10,12 +10,13 @@ for a in sys.argv[3:7]:
 insts=sorted(glob.glob('inst/*.txt'))
 if os.environ.get('INSTS'): insts=[i for i in insts if any(t in i for t in os.environ['INSTS'].split())]
 fo=open(out,'a'); k=0
+import tempfile; TD=tempfile.mkdtemp(prefix='b4_',dir='.')
 for sd in seeds:
   for f in insts:
     procs=[]
     for ai,(nm,b,env) in enumerate(arms):
         core=(ai+k)%4; e=dict(os.environ); e.update(env); e['SEED']=str(sd)
-        op='bo_%d.txt'%ai
+        op=os.path.join(TD,'bo_%d.txt'%ai)
         p=subprocess.Popen(['taskset','-c',str(core),b],stdin=open(f),stdout=open(op,'w'),stderr=subprocess.DEVNULL,env=e)
         procs.append((p,op,nm))
     k+=1

@@ -14,7 +14,7 @@ static int sOf[MAXN+2],pOf[MAXN+2];static vector<int>sAj,pAj;
 static void buildAdj(){sAj.clear();pAj.clear();for(int v=0;v<=n;v++){sOf[v]=(int)sAj.size();pOf[v]=(int)pAj.size();if(v<n){for(int s:succ[v])sAj.push_back(s);for(int s:pred[v])pAj.push_back(s);}}sOf[n+1]=(int)sAj.size();pOf[n+1]=(int)pAj.size();sAj.push_back(0);pAj.push_back(0);}
 static int bestP3[MAXN+2];static double bestF3;
 static int Lmax=40,Rmax=40,Dmax=120,Cmax=60;
-static ll nMoves=0,nEval=0,nKick=0,nAcc=0,nImp=0,nCK=0,nCKimp=0;static int pCost=0,LLk=40;static double cTh=2e-4;
+static ll nMoves=0,nEval=0,nKick=0,nAcc=0,nImp=0,nCK=0,nCKimp=0;static int pCost=0,LLk=40,kTour=1;static double cTh=2e-4;
 static inline float Vv(int u,int v){return V3[u*ST+v];}
 static inline double Fx(){return log(Qsum+G+1e-9)-(double)C*invB-0.002*E;}
 static void rebuildV3(){
@@ -80,6 +80,19 @@ if(sufSL[i+1]<i-y+1)continue;
 evalSW(y-1,i,x);
 }
 }
+static int Lo=0,Do=50;
+static void scanRight(int h,int i,int dmax){ // L=[h+1..i] fixed, R=[i+1..j] grows
+int st=++stamp;int mSR=1<<30;const int lL=i-h;
+for(int x=h+1;x<=i;x++){if(SRk[x]<mSR)mSR=SRk[x];int u=P[x];for(int k=sOf[u],ke=sOf[u+1];k<ke;k++)mk[sAj[k]]=st;}
+int jm=min(n,i+min(dmax,mSR));
+for(int j=i+1;j<=jm;j++){if(mk[P[j]]==st||SLk[j]<lL)break;evalSW(h,i,j);}
+}
+static void scanLeft(int i,int j,int dmax){ // R=[i+1..j] fixed, L=[h+1..i] grows leftward
+int st=++stamp;int mSL=1<<30;const int lR=j-i;
+for(int x=i+1;x<=j;x++){if(SLk[x]<mSL)mSL=SLk[x];int u=P[x];for(int k=pOf[u],ke=pOf[u+1];k<ke;k++)mk2[pAj[k]]=st;}
+int hm=max(0,i-min(dmax,mSL));
+for(int h=i-1;h>=hm;h--){int u=P[h+1];if(mk2[u]==st||SRk[h+1]<lR)break;evalSW(h,i,j);}
+}
 static bool searchAnchor(int a){
 const int x=Ps[a];
 bF=1e-12;bh=-1;
@@ -140,6 +153,12 @@ for(int h=y-2;h>=hm;h--){int u=P[h+1];if(mk2[u]==st2||SRk[h+1]<lenM)break;evalSW
 }
 for(int q=0;q<nf;q++)splitScan(x,fwd[q]); // family C': L starts at a, R ends at c
 }
+if(Lo>0){ // family O: complete or-opt scan of short segments with the anchor at one end
+for(int l=1;l<=Lo;l++){
+int e2=x+l-1;if(e2<=n){scanRight(x-1,e2,Do);scanLeft(x-1,e2,Do);}
+if(l>=2){int s2=x-l+1;if(s2>=1){scanRight(s2-1,x,Do);scanLeft(s2-1,x,Do);}}
+}
+}
 if(bh<0)return false;
 // exact check
 int h=bh,i=bi,j=bj;
@@ -177,9 +196,10 @@ localSearch();
 double F=Fx();bestF3=F;memcpy(bestP3,P,sizeof(int)*(n+2));
 double F0=F;
 if(verb)fprintf(stderr,"ILS start LS: F %.6f moves %lld eval %lld t=%.3f\n",F,nMoves,nEval,now());
-ll it=0;double lastReb=now();
+ll it=0;double lastReb=now();const double tS=now();double T0s=Tils,T1s=getenv("ILST1")?atof(getenv("ILST1")):Tils;double Tcur=Tils;
 while(true){
 if((it&63)==0){double t=now();if(t>deadline)break;
+if(T1s!=T0s){double fr=(t-tS)/max(1e-9,deadline-tS);Tcur=T0s*pow(T1s/T0s,fr);}
 if(t-lastReb>0.25){lastReb=t;double g=G,e=E;ll c=C;fullState(P);(void)g;(void)e;(void)c;rebuildV3();}
 }
 it++;
@@ -202,6 +222,7 @@ push(P[h]);push(P[h+1]);push(P[h+lR]);push(P[h+lR+1]);push(P[j]);if(j+1<=n)push(
 // kick: segment-local double bridge  B C D -> D C B  in a window
 int l1=1+rnk(kMax),l2=1+rnk(kMax),l3=1+rnk(kMax);int w=l1+l2+l3;if(w>n)continue;
 int h=rnk(n-w+1);
+if(kTour>1){float bv=eV3[h]+eV3[h+l1]+eV3[h+l1+l2]+eV3[h+w];for(int t=1;t<kTour;t++){int h2=rnk(n-w+1);float v2=eV3[h2]+eV3[h2+l1]+eV3[h2+l1+l2]+eV3[h2+w];if(v2<bv){bv=v2;h=h2;}}}
 Fold=Fx();
 jN=0;jover=false;
 applySW(h,h+l1,h+w);applySW(h,h+l2,h+l2+l3); // B C D -> C D B -> D C B
@@ -211,7 +232,7 @@ push(P[h]);push(P[h+1]);push(P[h+l3]);push(P[h+l3+1]);push(P[h+l3+l2]);push(P[h+
 }
 localSearch();
 double Fn=Fx();
-if(Fn>Fold-1e-13||(Tils>0&&Fn-Fold>Tils*log((double)(rnd()>>11)*(1.0/9007199254740992.0)+1e-300))){
+if(Fn>Fold-1e-13||(Tcur>0&&Fn-Fold>Tcur*log((double)(rnd()>>11)*(1.0/9007199254740992.0)+1e-300))){
 nAcc++;if(Fn>bestF3+1e-13){bestF3=Fn;memcpy(bestP3,P,sizeof(int)*(n+2));nImp++;if(jN>=3&&false){}}
 }else{undoTo(0);}
 }
