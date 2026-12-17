@@ -6,8 +6,8 @@ Families: p01, p11, p24 (loose) and p16 (windowed), all as N = 450 stand-ins. Ba
 
 1. **The long-run orders sit at the same trade-off as the short ones, and that trade-off is set by the cost-weight schedule,
    not found by search depth.** Excess cost over the Smith minimum, the distribution of |position − Smith rank|, and the split
-   of the score along the order are the same in 600 s and 4.75 s orders (within 0.001 B of cost). The long runs win on pairing
-   (and on p24 on risk) at the same cost. Without the early cost weight (lamL), a 600 s run ends 0.0045–0.005 B higher in cost
+   of the score along the order are the same in 600 s and 4.75 s orders (excess cost within −0.0013 … +0.0004 B on all 12
+   instances). The long runs win on the edge terms (pairing and risk, in proportions that vary by instance) at the same cost. Without the early cost weight (lamL), a 600 s run ends 0.0045–0.005 B higher in cost
    with more pairing (p01_s1 excess 0.0328 vs 0.0277/0.0285, p24_s1 0.0428 vs 0.0380/0.0383) and the same or lower F
    (p24 −0.01 %, p01 −0.30 %): the coarse cost level is frozen in during el < 0.4 and F is flat across it (stationary in the
    weight, so any Lagrange steering is second order). There is no cost, risk or displacement target to steer toward, and the
@@ -23,11 +23,13 @@ Families: p01, p11, p24 (loose) and p16 (windowed), all as N = 450 stand-ins. Ba
 3. **End-game and bonus-shape changes that follow from (2) are null:** bonus hand-over below the melting point −0.002 ± 0.024
    and bonuses kept to the quench +0.019 ± 0.023 (64 jobs each, 40 of them on fresh instances); rank-aware glue −0.183 …
    −0.001 (24 jobs). Quench probes of mid-run thermal states only reach the record level.
-4. So the 0.3–0.6 % gap to 600 s on these families is search depth inside a bonus-held glass, not a mis-weighted objective or
-   a mis-set temperature. Two 600 s orders agree with each other more than with the short ones (edge overlap 0.61–0.68 vs
-   0.54–0.57), on the high-value, top-ranked partner edges; nothing in the input predicts which agents the short run misplaces.
+4. So the gap to 600 s on these families (p01 +0.40, p11 +0.27, p24 +0.44, p16 +0.62 %, 3 instances each) is search depth
+   inside a bonus-held glass, not a mis-weighted objective or a mis-set temperature. Two 600 s orders agree with each other more
+   than with the short ones (edge overlap 0.54–0.69 vs 0.46–0.57; higher on 12/12 instances), on the high-value, top-ranked partner
+   edges, but are separated from each other by the same 4 % single-insertion barrier; nothing in the input predicts which
+   agents the short run misplaces.
 
-Numbers, method and files below. STATUS line at the end says what is still running.
+Numbers, method and files below.
 
 ## Setup
 - Stand-ins: `fleet/pv3/gen6.py` with the `specs_v3.txt` lines of tests 01, 11, 24, 16, N raised to 450 and M scaled with N
@@ -50,23 +52,32 @@ Numbers, method and files below. STATUS line at the end says what is still runni
 
 ## Step 1 — evidence
 
-### 1. Long minus short, decomposed (per instance: mean over 4 short × 2 long pairs; % of score)
-| instance | dF % | pairing ln(Q+G) | cost −C/B | risk −0.002E |
-|---|---|---|---|---|
-| p01_s1 | +0.406 | +0.236 | +0.025 | +0.145 |
-| p01_s2 | +0.48 | +0.52 | +0.08 | −0.12 |
-| p11_s1 | +0.395 | +0.363 | −0.043 | +0.075 |
-| p11_s2 | +0.26 | +0.31 | +0.01 | −0.06 |
-| p24_s1 | +0.492 | +0.133 | +0.091 | +0.267 |
-| p24_s2 | +0.36 | −0.11 | +0.06 | +0.42 |
-| p16_s1 | +0.601 | +0.576 | +0.092 | −0.067 |
-| p16_s2 | +0.63 | +0.38 | +0.18 | +0.08 |
-(s2 rows are against the first long order only until the s3 update; see STATUS.)
+### 1. Long minus short, decomposed (per instance: mean over all short × long pairs, 4 × 2; % of score = 100 ln ratio)
+Columns: dF = pairing ln(Q+G) + cost −C/B + risk −0.002E; then excess cost over the Smith minimum, edge overlap and the
+share of agents more than 20 positions apart for long-long (LL), long-short (LS) and short-short (SS) pairs (`tools/final_tables.py`).
+| instance | long runs | dF % | pairing | cost | risk | excess cost/B long / short | edge overlap LL / LS / SS | >20 apart LL / LS / SS |
+|---|---|---|---|---|---|---|---|---|
+| p01_s1 | 2 | +0.406 | +0.236 | +0.025 | +0.145 | 0.0281 / 0.0283 | 0.679 / 0.544 / 0.489 | 0.22 / 0.35 / 0.35 |
+| p01_s2 | 2 | +0.472 | +0.294 | +0.128 | +0.050 | 0.0268 / 0.0281 | 0.621 / 0.563 / 0.490 | 0.24 / 0.31 / 0.35 |
+| p01_s3 | 2 | +0.329 | +0.032 | +0.019 | +0.279 | 0.0303 / 0.0305 | 0.646 / 0.573 / 0.507 | 0.28 / 0.32 / 0.39 |
+| p11_s1 | 2 | +0.395 | +0.363 | −0.043 | +0.075 | 0.0243 / 0.0239 | 0.606 / 0.569 / 0.533 | 0.25 / 0.25 / 0.30 |
+| p11_s2 | 2 | +0.229 | +0.196 | +0.034 | −0.001 | 0.0219 / 0.0222 | 0.568 / 0.565 / 0.551 | 0.29 / 0.28 / 0.31 |
+| p11_s3 | 2 | +0.199 | +0.020 | +0.049 | +0.130 | 0.0253 / 0.0258 | 0.624 / 0.533 / 0.517 | 0.30 / 0.33 / 0.32 |
+| p24_s1 | 2 | +0.492 | +0.133 | +0.091 | +0.267 | 0.0381 / 0.0390 | 0.639 / 0.536 / 0.474 | 0.26 / 0.34 / 0.37 |
+| p24_s2 | 2 | +0.393 | +0.020 | +0.078 | +0.295 | 0.0363 / 0.0371 | 0.610 / 0.489 / 0.446 | 0.28 / 0.35 / 0.41 |
+| p24_s3 | 2 | +0.441 | +0.109 | −0.045 | +0.377 | 0.0366 / 0.0362 | 0.693 / 0.537 / 0.488 | 0.19 / 0.30 / 0.30 |
+| p16_s1 | 2 | +0.601 | +0.576 | +0.092 | −0.067 | 0.0154 / 0.0164 | 0.543 / 0.459 / 0.412 | 0.16 / 0.19 / 0.22 |
+| p16_s2 | 2 | +0.632 | +0.453 | +0.082 | +0.097 | 0.0154 / 0.0162 | 0.635 / 0.462 / 0.403 | 0.12 / 0.20 / 0.22 |
+| p16_s3 | 2 | +0.637 | +0.054 | +0.009 | +0.574 | 0.0167 / 0.0168 | 0.693 / 0.458 / 0.412 | 0.10 / 0.19 / 0.22 |
+
+p01: mean over 3 instances dF +0.402 (pairing +0.187, cost +0.057, risk +0.158)
+p11: mean over 3 instances dF +0.274 (pairing +0.193, cost +0.013, risk +0.068)
+p24: mean over 3 instances dF +0.442 (pairing +0.087, cost +0.041, risk +0.313)
+p16: mean over 3 instances dF +0.623 (pairing +0.361, cost +0.061, risk +0.201)
 By position decile the gain is spread over the whole order (no head/tail concentration; `tools/bypos.py`).
 
 ### 2. Same trade-off
-- Excess cost over Smith minimum (/B), long vs short: p01 0.0281/0.0283, 0.0272/0.0281; p11 0.0243/0.0239, 0.0221/0.0222;
-  p24 0.0381/0.0390, 0.0365/0.0371; p16 0.0154/0.0164, 0.0145/0.0162.
+- Excess cost over Smith minimum (/B), long vs short: table 1 (difference −0.0013 … +0.0004 B on all 12 instances).
 - |pos − Smith rank| quantiles 25/50/75/90/99 %: p01_s1 long 13/26/45/66/116, short 11/26/45/67/122; p11_s1 10/23/40/62/112
   vs 11/23/40/61/109; p24_s1 12/27/52/79/146 vs 12/29/53/78/152; p16_s1 6/14/27/42/97 vs 6/15/28/41/85.
 - Scale: moving one agent d positions away from its Smith rank costs about 6e-8 (d=1), 1.1e-6 (5), 1.7e-5 (20), 1.1e-4 (50)
@@ -74,14 +85,12 @@ By position decile the gain is spread over the whole order (no head/tail concent
   orders sit 26 positions (median) from their Smith ranks.
 
 ### 3. Long vs long
-| family (s1) | F(L101) − F(L102) | edge overlap LL / LS / SS | agents > 20 apart LL / LS / SS | pair inversions LL / LS |
-|---|---|---|---|---|
-| p01 | +0.020 % | 0.679 / 0.544 / 0.489 | 0.22 / 0.42 / 0.41 | 0.049 / 0.069 |
-| p11 | −0.079 % | 0.606 / 0.569 / 0.533 | 0.25 / 0.31 / 0.36 | 0.055 / 0.057 |
-| p24 | +0.050 % | 0.639 / 0.536 / 0.474 | 0.26 / 0.38 / 0.39 | 0.052 / 0.066 |
-| p16 | +0.027 % | 0.543 / 0.459 / 0.412 | 0.16 / 0.16 / 0.19 | 0.033 / 0.041 |
-Two long runs agree more with each other than with short runs, but are still far from identical (a third to a half of the
-edges differ). Partial convergence: the gain is mostly a property of search depth, with a weak common target.
+- Edge overlap and >20-position displacement per instance: table 1. LL overlap exceeds LS on 12/12 instances (by +0.003 …
+  +0.235), LL displacement is below LS on 10/12 (p11_s1 tied at 0.247, p11_s2 0.29 vs 0.28). The two long orders score within 0.02–0.08 % of each other on s1 (p01
+  +0.020, p11 −0.079, p24 +0.050, p16 +0.027 %); pair inversions LL vs LS on s1: 0.049/0.069, 0.055/0.057, 0.052/0.066,
+  0.033/0.041.
+- Two long runs agree more with each other than with short runs, but are still far from identical (a third to a half of the
+  edges differ). Partial convergence: the gain is mostly a property of search depth, with a weak common target.
 
 ### 4. What the long runs agree on
 - Edges present in both long orders (54–68 % of edges) have the highest value: mean v = S/(Q+G) − 0.002R ×1e4: consensus
@@ -109,6 +118,10 @@ edges differ). Partial convergence: the gain is mostly a property of search dept
 | p24 | 226 (+22 blocked) | 26 | 60 % | 7.35 % | +0.66 % |
 | p16 | 83 (+125 blocked) | 9 | 10 % | 11.3 % | +0.61 % |
 Not monotone; half the agents must move; single-insertion paths cross a 5–7 % barrier (windows block parts of the path).
+Long → long (k102 → k101, s1): p01 149 moves (+22 blocked), barrier 4.06 %; p11 193 (+8), 4.17 %; p24 161 (+29), 4.18 %;
+p16 86 (+94), 8.92 %; median lengths 23/22/26/8. Two long orders are separated by nearly the same barrier as long and short:
+the landscape is uniformly rugged at this scale, and the long run's advantage is not a shallower basin the short run fails
+to roll into.
 
 ### 7. The annealer's working objective over time (TRACE)
 - G jumps from 23,000 to 97 % of its final value by el 0.05 (0.24 s), so ln(Q+G) is linearised around an almost constant G
@@ -196,9 +209,10 @@ All 704 screen outputs valid (0 invalid), max user CPU 4.754 s. Nothing reaches 
 - A Lagrange weight needs a target: the long-run orders have the short runs' cost, displacement and position profile, so the
   only "steering" left is toward better edges at the same cost, which is the search problem itself.
 - The temperature that matters is the one of the bonus-held glass, not of the true objective; its parameters (plateau T via
-  acceptance targets, glue/gap60 strength and timing, quench) are at the class optimum (c15's 57 arms plus my 9). The
-  end game cannot add anything because the record stops growing when the glue skeleton freezes (el ≈ 0.75), and a slower or
-  rank-selective freeze trades consolidation for exploration at a loss or at zero.
+  acceptance targets, glue/gap60 strength and timing, quench) are at the class optimum (c15's 57 arms plus my 14 arms,
+  two of them resolved on fresh instances). The end game cannot add anything because the record stops growing when the glue
+  skeleton freezes (el ≈ 0.75), and a later, slower or rank-selective freeze trades consolidation for exploration at a loss
+  or at zero.
 
 ## What I would do next (not done)
 - The freezing point is the lever: a run whose skeleton freezes later but consolidates as fast (e.g. glue with forgetting so
@@ -208,8 +222,12 @@ All 704 screen outputs valid (0 invalid), max user CPU 4.754 s. Nothing reaches 
   plateau's structure is carried by the bonuses.
 
 ## Files
-- `tools/`: `ana.py` (loader, evaluator), `cmp.py` (decomposition, overlap, displacement), `agents.py` (per-agent features),
-  `bypos.py`, `consensus.py`, `ranks.py`, `relink.py`, `melt.py`, `screen.py` (paired screens), `runq.py` (job queue).
-- `v1.cpp` (switches above), `r3cpu.cpp`, `r3trace.cpp`; `data/` orders, traces and screen outputs.
+- `tools/`: `ana.py` (loader, evaluator, validity), `cmp.py` (decomposition, overlap, displacement), `agents.py` (per-agent
+  features), `bypos.py`, `consensus.py`, `ranks.py`, `predict_short.py`, `relink.py`, `melt.py`, `final_tables.py`,
+  `screen.py` (paired screens with core rotation), `runq.py` (pinned job queue).
+- `v1.cpp` (all switches above; `bin/v3` in the screens), `r3cpu.cpp` (CPU clock), `r3cpu_long.cpp` / `v2long.cpp`
+  (`wallSlack=100000` for long runs on a shared machine), `r3trace.cpp`.
+- `data/lg3_outputs.tar.xz`: every short and long order, traces, melt runs, screen outputs and logs; `data/final_tables.txt`;
+  instance commands and md5 (`gen_cmds.txt`, `inst_md5.txt`; regenerate with `fleet/pv3/gen6.py` from origin/claude/fleet-pv3).
+- Nothing here is a solver candidate: no arm passed, so there is no `sol_lg3.cpp`.
 
-STATUS: s3 long runs and two 600 s runs without lamL still running; tables 1 and 3 will be updated with them.
