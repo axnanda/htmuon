@@ -346,6 +346,20 @@ def mode_offset(run_base, cur_tag, cur_is_r3):
     return None
 
 
+def load_draws(paths):
+    """{test: [scores]} from comma-separated files: judge pastes ('#i: OK [t ms, m MB]: points X ...', one upload per file)
+    or plain lines 'test score [score ...]'. Draws of several files accumulate."""
+    import re
+    out = {}
+    for path in paths.split(','):
+        for l in open(path):
+            m = re.match(r'\s*#(\d+):\s*OK\s*\[\d+\s*ms,\s*\d+\s*MB\]:\s*points\s*([0-9.]+)', l)
+            if m: out.setdefault(int(m.group(1)), []).append(float(m.group(2))); continue
+            f = l.split()
+            if f and not l.lstrip().startswith('#'): out.setdefault(int(f[0]), []).extend(float(v) for v in f[1:])
+    return out
+
+
 def _same(a, b):
     """judge scores: early rounds were pasted with 3 decimals, later ones with 10"""
     sa, sb = repr(a), repr(b)
@@ -381,7 +395,7 @@ def replays(state, log):
 
 
 def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005,
-           ptrunc=4.70, drule=None, rref=None, r2ref=None):
+           ptrunc=4.70, drule=None, rref=None, r2ref=None, pool=False):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
@@ -391,6 +405,8 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
     E = mean of the plain r3 draws (rows that ran mode 0 / variant 0 in non-final rounds on the r3 base, plus rref
     {test: [scores]} of time-based r3 uploads) as soon as there is one; else the mean of the plain r2 draws (v0 rows of
     non-final rounds on the r2 base, plus r2ref of time-based r2 uploads) + D (0 for a test not in drule).
+    pool=True: on a test r3 does not change (not in drule), E = the mean of all plain r2 and r3 draws (one code path; det r2 vs
+    time-based r3 on those 16 tests: +0.031 +- 0.036 %, r3_transfer.txt).
     A dropped test has no row and runs the time-based solver."""
     import hashlib
     tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
@@ -423,10 +439,14 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
                 + list((r2ref or {}).get(i, []))
             r3d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R3TAG and not rd.get('final') and (rd['k'], i) in log and _plain(rd)] \
                 + list((rref or {}).get(i, []))
-            E = (sum(r3d) / len(r3d)) if r3d else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None)
+            if pool and i not in drule and (r2d or r3d):   # r3 runs r2's code on this test: every plain draw samples one distribution
+                E = (sum(r2d) + sum(r3d)) / (len(r2d) + len(r3d)); r3d_ = None
+            else:
+                E = (sum(r3d) / len(r3d)) if r3d else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None); r3d_ = r3d
             if E is not None and b['score'] < E:
                 print('test %2d: DROPPED (banked %.4f < E %.4f: %s) -> time-based solver' % (i, b['score'], E,
-                      'mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0)))); continue
+                      ('mean of %d plain r2+r3 draws (pooled)' % (len(r2d) + len(r3d))) if r3d_ is None else
+                      ('mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0))))); continue
         off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         tot += b['score']
@@ -582,8 +602,8 @@ if __name__ == '__main__':
         final5(st, M.readlog(a[3]), a[4], a[5], float(kv['tl']), float(kv['wslack']), kv.get('v5', '1') == '1',
                [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2],
                drule={int(x.split(':')[0]): float(x.split(':')[1]) for x in kv['drule'].split(',')} if 'drule' in kv else None,
-               rref=({int(l.split()[0]): [float(v) for v in l.split()[1:]] for l in open(kv['rref']) if l.strip()} if 'rref' in kv else None),
-               r2ref=({int(l.split()[0]): [float(v) for v in l.split()[1:]] for l in open(kv['r2ref']) if l.strip()} if 'r2ref' in kv else None))
+               rref=load_draws(kv['rref']) if 'rref' in kv else None,
+               r2ref=load_draws(kv['r2ref']) if 'r2ref' in kv else None, pool=kv.get('pool') == '1')
         sys.exit(0)
     if len(a) > 1 and a[1] == 'compat2':   # compat2 STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4] [tests=1,2,..]
         kv = dict(x.split('=', 1) for x in a[7:])

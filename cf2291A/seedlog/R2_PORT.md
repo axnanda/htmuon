@@ -506,3 +506,23 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - 21: 41.1850 < 41.1889. 25: 27.8009 < 27.8109.
 - best3 will be rebuilt with this rule, the readback verdicts and BGUARD 4.75 once the pastes are in. Each new plain draw
   (r2c, r3a, the time-based r3 reference) re-evaluates the rule automatically.
+- **Time-based r3 reference** (`sol_final_r3.cpp` upload, total 909.356): `paste_r3ref.txt`. `final5 rref=` and
+  `r2cal/transfer.py` read judge pastes directly; several comma-separated files accumulate draws.
+  - With these plain r3 draws, the coordinator's rule (each banked row against the mean of the plain r3 draws) drops
+    10, 11, 15 and 19 and keeps 6, 13, 21 and 25.
+  - The single-draw noise is 0.117 % of the score (pooled, df 20). On the 16 tests r3 does not change, det r2 and time-based r3
+    agree: +0.031 +- 0.036 % (`r3_transfer.txt`). There the r2 draws sample the same distribution as the unknown path.
+  - Option `pool=1`: on those 16 tests E = the mean of all plain r2 and r3 draws. It drops 10, 13 (pending the readback) and 19,
+    and keeps 11 and 15. Dropping 11 and 15 on one lucky r3 draw would cost about 0.05 points each in expectation.
+  - Which rule to use is the coordinator's call.
+- **r3 transfer table** (`r2cal/transfer.py`, `seedlog/r3_transfer.txt`, re-run as r2c and r3a come back): per patch, the judge
+  diff vs plain r2 against 0.7 x the stand-in gain:
+
+| patch | judge diff | expected | zx |
+|---|---|---|---|
+| c03 | -0.103 % | +0.142 % | -1.48 |
+| c10 | +0.181 % | +0.272 % | -0.78 |
+| c12 | +0.005 % | +0.056 % | -0.70 |
+| c06 | -0.011 % | +0.041 % | -0.44 |
+
+  None is at -2 se yet.
