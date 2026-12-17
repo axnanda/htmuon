@@ -514,7 +514,8 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     agree: +0.031 +- 0.036 % (`r3_transfer.txt`). There the r2 draws sample the same distribution as the unknown path.
   - Option `pool=1`: on those 16 tests E = the mean of all plain r2 and r3 draws. It drops 10, 13 (pending the readback) and 19,
     and keeps 11 and 15. Dropping 11 and 15 on one lucky r3 draw would cost about 0.05 points each in expectation.
-  - Which rule to use is the coordinator's call.
+  - **Decision (coordinator): pool=1, now the default.** The 16 unchanged tests pool all plain r2 and r3 draws. The nine
+    patched tests compare against the mean of their plain r3 draws, so one draw now and the mean once there are more.
 - **r3 transfer table** (`r2cal/transfer.py`, `seedlog/r3_transfer.txt`, re-run as r2c and r3a come back): per patch, the judge
   diff vs plain r2 against 0.7 x the stand-in gain:
 

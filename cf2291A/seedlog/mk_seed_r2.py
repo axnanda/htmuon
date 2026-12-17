@@ -395,7 +395,7 @@ def replays(state, log):
 
 
 def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005,
-           ptrunc=4.70, drule=None, rref=None, r2ref=None, pool=False):
+           ptrunc=4.70, drule=None, rref=None, r2ref=None, pool=True):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
@@ -405,7 +405,8 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
     E = mean of the plain r3 draws (rows that ran mode 0 / variant 0 in non-final rounds on the r3 base, plus rref
     {test: [scores]} of time-based r3 uploads) as soon as there is one; else the mean of the plain r2 draws (v0 rows of
     non-final rounds on the r2 base, plus r2ref of time-based r2 uploads) + D (0 for a test not in drule).
-    pool=True: on a test r3 does not change (not in drule), E = the mean of all plain r2 and r3 draws (one code path; det r2 vs
+    pool=True (default, coordinator's decision): on a test r3 does not change (not in drule), E = the mean of all plain r2 and
+    r3 draws (one code path; det r2 vs
     time-based r3 on those 16 tests: +0.031 +- 0.036 %, r3_transfer.txt).
     A dropped test has no row and runs the time-based solver."""
     import hashlib
@@ -603,7 +604,7 @@ if __name__ == '__main__':
                [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2],
                drule={int(x.split(':')[0]): float(x.split(':')[1]) for x in kv['drule'].split(',')} if 'drule' in kv else None,
                rref=load_draws(kv['rref']) if 'rref' in kv else None,
-               r2ref=load_draws(kv['r2ref']) if 'r2ref' in kv else None, pool=kv.get('pool') == '1')
+               r2ref=load_draws(kv['r2ref']) if 'r2ref' in kv else None, pool=kv.get('pool', '1') == '1')
         sys.exit(0)
     if len(a) > 1 and a[1] == 'compat2':   # compat2 STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4] [tests=1,2,..]
         kv = dict(x.split('=', 1) for x in a[7:])
