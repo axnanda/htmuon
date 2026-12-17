@@ -6,7 +6,7 @@ import mk_seed_r2 as R
 C = '/home/user/htmuon/cf2291A'; O = '/tmp/claude-0/s/426902832024/scratchpad/rebuild'
 st = json.load(open(C + '/seedlog/seedstate.json'))
 base = {'ae104cf59ddc': C + '/sol_final_r2.cpp', 'a76b786dc107': C + '/sol_final_r3_readable.cpp'}
-files = {8: 'sol_seed_r2a_readable.cpp', 9: 'sol_seed_r2b_readable.cpp', 10: 'sol_seed_best2_readable.cpp', 11: 'sol_seed_r2c_readable.cpp', 12: 'sol_seed_best3_readable.cpp', 13: 'sol_seed_r3a_readable.cpp'}
+files = {8: 'sol_seed_r2a_readable.cpp', 9: 'sol_seed_r2b_readable.cpp', 10: 'sol_seed_best2_readable.cpp', 11: 'sol_seed_r2c_readable.cpp', 13: 'sol_seed_r3a_readable.cpp', 14: 'sol_seed_best3_readable.cpp', 15: 'sol_seed_r3b_readable.cpp'}
 for rd in st['rounds']:
     if rd['k'] not in files: continue
     out = O + '/' + files[rd['k']]

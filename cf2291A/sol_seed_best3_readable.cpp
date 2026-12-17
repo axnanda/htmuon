@@ -15,7 +15,7 @@ typedef unsigned long long ull;
 #define ALLDET 0
 #define CH 0
 #define BGUARD 4.75
-struct TE{int b1,b2,sd,vr;float mul;int nn,mm;};static const TE TAB[]={{49,45,2,100,1.04138f,319,312},{53,42,4,100,0.866731f,400,429},{33,53,9,222,0.794924f,500,469},{31,10,4,100,0.839633f,358,410},{72,62,2,100,0.798409f,450,2245},{26,13,8,200,0.999002f,500,488},{14,39,8,200,1.26559f,127,156},{69,7,8,200,0.834459f,319,976},{62,7,8,200,1.0006f,400,410},{14,65,3,100,1.25912f,254,312},{5,64,8,200,0.683662f,450,4941},{68,10,8,200,0.863162f,500,526},{38,51,5,100,1.1383f,383,370},{60,69,9,200,1.06603f,479,508},{3,24,8,200,0.846312f,200,234},{55,25,10,200,0.896206f,419,449},{4,19,8,200,0.755253f,500,2519},{21,7,2,100,1.13524f,63,78},{16,12,4,100,0.954496f,358,1112},{18,10,10,200,0.980318f,440,449},{47,49,3,100,1.02586f,500,508},{71,49,3,100,0.957524f,127,175},{70,3,9,200,0.740206f,479,4960}};
+struct TE{int b1,b2,sd,vr;float mul;int nn,mm;};static const TE TAB[]={{49,45,2,100,1.04138f,319,312},{53,42,4,100,0.866731f,400,429},{33,53,13,0,0.815935f,500,469},{31,10,4,100,0.839633f,358,410},{72,62,2,100,0.798409f,450,2245},{26,13,8,200,0.999002f,500,488},{14,39,13,0,1.32099f,127,156},{69,7,8,200,0.834459f,319,976},{62,7,8,200,1.0006f,400,410},{30,58,8,200,1.1141f,500,546},{14,65,3,100,1.25912f,254,312},{5,64,8,200,0.683662f,450,4941},{68,10,8,200,0.863162f,500,526},{38,51,5,100,1.1383f,383,370},{60,69,9,200,1.06603f,479,508},{3,24,8,200,0.846312f,200,234},{55,25,10,200,0.896206f,419,449},{4,19,8,200,0.755253f,500,2519},{21,7,2,100,1.13524f,63,78},{16,12,13,0,0.573018f,358,1112},{18,10,13,0,0.980318f,440,449},{47,49,3,100,1.02586f,500,508},{71,49,3,100,0.957524f,127,175},{70,3,9,200,0.740206f,479,4960}};
 static const int MAXN=502,ST=512;
 static int n;static ll L0,B;
 static ll Ov[MAXN],PIv[MAXN],POUTv[MAXN];
@@ -307,7 +307,7 @@ if(k>1){SR w=W[route[k-1]*ST+u];g+=w.s;e+=w.r;}
 f=scoreOf(g,e,c);
 return true;
 }
-struct BS{ull m;double v;int p;short l;};static bool bFx=0;static int bSl[MAXN];
+struct BS{ull m;double v;int p;short l;};static bool gStp=0,bFx=0,bDt=0;static int bSl[MAXN];
 static bool bSlots(){int d[MAXN],f[64]={};iota(d,d+n,0);sort(d,d+n,[](int a,int b){return lo[a]<lo[b];});for(int t=0;t<n;t++){int x=d[t],s=0;while(s<64&&f[s]>=lo[x])s++;if(s>63)return 0;bSl[x]=s;f[s]=hi[x];}return 1;}
 #define KL(a,b) (Ov[a]*PIv[b]<Ov[b]*PIv[a])
 static void bBeam(int*R,int K,double tE){double G=0,iB=1./B,tS=now(),cs=3e-7;for(int k=1;k<n;k++)G+=W[R[k]*ST+R[k+1]].s;double iQ=1/(Qsum+G);
@@ -329,6 +329,27 @@ rM=(rM|1ULL<<bSl[R[ps]])&~L;for(auto&e:cm)if(e.m==rM&&e.l==R[ps]){swap(e,cm[0]);
 if((int)cm.size()>K)nth_element(cm.begin()+1,cm.begin()+K,cm.end(),gt),cm.resize(K);
 for(auto&e:cm)pa[ps].push_back(e.p),la[ps].push_back(e.l);
 double t=now();if(cm.size()>99)cs=cs*.7+.3*(t-tS)/cm.size();tS=t;if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));}
+int i=max_element(cm.begin(),cm.end(),[](const BS&a,const BS&b){return a.v<b.v;})-cm.begin();double f0,f;ll c;static int T[MAXN+2];
+for(int k=n;k;k--)T[k]=la[k][i],i=pa[k][i];if(evaluateOrder(R,f0,c)&&evaluateOrder(T,f,c)&&c<=B&&f>f0)memcpy(R+1,T+1,4*n);}
+static void bBeamG(int*R,int K,double tE){double G=0,iB=1./B,tS=now(),cs=3e-7;for(int k=1;k<n;k++)G+=W[R[k]*ST+R[k+1]].s;double iQ=1/(Qsum+G);
+vector<BS>cm{{0,0,0,-1}},ch;vector<vector<int>>pa(n+1);vector<vector<short>>la(n+1);ull rM=0;
+for(int k=0;k<n;k++){int ps=k+1,al[64],na=0,C[MAXN],nc=0,rc=-1;short ag[64];ull L=0,xb[MAXN],pm[MAXN],lm[MAXN];double bc[MAXN],cP[66],cO[66];memset(ag,-1,128);
+for(int x=0;x<n;x++){if(k&&lo[x]<=k&&hi[x]>k)ag[bSl[x]]=x;if(lo[x]<=ps&&ps<=hi[x])C[nc++]=x;if(hi[x]==ps)L|=1ULL<<bSl[x];}
+for(int s=0;s<64;s++)if(ag[s]>=0)al[na++]=s;sort(al,al+na,[&](int a,int b){return KL(ag[a],ag[b]);});
+for(int c=0;c<nc;c++){int x=C[c];double s=0;xb[c]=1ULL<<bSl[x];pm[c]=lm[c]=0;for(int u:pred[x])if(hi[u]>=ps)pm[c]|=1ULL<<bSl[u];
+for(int y=0;y<n;y++)if(hi[y]>k&&KL(y,x))s+=(double)Ov[x]*PIv[y]-(double)PIv[x]*Ov[y];bc[c]=s*iB;for(int j=0;j<na;j++)if(KL(ag[al[j]],x))lm[c]|=1ULL<<al[j];}
+ch.clear();for(int i=0;i<(int)cm.size();i++){ull mk=cm[i].m,ms=L&~mk;int m1=__builtin_popcountll(ms),l=cm[i].l,j=0;if(m1>1)continue;cP[0]=cO[0]=0;
+for(int a=0;a<na;a++){int s=al[a],y=ag[s];cP[j+1]=cP[j]+PIv[y];cO[j+1]=cO[j]+Ov[y];j+=mk>>s&1;}
+for(int c=0;c<nc;c++){int x=C[c],q=__builtin_popcountll(mk&lm[c]);if(mk&xb[c]||(mk&pm[c])!=pm[c]||(m1&&xb[c]!=ms))continue;if(!i&&x==R[ps])rc=ch.size();
+ch.push_back({(mk|xb[c])&~L,cm[i].v+(l<0?0:W[l*ST+x].s*iQ-.002*W[l*ST+x].r)-bc[c]+(Ov[x]*cP[q]-PIv[x]*cO[q])*iB,i,(short)x});}}
+if(rc<0)return;BS r0=ch[rc];auto gt=[](const BS&a,const BS&b){return a.v>b.v;};
+if((int)ch.size()>2*K)nth_element(ch.begin(),ch.begin()+2*K,ch.end(),gt),ch.resize(2*K),ch.push_back(r0);
+size_t H=4;while(H<2*ch.size())H*=2;vector<int>hv(H,-1);cm.clear();
+for(auto&e:ch){size_t i=(e.m*0x9E3779B97F4A7C15ULL^e.l*0xC2B2AE3D27D4EB4FULL)>>40&(H-1);while(hv[i]>=0&&(cm[hv[i]].m!=e.m||cm[hv[i]].l!=e.l))i=(i+1)&(H-1);if(hv[i]<0)hv[i]=cm.size(),cm.push_back(e);else if(cm[hv[i]].v<e.v)cm[hv[i]]=e;}
+rM=(rM|1ULL<<bSl[R[ps]])&~L;for(auto&e:cm)if(e.m==rM&&e.l==R[ps]){swap(e,cm[0]);break;}
+if((int)cm.size()>K)nth_element(cm.begin()+1,cm.begin()+K,cm.end(),gt),cm.resize(K);
+for(auto&e:cm)pa[ps].push_back(e.p),la[ps].push_back(e.l);
+double t=now();if(cm.size()>99)cs=cs*.7+.3*(t-tS)/cm.size();tS=t;if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;}
 int i=max_element(cm.begin(),cm.end(),[](const BS&a,const BS&b){return a.v<b.v;})-cm.begin();double f0,f;ll c;static int T[MAXN+2];
 for(int k=n;k;k--)T[k]=la[k][i],i=pa[k][i];if(evaluateOrder(R,f0,c)&&evaluateOrder(T,f,c)&&c<=B&&f>f0)memcpy(R+1,T+1,4*n);}
 static bool deadlineOrder(int*out,bool backwards){
@@ -694,7 +715,7 @@ ll lsP[2]={0,0},lsA[2]={0,0},lsP0[2]={0,0},lsA0[2]={0,0},lsPw[2]={0,0},lsAw[2]={
 int pLq=128;double rhoRef=0.28,rhoPow=4.0,pLmin=0.04,lsDecay=0.8;bool lsAda=true;
 const int pLq0=pLq;
 ll iters=0,acc=0;int dbgLast=-1;ll dbgAcc=0,dbgIt=0;
-bool b8=!o2&&n>=200&&m*2>=5*n&&m<4*n&&fullW*8>=n&&fullW*8<3*n,bG=b8||(!o2&&n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n);bFx=maxIt>0;double tBm=bG*(b8?.45:.6)*TL;TL-=tBm;
+bool b8=!o2&&n>=200&&m*2>=5*n&&m<4*n&&fullW*8>=n&&fullW*8<3*n,bG=b8||(!o2&&n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n);bFx=maxIt>0;bDt=dS;double tBm=bG*(b8?.45:.6)*TL;TL-=tBm;
 double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;
 SA_DUR/=runsLeft;
 ll runIt0=0,runBud=max(1LL,maxIt/runsLeft);
@@ -715,7 +736,7 @@ const double cutK=sparseS&&tl6?8.19491:ldF?10.5923:14.0;const int pBlockEnd=100-
 const bool sSk=sparseS&&(!o2||vr==23);const double gSamp=sparseS&&tl6?253:200;const float gThr=vr==8?.3f:vr==9?.46f:vr==21?.45f:sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=(vr==24?.6:.2)*base;bool gp60=vr!=16;
 if(sparseS)GB=(tl6?0.359994:0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;if(cW)GB*=.5;if(o2&&vr==20&&!gpSym)GB*=.5;if(sparseS&&tl6)fU=o2&&vr!=23?0.128558:0.06;if(ldF)fU=0.11371;
-for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
+for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}if(vr==25)fU=0.06;if(vr==26){fU=0.06;GB*=1.5f;}if(vr==27){fU=0.06;GB*=1.5f;adA0*=.8;adA1*=.8;}if(vr==28)lamL=lamL>0?0.0:log(1.5);
 while(true){
 if(phase0){
 if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
@@ -724,13 +745,13 @@ phase0=false;gm=1.0;SA_START=now();SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.02)S
 invQG=1.0/(Qsum+curG+1e-6);rebuildV();consider();T=T0;invTc=1.0/T;adIt=-1;
 memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200&&vr!=5)gS=1;runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);
 }else if((iters&255)==0){
-double t=now();if(dS?iters>=maxIt||cpuNow()>GUARD||wallNow()-WALL0>WGUARD:t-T_START>TL)break;
+double t=now();if(dS?iters>=maxIt||(gStp=cpuNow()>GUARD||wallNow()-WALL0>WGUARD):t-T_START>TL)break;
 double ph=dS?fmod(iters/(maxIt/4.3*cyc),1.0):fmod(t-P0_START,cyc)/cyc;T=Tc0*pow(1e-4,ph);invTc=1.0/T;
 iters++;goto body;
 }else{iters++;goto body;}
 }
 if((iters&255)==0){
-double cN=cpuNow(),wN=wallNow()-WALL0,tnow=max(cN,wN-wallSlack);if(dS&&(cN>GUARD||wN>WGUARD))break;
+double cN=cpuNow(),wN=wallNow()-WALL0,tnow=max(cN,wN-wallSlack);if(dS&&(cN>GUARD||wN>WGUARD)){gStp=1;break;}
 double el=dS?(double)(iters-runIt0)/(double)runBud:maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR;
 if(el>=1.0){
 runsLeft--;if(runsLeft<=0||(maxIt>0&&!dS))break;
@@ -1330,7 +1351,7 @@ CB
 }
 }
 if(!o5&&n>=200&&haveBest){hH(0);double q;ll z;if(hF>bestF&&evaluateOrder(hR,q,z)&&z<=B)memcpy(bestP,hR,4*n+8);}
-if(bG&&haveBest){if(!bSlots())for(int x=1;x<=n;x++){int&a=lo[bestP[x]],&b=hi[bestP[x]];a=max(a,x-31);b=min(b,x+31);}if(bSlots())bBeam(bestP,9000,T_START+TL+tBm-.06);}
+if(bG&&haveBest){if(!bSlots())for(int x=1;x<=n;x++){int&a=lo[bestP[x]],&b=hi[bestP[x]];a=max(a,x-31);b=min(b,x+31);}if(bSlots()&&!gStp){if(bDt)bBeamG(bestP,9000,T_START+TL+tBm-.06);else bBeam(bestP,9000,T_START+TL+tBm-.06);}}
 int*outP=haveBest?bestP:minCP;
 string out;for(int x=1;x<=n;x++){out+=to_string(outP[x]+1);out+=x==n?'\n':' ';}
 fwrite(out.data(),1,out.size(),stdout);

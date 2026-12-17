@@ -1,41 +1,45 @@
-# best3 rows (state round 12, r3 base; built from the best2 (round 10) and r2c (round 11) readbacks). E = what the time-based
-# unknown path scores: pooled plain r2+r3 draws on the 16 unchanged tests, the plain r3 draw on the 9 patched tests
-# (rref = sol_final_r3 judge run). "worst" = the lowest judge reading of the run (a guard cut or a 3-decimal reading counts).
-# Rows read at >= 4.6 s carry an explicit decision.
+# best3 rows (state round 14, FINAL, r3 base) after the readbacks of best2 (state 10), r2c (11) and r3a (13).
+# E = what the time-based unknown path scores: pooled plain det/time-based draws on the 16 unchanged tests, the mean of the plain r3
+# draws (sol_final_r3 judge run + r3a v0 rows) on the 9 patched tests. Det draws read at >= 4.70 s count only if a final reproduced
+# them. "worst" = the lowest judge reading of the run (guard cut, truncated original or 3-decimal reading). mode r3 = a banked r3a
+# run (mode 0: det beam through the guarded copy bBeamG). Rows read at >= 4.6 s carry an explicit decision.
 
-test  decision  mode  src   seed/var/mul          banked    ms     worst     max s  E         replays (final: verdict score s)
-  1   KEEP      v5    r2    2/0  /1.04138       48.0590  4080   48.0586  4.08   47.9249   r7 exact 48.0586 3.88s r10 exact 48.0586 3.91s
-  2   KEEP      v5    r6    4/0  /0.866731      43.7294  3860   43.7294  3.86   43.6347   r7 exact 43.7294 3.58s r10 exact 43.7294 3.47s
-  3   KEEP      r2    r9    9/22 /0.794924      34.9642  4200   34.9642  4.20   34.7916   r10 exact 34.9642 3.86s
-  4   KEEP      v5    r4    4/0  /0.839633      32.9790  3610   32.9790  3.62   32.9170   r7 exact 32.9790 3.55s r10 exact 32.9790 3.62s
-  5   KEEP      v5    r2    2/0  /0.798409      30.0110  3980   30.0107  4.08   29.9630   r7 exact 30.0107 4.08s r10 exact 30.0107 4.08s
-  6   KEEP      r2    r8    8/0  /0.999002      38.5899  4010   38.5899  4.01   38.5510   r10 exact 38.5899 3.91s
-  7   KEEP      r2    r8    8/0  /1.26559       32.1092  4190   32.1092  4.22   32.0966   r10 exact 32.1092 4.22s
-  8   KEEP      r2    r8    8/0  /0.834459      39.8416  4330   39.8416  4.33   39.7980   r10 exact 39.8416 4.30s
-  9   KEEP      r2    r8    8/0  /1.0006        29.3694  4440   29.3694  4.44   29.3164   r10 exact 29.3694 4.26s
- 10   DROP      -                                    37.5145         37.4987         37.5093   mean of 1 plain r3 draws
-      -> round-8 run (seed 8, v0, mul 1.1141): banked 37.4987 at 4734 ms was guard-truncated; best2 completed it at 4.00 s -> 37.5145. Worst reading 37.4987 < E 37.5093 (r3 draw) -> DROP
- 11   KEEP      v5    r3    3/0  /1.25912       46.9190  4440   46.8902  4.78   46.8662   r7 exact 46.9185 4.14s r10 cut 46.8902 4.78s
-      -> KEEP, risk accepted: best2 cut its replay at the guard (4781 ms); even that reading (46.8902) beats E by +0.024; full run 46.919
- 12   KEEP      r2    r8    8/0  /0.683662      27.5437  4310   27.5437  4.31   27.5429   r10 exact 27.5437 4.12s
- 13   KEEP      r2    r8    8/0  /0.863162      25.4417  4720   25.4417  4.72   25.4317   r10 exact 25.4417 4.05s
-      -> KEEP, risk accepted: completed and exact at 4.05 s in best2; round 8 read 4.72 s and still completed exactly; margin +0.010
- 14   KEEP      v5    r5    5/0  /1.1383        46.8147  4200   46.8147  4.41   46.7843   r7 exact 46.8147 4.34s r10 exact 46.8147 4.41s
- 15   KEEP      r2    r9    9/0  /1.06603       44.4310  4640   44.4310  4.64   44.3768   r10 exact 44.4310 4.55s
-      -> KEEP, risk accepted: 4.64 / 4.55 s, both exact; margin +0.054
- 16   KEEP      r2    r8    8/0  /0.846312      36.1129  4660   36.1129  4.66   36.0802   r10 exact 36.1129 4.55s
-      -> KEEP, risk accepted: 4.66 / 4.55 s, both exact; margin +0.033
- 17   KEEP      r2    r11  10/0  /0.896206      33.2735  4390   33.2735  4.39   33.2287   -
-      -> new best from r2c (round 11), r2-mode row; never replayed yet, but every complete r2 det row of rounds 8/9 replayed exactly in best2
- 18   KEEP      r2    r8    8/0  /0.755253      30.1150  4470   30.1150  4.47   30.0826   r10 exact 30.1150 4.41s
- 19   DROP      -                                    40.3246         40.3246         40.3377   mean of 1 plain r3 draws
-      -> best runs 40.3253 (v5 r6, read 4.80 s in best2) / 40.3246 (r9 v20, 3.75 s): both < E 40.3377 (r3 draw) -> DROP
- 20   KEEP      v5    r2    2/0  /1.13524       29.2810  3080   29.2809  3.14   29.2809   r7 exact 29.2809 3.00s r10 exact 29.2809 3.14s
- 21   KEEP      v5    r4    4/0  /0.954496      41.1850  4410   41.1852  4.58   41.1564   r7 exact 41.1852 4.50s r10 exact 41.1852 4.58s
- 22   KEEP      r2    r11  10/0  /0.980318      29.8395  4160   29.8395  4.16   29.7886   -
-      -> new best from r2c (round 11), r2-mode row; never replayed yet, but every complete r2 det row of rounds 8/9 replayed exactly in best2
- 23   KEEP      v5    r3    3/0  /1.02586       36.4510  4640   36.4507  4.73   36.2980   r7 exact 36.4507 4.47s r10 exact 36.4507 4.73s
-      -> KEEP, risk accepted: 4.64 / 4.47 / 4.73 s, all exact; margin +0.153 (a cut costing what test 11 lost, -0.029, still beats E)
- 24   KEEP      v5    r3    3/0  /0.957524      47.8240  4620   47.8243  4.76   47.7124   r7 exact 47.8243 4.59s r10 exact 47.8243 4.76s
-      -> KEEP, risk accepted: 4.62 / 4.59 / 4.76 s, all exact; margin +0.112
- 25   KEEP      r2    r9    9/0  /0.740206      27.8009  4060   27.8009  4.23   27.7807   r10 exact 27.8009 4.23s
+test  decision  mode  src   seed/var/mul          banked    ms     full      worst     max s  E         margin   replays (final: verdict score s)
+  1   KEEP      v5    r2    2/0  /1.04138       48.0590  4080   48.0590   48.0586  4.08   47.9270   +0.1316  r7 exact 48.0586 3.88s r10 exact 48.0586 3.91s
+  2   KEEP      v5    r6    4/0  /0.866731      43.7294  3860   43.7294   43.7294  3.86   43.6455   +0.0839  r7 exact 43.7294 3.58s r10 exact 43.7294 3.47s
+  3   KEEP      r3    r13  13/0  /0.815935      35.0261  4440   35.0261   35.0261  4.44   34.9089   +0.1172  -
+      -> new best from r3a (state 13), mode-0 r3 row; not yet replayed on the judge (local replay identical)
+  4   KEEP      v5    r4    4/0  /0.839633      32.9790  3610   32.9790   32.9790  3.62   32.9118   +0.0672  r7 exact 32.9790 3.55s r10 exact 32.9790 3.62s
+  5   KEEP      v5    r2    2/0  /0.798409      30.0110  3980   30.0110   30.0107  4.08   29.9550   +0.0557  r7 exact 30.0107 4.08s r10 exact 30.0107 4.08s
+  6   KEEP      r2    r8    8/0  /0.999002      38.5899  4010   38.5899   38.5899  4.01   38.5325   +0.0574  r10 exact 38.5899 3.91s
+  7   KEEP      r3    r13  13/0  /1.32099       32.1150  4550   32.1150   32.1150  4.55   32.1003   +0.0147  -
+      -> new best from r3a (state 13), mode-0 r3 row; not yet replayed on the judge (local replay identical)
+  8   KEEP      r2    r8    8/0  /0.834459      39.8416  4330   39.8416   39.8416  4.33   39.7959   +0.0457  r10 exact 39.8416 4.30s
+  9   KEEP      r2    r8    8/0  /1.0006        29.3694  4440   29.3694   29.3694  4.44   29.3229   +0.0465  r10 exact 29.3694 4.26s
+ 10   KEEP      r2    r8    8/0  /1.1141        37.4987  4730   37.5145   37.4987  4.73   37.4934   +0.0053  r10 origtrunc 37.5145 4.00s
+      -> KEEP, risk accepted: round 8 was cut at 4734 ms (37.4987), best2 completed it at 4.00 s (37.5145); even the cut value beats E
+ 11   KEEP      v5    r3    3/0  /1.25912       46.9190  4440   46.9190   46.8902  4.78   46.8666   +0.0236  r7 exact 46.9185 4.14s r10 cut 46.8902 4.78s
+      -> KEEP, risk accepted: best2 cut its replay at the guard (4781 ms); even that reading (46.8902) beats E
+ 12   KEEP      r2    r8    8/0  /0.683662      27.5437  4310   27.5437   27.5437  4.31   27.5429   +0.0008  r10 exact 27.5437 4.12s
+ 13   KEEP      r2    r8    8/0  /0.863162      25.4417  4720   25.4417   25.4417  4.72   25.4302   +0.0115  r10 exact 25.4417 4.05s
+      -> KEEP, risk accepted: completed and exact at 4.72 s (round 8) and 4.05 s (best2)
+ 14   KEEP      v5    r5    5/0  /1.1383        46.8147  4200   46.8147   46.8147  4.41   46.7679   +0.0468  r7 exact 46.8147 4.34s r10 exact 46.8147 4.41s
+ 15   KEEP      r2    r9    9/0  /1.06603       44.4310  4640   44.4310   44.4310  4.64   44.3768   +0.0542  r10 exact 44.4310 4.55s
+      -> KEEP, risk accepted: 4.64 / 4.55 s, both exact
+ 16   KEEP      r2    r8    8/0  /0.846312      36.1129  4660   36.1129   36.1129  4.66   36.0806   +0.0323  r10 exact 36.1129 4.55s
+      -> KEEP, risk accepted: 4.66 / 4.55 s, both exact
+ 17   KEEP      r2    r11  10/0  /0.896206      33.2735  4390   33.2735   33.2735  4.39   33.2200   +0.0535  -
+      -> new best from r2c (state 11), r2-mode row; not yet replayed on the judge (local replay identical)
+ 18   KEEP      r2    r8    8/0  /0.755253      30.1150  4470   30.1150   30.1150  4.47   30.0828   +0.0322  r10 exact 30.1150 4.41s
+ 19   DROP      -                                    40.3246         40.3246   40.3246         40.3377   mean of 1 plain r3 draws
+      -> best runs 40.3253 (v5 r6, read 4.80 s in best2) / 40.3246 (r9 v20) and r3a 40.3319 (4718 ms, possibly truncated): below E -> time-based r3
+ 20   KEEP      v5    r2    2/0  /1.13524       29.2810  3080   29.2810   29.2809  3.14   29.2809   +0.0000  r7 exact 29.2809 3.00s r10 exact 29.2809 3.14s
+ 21   KEEP      r3    r13  13/0  /0.573018      41.1913  4560   41.1913   41.1913  4.56   41.1739   +0.0174  -
+      -> new best from r3a (state 13), mode-0 r3 row; not yet replayed on the judge (local replay identical)
+ 22   KEEP      r3    r13  13/0  /0.980318      29.8441  4330   29.8441   29.8441  4.33   29.7997   +0.0444  -
+      -> new best from r3a (state 13), mode-0 r3 row; not yet replayed on the judge (local replay identical)
+ 23   KEEP      v5    r3    3/0  /1.02586       36.4510  4640   36.4510   36.4507  4.73   36.3190   +0.1317  r7 exact 36.4507 4.47s r10 exact 36.4507 4.73s
+      -> KEEP, risk accepted: 4.64 / 4.47 / 4.73 s, all exact; a cut as large as test 11's (-0.029) still beats E
+ 24   KEEP      v5    r3    3/0  /0.957524      47.8240  4620   47.8240   47.8243  4.76   47.7266   +0.0977  r7 exact 47.8243 4.59s r10 exact 47.8243 4.76s
+      -> KEEP, risk accepted: 4.62 / 4.59 / 4.76 s, all exact
+ 25   KEEP      r2    r9    9/0  /0.740206      27.8009  4060   27.8009   27.8009  4.23   27.7857   +0.0152  r10 exact 27.8009 4.23s

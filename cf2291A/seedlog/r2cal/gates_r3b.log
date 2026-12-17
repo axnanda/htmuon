@@ -1,0 +1,6 @@
+size 44150 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.754 s (p08_s2.txt), max user 4.743, max wall 4.83 s, max RSS 20 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3636.550
+small: 60 runs, sum 1777.823

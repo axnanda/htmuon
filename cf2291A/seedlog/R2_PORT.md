@@ -611,3 +611,40 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - row replays **23/23**, including the r2c rows on 17 and 22; minifier VERIFY PASSED;
   - gates: 0 invalid in 162 runs, samples exact, max CPU 4.755 s, 67 MB;
   - Codeforces command line: 0 errors.
+
+## r3a on the judge (state 13, `paste13.txt`, total 909.414); best3 = state 14; next round file = state 15
+- **r3a gave new bests:** 3 (35.0261), 7 (32.1150), 21 (41.1913, beam) and 22 (29.8441), all mode 0, all under 4.70 s.
+  - 12 (4734 ms) and 15 (4765 ms) are guard-level.
+  - 19 (4718 ms, 40.3319) is possibly truncated and below E anyway.
+  - The beam fired on 8, 12, 21 and 25 (36-51 MB).
+- **Tool changes:**
+  - Det draws read at >= 4.70 s enter E and the transfer table only if a final reproduced them; an origtrunc run counts with
+    its completed value.
+  - A final takes the variant level its rows need (5 with r2c/r3a rows).
+  - `r2cal/replaysim.py` checks mode-0 rows against an r3 round-type reference.
+  - best3 is now state round 14. A final must come after every round its rows replay, for `replays()`. Round 12 (best3
+    builds 83046bd8 to 9d527f14, never uploaded) is retired.
+- **Transfer table** (`r3_transfer.txt`, sd 0.146 %, df 59): no patch at -2 se.
+  - c03 +0.352 % (z0 +2.41, zx +1.44): transfers.
+  - c10 +0.412 % (z0 +3.99, zx +1.35): transfers.
+  - c12 +0.015 % (zx -0.54).
+  - c06 +0.023 % (zx -0.20).
+  - Control: +0.014 +- 0.035 %.
+- **best3 (state 14):** **`sol_seed_best3.cpp`, 44,630 B, md5 `7abbf7e648e66cb644693b9878a94ff8`**, 24 rows, variant level 5.
+  - Mode-0 rows: 3, 7, 21 and 22. Test 21's replay runs the det beam through the guarded copy `bBeamG`, and `gStp` is in place.
+  - Test 10 is back: the round-8 run's worst reading 37.4987 beats E 37.4934, now that r3a's draw is included.
+  - Only test 19 is dropped. Row table: `seedlog/best3_rows.txt`.
+- **Next round file (state 15, seed 15):** **`sol_seed_r3b.cpp`, 44,150 B, md5 `0ffabe102d7b98528cd32167ef455f5e`**.
+  - Config: r3 mode 0, beam option A, variant level 5.
+  - Variants: v24 on 15 (x0.985); v0 everywhere else, including 2 and 14 (c06: v25 is null there and v0 draws feed E).
+  - Budgets (`r2cal/refit_r3b.py`, `refit_r3b.log`) come from every judge reading:
+    - unchanged tests pool r2 and r3 det readings;
+    - patched tests use r3a's reading plus rate-converted r2 readings;
+    - beam tests: the beam's judge CPU is read off r3a's totals (8 1.22 s, 12 1.07, 21 1.70, 25 1.92).
+  - Predicted judge CPU 3.96-4.45 s mean, <= 4.50 s max.
+- **Verification:**
+  - **best3:** identity with sol_final_r3 (no table hit, so the beam copy and `gStp` never act): virtual clock **162/162**,
+    MAXIT 1.5M **162/162**, MAXIT 300k with SEED 37 **162/162**. Row replays **24/24**, including the mode-0 rows against the
+    r3 reference. Gates: 0 invalid in 162 runs, max CPU 4.756 s, 67 MB.
+  - **r3b:** gates: 0 invalid in 162 runs, max CPU 4.754 s, 20 MB.
+  - Both compile with the exact Codeforces command line (0 errors); minifier VERIFY PASSED.

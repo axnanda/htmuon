@@ -424,7 +424,7 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
     import hashlib
     tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
     K = M.knowledge(state, log)
-    rows = []; tot = 0.0
+    rows = []; tot = 0.0; src_rounds = set()
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
         cr3 = is_r3(open(base).read())
@@ -455,13 +455,23 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
                 print('test %2d: best run r%d (%.4f) read up to %.2f s; using r%d (%.4f, up to %.2f s) instead (within %.3f)' % (
                     i, b['k'], b['cons'], b['tmax'], b2['k'], b2['cons'], b2['tmax'], risk_tol)); b = b2
         if drule is not None:
-            def _plain(rd):   # the round's row for test i ran plain (mode 0, variant 0)
-                row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
-                return bool(row) and row[0][3] == 0
-            r2d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R2TAG and not rd.get('final') and (rd['k'], i) in log and _plain(rd)] \
-                + list((r2ref or {}).get(i, []))
-            r3d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R3TAG and not rd.get('final') and (rd['k'], i) in log and _plain(rd)] \
-                + list((rref or {}).get(i, []))
+            def _draws(bt, refs):
+                """plain det draws of test i on base bt (mode 0 / variant 0 rows of non-final rounds). A draw read at >= ptrunc
+                (possibly guard-truncated) counts only if a final reproduced it; an origtrunc run counts with its completed value."""
+                out_ = []
+                for rd in state['rounds']:
+                    if rd.get('base') != bt or rd.get('final') or (rd['k'], i) not in log: continue
+                    row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
+                    if not row or row[0][3] != 0: continue
+                    sc, tt_ = log[(rd['k'], i)][0], log[(rd['k'], i)][1] / 1000.0
+                    rl = rep.get((i, bt, row[0][2], 0, round(row[0][4], 6)), [])
+                    ot = [x[1] for x in rl if x[3] == 'origtrunc']
+                    if ot: out_.append(max(ot)); continue
+                    if tt_ >= ptrunc and not any(x[3] == 'exact' for x in rl): continue
+                    out_.append(sc)
+                return out_ + list((refs or {}).get(i, []))
+            r2d = _draws(R2TAG, r2ref)
+            r3d = _draws(R3TAG, rref)
             if pool and i not in drule and (r2d or r3d):   # r3 runs r2's code on this test: every plain draw samples one distribution
                 E = (sum(r2d) + sum(r3d)) / (len(r2d) + len(r3d)); r3d_ = None
             else:
@@ -472,6 +482,7 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
                       ('mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0))))); continue
         off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
+        src_rounds.add(b['k'])
         tot += b['full']
         print('test %2d: %s round %d seed %d var %d mul %s banked %.4f (%.2f s)  full %.4f  worst %.4f  max time %.2f%s%s' % (
               i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'], M.flit(b['mul']), b['score'], b['t'],
@@ -486,7 +497,8 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
         d = dec[i - 1]; assert d[0] == i
         nm.append([[T['b1'], T['b2'] if T['b2'] is not None else -1], [int(round(d[1])) - 2, int(round(d[2]))]])   # N bias-corrected
     rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=0, seed=1, final=True, rows=rows, tl=tl, wslack=wslack, v5mode=True,
-              variants=4, widekey=True, nm=nm)
+              variants=max([4] + [5 for r in rows if 25 <= r[3] % 100 <= 28] + [rd_.get('variants', 4) for rd_ in state['rounds'] if any(
+                  rd_['k'] == k_ for k_ in src_rounds)]), widekey=True, nm=nm)
     emit_readable(base, out, rd, statepath, state, save=save)
     return rd
 

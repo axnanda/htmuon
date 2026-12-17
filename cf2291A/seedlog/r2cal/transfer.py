@@ -5,6 +5,7 @@ judge draws, written to seedlog/r3_transfer.txt (running table: re-run whenever 
 plain r2 draws: rows that ran mode 0 / variant 0 in non-final rounds on the r2 base (rounds 8, 9, 11, ...)
 plain r3 draws: rows that ran mode 0 / variant 0 in non-final rounds on the r3 base (r3a = state 13, ...) plus rref pastes of
                 time-based r3 uploads (sol_final_r3.cpp)
+A det draw read at >= 4.70 s counts only if a final reproduced it (an origtrunc run counts with its completed value).
 diff %  = (mean r3 - mean r2) / mean r2 * 100
 se %    = pooled per-draw sd (relative, from every test with >= 2 plain draws of one code: r2 draws and, once there are two,
           r3 draws) * sqrt(1/n2 + 1/n3)
@@ -26,14 +27,19 @@ def main():
     kv = dict(x.split('=', 1) for x in sys.argv[1:])
     st = json.load(open(os.path.join(SL, 'seedstate.json'))); log = M.readlog(os.path.join(SL, 'seedlog.tsv'))
     rref = R.load_draws(kv['rref']) if 'rref' in kv else {}
-    K = M.knowledge(st, log)
+    K = M.knowledge(st, log); rep = R.replays(st, log)
     d2, d3 = {}, {}
     for i, T in K.items():
         for rd in st['rounds']:
             if rd.get('final') or (rd['k'], i) not in log or rd.get('base') not in (R.R2TAG, R.R3TAG): continue
             row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
             if not row or row[0][3] != 0: continue
-            (d2 if rd['base'] == R.R2TAG else d3).setdefault(i, []).append(log[(rd['k'], i)][0])
+            sc, tt = log[(rd['k'], i)][0], log[(rd['k'], i)][1] / 1000.0
+            rl = rep.get((i, rd['base'], row[0][2], 0, round(row[0][4], 6)), [])
+            ot = [x[1] for x in rl if x[3] == 'origtrunc']
+            if ot: sc = max(ot)                     # the run's completed value (its banked reading was guard-truncated)
+            elif tt >= 4.70 and not any(x[3] == 'exact' for x in rl): continue   # possibly guard-truncated det draw
+            (d2 if rd['base'] == R.R2TAG else d3).setdefault(i, []).append(sc)
         d3.setdefault(i, []).extend(rref.get(i, []))
     # pooled relative per-draw variance from every test with >= 2 draws of one code
     ss = df = 0.0
