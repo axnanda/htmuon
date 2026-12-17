@@ -160,3 +160,23 @@ Sweep 6 (24 pairs): t4a2s (= c0) +0.257 ± 0.054; with accept x3 +0.183 ± 0.053
 - p07 (test 7, N = 127), 8 instances x 3 seeds, 24 pairs each: runs 1 +0.008 ± 0.017; runs 3 -0.008 ± 0.021; adaptive
   controller on -0.021 ± 0.028 (with 1 run -0.008 ± 0.029); glue on -0.009..+0.005; midF move mix +0.032 ± 0.019;
   swaps 18 % +0.013 ± 0.019; 3-way tournament -0.027 ± 0.022. Nothing; tests 7 and 20 are untouched (byte-identical).
+
+## Reproduce
+```
+cd cf2291A
+python3 fleet/c03/mkc03.py  sol_final_r2.cpp sol_c03.cpp    # A, md5 74c0b43cb395ac5e905b0b85c57abc07
+python3 fleet/c03/mkc03b.py sol_final_r2.cpp sol_c03b.cpp   # B, md5 099e19a7c33b89893a2ac4effa131f7b
+```
+Selection used only p03_s1..8 (and p16_s1..8); every claimed number for A and B comes from p03_s9..24, which were not used to
+choose anything. Instances: `fleet/pv3/gen6.py OUT 500 469 0.25 0.848 0.850 pin=0.0333 OP=logu R=band:0.02:0.98 qmean=54.2 seed=S`
+(p03_sS), `... 200 234 0.25 0.836 0.842 pin=0.0333 qmean=49.2 seed=S` (p16_sS). Tools in `tools/`: `pool.py` (one job per core,
+pinned), `pair.py` (referee protocol on any instance list), `cmp.py`, `mkjobs.py`, knob builds as diffs against the CPU-clock r2
+(`knob.diff`, then `knob3_di.diff`, `knob4.diff`, `knob5_ss.diff`, `knob6.diff`; `prof.diff` = sampling profiler), probes
+`lap.py`, `freeflow2.py`, `bound.py`, `anal.py`, `headroom.py`. Raw per-run rows in `res/`.
+
+## Not done / next
+- The judge has never seen either variant; one judge draw of B (or A if bytes forbid) is the real test. Test 3's judge score
+  moved +4.3 % from 0.2 to 4.6 s, so a relaxation speed-up should transfer.
+- Larger moves aimed at the slow variable (where full-window agents sit) did not pay: double insertion and free-agent-targeted
+  starts were null or negative; LP/Hungarian polish finds nothing on finished orders. A 3-cycle heat-bath was not built.
+- Test 16 and test 7 have 0.15-0.2 % headroom at 60 s, but nothing at 4.75 s moved them.
