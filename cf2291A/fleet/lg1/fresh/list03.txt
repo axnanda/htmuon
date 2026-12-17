@@ -1,0 +1,8 @@
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s11.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s12.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s13.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s14.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s15.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s16.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s17.txt
+/home/user/htmuon/cf2291A/fleet/lg1/fresh/p03_s18.txt

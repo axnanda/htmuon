@@ -1,0 +1,8 @@
+== g60c: base=base; jobs=32
+g60             p03 +0.065+-0.040 (n=32)  | ALL +0.065+-0.040 (+1.7 se) n=32  invalid=0 maxCPU=4.750
+base2           p03 +0.022+-0.043 (n=32)  | ALL +0.022+-0.043 (+0.5 se) n=32  invalid=0 maxCPU=4.742
+g60s            p03 +0.023+-0.046 (n=32)  | ALL +0.023+-0.046 (+0.5 se) n=32  invalid=0 maxCPU=4.741
+base           invalid=0 maxCPU=4.750
+-- vs mean of base and base2:
+g60             p03 +0.054+-0.038 (n=32)  | ALL +0.054+-0.038 (+1.4 se) n=32
+g60s            p03 +0.012+-0.038 (n=32)  | ALL +0.012+-0.038 (+0.3 se) n=32

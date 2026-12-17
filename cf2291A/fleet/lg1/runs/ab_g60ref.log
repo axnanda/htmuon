@@ -1,0 +1,8 @@
+== g60ref: base=base; jobs=16
+lg1             p03 +0.039+-0.084 (n=16)  | ALL +0.039+-0.084 (+0.5 se) n=16  invalid=0 maxCPU=4.739
+base2           p03 -0.037+-0.065 (n=16)  | ALL -0.037+-0.065 (-0.6 se) n=16  invalid=0 maxCPU=4.749
+lg1dup          p03 +0.086+-0.073 (n=16)  | ALL +0.086+-0.073 (+1.2 se) n=16  invalid=0 maxCPU=4.746
+base           invalid=0 maxCPU=4.735
+-- vs mean of base and base2:
+lg1             p03 +0.058+-0.065 (n=16)  | ALL +0.058+-0.065 (+0.9 se) n=16
+lg1dup          p03 +0.104+-0.076 (n=16)  | ALL +0.104+-0.076 (+1.4 se) n=16

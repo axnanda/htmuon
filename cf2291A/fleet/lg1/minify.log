@@ -1,0 +1,44 @@
+[   4s] note: 1 code block(s) are inactive for every compiler; identifiers used there that also occur in the headers keep their spelling: c e k u
+[  46s] identifiers that are part of assembler symbol names (kept): B BS Block KSL L0 MAXN MGk Ov PADV PEN PIv PO POUTv POd POd_ POf POf_ PP PPd PPd_ PPf PPf_ PPs Qsum ST T V VT W WALL0 WT aboveTop am anc any anyOvf assignment bBeam bFx bSl bSlots back base begin bestP bitset cC cE cF cG cOri cand chrono clear copy count cpuNow cq curC curE curG data deadlineOrder duration eR eS eV eV_ ema empty end evaluateOrder exptab fill gn gw hA hB hC hD hP hR hS hT hV hi ibuf ilen iota ipos kSl lab labInv length lg lo logtab max max_element mergeChains min minCP n naL naR now nth_element p pPP p_ pair penOf pl pl_ pop_back pos precBounds precOut pred push_back rA reach readInt readReal rebuildAll refIdx refOff resize reverse rnd rnk rotate rs sPP sampleHB scoreOf setPos size skipws sl sl_ sort sr sr_ stable_sort startP std steady_clock succ swMargin swap thC time_since_epoch tmpP tmpR tmpS to_string vMaxAbs vector wallNow wallSlack
+[  46s] 68932 bytes, 877 distinct identifiers, 604 rename candidates
+[  52s] oracle A [not in headers]: 500 admitted, 0 rejected
+[  62s]   oracle A: rejected 29 CLOCK_PROCESS_CPUTIME_ID INFINITY abs atof atoll clock_gettime exp fabs fmod fread fwrite getenv hypot log log1p lround malloc memcpy memmove memset pow printf realloc second sqrt stdin stdout tv_nsec tv_sec
+[  70s] oracle A [ambiguous, value position]: 71 admitted, 29 rejected
+[  78s]   oracle A: rejected 3 size_t string timespec
+[  86s] oracle A [ambiguous, type position]: 1 admitted, 3 rejected
+[  94s]   oracle A: rejected 28 CLOCK_PROCESS_CPUTIME_ID INFINITY abs atof atoll clock_gettime exp fabs fmod fwrite getenv hypot log log1p lround malloc memcpy memmove memset pow printf realloc second size_t sqrt stdout string timespec
+[  96s]   oracle A: rejected 4 fread stdin tv_nsec tv_sec
+[  96s] oracle A [retry of rejected]: 0 admitted (), 32 rejected
+[  99s] renamed: 572 everywhere, 0 unqualified-only (); kept: 273
+[  99s] kept identifiers: B BS Block CLOCK_PROCESS_CPUTIME_ID GetCurrentProcess GetProcessTimes INFINITY KSL L0 MAXN MGk Ov PADV PEN PIv PO POUTv POd POd_ POf POf_ PP PPd PPd_ PPf PPf_ PPs Qsum ST T V VT W WALL0 WT _CMP_GT_OQ _CMP_LE_OQ _CMP_LT_OQ _WIN32 __attribute__ __builtin_clz __builtin_cpu_init __builtin_cpu_supports __builtin_ctz __builtin_popcountll __builtin_prefetch __declspec __m128d __m128i __m256 __m256d __m256i __stdcall _mm256_add_epi32 _mm256_add_pd _mm256_add_ps _mm256_and_pd _mm256_and_ps _mm256_castpd256_pd128 _mm256_castsi256_ps _mm256_castsi256_si128 _mm256_cmp_pd _mm256_cmp_ps _mm256_cmpgt_epi32 _mm256_cvtps_pd _mm256_cvttpd_epi32 _mm256_extractf128_pd _mm256_extracti128_si256 _mm256_i32gather_ps _mm256_load_si256 _mm256_loadu_pd _mm256_loadu_ps _mm256_loadu_si256 _mm256_max_pd _mm256_min_epu16 _mm256_min_pd _mm256_movemask_ps _mm256_mul_pd _mm256_mul_ps _mm256_set1_epi16 _mm256_set1_epi32 _mm256_set1_pd _mm256_set1_ps _mm256_setr_epi32 _mm256_setzero_pd _mm256_storeu_pd _mm256_storeu_ps _mm256_sub_epi16 _mm256_sub_epi32 _mm256_sub_pd _mm256_sub_ps _mm_add_pd _mm_add_sd _mm_cvtsd_f64 _mm_extract_epi16 _mm_i32gather_ps _mm_load_si128 _mm_max_pd _mm_max_sd _mm_min_epu16 _mm_minpos_epu16 _mm_set1_epi16 _mm_set_sd _mm_sub_epi16 _mm_unpackhi_pd aboveTop abs always_inline am anc any anyOvf assignment atof atoll bBeam bFx bSl bSlots back base begin bestP bitset c cC cE cF cG cOri cand chrono clear clock_gettime copy count cpuNow cq curC curE curG data deadlineOrder dllimport duration e eR eS eV eV_ ema empty end evaluateOrder exp exptab fabs fill fmod fread fwrite getenv gn gw hA hB hC hD hP hR hS hT hV hi hypot ibuf ilen iota ipos k kSl lab labInv length lg lo log log1p logtab lround main malloc max max_element memcpy memmove memset mergeChains min minCP n naL naR now nth_element p pPP p_ pair penOf pl pl_ pop_back pos pow precBounds precOut pred printf push_back rA reach readInt readReal realloc rebuildAll refIdx refOff resize reverse rnd rnk rotate rs sPP sampleHB scoreOf second setPos size size_t skipws sl sl_ sort sqrt sr sr_ stable_sort startP std stdin stdout steady_clock string succ swMargin swap target thC time_since_epoch timespec tmpP tmpR tmpS to_string tv_nsec tv_sec u vMaxAbs vector wallNow wallSlack
+[ 101s] name pool: 1188 names, 41 of one character
+[ 101s]   macro   1: saves ~1963 bytes, 401 uses,  1 tokens: double
+[ 101s]   macro   2: saves ~1463 bytes, 251 uses,  3 tokens: for ( int
+[ 102s]   macro   3: saves ~ 903 bytes, 472 uses,  1 tokens: int
+[ 104s]   macro  25: saves ~ 161 bytes,   6 uses,  6 tokens: ( unsigned ) _mm_extract_epi16 ( _mm_minpos_epu16
+[ 105s]   macro  50: saves ~ 100 bytes,   4 uses, 32 tokens: ; setPos ( a , a ) ; sl [ a ] = a - lo [ a ] ; sr [ a ] = hi [ a ] - a
+[ 106s]   macro  75: saves ~  66 bytes,   2 uses, 64 tokens: ) .. a a = a [ p [ a ] ] , a = a [ p [ a + .. ] ; double a = a + a . a
+[ 106s]   macro 100: saves ~  32 bytes,  24 uses,  1 tokens: auto
+[ 107s]   macro 125: saves ~  25 bytes,  14 uses,  4 tokens: Ov [ a ]
+[ 107s]   macro 150: saves ~  22 bytes,   9 uses,  2 tokens: ; setPos
+[ 107s]   macro 175: saves ~  19 bytes,   2 uses, 24 tokens: u = p .. ; a = min ( a , sr .. ) ; a = min ( a , sl .. )
+[ 107s]   macro 200: saves ~  15 bytes,  11 uses,  3 tokens: ) .. ..
+[ 108s]   macro 225: saves ~  12 bytes,  10 uses,  4 tokens: PP [ a ]
+[ 108s]   macro 250: saves ~  10 bytes,   2 uses, 17 tokens: a a = W [ a .. + a ] , a = W [ a ..
+[ 108s]   macro 275: saves ~   7 bytes,   8 uses,  4 tokens: lo [ a ]
+[ 108s]   macro 300: saves ~   5 bytes,   2 uses,  1 tokens: 0x9E3779B97F4A7C15ULL
+[ 109s]   macro 325: saves ~   3 bytes,   2 uses, 12 tokens: .. eR + .. + a , eR + .. , ..
+[ 109s]   macro 350: saves ~   1 bytes,   4 uses,  1 tokens: vMaxAbs
+[ 109s] compress: 359 macros in 35 rounds
+[ 110s] reuse pass: 0 additional uses of existing macros
+[ 115s] prune round 0: inlined 5 macros, size 41942
+[ 119s] prune round 1: inlined 0 macros, size 41942
+[ 119s] note: #include <time.h> comes after the generated macros; harmless only if the header was already included before (checked below: the header part of the -E output must not change)
+[ 119s] minified: 41942 bytes (381 lines, longest 3000), 354 macros
+VERIFY g++ -O2 -E: 37218 / 37218 tokens from the main file, 171609 / 171609 lines from headers: IDENTICAL (main file after applying the rename map, headers verbatim)
+VERIFY g++ -O0 -E: 38582 / 38582 tokens from the main file, 156143 / 156143 lines from headers: IDENTICAL (main file after applying the rename map, headers verbatim)
+VERIFY g++ -O2 -S: 34704 / 34704 asm lines, md5 without .file/.ident lines 8e62eda2e84aa55a84b4ecbea95b6913 / 8e62eda2e84aa55a84b4ecbea95b6913: BYTE-IDENTICAL
+VERIFY g++ -O2 executable linked with -s: 153840 / 153840 bytes, md5 64633d2304fb8faad55f4a338989a158 / 64633d2304fb8faad55f4a338989a158: BYTE-IDENTICAL
+VERIFY PASSED
+fleet/lg1/sol_lg1_readable.cpp: 68932 bytes -> fleet/lg1/sol_lg1.cpp: 41942 bytes, md5 04793ff6635d99c4db17de340847a73a
+exit 0

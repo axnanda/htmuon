@@ -9,8 +9,10 @@ Gains are 100·ln(cand/base) in percent of the log-score. All runs valid (0 inva
 statistics predict it better than its final order does. A proposal bias that protects target edges from being cut
 ("focus", energy unchanged) turns a perfect target into 50–80 % of the 600 s gain at 4.75 s — but only when applied from
 the start of the anneal. Every target that can be obtained inside the 4.75 s budget is too weak, too late, or
-self-reinforcing: all in-budget variants are null or negative (fresh, 48 paired jobs: −0.002 ± 0.031 for the best screen
-candidate). Clean negative for the prediction route; reasons in §3.
+self-reinforcing: all in-budget focus variants are null or negative (fresh, 48 paired jobs each: −0.002 ± 0.031,
++0.032 ± 0.018, −0.015 ± 0.029). Clean negative for the route; reasons in §3. One small resolved positive on one family:
+the existing early-frequency bonus (gap60) opened to the windowed+pins class (c3F) gives **+0.095 ± 0.023 % on fresh p03**
+(91 paired jobs, 4.1 se), byte-identical elsewhere, +8 bytes (§2d, `sol_lg1.cpp`).
 
 ## 1. Step-1 evidence (6 short 4.75 s + 2 long 600 s runs per instance, r3, CPU clock)
 
@@ -21,12 +23,13 @@ candidate). Clean negative for the prediction route; reasons in §3.
 | p03_s3 | 500 | 34.653 (0.16) | 34.937/34.973 | +0.87 | +0.31 | +0.53 | +0.03 | 0.67 | 0.47 | 0.41 | 9 | 15 | 17 |
 | p14_s1 | 383 | 47.113 (0.11) | 47.256/47.269 | +0.32 | +0.20 | +0.17 | -0.05 | 0.70 | 0.55 | 0.51 | 15 | 22 | 23 |
 | p14_s2 | 383 | 46.888 (0.11) | 47.071/47.115 | +0.43 | +0.13 | +0.32 | -0.02 | 0.75 | 0.52 | 0.49 | 12 | 23 | 23 |
+| p14_s3 | 383 | 46.797 (0.06) | 46.868/46.879 | +0.16 | +0.10 | +0.00 | +0.06 | 0.57 | 0.54 | 0.50 | 20 | 21 | 24 |
 | p15_s1 | 479 | 44.608 (0.10) | 44.789/44.795 | +0.41 | +0.22 | +0.19 | +0.01 | 0.54 | 0.42 | 0.37 | 37 | 46 | 51 |
 | p15_s2 | 479 | 44.707 (0.13) | 44.950/44.933 | +0.52 | +0.18 | +0.31 | +0.03 | 0.51 | 0.42 | 0.39 | 40 | 48 | 53 |
 | p15_s3 | 479 | 44.524 (0.13) | 44.720/44.721 | +0.44 | +0.27 | +0.12 | +0.05 | 0.50 | 0.43 | 0.39 | 36 | 45 | 50 |
 
 (`edges` = share of directed adjacent pairs in common; `pos MAD` = mean |position difference|. Two long runs differ from
-each other by 0.01–0.05 % in score. p14_s3 long runs finished last; see `runs/long`.)
+each other by 0.00–0.09 % in score. p14_s3 is the weak case: gap +0.16 %, L-L barely above S-L.)
 
 - **Decomposition.** The gain is pairing S plus risk, cost ~0: p03 S +0.31..0.44 / risk +0.24..0.53; p15 S +0.18..0.27 /
   risk +0.12..0.31; p14 S +0.13..0.20 / risk +0.17..0.32, cost −0.02..−0.05. **By position** (`bypos.py`): S and risk gains are
@@ -113,9 +116,37 @@ it keeps 0–40 % of that. The coarse structure is decided at el < 0.3.
 | run | arm | p03 | p14 | p15 | all |
 |---|---|---|---|---|---|
 | fr1 (24 inst × 2 seeds, 2 cores) | in-run running counts FK 1 | −0.029 ± 0.073 | +0.006 ± 0.034 | +0.016 ± 0.048 | −0.002 ± 0.031 (n=48) |
-| fr2 (24 × 2, 4 cores) | static window-compatible AP, GF 2 | FR2_APW |
-| fr2 | in-run binary target at el 0.15, FK 2 | FR2_INB |
-| fr2 | base duplicate (floor) | FR2_B2 |
+| fr2 (24 × 2, 4 cores) vs mean of 2 base copies | static window-compatible AP, GF 2 | −0.070 ± 0.052 | −0.060 ± 0.028 | +0.086 ± 0.058 | −0.015 ± 0.029 (n=48) |
+| fr2, same | in-run binary target decoded at el 0.15, FK 2 | +0.015 ± 0.026 | +0.019 ± 0.031 | +0.061 ± 0.037 | +0.032 ± 0.018 (n=48) |
+| fr2 floor | base copy 2 − base copy 1 | +0.086 ± 0.082 | −0.020 ± 0.031 | +0.064 ± 0.056 | +0.043 ± 0.035 (n=48) |
+
+### 2d. The one resolved positive: early-frequency bonus (existing gap60) on the windowed+pins family
+
+r3 already has an in-run "prediction" mechanism on the loose families: gap60 counts the thermal state's edges at el
+.05–.35 and adds 0.2·base·frequency to V (energy) for edges seen in ≥ 5 % of samples during el .35–.87. It is gated to
+`looseF`. Step 1 shows the same early frequencies predict the long-run edges on p03 as well as on p15 (AUC 0.78 vs 0.81;
+top-(n−1) overlap 0.51–0.55 vs a final-order overlap of 0.43–0.47), so I opened the gate for the windowed+pins class:
+`if(looseF&&gp60&&gpSym)` → `if((looseF||c3F)&&gp60&&gpSym)` (+7 bytes readable, +8 minified).
+
+Fresh p03 (`fresh/p03_s11..s18`), TL 4.75 CPU, 4 arms per job (base, cand, base copy, cand or variant), one per core, rotated:
+
+| batch | seeds | cand vs mean of 2 base copies | other arm | floor base2 − base |
+|---|---|---|---|---|
+| g60 | 1–4 | +0.109 ± 0.048 (n=32) | bonus 0.4·base: +0.016 ± 0.036 | +0.046 ± 0.034 |
+| g60c | 5–8 | +0.054 ± 0.038 (n=32) | bonus 0.1·base: +0.012 ± 0.038 | +0.005 ± 0.043 |
+| g60d | 9–12 | cand +0.138 ± 0.046, duplicate +0.112 ± 0.050 (vs base; n=27–32) | | −0.005 ± 0.048 |
+| **pooled** | 1–12 | **+0.095 ± 0.023 (n=91 jobs, 4.1 se)** | | +0.022 ± 0.024 |
+| p03 stand-ins s1–s4 | 21–24 | +0.058 ± 0.065 / duplicate +0.104 ± 0.076; both copies vs both bases +0.081 ± 0.056 (n=16) | | −0.037 ± 0.065 |
+| TL 4.0, fresh | 31–34 | +0.033 ± 0.038 / duplicate +0.085 ± 0.041; both copies vs both bases +0.059 ± 0.036 (n=32) | | |
+
+Only the default strength 0.2·base helps (0.1 and 0.4 are null). Byte-identical to r3 at fixed MAXIT (MAXIT=300000 SEED=37)
+on all 64 non-p03 reference stand-ins; changes exactly the four p03 ones; `c3F` fires on all 12 p03 instances checked and on
+no loose one. Gate cost: none (c3F needs n ≥ 350, so small instances are untouched). Samples s1+s2 = 14.2551175793.
+Files: `sol_lg1_readable.cpp` (68,932 B), `sol_lg1.cpp` (41,942 B, md5 04793ff6635d99c4db17de340847a73a, made with
+`tools/minify.py`, its g++ verification passed; MinGW is not installed in this container, so the cross-compile check was
+not run — the change is one boolean condition). This is below the +0.15 % three-family win line: one family (judge tests
+3 and 16 if their c3F gate fires on the judge as on the stand-ins), about +0.1 % there, i.e. ≈ +0.07 points on the
+preliminary set. Untested: other midF families (4, 17, 5, 18, 8, 21, 9, 22) — the gate is c3F only.
 
 ## 3. Why the gap cannot be reached by prediction at 4.75 s
 

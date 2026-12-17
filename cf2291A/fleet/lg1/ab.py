@@ -91,6 +91,20 @@ def summary(tag):
         line += f'  invalid={bad[arm]} maxCPU={maxu[arm]:.3f}'
         print(line)
     print(f'{base:14s} invalid={bad[base]} maxCPU={maxu[base]:.3f}')
+    b2 = [a for a in arms if a.startswith('base') and a != base]
+    if b2:
+        b2 = b2[0]
+        print(f'-- vs mean of {base} and {b2}:')
+        for arm in arms[1:]:
+            if arm == b2: continue
+            line = f'{arm:14s}'; allg = []
+            for f in fams:
+                g = [100 * (v[arm] - (v[base] + v[b2]) / 2) for k, v in by.items() if k[0][:3] == f and arm in v and base in v and b2 in v]
+                allg += g
+                if len(g) > 1: line += f'  {f} {np.mean(g):+.3f}+-{np.std(g, ddof=1)/math.sqrt(len(g)):.3f} (n={len(g)})'
+            if len(allg) > 1:
+                se = np.std(allg, ddof=1) / math.sqrt(len(allg)); line += f'  | ALL {np.mean(allg):+.3f}+-{se:.3f} ({np.mean(allg)/se:+.1f} se) n={len(allg)}'
+            print(line)
 
 
 if __name__ == '__main__':
