@@ -130,3 +130,23 @@ sol_final_r2.cpp: 63,392 B, md5 d863ec50061714474723234c7d338f05. Fresh-seed rep
 Earlier single runs of the table-free solver: 908.0-908.8; ledger mean of the seven det rounds 908.371. So r2 is about +1 point,
 three times the stand-in estimate. Per test in seedlog/r2_timebased.txt. Test 6 +0.244 (gapsym), tests 3, 10, 16, 22 up by 2-4 sd.
 Family specialists (fleet/CLASSES.md) started 15:03 UTC on branches claude/fleet-c{10,03,15,06,13,09,12}.
+
+## Status 17 Dec 17:00 UTC — round 3 (family specialists), interim
+
+Baseline: sol_final_r2.cpp (judge 909.577). Brief: fleet/CLASSES.md. Each specialist owns one family and works on its own branch `claude/fleet-<key>` under `cf2291A/fleet/<key>/`.
+
+| key | family (judge tests) | result | size | status |
+|---|---|---|---|---|
+| c10 | sparse (10, 23) | +0.19..0.21 % fresh (128 jobs), other families byte-identical | +88 B | patch ready (`sol_c10.cpp`, `mkcand.py`) |
+| c12 | tight M=11N (12, 25) | precedence-ideal beam after the annealer: +0.109 ± 0.010 %; +0.06 % on 8/21 with a wider gate | ~+3 KB before minify | final patch with 8/21 gate pending |
+| c03 | windowed + pins (3) | +0.16 ± 0.04 % fresh; shrinks with time | +132 B | patch ready (`mkc03.py`) |
+| c06 | symmetric (6, 19) | +0.08 % only if S is assortative two-community (detector) | +520 B | patch ready (`mk_c06.py`) |
+| c15 | loose (1, 2, 11, 14, 15, 24) | clean negative on calibration (57 arms); planted p15 stays 0.8–1.1 % below a reachable order | – | now building soft windows with annealed penalties |
+| c13 | copula (13) | clean negative (converged) | – | now building the seed-table pipeline on the r2 base (`sol_seed_r2a.cpp`) |
+| c09 | Q25 (5, 8, 9, 18, 21, 22) | clean negative on calibration; planted orders recovered exactly | – | now integrating `sol_final_r3.cpp` = r2 + c03 + c06 + c10 + c12 |
+
+Planted test (constraints regenerated along a long-run order, so a feasible order of known value exists): no loss on the 75 %-windowed families; 1.1 % on p15; on sparse stand-ins 2.0 % / 1.6 % planted gap against 0.6 % / 0.8 % unconstrained. This is the evidence behind the soft-constraint build.
+
+Closed in round 3 (do not redo): class calibration on loose, symmetric, copula, Q25 and tight 4/17; chain-aligned segment moves on sparse; precedence-closure insertion; community merge DP; Balas–Simonetti polish on 13.
+
+Tool: `tools/minify.py` shrinks r2 from 63,392 to 38,016 B with byte-identical executables, so source size is no longer a constraint.
