@@ -161,6 +161,21 @@ Sweep 6 (24 pairs): t4a2s (= c0) +0.257 ± 0.054; with accept x3 +0.183 ± 0.053
   controller on -0.021 ± 0.028 (with 1 run -0.008 ± 0.029); glue on -0.009..+0.005; midF move mix +0.032 ± 0.019;
   swaps 18 % +0.013 ± 0.019; 3-way tournament -0.027 ± 0.022. Nothing; tests 7 and 20 are untouched (byte-identical).
 
+## Planted test (coordinator steer: is confinement to the feasible set costing the search?)
+S/R/O/pin/L0/B of p03_s1, s2, s5 kept; windows (25 % full, u2 extents w = 0.1N), 17 pins and 469 precedence pairs (span N)
+regenerated around pi* = the best of 2-4 unconstrained 60 s runs (`tools/plant/mkplant.py`, seeds 99/98/97). pi* is feasible
+and scores 37.744 / 37.357 / 37.409. Gap to pi* at TL 4.75 s, 100 ln(pts/pi*), 4 seeds per instance (12 runs per solver):
+| solver | mean gap | runs that reach pi* exactly | worst |
+|---|---|---|---|
+| r2 (hard windows) | -0.483 % | 3/12 | -1.815 % |
+| A | -0.145 % | 7/12 | -0.442 % |
+| B | -0.048 % | 9/12 | -0.243 % |
+| r2 at TL 60 (planted s1 only) | 0 | 4/4 | 0 |
+
+On this class the confinement cost is about 0.5 % for r2 at 4.75 s, is not persistent (60 s recovers it) and B recovers ~90 %
+of it; a soft-window sampler has at most ~0.05 % left on planted instances. The natural-instance headroom at 300 s is not a
+funnel around the optimum and is not probed by this test.
+
 ## Reproduce
 ```
 cd cf2291A
