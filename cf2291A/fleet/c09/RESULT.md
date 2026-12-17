@@ -4,6 +4,10 @@
 Nothing reached the win line (+0.15 % at 3 se on fresh instances); the largest resolved effects are +0.025 % (8/21) and
 an unconfirmed +0.03-0.05 % (5/18), both too small to be worth bytes. The class-specific structural move (precedence-closure
 insertion for the precedence-limited sub-families) is valid but negative on 5/18 and null on 8/21 (section 5).
+Follow-ups requested by the coordinator: (i) planted experiment (section 6): r2 recovers the planted optimum EXACTLY on
+5/9/18 at 4.75 s and on 22 at 60 s, so confinement hides no search loss here and soft constraints are not indicated;
+(ii) c12's precedence-ideal beam (section 7): +0.060 ± 0.008 % on fresh 8/21 (2+2, 7 se; +0.071 ± 0.013 with a 45 %
+time share), null on 5, negative on 18. Resolved but below the +0.15 % line; free to add if the c12 beam ships anyway.
 
 Baseline: `cf2291A/sol_final_r2.cpp` (md5 d863ec50...), TL 4.75 s, CPU clock (`wallSlack=100`), runs pinned one per core,
 4 at a time. Gain = 100 ln(cand/base), paired per job. Stand-ins: pv3 `p05 p09 p18 p21 p22 _s1..s4` and generated
@@ -122,7 +126,52 @@ about 120k moves on p05/p08/p09/p18.
   -0.051 ± 0.034; 8/21: +0.012 ± 0.019 / +0.004 ± 0.017 / -0.010 ± 0.018. The scalar scan is slower than the SIMD
   insertion it replaces and the extra reach is almost never used.
 
-## 6. Open
+## 6. Planted experiment (requested by the coordinator after the c15 result) — no confinement loss
+
+Method (`plant.py`): for p05_s1, p09_s1, p18_s1, p22_s1 take the instance with M=0 and every window [1,N] and run r2 for
+300 s; its order pi* is the reference. Then regenerate precedence and windows AROUND pi* with the family's gen6 statistics
+(M, 25 % full windows, pinned share, span 0.22 or 1.0, u2 or exp extents with w=0.1N), two planting seeds each. pi* is
+feasible in every planted file (checked with the scorer), and the planted files have the same tightened-window overlap
+(p05 62/63, p18 68/67, p09 122/101, p22 113/125) and closure density (0.74-0.76 for M=5N, 0.010-0.011 for M=N) as the
+originals. Rows: `data/plant.tsv`, `data/u300.tsv`.
+
+| family | P(pi*) | r2 4.75 s on planted (2 plants x 2 seeds) | r2 60 s on planted | unconstrained r2 4.75 s vs pi* |
+|---|---|---|---|---|
+| 5 | 33.313 | 0.000 % (all four runs output exactly pi*) | 0.000 % | -0.277 % |
+| 9 | 30.776 | 0.000 % (exactly pi*) | 0.000 % | -0.168 % |
+| 18 | 33.655 | 0.000 % (exactly pi*) | 0.000 % | -0.484 % |
+| 22 | 31.312 | -0.370 / -0.273 % (runs -0.58 -0.16 -0.15 -0.40) | 0.000 % | -0.140 % |
+
+In this class confinement helps the search: with 75 % windowed agents the planted feasible set is a narrow funnel around
+pi* and r2 finds pi* exactly on 5/9/18 at 4.75 s; on 22 it is about 0.3 % short at 4.75 s (0.2 % beyond the
+unconstrained search's own shortfall) and exact at 60 s. This is the opposite of the loose families (c15: 1.15 % planted
+loss with 80 % full windows). Soft/annealed constraints are therefore not indicated here (coordinator trigger: >= 0.3 %).
+Caveat: a planted optimum is a deep, unconstrained-quality funnel; in the real instances the windows sit on the
+near-Smith hidden order, so this bounds the confinement loss, not the measured 4.75 -> 300 s headroom (+0.31-0.39 % on
+9/18/22).
+
+## 7. c12's precedence-ideal beam on this class (requested by the coordinator) — small resolved gain on 8/21 only
+
+`cand_c12.cpp` from claude/fleet-c12 @07b5363 with its gate widened by env (`c12x`: `BGX=3` -> beam on when n>=200 and
+m>=3n; `BFR` = beam share of the time, c12 default 0.6; source `c12x.cpp`). The beam needs at most 64 overlapping
+precedence-tightened windows (`overlap.py`): p08 47-50, p21 50-55, p05 62-63 fit; p18 67-68 does not, so the c12 code
+narrows windows to +-31 around the annealer's best first; 9/22 (101-125) are out of reach.
+
+| set | protocol | BFR 0.15 | BFR 0.30 | BFR 0.45 | BFR 0.60 |
+|---|---|---|---|---|---|
+| 8/21 stand-ins (16 x 2 seeds) | shared base | | p08 +0.101 ± 0.020, p21 +0.025 ± 0.028 | | p08 +0.093 ± 0.020, p21 +0.032 ± 0.020 |
+| 8/21 FRESH (16 x 2) | 2+2 | | **+0.060 ± 0.008** (p08 +0.069 ± 0.010, p21 +0.051 ± 0.012); floors +0.002 ± 0.009 / +0.008 ± 0.009; 0 invalid | | |
+| 8/21 FRESH (16 x 2) | shared base | +0.039 ± 0.010 | +0.064 ± 0.012 | +0.071 ± 0.013 (p08 +0.093, p21 +0.049) | |
+| 5/18 stand-ins (16 x 2) | shared base | | p05 -0.034 ± 0.047, p18 -0.083 ± 0.036 | | p05 +0.026 ± 0.054, p18 -0.147 ± 0.055 |
+| 5/18 FRESH (15 x 2) | shared base | -0.036 ± 0.030 | -0.007 ± 0.027 | -0.033 ± 0.031 | |
+
+The same build with the gate closed (`c12off`) is -0.011 ± 0.016 against r2, i.e. c12's file is r2 elsewhere.
+Reading: on the M=3N families (8/21) the beam is a real, resolved gain of about +0.06-0.07 % (stand-ins; expect less
+on the judge), growing with its time share; on M=5N it is null (5) or negative (18, window narrowing). If the c12 beam
+ships, widening its gate by `|| (n>=200 && m>=2.5n && m<4n)` (judge tests 8 and 21 only: every other judge test has
+m/n near 1, 5, 10-11) would add this at no extra code. Max user CPU 4.754 s (beam deadline), worth a look by c12.
+
+## 8. Open
 - Judge transfer: all numbers above are stand-in numbers. Expect at most half of any time-related gain on the judge.
 - Not tried here: raw speed (a 2x faster engine is worth about +0.08 % on 9/18/22 stand-ins, +0.04 % judge, from the
   measured time curve); anything that needs the true optimum of N=400-500 instances to evaluate.
@@ -130,6 +179,6 @@ about 120k moves on p05/p08/p09/p18.
 ## Files
 `knob.cpp` (env-knob build of r2: KA0 KA1 KHI KHI1 KLO KLO1 KQF KQM KG KWIN KHB KHS KTOUR KTK KLEN KPLQ KSKIP KMG KCUT
 KFU KGB KGT KGE KGS KBASE KHF KHS0 KHC; with no env it is byte-identical to r2 at fixed MAXIT), `knob_pci.cpp`
-(= knob.cpp + the precedence-closure move, off unless KPCI is set), `knob5.cpp` (= knob.cpp + `KMID` to force the midF gate), `run.py` / `sweep.py` (runners), `an.py` / `an22.py`
+(= knob.cpp + the precedence-closure move, off unless KPCI is set), `knob5.cpp` (= knob.cpp + `KMID` to force the midF gate), `c12x.cpp` (c12 candidate with env gate `BGX`/`BFR`; CPU-clock build, wallSlack=100), `run.py` / `sweep.py` (runners), `an.py` / `an22.py`
 (analysis), `head.py`, `reach.py`, `reach2.py`, `cmp2.py`, `bound.py`; raw rows in `data/` (sw*/g*/b*/c*/a*/pci_*:
 screens; cf_hi07: fresh 2+2; small/mid: N=120/200/300; h300b: extra 300 s runs).
