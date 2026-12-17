@@ -141,7 +141,7 @@ Fresh p03 (`fresh/p03_s11..s18`), TL 4.75 CPU, 4 arms per job (base, cand, base 
 
 Only the default strength 0.2·base helps (0.1 and 0.4 are null). Byte-identical to r3 at fixed MAXIT (MAXIT=300000 SEED=37)
 on all 64 non-p03 reference stand-ins; changes exactly the four p03 ones; `c3F` fires on all 12 p03 instances checked and on
-no loose one. Gate cost: none (c3F needs n ≥ 350, so small instances are untouched). Samples s1+s2 = 14.2551175793.
+no loose one. Gate cost: none (c3F needs n ≥ 350, so small instances are untouched). Samples s1+s2 = 14.2551175793. `fleet/ref/ref.sh sol_lg1.cpp small` (20 small + 16 tight + 24 pinned instances, 4 arms): 0 invalid in every arm, max user CPU 4.75 s, max RSS 15.7 MB, total vs the ref baseline −0.006 ± 0.014 (`runs/ref_small.log`).
 Files: `sol_lg1_readable.cpp` (68,932 B), `sol_lg1.cpp` (41,942 B, md5 04793ff6635d99c4db17de340847a73a, made with
 `tools/minify.py`, its g++ verification passed; MinGW is not installed in this container, so the cross-compile check was
 not run — the change is one boolean condition). This is below the +0.15 % three-family win line: one family (judge tests
