@@ -65,6 +65,10 @@ Answers to the step-1 questions:
     occupancy 0.12–0.20 of 200 snapshots, and 0–11 of them never seen.
   - So most of the gain is search depth, not a hidden target. The part the long runs agree on is something the
     short run sees but does not keep.
+  - Can the short run tell those edges apart from the other 6–8.6 k edges it visited and dropped (`tools/auc2.py`,
+    6 instances)? By occupancy, AUC is 0.90–0.96, but precision is only 0.21–0.35 when the top-k by occupancy is
+    taken (k = number of consensus edges).
+  - So the signal exists but is mostly false positives. That fits the closed edge-consensus guides.
 - **Displaced agents (>20 positions).** There are 165–229 per long–short pair on average, and 55–74 % of them are
   shared by the two long runs.
   - Only window width correlates: +0.22 … +0.26. That is trivial, since pinned agents cannot move.
