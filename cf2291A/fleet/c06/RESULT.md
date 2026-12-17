@@ -318,4 +318,21 @@ Planted p10 / p23 at 4.75 s, 100 ln(P/P(pi*)) (hard r2 -1.167 / -1.680):
 | hybrid 10 % to 0.4 | -3.163 | -2.613 |
 | hybrid 30 % to 0.4 | -4.451 | -3.264 |
 (2 plantings x 2 seeds per cell unless noted.) The scalar scan is ~20x slower than r2's SIMD scan; every schedule loses
-and the loss grows with the soft share. Zero-build test of "speed vs mechanism" (iteration-matched soft runs): below.
+and the loss grows with the soft share.
+
+### Zero-build test: speed or mechanism? (coordinator's read-out rule: stop unless soft beats hard@4.75 s by >= 0.3 % on natural)
+Soft = the scalar distance-penalty engine (`mk_soft2.py`), iteration-matched to r2 at 4.75 s: MAXIT 17 M (schedule by
+iterations), soft share 0.4, then hard (about 38 s wall per run). Raw rows `plant/zb/res.txt`, analysis `plant/zb/ANALYSIS.txt`.
+| set | hard 4.75 s | soft, 17 M iterations | hard 95 s |
+|---|---|---|---|
+| planted p10, vs pi* (2 plantings x 2 seeds) | -1.167 ± 0.410 | -2.164 ± 0.449 | 0.000 (4/4 exact pi*) |
+| planted p23, vs pi* | -1.680 ± 0.204 | -1.933 ± 0.182 | -0.921 ± 0.179 |
+| natural p10 s1-s4 x 2 seeds, vs hard 4.75 s same file and seed | 0 | -0.221 ± 0.163 | +0.730 ± 0.140 |
+| natural p23 s1-s4 x 2 seeds | 0 | -0.363 ± 0.150 | +0.524 ± 0.089 |
+| natural, all 16 | 0 | **-0.292 ± 0.108** | +0.627 ± 0.085 |
+With the iteration count matched the soft schedule still loses, on planted and natural instances: the mechanism does not
+help, not only its speed. **Task B stopped as a clean negative** (no SIMD build, no further hybrid).
+
+Seed spread on natural p10 / p23 at 4.75 s (8 seeds per file): sd of 100 ln P per file 0.14-0.39 % (p10 mean 0.284 %,
+p23 0.247 %); best-of-8 minus mean 0.23-0.50 % (p10 0.384 %, p23 0.395 %), about 1.4 sd as expected for the maximum of 8.
+A per-test seed table could harvest about 0.4 % on tests 10 and 23 with 8 draws each.
