@@ -68,6 +68,7 @@ static int fs[MX + 2], lp[MX + 2];
 static short sl[MX + 2], sr[MX + 2];
 static ull atL[8], atR[8];
 static ll G1, E1, Cst;       // exact: sum S (milli), sum R (milli), cost
+static ll Bw;                // working wall (>= budget during the anneal)
 static bool hasWin = true;
 static double invB, aS;
 
@@ -136,14 +137,14 @@ static inline int rndN(int n) { return (int)(((rnd() & 0xFFFFFFFFULL) * (ull)n) 
 static float expTab[4096];
 
 // ---------------- stats ----------------
-enum { MV_IN, MV_IP, MV_SN, MV_SP, MV_BN, MV_BP, MV_X, NMV };
-static const char* mvName[NMV] = {"insNear", "insPart", "swpNear", "swpPart", "blkNear", "blkPart", "blkXchg"};
+enum { MV_IN, MV_IP, MV_SN, MV_SP, MV_BN, MV_BP, MV_X, MV_IB, NMV };
+static const char* mvName[NMV] = {"insNear", "insPart", "swpNear", "swpPart", "blkNear", "blkPart", "blkXchg", "insBestK"};
 static ll stProp[NMV], stFeas[NMV], stAcc[NMV], stLegal[NMV]; static int curMv;
 
 // exact acceptance check + bookkeeping helpers
 static double Fcur;
 static double bestF = -1e300; static int bestPerm[MX + 2]; static bool trackBest = false;
-static inline void noteBest() { if (trackBest && Fcur > bestF) { bestF = Fcur; memcpy(bestPerm, perm, sizeof(int) * N); } }
+static inline void noteBest() { if (trackBest && Fcur > bestF && Cst <= Bud) { bestF = Fcur; memcpy(bestPerm, perm, sizeof(int) * N); } }
 
 // edge list sums for exact delta
 static inline void edgeSum(const int* ea, const int* eb, int n, ll& g, ll& e) {
@@ -194,28 +195,33 @@ static void checkAll(const char* where) {
 }
 
 // ---------------- moves ----------------
-// insertion: agent x to final position q
-static inline bool tryIns(int x, int q, float thr) {
+// insertion: agent x to final position q.  evalIns returns the linearised delta (or -1e30 if illegal)
+static const float NEG = -1e30f;
+static inline float evalIns(int x, int q, ll& dCo) {
   int p = pos[x];
-  if (q == p || q < lo[x] || q > hi[x]) return false;
+  if (q == p || q < lo[x] || q > hi[x]) return NEG;
   int a, b; ll dC;
   if (q > p) {
-    if (pos[fs[x]] <= q) return false;
-    if (hasWin && anyBit(atL, p + 1, q)) return false;
+    if (pos[fs[x]] <= q) return NEG;
+    if (hasWin && anyBit(atL, p + 1, q)) return NEG;
     a = perm[q]; b = perm[q + 1];
     ll dO = PO[q + 1] - PO[p + 1], dP = PP[q + 1] - PP[p + 1];
     dC = (ll)Pin[x] * dO - (ll)O[x] * dP;
   } else {
-    if (pos[lp[x]] >= q) return false;
-    if (hasWin && anyBit(atR, q, p - 1)) return false;
+    if (pos[lp[x]] >= q) return NEG;
+    if (hasWin && anyBit(atR, q, p - 1)) return NEG;
     a = perm[q - 1]; b = perm[q];
     ll dO = PO[p] - PO[q], dP = PP[p] - PP[q];
     dC = (ll)O[x] * dP - (ll)Pin[x] * dO;
   }
-  if (Cst + dC > Bud) return false;
-  stLegal[curMv]++;
-  float d = Wm(a, x) + Wm(x, b) - Wm(a, b) - gR[x] - (float)((double)dC * invB);
-  if (d < thr) return false;
+  if (dC > 0 && Cst + dC > Bw) return NEG;
+  dCo = dC;
+  return Wm(a, x) + Wm(x, b) - Wm(a, b) - gR[x] - (float)((double)dC * invB);
+}
+static inline bool doIns(int x, int q, ll dC, float thr) {
+  int p = pos[x];
+  int a, b;
+  if (q > p) { a = perm[q]; b = perm[q + 1]; } else { a = perm[q - 1]; b = perm[q]; }
   int px = perm[p - 1], nx = perm[p + 1];
   int ra[3] = {px, x, a}, rb[3] = {x, nx, b}, aa[3] = {px, a, x}, ab[3] = {nx, x, b};
   if (!exactAccept(ra, rb, 3, aa, ab, 3, dC, thr)) return false;
@@ -231,6 +237,14 @@ static inline bool tryIns(int x, int q, float thr) {
   }
   return true;
 }
+static inline bool tryIns(int x, int q, float thr) {
+  ll dC = 0;
+  float d = evalIns(x, q, dC);
+  if (d == NEG) return false;
+  stLegal[curMv]++;
+  if (d < thr) return false;
+  return doIns(x, q, dC, thr);
+}
 
 // swap agents x and y
 static inline bool trySwap(int x, int y, float thr) {
@@ -241,7 +255,7 @@ static inline bool trySwap(int x, int y, float thr) {
   if (pos[fs[x]] <= q || pos[lp[y]] >= p) return false;
   ll OM = PO[q] - PO[p + 1], PM = PP[q] - PP[p + 1];
   ll dC = (ll)Pin[x] * OM - (ll)O[x] * PM + (ll)O[y] * PM - (ll)Pin[y] * OM + (ll)O[y] * Pin[x] - (ll)O[x] * Pin[y];
-  if (Cst + dC > Bud) return false;
+  if (dC > 0 && Cst + dC > Bw) return false;
   stLegal[curMv]++;
   int a = perm[p - 1], b = perm[q + 1];
   float dW; int ra[4], rb[4], aa[4], ab[4], ne;
@@ -295,7 +309,7 @@ static inline bool trySeg(int i, int j, int k, float thr) {
   }
   ll OB = PO[j + 1] - PO[i], PB = PP[j + 1] - PP[i], OC = PO[k + 1] - PO[j + 1], PC = PP[k + 1] - PP[j + 1];
   ll dC = OC * PB - OB * PC;
-  if (Cst + dC > Bud) return false;
+  if (dC > 0 && Cst + dC > Bw) return false;
   stLegal[curMv]++;
   int a = perm[i - 1], b1 = perm[i], b2 = perm[j], c1 = perm[j + 1], c2 = perm[k], d = perm[k + 1];
   float dW = Wm(a, c1) + Wm(c2, b1) + Wm(b2, d) - Wm(a, b1) - Wm(b2, c1) - Wm(c2, d);
@@ -512,7 +526,7 @@ int main() {
     fprintf(stderr, "checkperm: %d window violations\n", bad); return 0;
   }
   for (int z = 0; z < N; z++) skey[z] = Pin[z] > 0 ? (double)O[z] / Pin[z] : 1e18;
-  invB = 1.0 / (double)Bud;
+  invB = 1.0 / (double)Bud; Bw = Bud;
   // initial order
   vector<int> init;
   if (!buildInit(init)) {  // fallback: plain topological by lo (should not happen)
@@ -535,14 +549,25 @@ int main() {
   K = (int)envd("FSA_K", 8); PD = (int)envd("FSA_PD", 40);
   PLs.assign(N * K, 0); SLs.assign(N * K, 0);
   buildPartners();
-  // temperature scale: std of W over all pairs
-  double sw = 0, sw2 = 0;
-  for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) if (i != j) { double w = Wm(i, j); sw += w; sw2 += w * w; }
-  double cnt = (double)N * (N - 1), sig = sqrt(max(1e-30, sw2 / cnt - (sw / cnt) * (sw / cnt)));
-  double T0 = envd("FSA_T0", 0.40) * sig, T1 = envd("FSA_T1", 0.05) * sig;
+  // temperature scale: mean absolute deviation of S/(Q+G) and 0.002 R, with the denominator floored at half the G upper bound
+  double sig;
+  {
+    double sS = 0, sR = 0, qS = 0, qR = 0; ll cnt = 0;
+    for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) if (i != j) { sS += S1[i * NS + j]; sR += R1[i * NS + j]; cnt++; }
+    double mS = sS / max(1LL, cnt), mR = sR / max(1LL, cnt), aS_ = 0, aR_ = 0;
+    for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) if (i != j) { double u = S1[i * NS + j] - mS, v = R1[i * NS + j] - mR; aS_ += fabs(u); aR_ += fabs(v); qS += u * u; qR += v * v; }
+    aS_ /= max(1LL, cnt); aR_ /= max(1LL, cnt); qS = 0.75 * sqrt(qS / max(1LL, cnt)); qR = 0.75 * sqrt(qR / max(1LL, cnt));
+    aS_ = max(aS_, qS); aR_ = max(aR_, qR);
+    double ub = 0; for (int i = 0; i < N; i++) { int mx = 0; for (int j = 0; j < N; j++) mx = max(mx, S1[i * NS + j]); ub += mx; }
+    double den = max((double)(Qs + G1), 0.5 * ((double)Qs + ub));
+    sig = aS_ / max(den, 1.0) + 2e-6 * aR_;
+    if (sig < 1e-9) sig = 1e-9;
+  }
+  double T0 = envd("FSA_T0", 0.32) * sig, T1 = envd("FSA_T1", 0.04) * sig;
   int D1 = (int)envd("FSA_D1", 12), D2 = (int)envd("FSA_D2", 6), D3 = (int)envd("FSA_D3", 16), LB = (int)envd("FSA_LB", 16), LX = (int)envd("FSA_LX", 16);
   // move mix (weights out of 256)
-  double wt[NMV] = {envd("FSA_PIN", 30), envd("FSA_PIP", 30), envd("FSA_PSN", 8), envd("FSA_PSP", 12), envd("FSA_PBN", 8), envd("FSA_PBP", 8), envd("FSA_PX", 4)};
+  double wt[NMV] = {envd("FSA_PIN", 30), envd("FSA_PIP", 30), envd("FSA_PSN", 8), envd("FSA_PSP", 12), envd("FSA_PBN", 8), envd("FSA_PBP", 8), envd("FSA_PX", 4), envd("FSA_PIB", 0)};
+  int KB = (int)envd("FSA_KB", 4); int IBF = (int)envd("FSA_IBF", 0); double IBC = envd("FSA_IBC", 14);
   unsigned char mvTab[256];
   {
     double tot = 0; for (int k = 0; k < NMV; k++) tot += wt[k];
@@ -552,6 +577,7 @@ int main() {
   }
   const double tEnd = TL - envd("FSA_MARGIN", 0.04);
   double T = T0, frac = 0;
+  double WALLK = envd("FSA_WALL", 0), WALLEND = envd("FSA_WALLEND", 0.1);
   int SCHED = (int)envd("FSA_SCHED", 0); double QF = envd("FSA_QF", 0.05), QM = envd("FSA_QM", 0.1); bool quenched = false;
   ll it = 0;
   const int NPH = 20; int phase = 0;
@@ -580,6 +606,7 @@ int main() {
           T = T1 * pow(QM, (frac - qs) / QF);
         }
       }
+      if (WALLK > 0) { double ex = min(0.05, WALLK * T); if (frac > 1.0 - WALLEND) ex = 0; Bw = Bud + (ll)(ex * (double)Bud); }
       if (!trackBest && frac >= bestOn) { trackBest = true; noteBest(); }
       if (DIAG) { static int dn = 0; if (dn < 4 && frac >= 0.2 + 0.25 * dn) { char tg[16]; snprintf(tg, 16, "f%.2f", frac); diagIns(T, tg); dn++; } }
       int ph = min(NPH - 1, (int)(frac * NPH));
@@ -659,6 +686,32 @@ int main() {
           if (py < s) ok = trySeg(py, s - 1, e, thr);
           else if (py > e + 1) ok = trySeg(s, e, py - 1, thr);
         }
+        break;
+      }
+      case MV_IB: {  // best of KB targeted insertion candidates, then Metropolis on the best
+        int qa = max(max(lo[x], pos[lp[x]] + 1), p - D1), qb = min(min(hi[x], pos[fs[x]] - 1), p + D1);
+        float bd = NEG; int bq = -1; ll bdC = 0;
+        unsigned rr = r2;
+        for (int c = 0; c < KB; c++) {
+          if (c && !(c & 3)) rr = (unsigned)rnd();
+          unsigned u = rr & 255; rr >>= 8;
+          int q;
+          if (u & 1) {
+            int k = (u >> 2) % K;
+            if (u & 2) { int y = PLs[x * K + k]; int py = pos[y]; q = py < p ? py + 1 : py; }
+            else { int y = SLs[x * K + k]; int py = pos[y]; q = py > p ? py - 1 : py; }
+          } else {
+            if (qb <= qa) continue;
+            q = qa + (int)(((u >> 1) * (unsigned)(qb - qa)) >> 7); if (q >= p) q++;
+          }
+          ll dC = 0; float d = evalIns(x, q, dC);
+          if (d > bd) { bd = d; bq = q; bdC = dC; }
+        }
+        stFeas[mv]++;
+        if (bq < 0) break;
+        stLegal[mv]++;
+        if (IBF) { float th = -(float)(IBC * T); if (bd < th) break; ok = doIns(x, bq, bdC, th); }
+        else { if (bd < thr) break; ok = doIns(x, bq, bdC, thr); }
         break;
       }
       case MV_X: {  // exchange two adjacent blocks of random lengths
