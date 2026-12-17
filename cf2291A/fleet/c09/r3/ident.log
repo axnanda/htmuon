@@ -1,138 +1,138 @@
-p02_s4 r2bin IDENT rc=0/0 pts=42.8480778370
-p02_s3 r2bin IDENT rc=0/0 pts=42.6622677190
-p02_s2 r2bin IDENT rc=0/0 pts=42.6666343597
-p02_s1 r2bin IDENT rc=0/0 pts=42.5736952147
-p03_s1 sol_c03 IDENT rc=0/0 pts=33.8815260475
-p03_s3 sol_c03 IDENT rc=0/0 pts=33.4677810126
-p03_s2 sol_c03 IDENT rc=0/0 pts=33.6646523516
-p03_s4 sol_c03 IDENT rc=0/0 pts=33.3662094459
-p04_s1 r2bin IDENT rc=0/0 pts=32.1844358031
-p04_s2 r2bin IDENT rc=0/0 pts=32.1064300520
-p04_s3 r2bin IDENT rc=0/0 pts=32.1499884584
-p05_s1 r2bin IDENT rc=0/0 pts=29.5535056315
-p04_s4 r2bin IDENT rc=0/0 pts=32.1323768132
-p05_s2 r2bin IDENT rc=0/0 pts=29.6036521103
-p05_s3 r2bin IDENT rc=0/0 pts=29.3454343408
-p05_s4 r2bin IDENT rc=0/0 pts=29.5498639120
-p06_s1 sol_c06 IDENT rc=0/0 pts=37.5636426988
-p06_s2 sol_c06 IDENT rc=0/0 pts=37.2509813581
-p06_s3 sol_c06 IDENT rc=0/0 pts=36.3869271253
-p06_s4 sol_c06 IDENT rc=0/0 pts=37.0880069994
-p08_s1 sol_c12i IDENT rc=0/0 pts=39.8640145318
-p09_s1 r2bin IDENT rc=0/0 pts=28.7752230904
-p08_s2 sol_c12i IDENT rc=0/0 pts=39.6539519818
-p08_s4 sol_c12i IDENT rc=0/0 pts=39.4376669605
-p09_s2 r2bin IDENT rc=0/0 pts=28.6771176881
-p08_s3 sol_c12i IDENT rc=0/0 pts=39.8242960274
-p09_s3 r2bin IDENT rc=0/0 pts=28.8313771662
-p09_s4 r2bin IDENT rc=0/0 pts=28.7029071334
-p10_s1 r2bin IDENT rc=0/0 pts=34.9962392880
-p10_s2 r2bin IDENT rc=0/0 pts=34.8321001463
-p10_s3 r2bin IDENT rc=0/0 pts=34.6374131072
-p10_s4 r2bin IDENT rc=0/0 pts=35.5063065301
-p12_s1 sol_c12i IDENT rc=0/0 pts=27.4942361066
-p13_s1 r2bin IDENT rc=0/0 pts=25.2423647415
-p12_s2 sol_c12i IDENT rc=0/0 pts=27.4858887683
-p12_s3 sol_c12i IDENT rc=0/0 pts=27.5202763593
-p12_s4 sol_c12i IDENT rc=0/0 pts=27.5475047714
-p13_s2 r2bin IDENT rc=0/0 pts=25.3876340657
-p13_s4 r2bin IDENT rc=0/0 pts=25.4029874822
-p13_s3 r2bin IDENT rc=0/0 pts=25.2223615200
-p14_s1 r2bin IDENT rc=0/0 pts=45.8460247172
-p14_s2 r2bin IDENT rc=0/0 pts=45.7362386026
-p14_s3 r2bin IDENT rc=0/0 pts=45.7728118624
-p14_s4 r2bin IDENT rc=0/0 pts=45.7550141255
-p15_s3 r2bin IDENT rc=0/0 pts=43.1582612727
-p15_s1 r2bin IDENT rc=0/0 pts=43.1445476539
-p15_s2 r2bin IDENT rc=0/0 pts=43.0237011512
-p15_s4 r2bin IDENT rc=0/0 pts=43.0002829835
-p17_s1 r2bin IDENT rc=0/0 pts=32.2292927677
-p17_s2 r2bin IDENT rc=0/0 pts=32.4231728583
-p17_s4 r2bin IDENT rc=0/0 pts=32.2387787138
-p18_s2 r2bin IDENT rc=0/0 pts=29.4745265647
-p18_s1 r2bin IDENT rc=0/0 pts=29.5144249868
-p17_s3 r2bin IDENT rc=0/0 pts=32.0590126721
-p19_s1 sol_c06 IDENT rc=0/0 pts=39.5550566339
-p19_s2 sol_c06 IDENT rc=0/0 pts=39.0932847704
-p18_s3 r2bin IDENT rc=0/0 pts=29.3278708192
-p18_s4 r2bin IDENT rc=0/0 pts=29.1710531660
-p19_s3 sol_c06 IDENT rc=0/0 pts=39.6601434586
-p19_s4 sol_c06 IDENT rc=0/0 pts=38.9073465514
-p21_s1 sol_c12i IDENT rc=0/0 pts=40.8636550607
-p21_s3 sol_c12i IDENT rc=0/0 pts=40.9250470112
-p21_s4 sol_c12i IDENT rc=0/0 pts=41.1248021569
-p22_s1 r2bin IDENT rc=0/0 pts=29.2461136414
-p22_s2 r2bin IDENT rc=0/0 pts=29.2258324087
-p22_s4 r2bin IDENT rc=0/0 pts=29.0387422354
-p22_s3 r2bin IDENT rc=0/0 pts=29.4189444668
-p21_s2 sol_c12i IDENT rc=0/0 pts=41.2839542760
-p23_s1 r2bin IDENT rc=0/0 pts=33.9706993645
-p23_s3 r2bin IDENT rc=0/0 pts=34.0726750733
-p23_s2 r2bin IDENT rc=0/0 pts=34.0933303040
-p23_s4 r2bin IDENT rc=0/0 pts=34.8130330292
-p25_s1 sol_c12i IDENT rc=0/0 pts=27.6090429770
-c10_n200_1 r2bin IDENT rc=0/0 pts=27.4868835003
-c10_n200_2 r2bin IDENT rc=0/0 pts=24.4197967804
-c10_n25_1 r2bin IDENT rc=0/0 pts=28.3959402129
-c10_n25_2 r2bin IDENT rc=0/0 pts=32.7017148522
-p25_s3 sol_c12i IDENT rc=0/0 pts=27.5541222669
-c10_n400_1 r2bin IDENT rc=0/0 pts=25.5637403606
-c10_n400_2 r2bin IDENT rc=0/0 pts=20.1963247824
-c10_n80_2 r2bin IDENT rc=0/0 pts=31.9567702099
-c10_n80_1 r2bin IDENT rc=0/0 pts=27.9356583597
-p25_s2 sol_c12i IDENT rc=0/0 pts=27.2972668120
-c11_n200_1 r2bin IDENT rc=0/0 pts=37.0382848200
-c11_n25_1 r2bin IDENT rc=0/0 pts=35.4495239463
-c11_n200_2 r2bin IDENT rc=0/0 pts=38.7058483709
-c11_n25_2 r2bin IDENT rc=0/0 pts=38.2334993134
-c11_n80_1 r2bin IDENT rc=0/0 pts=33.8557385889
-c11_n80_2 r2bin IDENT rc=0/0 pts=38.6224426053
-c12_n200_1 r2bin IDENT rc=0/0 pts=28.5293395220
-c11_n400_1 r2bin IDENT rc=0/0 pts=32.6251774385
-c12_n25_1 r2bin IDENT rc=0/0 pts=37.9078537743
-c11_n400_2 r2bin IDENT rc=0/0 pts=29.5074596697
-c12_n200_2 r2bin IDENT rc=0/0 pts=27.3288529325
-c12_n25_2 r2bin IDENT rc=0/0 pts=31.3901030920
-p25_s4 sol_c12i IDENT rc=0/0 pts=27.7252452328
-c12_n80_1 r2bin IDENT rc=0/0 pts=27.3834931045
-c12_n80_2 r2bin IDENT rc=0/0 pts=31.1943162715
-s0_n20 r2bin IDENT rc=0/0 pts=37.7938449246
-c12_n400_2 r2bin IDENT rc=0/0 pts=23.9962622392
-s0_n60 r2bin IDENT rc=0/0 pts=35.4419641311
-s1_n20 r2bin IDENT rc=0/0 pts=38.1304524231
-c12_n400_1 r2bin IDENT rc=0/0 pts=29.8199543560
-s0_n90 r2bin IDENT rc=0/0 pts=37.8685465591
-s2_n20 r2bin IDENT rc=0/0 pts=26.7888777502
-s1_n90 r2bin IDENT rc=0/0 pts=46.3846304167
-s1_n60 r2bin IDENT rc=0/0 pts=47.1225416070
-s2_n60 r2bin IDENT rc=0/0 pts=35.9470565357
-s3_n20 r2bin IDENT rc=0/0 pts=26.0479377991
-s2_n90 r2bin IDENT rc=0/0 pts=29.9610104264
-s4_n20 r2bin IDENT rc=0/0 pts=35.2206129830
-s4_n60 r2bin IDENT rc=0/0 pts=30.8678698148
-s3_n60 r2bin IDENT rc=0/0 pts=28.6019302779
-s3_n90 r2bin IDENT rc=0/0 pts=28.6666670608
-s4_n90 r2bin IDENT rc=0/0 pts=33.4707974472
-s5_n20 r2bin IDENT rc=0/0 pts=39.3327647185
-s6_n20 r2bin IDENT rc=0/0 pts=25.6350204723
-sample1 r2bin IDENT rc=0/0 pts=14.0714859355
-s5_n60 r2bin IDENT rc=0/0 pts=38.3422890344
-sample2 r2bin IDENT rc=0/0 pts=0.1836316438
-s5_n90 r2bin IDENT rc=0/0 pts=33.1815935660
-s6_n60 r2bin IDENT rc=0/0 pts=29.8020887232
-t7_n8 r2bin IDENT rc=0/0 pts=22.1777717968
-t7_n50 r2bin IDENT rc=0/0 pts=23.2198852139
-t7_n200 r2bin IDENT rc=0/0 pts=19.9358718586
-t8_n50 r2bin IDENT rc=0/0 pts=28.4163046656
-t8_n200 r2bin IDENT rc=0/0 pts=27.7300937936
-t8_n8 r2bin IDENT rc=0/0 pts=24.0700356549
-t9_n100_1 r2bin IDENT rc=0/0 pts=21.4145490936
-t9_n100_2 r2bin IDENT rc=0/0 pts=22.1084690014
-t9_n20_1 r2bin IDENT rc=0/0 pts=27.4608183457
-t9_n20_2 r2bin IDENT rc=0/0 pts=22.9361880254
-t7_n500 r2bin IDENT rc=0/0 pts=15.1410215298
-t9_n300_2 r2bin IDENT rc=0/0 pts=17.6383096291
-t9_n300_1 r2bin IDENT rc=0/0 pts=18.4615182820
-t8_n500 r2bin IDENT rc=0/0 pts=25.5671220567
-t9_n500_1 r2bin IDENT rc=0/0 pts=14.9433805003
-t9_n500_2 r2bin IDENT rc=0/0 pts=14.6556410294
+p02_s2 r2bin IDENT r3==r2 rc=0/0 pts=42.6666343597
+p02_s3 r2bin IDENT r3==r2 rc=0/0 pts=42.6622677190
+p02_s1 r2bin IDENT r3==r2 rc=0/0 pts=42.5736952147
+p02_s4 r2bin IDENT r3==r2 rc=0/0 pts=42.8480778370
+p03_s1 sol_c03b IDENT r3!=r2 rc=0/0 pts=33.9687184983
+p03_s4 sol_c03b IDENT r3!=r2 rc=0/0 pts=33.6441490372
+p03_s2 sol_c03b IDENT r3!=r2 rc=0/0 pts=33.4688156863
+p03_s3 sol_c03b IDENT r3!=r2 rc=0/0 pts=33.4715180784
+p04_s1 r2bin IDENT r3==r2 rc=0/0 pts=32.1844358031
+p04_s2 r2bin IDENT r3==r2 rc=0/0 pts=32.1064300520
+p04_s3 r2bin IDENT r3==r2 rc=0/0 pts=32.1499884584
+p04_s4 r2bin IDENT r3==r2 rc=0/0 pts=32.1323768132
+p05_s1 r2bin IDENT r3==r2 rc=0/0 pts=29.5535056315
+p05_s2 r2bin IDENT r3==r2 rc=0/0 pts=29.6036521103
+p05_s3 r2bin IDENT r3==r2 rc=0/0 pts=29.3454343408
+p05_s4 r2bin IDENT r3==r2 rc=0/0 pts=29.5498639120
+p06_s1 sol_c06 IDENT r3!=r2 rc=0/0 pts=37.5636426988
+p06_s2 sol_c06 IDENT r3!=r2 rc=0/0 pts=37.2509813581
+p06_s3 sol_c06 IDENT r3==r2 rc=0/0 pts=36.3869271253
+p06_s4 sol_c06 IDENT r3==r2 rc=0/0 pts=37.0880069994
+p08_s4 sol_c12i IDENT r3!=r2 rc=0/0 pts=39.4376669605
+p08_s2 sol_c12i IDENT r3!=r2 rc=0/0 pts=39.6539519818
+p08_s1 sol_c12i IDENT r3!=r2 rc=0/0 pts=39.8640145318
+p08_s3 sol_c12i IDENT r3!=r2 rc=0/0 pts=39.8242960274
+p09_s1 r2bin IDENT r3==r2 rc=0/0 pts=28.7752230904
+p09_s2 r2bin IDENT r3==r2 rc=0/0 pts=28.6771176881
+p09_s3 r2bin IDENT r3==r2 rc=0/0 pts=28.8313771662
+p09_s4 r2bin IDENT r3==r2 rc=0/0 pts=28.7029071334
+p10_s1 sol_c10 IDENT r3!=r2 rc=0/0 pts=35.2218548707
+p10_s3 sol_c10 IDENT r3!=r2 rc=0/0 pts=34.9418606092
+p10_s2 sol_c10 IDENT r3!=r2 rc=0/0 pts=34.4926797733
+p10_s4 sol_c10 IDENT r3!=r2 rc=0/0 pts=35.1781754151
+p12_s1 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.4942361066
+p12_s3 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.5202763593
+p12_s2 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.4858887683
+p12_s4 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.5475047714
+p13_s1 r2bin IDENT r3==r2 rc=0/0 pts=25.2423647415
+p13_s2 r2bin IDENT r3==r2 rc=0/0 pts=25.3876340657
+p13_s3 r2bin IDENT r3==r2 rc=0/0 pts=25.2223615200
+p13_s4 r2bin IDENT r3==r2 rc=0/0 pts=25.4029874822
+p14_s1 r2bin IDENT r3==r2 rc=0/0 pts=45.8460247172
+p14_s2 r2bin IDENT r3==r2 rc=0/0 pts=45.7362386026
+p14_s3 r2bin IDENT r3==r2 rc=0/0 pts=45.7728118624
+p14_s4 r2bin IDENT r3==r2 rc=0/0 pts=45.7550141255
+p15_s2 r2bin IDENT r3==r2 rc=0/0 pts=43.0237011512
+p15_s1 r2bin IDENT r3==r2 rc=0/0 pts=43.1445476539
+p15_s3 r2bin IDENT r3==r2 rc=0/0 pts=43.1582612727
+p15_s4 r2bin IDENT r3==r2 rc=0/0 pts=43.0002829835
+p17_s2 r2bin IDENT r3==r2 rc=0/0 pts=32.4231728583
+p17_s1 r2bin IDENT r3==r2 rc=0/0 pts=32.2292927677
+p17_s3 r2bin IDENT r3==r2 rc=0/0 pts=32.0590126721
+p17_s4 r2bin IDENT r3==r2 rc=0/0 pts=32.2387787138
+p18_s2 r2bin IDENT r3==r2 rc=0/0 pts=29.4745265647
+p18_s1 r2bin IDENT r3==r2 rc=0/0 pts=29.5144249868
+p18_s3 r2bin IDENT r3==r2 rc=0/0 pts=29.3278708192
+p18_s4 r2bin IDENT r3==r2 rc=0/0 pts=29.1710531660
+p19_s2 sol_c06 IDENT r3==r2 rc=0/0 pts=39.0932847704
+p19_s1 sol_c06 IDENT r3!=r2 rc=0/0 pts=39.5550566339
+p19_s3 sol_c06 IDENT r3!=r2 rc=0/0 pts=39.6601434586
+p19_s4 sol_c06 IDENT r3==r2 rc=0/0 pts=38.9073465514
+p21_s1 sol_c12i IDENT r3!=r2 rc=0/0 pts=40.8636550607
+p21_s2 sol_c12i IDENT r3!=r2 rc=0/0 pts=41.2839542760
+p22_s1 r2bin IDENT r3==r2 rc=0/0 pts=29.2461136414
+p21_s3 sol_c12i IDENT r3!=r2 rc=0/0 pts=40.9250470112
+p21_s4 sol_c12i IDENT r3!=r2 rc=0/0 pts=41.1248021569
+p22_s2 r2bin IDENT r3==r2 rc=0/0 pts=29.2258324087
+p22_s4 r2bin IDENT r3==r2 rc=0/0 pts=29.0387422354
+p22_s3 r2bin IDENT r3==r2 rc=0/0 pts=29.4189444668
+p23_s1 sol_c10 IDENT r3!=r2 rc=0/0 pts=33.7416046816
+p23_s2 sol_c10 IDENT r3!=r2 rc=0/0 pts=34.2024375700
+p23_s4 sol_c10 IDENT r3!=r2 rc=0/0 pts=34.7001961556
+p23_s3 sol_c10 IDENT r3!=r2 rc=0/0 pts=34.3160919937
+p25_s1 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.6090429770
+c10_n200_1 r2bin IDENT r3==r2 rc=0/0 pts=27.4868835003
+p25_s2 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.2972668120
+c10_n200_2 r2bin IDENT r3==r2 rc=0/0 pts=24.4197967804
+c10_n25_1 r2bin IDENT r3==r2 rc=0/0 pts=28.3959402129
+c10_n25_2 r2bin IDENT r3==r2 rc=0/0 pts=32.7017148522
+p25_s3 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.5541222669
+c10_n80_1 r2bin IDENT r3==r2 rc=0/0 pts=27.9356583597
+c10_n80_2 r2bin IDENT r3==r2 rc=0/0 pts=31.9567702099
+p25_s4 sol_c12i IDENT r3!=r2 rc=0/0 pts=27.7252452328
+c10_n400_1 r2bin IDENT r3==r2 rc=0/0 pts=25.5637403606
+c10_n400_2 r2bin IDENT r3==r2 rc=0/0 pts=20.1963247824
+c11_n25_1 r2bin IDENT r3==r2 rc=0/0 pts=35.4495239463
+c11_n25_2 r2bin IDENT r3==r2 rc=0/0 pts=38.2334993134
+c11_n200_1 r2bin IDENT r3==r2 rc=0/0 pts=37.0382848200
+c11_n200_2 r2bin IDENT r3==r2 rc=0/0 pts=38.7058483709
+c11_n80_1 r2bin IDENT r3==r2 rc=0/0 pts=33.8557385889
+c11_n80_2 r2bin IDENT r3==r2 rc=0/0 pts=38.6224426053
+c11_n400_1 r2bin IDENT r3==r2 rc=0/0 pts=32.6251774385
+c12_n200_1 r2bin IDENT r3==r2 rc=0/0 pts=28.5293395220
+c12_n25_1 r2bin IDENT r3==r2 rc=0/0 pts=37.9078537743
+c12_n200_2 r2bin IDENT r3==r2 rc=0/0 pts=27.3288529325
+c12_n25_2 r2bin IDENT r3==r2 rc=0/0 pts=31.3901030920
+c11_n400_2 r2bin IDENT r3==r2 rc=0/0 pts=29.5074596697
+c12_n80_1 r2bin IDENT r3==r2 rc=0/0 pts=27.3834931045
+c12_n80_2 r2bin IDENT r3==r2 rc=0/0 pts=31.1943162715
+s0_n20 r2bin IDENT r3==r2 rc=0/0 pts=37.7938449246
+s0_n60 r2bin IDENT r3==r2 rc=0/0 pts=35.4419641311
+c12_n400_2 r2bin IDENT r3==r2 rc=0/0 pts=23.9962622392
+c12_n400_1 r2bin IDENT r3==r2 rc=0/0 pts=29.8199543560
+s1_n20 r2bin IDENT r3==r2 rc=0/0 pts=38.1304524231
+s0_n90 r2bin IDENT r3==r2 rc=0/0 pts=37.8685465591
+s2_n20 r2bin IDENT r3==r2 rc=0/0 pts=26.7888777502
+s2_n60 r2bin IDENT r3==r2 rc=0/0 pts=35.9470565357
+s1_n60 r2bin IDENT r3==r2 rc=0/0 pts=47.1225416070
+s3_n20 r2bin IDENT r3==r2 rc=0/0 pts=26.0479377991
+s1_n90 r2bin IDENT r3==r2 rc=0/0 pts=46.3846304167
+s2_n90 r2bin IDENT r3==r2 rc=0/0 pts=29.9610104264
+s4_n20 r2bin IDENT r3==r2 rc=0/0 pts=35.2206129830
+s3_n60 r2bin IDENT r3==r2 rc=0/0 pts=28.6019302779
+s4_n60 r2bin IDENT r3==r2 rc=0/0 pts=30.8678698148
+s4_n90 r2bin IDENT r3==r2 rc=0/0 pts=33.4707974472
+s3_n90 r2bin IDENT r3==r2 rc=0/0 pts=28.6666670608
+s5_n20 r2bin IDENT r3==r2 rc=0/0 pts=39.3327647185
+s5_n60 r2bin IDENT r3==r2 rc=0/0 pts=38.3422890344
+s6_n20 r2bin IDENT r3==r2 rc=0/0 pts=25.6350204723
+sample1 r2bin IDENT r3==r2 rc=0/0 pts=14.0714859355
+sample2 r2bin IDENT r3==r2 rc=0/0 pts=0.1836316438
+s5_n90 r2bin IDENT r3==r2 rc=0/0 pts=33.1815935660
+s6_n60 r2bin IDENT r3==r2 rc=0/0 pts=29.8020887232
+t7_n8 r2bin IDENT r3==r2 rc=0/0 pts=22.1777717968
+t7_n50 r2bin IDENT r3==r2 rc=0/0 pts=23.2198852139
+t7_n200 r2bin IDENT r3==r2 rc=0/0 pts=19.9358718586
+t8_n50 r2bin IDENT r3==r2 rc=0/0 pts=28.4163046656
+t8_n200 r2bin IDENT r3==r2 rc=0/0 pts=27.7300937936
+t8_n8 r2bin IDENT r3==r2 rc=0/0 pts=24.0700356549
+t9_n100_1 r2bin IDENT r3==r2 rc=0/0 pts=21.4145490936
+t9_n100_2 r2bin IDENT r3==r2 rc=0/0 pts=22.1084690014
+t9_n20_1 r2bin IDENT r3==r2 rc=0/0 pts=27.4608183457
+t9_n20_2 r2bin IDENT r3==r2 rc=0/0 pts=22.9361880254
+t7_n500 r2bin IDENT r3==r2 rc=0/0 pts=15.1410215298
+t9_n300_1 r2bin IDENT r3==r2 rc=0/0 pts=18.4615182820
+t9_n300_2 r2bin IDENT r3==r2 rc=0/0 pts=17.6383096291
+t8_n500 r2bin IDENT r3==r2 rc=0/0 pts=25.5671220567
+t9_n500_1 r2bin IDENT r3==r2 rc=0/0 pts=14.9433805003
+t9_n500_2 r2bin IDENT r3==r2 rc=0/0 pts=14.6556410294
