@@ -589,3 +589,35 @@ Safety:
 - Judge build `sol_r4.cpp` at the default TL (`val_r4abmin.txt`): 18/18 valid (p05 ×7, p18 ×6, p17 ×2, p12, p03, p23).
   Max user CPU 4.737 s.
 - All paired runs: max CPU 4.75 s.
+
+### Round 3, set C: families 08, 16, 20, 07 (stand-ins s1–4 × 8 seeds; `knobs/r4data/mC1..mC3`)
+| setting | p07 (n 127) | p08 | p16 | p20 (n 63) |
+|---|---|---|---|---|
+| targets ×0.8 | +0.008 ± 0.021 | −0.003 ± 0.009 | −0.035 ± 0.028 | 0 |
+| targets ×1.25 | −0.002 ± 0.021 | −0.007 ± 0.007 | +0.020 ± 0.032 | 0 |
+| GB ×0.5 | −0.012 ± 0.020 (no-op) | +0.012 ± 0.006 | +0.019 ± 0.026 | 0 |
+| GB ×1.5 | +0.000 ± 0.017 (no-op) | −0.007 ± 0.010 | −0.029 ± 0.036 | 0 |
+| λ on | −0.054 ± 0.022 | +0.014 ± 0.007 | −0.037 ± 0.027 | 0 |
+| tourK 3 | −0.014 ± 0.023 | +0.002 ± 0.006 | −0.026 ± 0.027 | 0 |
+| pHS 20 | +0.049 ± 0.025 | +0.010 ± 0.008 | +0.040 ± 0.036 | 0 |
+| quench 0.13 | +0.030 ± 0.022 | −0.008 ± 0.009 | +0.002 ± 0.029 | 0 |
+| fU 0.06 | +0.030 ± 0.026 (no-op) | +0.006 ± 0.008 (no-op) | +0.019 ± 0.030 (no-op) | 0 |
+
+- p20 is exactly 0 for every setting and seed (n 63: the result is fixed).
+- Glue and glue-end knobs are no-ops below n 200 (p07); fU is a no-op on midF (p08, p16, which already have fU 0.06).
+- Held-out of per-instance choice (9 settings): 07 −0.040 ± 0.014, 08 −0.001 ± 0.008, 16 −0.014 ± 0.029, 20 0.
+- Pooled interaction Q 81.1 on 108 dof (p 0.98).
+- Only lead: p07 pHS 20 +0.049 ± 0.025, one of 36 cells. To be checked on fresh files.
+
+### Null controls (arms that are byte-identical no-ops at MAXIT), all rounds
+- tourK 4 on scanDef/c3F: p03 −0.083 ± 0.037, p10 +0.038 ± 0.056, p15 +0.032 ± 0.039, p23 +0.038 ± 0.049,
+  p06 +0.062 ± 0.031, p13 +0.003 ± 0.009.
+- fU 0.06 on sparse/midF:
+  - p10 +0.077 ± 0.047, p23 −0.041 ± 0.085;
+  - p05 −0.019 ± 0.024, p09 −0.016 ± 0.036, p18 −0.011 ± 0.031, p21 −0.001 ± 0.008, p22 −0.044 ± 0.026,
+    p25 +0.005 ± 0.014;
+  - p08 +0.006 ± 0.008, p16 +0.019 ± 0.030.
+- Glue knobs and fU on p07: −0.012 ± 0.020, +0.000 ± 0.017, +0.030 ± 0.026.
+- The 19 single-base no-op cells give Σz² = 20.4 on 19 dof (p 0.37): single-base standard errors are right
+  (×1.04).
+- The 2+2 nulls of g1–g5 were the over-dispersed ones (×1.27), before the rotation fix.
