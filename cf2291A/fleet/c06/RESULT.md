@@ -18,9 +18,12 @@ mean ± se over jobs, all arms of a job at once (one per core). Runner `tools/ar
   Validation on fresh seeds (4-arm protocol, 72 jobs, 24 fresh + 12 other type-W instances): **+0.066 ± 0.016 % (4.0 se),
   2+2 arms +0.073 ± 0.013**, floors -0.009 ± 0.019 / +0.005 ± 0.018, 0 invalid, max CPU 4.75 s. Also +0.112 ± 0.041 at
   TL 3.5 s and +0.097 ± 0.029 at TL 6.5 s, and +0.065 ± 0.023 (2+2) on assortative K3/K4/symmetric-noise variants.
+  Clean confirmation on 26 never-used type-W instances (pv3 seeds 37-60, 52 jobs): cand-base +0.129 ± 0.023, **2+2 arms
+  +0.094 ± 0.016 (5.9 se)** (the baseline-duplicate floor reads +0.063 ± 0.023 there, so quote the 2+2 number).
+  Pooled 2+2 over both validations: **about +0.08 ± 0.01 % on assortative instances.**
   Type A: the patch does not fire (byte-identical); measured 2+2 -0.003 ± 0.034. Every other family byte-identical.
-  **Class average: about +0.035 % if half the instances are assortative. Below the +0.15 % bar for the class; on
-  assortative instances it is a resolved +0.07 %.** Ship only if the 520 bytes are cheap.
+  **Class average: about +0.04 % if half the instances are assortative. Below the +0.15 % bar for the class; on
+  assortative instances it is a resolved +0.08 %.** Ship only if the 520 bytes are cheap.
 - **Nulls** (all with numbers below): type-A move mix, swap share, base scale, acceptance targets, cost weight λ (p06 and
   p19), contrast homotopy both signs, glue threshold/end/EMA/start, gap60 by type, pickCut/tournament, MG kernel, final
   quench, merge DP.
@@ -197,7 +200,15 @@ Type-W instances: 24 fresh (pv3 seeds 13-36) + 12 stand-in/fresh (seeds 1-12), r
 Type-A instances (patch inactive, only the detector runs), seed 1005, 12 jobs (`v2_finalA`): cand-base -0.049 ± 0.057,
 2+2 arms -0.003 ± 0.034 (null, as expected).
 The validated type-W gain is about half of the best screen cell (+0.13 to +0.17): the screens selected the best of three
-strengths, so their numbers carry selection bias. Use +0.07 % on assortative instances, 0 on anti-assortative ones.
+strengths, so their numbers carry selection bias. The 24 fresh instances above were also the ones on which x0.5 was picked
+(s13, other seeds), so a clean run on 26 instances never used before (pv3 seeds 37-60, r2 seeds 1021-1022, `v3_new`):
+| set | n | gain cand-base | 2+2 arms | floor base2-base | floor cand2-cand |
+|---|---|---|---|---|---|
+| p06 W | 32 | +0.121 ± 0.028 | +0.085 ± 0.022 | +0.048 ± 0.029 | -0.024 ± 0.033 |
+| p19 W | 20 | +0.143 ± 0.039 | +0.108 ± 0.024 | +0.087 ± 0.037 | +0.018 ± 0.027 |
+| **total** | 52 | +0.129 ± 0.023 | **+0.094 ± 0.016** | +0.063 ± 0.023 | -0.008 ± 0.023 |
+38/52 wins, 0 invalid, max user CPU 4.75 s. The baseline floor is 2.7 se off zero in this run, so the 2+2 estimate is the
+one to use. Pooled 2+2: +0.08 ± 0.01 % on assortative instances, 0 on alternating ones.
 
 Follow-ups (type W fresh instances, 1 seed, 24 jobs each; n = 12 per cell):
 | screen | reference | arm | p06 W | p19 W |
