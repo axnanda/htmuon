@@ -376,3 +376,24 @@ Held-out gain (`knobs/ana_int.py`): per instance choose the best setting (defaul
   gw[u]=ema[u]=0;}`): `if(vr==24)fU=0.06;if(vr==25){fU=0.06;GB*=1.5f;}if(vr==26){fU=0.06;GB*=1.5f;adA0*=.8;adA1*=.8;}
   if(vr==27)lamL=lamL>0?0.0:log(1.5);`. Existing c13 variants already cover targets x0.8 / x1.25 (12/13), tourK 4 (7),
   GB x0.7 / x1.3 / x1.4 (1/2/17) and gThr 0.45 (21).
+
+### Round 2: families 04, 06, 17, 19 (9 settings; `knobs/j1..j3.tsv`, `knobs/int_round2.txt`)
+| setting | p04 | p06 | p17 | p19 |
+|---|---|---|---|---|
+| targets x0.8 | -0.015 ± 0.028 | -0.060 ± 0.033 (Q p 0.017: W -0.16 -0.15, A +0.04 +0.03) | +0.005 ± 0.038 | -0.059 ± 0.027 |
+| targets x1.25 | -0.023 ± 0.036 | -0.063 ± 0.027 | -0.039 ± 0.043 | -0.022 ± 0.022 (Q p 0.022) |
+| GB x1.5 | -0.037 ± 0.029 | -0.046 ± 0.025 | +0.048 ± 0.029 | -0.127 ± 0.026 |
+| GB x0.5 | -0.103 ± 0.035 (Q p 0.027) | -0.072 ± 0.030 | -0.222 ± 0.047 | -0.016 ± 0.031 (Q p 0.024) |
+| λ toggle | +0.014 ± 0.025 | -0.005 ± 0.042 | **+0.081 ± 0.040** (on; all 4 +0.06..+0.11) | +0.027 ± 0.030 (Q p 0.011) |
+| tourK 4 | -0.022 ± 0.024 | **+0.062 ± 0.031** | +0.052 ± 0.042 | -0.007 ± 0.034 (Q p 0.010) |
+| pHS 20 | +0.012 ± 0.034 | +0.040 ± 0.035 | +0.073 ± 0.048 | +0.022 ± 0.026 |
+| quench from el 0.87 | +0.001 ± 0.027 | +0.037 ± 0.034 | -0.054 ± 0.049 | -0.008 ± 0.029 |
+| c03B params | +0.002 ± 0.026 | -0.103 ± 0.035 | +0.032 ± 0.050 | -0.047 ± 0.025 |
+- Pooled interaction Q 154.4 on 108 dof (p 0.002; 19 p 0.002, 06 p 0.021). On 06 and 19 the interaction is the community type
+  (assortative W vs alternating A), e.g. on p19 GB x0.5 / λ on / tourK 4 help the A instances (+0.10 / +0.19 / +0.12) and
+  hurt the W ones.
+- Held-out of per-instance choice among all 9: 04 -0.039 ± 0.023, 06 -0.008 ± 0.064, 17 -0.015 ± 0.009, 19 -0.034 ± 0.044.
+
+### Confirmation of the p15 glue-end effect on fresh instances (pv3 seeds 5-12 x 4 seeds, `knobs/k15.tsv`)
+fU 0.06 (variant 24) +0.094 ± 0.038 (6/8 instances positive; stand-ins +0.101 ± 0.030; pooled about +0.10 ± 0.024);
+fU 0.06 + GB x1.5 +0.084 ± 0.037; + targets x0.8 as well +0.052 ± 0.033. Variants kept: 24 and 27; 25/26 dropped.
