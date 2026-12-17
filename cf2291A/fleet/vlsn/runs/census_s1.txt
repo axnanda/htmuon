@@ -1,0 +1,170 @@
+curve_0.15 p02_s1 42.4859935569 
+curve_0.3 p02_s1 43.0507332696 
+curve_0.6 p02_s1 43.1478117170 
+mainA p02_s1 41.6870649250 F_in=9.492402 best=10.120096 gain=62.7694% sweeps=13486 (349.9 us/sweep) evals=532717618 (8.86 ns/eval) accNb=11117 accMoves=37146
+mainB p02_s1 40.0843947027 F_in=9.492402 best=10.080892 gain=58.8490% sweeps=19720 (239.3 us/sweep) evals=161052012 (29.30 ns/eval) accNb=1154 accMoves=1381
+mainD p02_s1 41.0624514274 F_in=9.492402 best=10.104999 gain=61.2597% sweeps=29265 (161.3 us/sweep) evals=45032275 (104.81 ns/eval) accNb=1188 accMoves=5146
+polA p02_s1 43.5562313814 F_in=10.163958 best=10.163958 gain=0.0000% sweeps=4255 (234.9 us/sweep) evals=191181405 (5.23 ns/eval) accNb=0 accMoves=0
+curve_0.15 p03_s1 33.8209906701 
+curve_0.3 p03_s1 34.2350458557 
+curve_0.6 p03_s1 34.5657654384 
+polB p02_s1 43.5403594601 F_in=10.163593 best=10.163593 gain=0.0000% sweeps=11453 (87.3 us/sweep) evals=92064353 (10.86 ns/eval) accNb=0 accMoves=0
+polD p02_s1 43.4974122657 F_in=10.162607 best=10.162607 gain=0.0000% sweeps=1715 (582.9 us/sweep) evals=89003930 (11.23 ns/eval) accNb=0 accMoves=0
+polDw p02_s1 43.6166149096 F_in=10.165343 best=10.165343 gain=0.0000% sweeps=1919 (520.8 us/sweep) evals=100036760 (9.99 ns/eval) accNb=0 accMoves=0
+mainA p03_s1 33.3707218360 F_in=9.534493 best=10.154069 gain=61.9577% sweeps=18881 (248.6 us/sweep) evals=400291176 (11.73 ns/eval) accNb=16829 accMoves=62750
+mainB p03_s1 32.5569374392 F_in=9.534493 best=10.129381 gain=59.4888% sweeps=18461 (254.2 us/sweep) evals=119116436 (39.40 ns/eval) accNb=894 accMoves=1185
+mainD p03_s1 32.2947038731 F_in=9.534493 best=10.121294 gain=58.6801% sweeps=51919 (90.4 us/sweep) evals=18674515 (251.43 ns/eval) accNb=1236 accMoves=4124
+polA p03_s1 34.9777690370 F_in=10.201103 best=10.201103 gain=0.0000% sweeps=4723 (211.5 us/sweep) evals=116662823 (8.56 ns/eval) accNb=0 accMoves=0
+curve_0.15 p04_s1 32.0705364683 
+curve_0.3 p04_s1 32.3790226118 
+curve_0.6 p04_s1 32.6459409728 
+polB p03_s1 34.8850214595 F_in=10.198448 best=10.198448 gain=0.0000% sweeps=7705 (129.7 us/sweep) evals=48223638 (20.72 ns/eval) accNb=0 accMoves=0
+polD p03_s1 34.7652657529 F_in=10.195009 best=10.195009 gain=0.0000% sweeps=2380 (419.9 us/sweep) evals=61287359 (16.30 ns/eval) accNb=0 accMoves=0
+polDw p03_s1 34.8582078396 F_in=10.197624 best=10.197679 gain=0.0055% sweeps=2365 (422.6 us/sweep) evals=62568227 (15.97 ns/eval) accNb=1 accMoves=5
+mainA p04_s1 31.8202596300 F_in=9.193096 best=9.744237 gain=55.1141% sweeps=28266 (167.3 us/sweep) evals=498156797 (9.49 ns/eval) accNb=15525 accMoves=54938
+mainB p04_s1 30.8012516012 F_in=9.193096 best=9.711690 gain=51.8593% sweeps=29754 (158.7 us/sweep) evals=139700998 (33.81 ns/eval) accNb=1150 accMoves=1350
+mainD p04_s1 30.9725139783 F_in=9.193096 best=9.717234 gain=52.4138% sweeps=47306 (99.8 us/sweep) evals=19635902 (240.55 ns/eval) accNb=1105 accMoves=3987
+polA p04_s1 32.8497700109 F_in=9.776079 best=9.776079 gain=0.0000% sweeps=6052 (165.1 us/sweep) evals=133337664 (7.50 ns/eval) accNb=0 accMoves=0
+curve_0.15 p05_s1 29.7674204020 
+curve_0.3 p05_s1 29.7284834017 
+curve_0.6 p05_s1 29.9290673812 
+polB p04_s1 32.9165519574 F_in=9.778110 best=9.778110 gain=0.0000% sweeps=14531 (68.8 us/sweep) evals=69494965 (14.38 ns/eval) accNb=0 accMoves=0
+polD p04_s1 32.8156278104 F_in=9.775039 best=9.775039 gain=0.0000% sweeps=2763 (361.8 us/sweep) evals=78311725 (12.76 ns/eval) accNb=0 accMoves=0
+polDw p04_s1 32.8153907805 F_in=9.775032 best=9.775032 gain=0.0000% sweeps=2379 (420.2 us/sweep) evals=66239920 (15.09 ns/eval) accNb=0 accMoves=0
+mainA p05_s1 29.2051966083 F_in=9.271243 best=9.887577 gain=61.6334% sweeps=34944 (135.0 us/sweep) evals=368449854 (12.80 ns/eval) accNb=27306 accMoves=111152
+mainB p05_s1 27.4025355766 F_in=9.271243 best=9.823866 gain=55.2623% sweeps=321469 (14.7 us/sweep) evals=45327006 (104.04 ns/eval) accNb=3571 accMoves=3704
+mainD p05_s1 28.5767575340 F_in=9.271243 best=9.865824 gain=59.4581% sweeps=83959 (56.2 us/sweep) evals=9526251 (494.99 ns/eval) accNb=1233 accMoves=3650
+polA p05_s1 30.0964731223 F_in=9.917638 best=9.917638 gain=0.0000% sweeps=11830 (84.5 us/sweep) evals=145355210 (6.88 ns/eval) accNb=0 accMoves=0
+curve_0.15 p06_s1 37.0720562255 
+curve_0.3 p06_s1 37.6391955151 
+curve_0.6 p06_s1 37.8075650818 
+polB p05_s1 30.1485997018 F_in=9.919369 best=9.919369 gain=0.0000% sweeps=82083 (12.2 us/sweep) evals=11567211 (86.39 ns/eval) accNb=0 accMoves=0
+polD p05_s1 30.0925441505 F_in=9.917508 best=9.917508 gain=0.0000% sweeps=4220 (236.8 us/sweep) evals=20562426 (48.60 ns/eval) accNb=0 accMoves=0
+polDw p05_s1 30.1182944770 F_in=9.918363 best=9.918363 gain=0.0000% sweeps=4323 (231.2 us/sweep) evals=19200838 (52.06 ns/eval) accNb=0 accMoves=0
+mainA p06_s1 33.6865758017 F_in=9.123609 best=10.119009 gain=99.5400% sweeps=13786 (341.6 us/sweep) evals=634774621 (7.42 ns/eval) accNb=10601 accMoves=47326
+mainB p06_s1 34.2421461849 F_in=9.123609 best=10.135367 gain=101.1757% sweeps=9829 (478.1 us/sweep) evals=136903375 (34.33 ns/eval) accNb=994 accMoves=1273
+mainD p06_s1 32.5183006291 F_in=9.123609 best=10.083712 gain=96.0103% sweeps=29019 (161.9 us/sweep) evals=46050057 (102.02 ns/eval) accNb=1537 accMoves=6887
+polA p06_s1 38.3677559947 F_in=10.249127 best=10.249127 gain=0.0000% sweeps=2599 (384.6 us/sweep) evals=147836318 (6.76 ns/eval) accNb=0 accMoves=0
+curve_0.15 p09_s1 28.8254608599 
+curve_0.3 p09_s1 29.0762592188 
+curve_0.6 p09_s1 29.1960401175 
+polB p06_s1 38.4074037370 F_in=10.250160 best=10.250160 gain=0.0000% sweeps=8018 (124.6 us/sweep) evals=110485690 (9.05 ns/eval) accNb=0 accMoves=0
+polD p06_s1 38.3243902750 F_in=10.247996 best=10.247996 gain=0.0000% sweeps=1838 (543.8 us/sweep) evals=99748416 (10.02 ns/eval) accNb=0 accMoves=0
+polDw p06_s1 38.3892896757 F_in=10.249688 best=10.249688 gain=0.0000% sweeps=1677 (596.1 us/sweep) evals=92694584 (10.78 ns/eval) accNb=0 accMoves=0
+mainA p09_s1 28.0017035245 F_in=9.224498 best=9.724852 gain=50.0355% sweeps=33014 (143.1 us/sweep) evals=438498430 (10.77 ns/eval) accNb=19142 accMoves=68237
+mainB p09_s1 27.7814408730 F_in=9.224498 best=9.716955 gain=49.2458% sweeps=31217 (151.3 us/sweep) evals=127251152 (37.11 ns/eval) accNb=1108 accMoves=1279
+mainD p09_s1 26.8485172579 F_in=9.224498 best=9.682798 gain=45.8300% sweeps=46566 (101.3 us/sweep) evals=9047837 (521.14 ns/eval) accNb=933 accMoves=2963
+polA p09_s1 29.4911886915 F_in=9.776678 best=9.776678 gain=0.0000% sweeps=9115 (109.7 us/sweep) evals=151236080 (6.61 ns/eval) accNb=0 accMoves=0
+curve_0.15 p10_s1 34.4692577509 
+curve_0.3 p10_s1 36.0915729778 
+curve_0.6 p10_s1 36.7368519485 
+polB p09_s1 29.4806397912 F_in=9.776321 best=9.776321 gain=0.0000% sweeps=13768 (72.6 us/sweep) evals=55924267 (17.87 ns/eval) accNb=0 accMoves=0
+polD p09_s1 29.4291528384 F_in=9.774558 best=9.774573 gain=0.0015% sweeps=2531 (395.0 us/sweep) evals=56216218 (17.78 ns/eval) accNb=1 accMoves=3
+polDw p09_s1 29.4679488336 F_in=9.775890 best=9.775890 gain=0.0000% sweeps=2611 (382.8 us/sweep) evals=52557008 (19.02 ns/eval) accNb=0 accMoves=0
+mainA p10_s1 30.6663687256 F_in=7.456064 best=9.635773 gain=217.9709% sweeps=10911 (430.6 us/sweep) evals=565614631 (8.31 ns/eval) accNb=3253 accMoves=13516
+mainB p10_s1 30.6927916958 F_in=7.456064 best=9.636634 gain=218.0570% sweeps=12103 (389.0 us/sweep) evals=173709276 (27.11 ns/eval) accNb=508 accMoves=634
+mainD p10_s1 30.1114533295 F_in=7.456064 best=9.617512 gain=216.1448% sweeps=24122 (194.8 us/sweep) evals=72890899 (64.47 ns/eval) accNb=1027 accMoves=5089
+polA p10_s1 37.7954051425 F_in=9.844794 best=9.844794 gain=0.0000% sweeps=2414 (413.9 us/sweep) evals=157639028 (6.34 ns/eval) accNb=0 accMoves=0
+curve_0.15 p12_s1 27.3223117899 
+curve_0.3 p12_s1 27.3804220110 
+curve_0.6 p12_s1 27.4489994982 
+polB p10_s1 37.8285637881 F_in=9.845671 best=9.845671 gain=0.0000% sweeps=6983 (143.1 us/sweep) evals=99811022 (10.01 ns/eval) accNb=0 accMoves=0
+polD p10_s1 37.7903694040 F_in=9.844660 best=9.844660 gain=0.0000% sweeps=1862 (536.7 us/sweep) evals=126852330 (7.88 ns/eval) accNb=0 accMoves=0
+polDw p10_s1 37.8228407742 F_in=9.845519 best=9.845519 gain=0.0000% sweeps=1506 (663.7 us/sweep) evals=97832632 (10.22 ns/eval) accNb=0 accMoves=0
+mainA p12_s1 27.2058881941 F_in=9.295748 best=9.827950 gain=53.2202% sweeps=46909 (100.6 us/sweep) evals=522129315 (9.03 ns/eval) accNb=24063 accMoves=119913
+mainB p12_s1 25.7078671365 F_in=9.295748 best=9.771313 gain=47.5566% sweeps=609648 (7.7 us/sweep) evals=19633360 (240.32 ns/eval) accNb=3635 accMoves=3678
+mainD p12_s1 27.0460268035 F_in=9.295748 best=9.822056 gain=52.6309% sweeps=104418 (45.2 us/sweep) evals=10636528 (444.06 ns/eval) accNb=1564 accMoves=4185
+polA p12_s1 27.4733641437 F_in=9.837733 best=9.837733 gain=0.0000% sweeps=13285 (75.2 us/sweep) evals=159579420 (6.26 ns/eval) accNb=0 accMoves=0
+curve_0.15 p13_s1 25.2087245666 
+curve_0.3 p13_s1 25.2528789469 
+curve_0.6 p13_s1 25.3158293728 
+polB p12_s1 27.4414913927 F_in=9.836573 best=9.836573 gain=0.0000% sweeps=162848 (6.1 us/sweep) evals=5438441 (183.76 ns/eval) accNb=0 accMoves=0
+polD p12_s1 27.4488589356 F_in=9.836841 best=9.836841 gain=0.0000% sweeps=5530 (180.7 us/sweep) evals=5751432 (173.75 ns/eval) accNb=0 accMoves=0
+polDw p12_s1 27.4658479644 F_in=9.837460 best=9.837460 gain=0.0000% sweeps=5333 (187.4 us/sweep) evals=5440929 (183.70 ns/eval) accNb=0 accMoves=0
+mainA p13_s1 24.9873378427 F_in=9.523739 best=9.820279 gain=29.6540% sweeps=7162 (656.6 us/sweep) evals=348949916 (13.48 ns/eval) accNb=5932 accMoves=96242
+mainB p13_s1 24.6955754727 F_in=9.523739 best=9.808533 gain=28.4795% sweeps=9759 (482.7 us/sweep) evals=131496580 (35.83 ns/eval) accNb=2485 accMoves=3425
+mainD p13_s1 24.9017066706 F_in=9.523739 best=9.816846 gain=29.3107% sweeps=33712 (139.8 us/sweep) evals=60399531 (78.00 ns/eval) accNb=11144 accMoves=63298
+polA p13_s1 25.4495608961 F_in=9.838608 best=9.838608 gain=0.0000% sweeps=2712 (368.4 us/sweep) evals=140082936 (7.13 ns/eval) accNb=0 accMoves=0
+curve_0.15 p14_s1 45.8665822206 
+curve_0.3 p14_s1 46.3787313968 
+curve_0.6 p14_s1 46.3945008136 
+polB p13_s1 25.4235568278 F_in=9.837585 best=9.837585 gain=0.0000% sweeps=8098 (123.4 us/sweep) evals=110237648 (9.06 ns/eval) accNb=0 accMoves=0
+polD p13_s1 25.4276435638 F_in=9.837746 best=9.837746 gain=0.0000% sweeps=2040 (490.0 us/sweep) evals=119053017 (8.40 ns/eval) accNb=0 accMoves=0
+polDw p13_s1 25.4521746088 F_in=9.838710 best=9.838710 gain=0.0000% sweeps=1888 (529.6 us/sweep) evals=106447124 (9.39 ns/eval) accNb=0 accMoves=0
+mainA p14_s1 45.1015910024 F_in=9.381723 best=10.169320 gain=78.7597% sweeps=14185 (332.8 us/sweep) evals=531606617 (8.88 ns/eval) accNb=11613 accMoves=36064
+mainB p14_s1 43.2286524855 F_in=9.381723 best=10.126906 gain=74.5183% sweeps=23266 (203.1 us/sweep) evals=207172840 (22.81 ns/eval) accNb=894 accMoves=1053
+mainD p14_s1 44.1465414100 F_in=9.381723 best=10.147917 gain=76.6194% sweeps=35828 (131.9 us/sweep) evals=47043708 (100.46 ns/eval) accNb=1393 accMoves=6289
+polA p14_s1 47.0506173751 F_in=10.211626 best=10.211626 gain=0.0000% sweeps=4396 (227.4 us/sweep) evals=171848432 (5.82 ns/eval) accNb=0 accMoves=0
+curve_0.15 p15_s1 43.2729923504 
+curve_0.3 p15_s1 43.4493149650 
+curve_0.6 p15_s1 43.8985374986 
+polB p14_s1 47.0455279973 F_in=10.211518 best=10.211518 gain=0.0000% sweeps=12833 (77.9 us/sweep) evals=118237820 (8.45 ns/eval) accNb=0 accMoves=0
+polD p14_s1 47.1996070441 F_in=10.214788 best=10.214788 gain=0.0000% sweeps=1686 (593.0 us/sweep) evals=90173319 (11.09 ns/eval) accNb=0 accMoves=0
+polDw p14_s1 47.1515383444 F_in=10.213769 best=10.213769 gain=0.0000% sweeps=1870 (534.6 us/sweep) evals=98020063 (10.20 ns/eval) accNb=0 accMoves=0
+mainA p15_s1 42.0713341467 F_in=9.618963 best=10.315140 gain=69.6177% sweeps=10815 (434.7 us/sweep) evals=572682715 (8.21 ns/eval) accNb=9055 accMoves=30306
+mainB p15_s1 41.2749338028 F_in=9.618963 best=10.296028 gain=67.7066% sweeps=13214 (356.5 us/sweep) evals=169889227 (27.73 ns/eval) accNb=622 accMoves=760
+mainD p15_s1 41.1525361146 F_in=9.618963 best=10.293059 gain=67.4096% sweeps=25644 (183.4 us/sweep) evals=62839602 (74.84 ns/eval) accNb=1460 accMoves=7030
+polA p15_s1 44.6591139734 F_in=10.374831 best=10.374831 gain=0.0000% sweeps=3294 (303.4 us/sweep) evals=192471714 (5.19 ns/eval) accNb=0 accMoves=0
+curve_0.15 p17_s1 32.2900851758 
+curve_0.3 p17_s1 32.4769708837 
+curve_0.6 p17_s1 32.7896981164 
+polB p15_s1 44.7294376081 F_in=10.376405 best=10.376405 gain=0.0000% sweeps=7374 (135.5 us/sweep) evals=92315527 (10.82 ns/eval) accNb=0 accMoves=0
+polD p15_s1 44.5904203236 F_in=10.373292 best=10.373292 gain=0.0000% sweeps=1529 (653.9 us/sweep) evals=96228358 (10.39 ns/eval) accNb=0 accMoves=0
+polDw p15_s1 44.5628504553 F_in=10.372674 best=10.372674 gain=0.0000% sweeps=1989 (502.4 us/sweep) evals=120946614 (8.26 ns/eval) accNb=0 accMoves=0
+mainA p17_s1 31.8023455230 F_in=9.269353 best=9.903951 gain=63.4598% sweeps=16834 (280.0 us/sweep) evals=486907928 (9.68 ns/eval) accNb=10244 accMoves=36822
+mainB p17_s1 30.9077698609 F_in=9.269353 best=9.875419 gain=60.6066% sweeps=20730 (227.7 us/sweep) evals=143487763 (32.90 ns/eval) accNb=1034 accMoves=1198
+mainD p17_s1 31.0550496767 F_in=9.269353 best=9.880172 gain=61.0819% sweeps=37108 (126.9 us/sweep) evals=22720330 (207.33 ns/eval) accNb=1217 accMoves=4712
+polA p17_s1 33.1677734892 F_in=9.945990 best=9.945990 gain=0.0000% sweeps=4373 (228.5 us/sweep) evals=135291874 (7.39 ns/eval) accNb=0 accMoves=0
+curve_0.15 p18_s1 29.6577906964 
+curve_0.3 p18_s1 29.7298708063 
+curve_0.6 p18_s1 30.0104285813 
+polB p17_s1 33.3022406643 F_in=9.950036 best=9.950036 gain=0.0000% sweeps=11503 (86.9 us/sweep) evals=74836675 (13.35 ns/eval) accNb=0 accMoves=0
+polD p17_s1 33.2844088629 F_in=9.949500 best=9.949500 gain=0.0000% sweeps=2066 (483.8 us/sweep) evals=70825499 (14.11 ns/eval) accNb=0 accMoves=0
+polDw p17_s1 33.2163082811 F_in=9.947452 best=9.947452 gain=0.0000% sweeps=2396 (417.2 us/sweep) evals=74247126 (13.46 ns/eval) accNb=0 accMoves=0
+mainA p18_s1 29.1011848713 F_in=9.323271 best=9.992185 gain=66.8914% sweeps=29050 (161.8 us/sweep) evals=376750394 (12.48 ns/eval) accNb=19471 accMoves=73595
+mainB p18_s1 27.3097279639 F_in=9.323271 best=9.928649 gain=60.5378% sweeps=349029 (13.5 us/sweep) evals=52230728 (90.02 ns/eval) accNb=2873 accMoves=3014
+mainD p18_s1 28.5834582673 F_in=9.323271 best=9.974234 gain=65.0963% sweeps=69350 (67.8 us/sweep) evals=8636741 (544.34 ns/eval) accNb=1267 accMoves=3882
+polA p18_s1 30.1725435881 F_in=10.028338 best=10.028338 gain=0.0000% sweeps=7325 (136.4 us/sweep) evals=107977825 (9.25 ns/eval) accNb=0 accMoves=0
+curve_0.15 p21_s1 40.6572753759 
+curve_0.3 p21_s1 40.6995174937 
+curve_0.6 p21_s1 40.7405020993 
+polB p18_s1 30.1507524697 F_in=10.027616 best=10.027616 gain=0.0000% sweeps=79443 (12.6 us/sweep) evals=11867599 (84.19 ns/eval) accNb=0 accMoves=0
+polD p18_s1 30.1944317983 F_in=10.029063 best=10.029063 gain=0.0000% sweeps=4716 (211.8 us/sweep) evals=30103861 (33.19 ns/eval) accNb=0 accMoves=0
+polDw p18_s1 30.1988571206 F_in=10.029210 best=10.029210 gain=0.0000% sweeps=4218 (236.9 us/sweep) evals=25138639 (39.75 ns/eval) accNb=0 accMoves=0
+mainA p21_s1 40.3253111471 F_in=9.569759 best=9.973066 gain=40.3307% sweeps=52777 (89.6 us/sweep) evals=397218011 (11.90 ns/eval) accNb=26788 accMoves=120798
+mainB p21_s1 39.0255941871 F_in=9.569759 best=9.940305 gain=37.0545% sweeps=328910 (14.4 us/sweep) evals=63684159 (74.22 ns/eval) accNb=3371 accMoves=3512
+mainD p21_s1 39.7979503589 F_in=9.569759 best=9.959902 gain=39.0143% sweeps=75998 (62.2 us/sweep) evals=8410399 (561.87 ns/eval) accNb=1288 accMoves=3775
+polA p21_s1 40.8593789823 F_in=9.986223 best=9.986223 gain=0.0000% sweeps=15887 (62.9 us/sweep) evals=142649373 (7.01 ns/eval) accNb=0 accMoves=0
+curve_0.15 p22_s1 29.4645772311 
+curve_0.3 p22_s1 29.6820370279 
+polB p21_s1 40.8693235032 F_in=9.986467 best=9.986467 gain=0.0000% sweeps=96744 (10.3 us/sweep) evals=21237301 (47.06 ns/eval) accNb=0 accMoves=0
+curve_0.6 p22_s1 29.7176876043 
+polD p21_s1 40.8840031125 F_in=9.986826 best=9.986826 gain=0.0000% sweeps=4903 (203.9 us/sweep) evals=22449224 (44.52 ns/eval) accNb=0 accMoves=0
+polDw p21_s1 40.8919222953 F_in=9.987019 best=9.987019 gain=0.0000% sweeps=4548 (219.8 us/sweep) evals=17554052 (56.95 ns/eval) accNb=0 accMoves=0
+mainA p22_s1 28.7974345407 F_in=9.266287 best=9.856337 gain=59.0050% sweeps=25414 (185.6 us/sweep) evals=532907697 (8.85 ns/eval) accNb=12296 accMoves=57589
+mainB p22_s1 28.0629609736 F_in=9.266287 best=9.830501 gain=56.4214% sweeps=26536 (177.5 us/sweep) evals=123019205 (38.28 ns/eval) accNb=4129 accMoves=4434
+mainD p22_s1 27.8175128063 F_in=9.266287 best=9.821716 gain=55.5429% sweeps=45048 (104.6 us/sweep) evals=13478495 (349.43 ns/eval) accNb=1128 accMoves=3971
+polA p22_s1 29.9934779539 F_in=9.897031 best=9.897031 gain=0.0000% sweeps=5401 (185.0 us/sweep) evals=132799788 (7.53 ns/eval) accNb=0 accMoves=0
+curve_0.15 p23_s1 33.2669081151 
+curve_0.3 p23_s1 35.0069092120 
+curve_0.6 p23_s1 35.3925244013 
+polB p22_s1 29.9464456971 F_in=9.895461 best=9.895461 gain=0.0000% sweeps=10712 (93.3 us/sweep) evals=48481985 (20.61 ns/eval) accNb=0 accMoves=0
+polD p22_s1 30.0041636430 F_in=9.897387 best=9.897387 gain=0.0000% sweeps=3024 (330.5 us/sweep) evals=75021124 (13.32 ns/eval) accNb=0 accMoves=0
+polDw p22_s1 29.9295081596 F_in=9.894896 best=9.894896 gain=0.0000% sweeps=2897 (345.0 us/sweep) evals=69374652 (14.41 ns/eval) accNb=0 accMoves=0
+mainA p23_s1 30.2320403322 F_in=7.291556 best=9.621508 gain=232.9952% sweeps=11690 (402.6 us/sweep) evals=604421404 (7.79 ns/eval) accNb=4839 accMoves=15260
+mainB p23_s1 30.1286337061 F_in=7.291556 best=9.618082 gain=232.6526% sweeps=12171 (386.9 us/sweep) evals=177508666 (26.53 ns/eval) accNb=704 accMoves=839
+mainD p23_s1 29.7827033410 F_in=7.291556 best=9.606534 gain=231.4978% sweeps=27606 (170.2 us/sweep) evals=66043811 (71.13 ns/eval) accNb=973 accMoves=4718
+polA p23_s1 36.7354890981 F_in=9.816349 best=9.816349 gain=0.0000% sweeps=2452 (407.6 us/sweep) evals=148934480 (6.71 ns/eval) accNb=0 accMoves=0
+curve_0.15 p25_s1 27.3805047414 
+curve_0.3 p25_s1 27.3373435490 
+curve_0.6 p25_s1 27.6103821850 
+polB p23_s1 36.7388313802 F_in=9.816440 best=9.816440 gain=0.0000% sweeps=8144 (122.7 us/sweep) evals=120784518 (8.27 ns/eval) accNb=0 accMoves=0
+polD p23_s1 36.6819800250 F_in=9.814892 best=9.814892 gain=0.0000% sweeps=1554 (643.3 us/sweep) evals=97633220 (10.24 ns/eval) accNb=0 accMoves=0
+polDw p23_s1 36.7041351342 F_in=9.815496 best=9.815496 gain=0.0000% sweeps=1836 (544.3 us/sweep) evals=111273175 (8.98 ns/eval) accNb=0 accMoves=0
+mainA p25_s1 26.8298474964 F_in=9.322864 best=9.870615 gain=54.7751% sweeps=36269 (129.8 us/sweep) evals=354024325 (13.30 ns/eval) accNb=33447 accMoves=162873
+mainB p25_s1 24.6118210095 F_in=9.322864 best=9.784326 gain=46.1463% sweeps=493566 (9.6 us/sweep) evals=34225006 (137.84 ns/eval) accNb=3453 accMoves=3535
+mainD p25_s1 26.7285079774 F_in=9.322864 best=9.866830 gain=54.3967% sweeps=90763 (51.9 us/sweep) evals=8212540 (573.36 ns/eval) accNb=1303 accMoves=3798
+polA p25_s1 27.6775349930 F_in=9.901721 best=9.901721 gain=0.0000% sweeps=9623 (103.8 us/sweep) evals=104900323 (9.53 ns/eval) accNb=0 accMoves=0
+polB p25_s1 27.6538828490 F_in=9.900866 best=9.900866 gain=0.0000% sweeps=100095 (10.0 us/sweep) evals=7020426 (142.32 ns/eval) accNb=0 accMoves=0
+polD p25_s1 27.6572319546 F_in=9.900987 best=9.900987 gain=0.0000% sweeps=4906 (203.7 us/sweep) evals=18256679 (54.73 ns/eval) accNb=0 accMoves=0
+polDw p25_s1 27.6686429792 F_in=9.901399 best=9.901399 gain=0.0000% sweeps=4517 (221.2 us/sweep) evals=15683334 (63.72 ns/eval) accNb=0 accMoves=0

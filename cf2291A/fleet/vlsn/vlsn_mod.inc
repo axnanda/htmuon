@@ -284,6 +284,16 @@ static int blockStep(double T){
   nAccNb++;int mvd=0;for(int t=0;t<K;t++)if(ord[t]!=t)mvd++;nAccMoves+=mvd;
   return mvd;
 }
+
+// =============== iterated dynasearch (ILS): FFBS kick at T_kick, max-DP descent to a local optimum, accept if not worse ===============
+static int ilsQ[MAXN+2];static double ilsF;static bool ilsInit=false;static ll nKick=0,nKickAcc=0;
+static void ilsStep(double Tk,char deng){
+  if(!ilsInit){ilsInit=true;memcpy(ilsQ,q,sizeof(int)*(N+2));ilsF=F;}
+  dynSweep(Tk);nKick++;
+  for(int it=0;it<200;it++){int r=deng=='D'?blockStep(0):dynSweep(0);if(deng=='D'){if(it>=30)break;}else if(r<=0)break;}
+  if(F>=ilsF-1e-12){memcpy(ilsQ,q,sizeof(int)*(N+2));ilsF=F;nKickAcc++;}
+  else{memcpy(q,ilsQ,sizeof(int)*(N+2));full();}
+}
 // =============== driver ===============
 static int bestQ[MAXN+2];static double bestF;
 static void track(){if(C<=B&&F>bestF){bestF=F;memcpy(bestQ,q,sizeof(int)*(N+2));}}
@@ -309,10 +319,13 @@ static void run(int*perm,double tS,double tE,double base,bool verb){
     if(eng=='A')dynSweep(T);
     else if(eng=='B')asgStep(T,Kas,span);
     else if(eng=='D')blockStep(T);
+    else if(eng=='I')ilsStep(T,'A');
+    else if(eng=='J')ilsStep(T,'D');
     track();it++;
     if(verb&&(int)(el*10)!=lastRep){lastRep=(int)(el*10);fprintf(stderr,"  VL el=%.2f T/base=%.4f F=%.6f best=%.6f sweeps=%lld evals=%lld accNb=%lld accMoves=%lld rejB=%lld\n",el,T/base,F,bestF,nSweep,nEval,nAccNb,nAccMoves,nRejBudget);}
   }
   tEng=now()-t0;
+  if(verb&&(eng=='I'||eng=='J'))fprintf(stderr,"ILS kicks=%lld accepted=%lld\n",nKick,nKickAcc);
   if(verb)fprintf(stderr,"VLSN done: F_in=%.6f best=%.6f gain=%.4f%% sweeps=%lld (%.1f us/sweep) evals=%lld (%.2f ns/eval) accNb=%lld accMoves=%lld\n",F_in,bestF,100*(bestF-F_in),nSweep,1e6*tEng/max(1LL,nSweep),nEval,1e9*tEng/max(1LL,nEval),nAccNb,nAccMoves);
   memcpy(q,bestQ,sizeof(int)*(N+2));full();
   if(!feasibleQ()){if(verb)fprintf(stderr,"VLSN BUG: infeasible best\n");return;}

@@ -31,3 +31,9 @@ cost weight invB (mu, loo lambda included) and budget Bw, then handed back (full
   disjoint cycles over a random antichain of up to N/3 agents exactly, and B finds zero improving cycles at the
   annealer's optima (below), so C (a heuristic search over the same cycles with the same non-adjacency/antichain
   restrictions) cannot find more there.
+- **I / J iterated (ILS).** `VENG=I`: kick = one FFBS sample of A at T (schedule VT0 -> VT1), descent = A max-DP until
+  no improving set remains; `VENG=J`: same kick, descent = 30 block DPs at T = 0; accept if not worse.
+
+Census / polish knobs: `VMODE=1 VFRAC=1.0 VEXTRA=1.0 VGREEDY=1` = full annealer run, then 1 s of exact descent.
+Hybrid knobs: `VMODE=3 VNB=50 VSL=0.1 VTM=1.0 VEND=0.97` (slices per run, share of each slice, temperature multiplier,
+last schedule fraction with slices). Results: RESULT.md.
