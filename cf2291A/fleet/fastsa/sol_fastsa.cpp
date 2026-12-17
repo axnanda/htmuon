@@ -5,7 +5,10 @@
 // positions next to an agent's best partners. Exact integer bookkeeping of G, E, Cost.
 #include <bits/stdc++.h>
 #ifdef _WIN32
-#include <windows.h>
+extern "C" __declspec(dllimport) void* __stdcall GetCurrentProcess(void);
+extern "C" __declspec(dllimport) int __stdcall GetProcessTimes(void*, unsigned long long*, unsigned long long*, unsigned long long*, unsigned long long*);
+#else
+#include <time.h>
 #endif
 using namespace std;
 typedef long long ll;
@@ -14,12 +17,9 @@ typedef unsigned long long ull;
 // ---------------- timing ----------------
 static double cpuNow() {
 #ifdef _WIN32
-  FILETIME c, e, k, u;
+  unsigned long long c, e, k, u;
   GetProcessTimes(GetCurrentProcess(), &c, &e, &k, &u);
-  ULARGE_INTEGER a, b;
-  a.LowPart = k.dwLowDateTime; a.HighPart = k.dwHighDateTime;
-  b.LowPart = u.dwLowDateTime; b.HighPart = u.dwHighDateTime;
-  return (double)(a.QuadPart + b.QuadPart) * 1e-7;
+  return (double)(k + u) * 1e-7;
 #else
   timespec ts; clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts);
   return ts.tv_sec + ts.tv_nsec * 1e-9;
@@ -441,6 +441,41 @@ static bool buildInit(vector<int>& out) {
   return true;
 }
 
+// band-limited greedy: among the first L available agents in Smith order pick the best edge from the last placed agent
+static bool buildInitGreedy(vector<int>& out, int L, const vector<float>& Wl) {
+  vector<int> indeg(N, 0); vector<char> placed(N, 0);
+  for (int z = 0; z < N; z++) for (int v : succR[z]) indeg[v]++;
+  out.clear(); int last = N;
+  for (int k = 0; k < N; k++) {
+    vector<int> cand;
+    for (int z = 0; z < N; z++) if (!placed[z] && indeg[z] == 0 && lo[z] <= k) cand.push_back(z);
+    if (cand.empty()) return false;
+    sort(cand.begin(), cand.end(), [&](int a, int b) { return skey[a] != skey[b] ? skey[a] < skey[b] : a < b; });
+    int pick = -1;
+    for (int c : cand) if (hi[c] == k) { pick = c; break; }
+    if (pick < 0) {
+      int m = min((int)cand.size(), L);
+      vector<int> top(cand.begin(), cand.begin() + m);
+      if (last < N) stable_sort(top.begin(), top.end(), [&](int a, int b) { return Wl[last * NS + a] > Wl[last * NS + b]; });
+      int tries = 0;
+      for (int c : top) {
+        if (tries++ >= 4) break;
+        placed[c] = 1; for (int v : succR[c]) indeg[v]--;
+        bool ok = edfFeasible(k + 1, indeg, placed);
+        placed[c] = 0; for (int v : succR[c]) indeg[v]++;
+        if (ok) { pick = c; break; }
+      }
+    }
+    if (pick < 0) {
+      int bh = INT_MAX;
+      for (int c : cand) if (hi[c] < bh || (hi[c] == bh && pick >= 0 && skey[c] < skey[pick])) { bh = hi[c]; pick = c; }
+    }
+    placed[pick] = 1; for (int v : succR[pick]) indeg[v]--;
+    out.push_back(pick); last = pick;
+  }
+  return true;
+}
+
 // cost-only descent (used when the initial order is over budget)
 static void costRepair(double tLimit) {
   // simple: repeated passes of best cost-improving insertion within legal range
@@ -532,6 +567,26 @@ int main() {
   if (!buildInit(init)) {  // fallback: plain topological by lo (should not happen)
     init = topo;
   }
+  {
+    int GL = (int)envd("FSA_GREEDY", 0);
+    if (GL > 1) {
+      // linearised edge values at a typical final G (0.9 of the per-row maxima) for the greedy choice
+      double ub = 0; for (int i = 0; i < N; i++) { int mx = 0; for (int j = 0; j < N; j++) mx = max(mx, S1[i * NS + j]); ub += mx; }
+      double a = 1.0 / max(1.0, (double)Qs + 0.9 * ub);
+      vector<float> Wl((size_t)NS * NS, 0.f);
+      for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) Wl[i * NS + j] = (float)(a * S1[i * NS + j] - 2e-6 * R1[i * NS + j]);
+      vector<int> g;
+      if (buildInitGreedy(g, GL, Wl)) {
+        // keep the greedy order if it is within budget and better than the Smith/EDF order
+        for (int t = 0; t < N; t++) perm[t] = init[t];
+        fullRebuild(); double f0 = Cst <= Bud ? Fexact(G1, E1, Cst) : -1e300;
+        for (int t = 0; t < N; t++) perm[t] = g[t];
+        fullRebuild(); double f1 = Cst <= Bud ? Fexact(G1, E1, Cst) : -1e300;
+        if (f1 > f0) init = g;
+        if (LOG) fprintf(stderr, "greedy L=%d: F smith %.5f greedy %.5f -> %s\n", GL, f0, f1, f1 > f0 ? "greedy" : "smith");
+      }
+    }
+  }
   if (getenv("FSA_INIT")) { FILE* f = fopen(getenv("FSA_INIT"), "r"); for (int t = 0; t < N; t++) { int z; if (fscanf(f, "%d", &z) == 1) init[t] = z - 1; } fclose(f); }
   for (int t = 0; t < N; t++) perm[t] = init[t];
   fullRebuild();
@@ -566,10 +621,11 @@ int main() {
   double T0 = envd("FSA_T0", 0.32) * sig, T1 = envd("FSA_T1", 0.04) * sig;
   if (getenv("FSA_TABS")) T0 = T1 = atof(getenv("FSA_TABS"));
   double sumF = 0; ll nF = 0; const bool AVG = getenv("FSA_AVG") != nullptr;
-  int D1 = (int)envd("FSA_D1", 12), D2 = (int)envd("FSA_D2", 6), D3 = (int)envd("FSA_D3", 16), LB = (int)envd("FSA_LB", 16), LX = (int)envd("FSA_LX", 16);
+  int D1 = (int)envd("FSA_D1", 30), D2 = (int)envd("FSA_D2", 6), D3 = (int)envd("FSA_D3", 16), LB = (int)envd("FSA_LB", 16), LX = (int)envd("FSA_LX", 16);
   // move mix (weights out of 256)
   double wt[NMV] = {envd("FSA_PIN", 30), envd("FSA_PIP", 30), envd("FSA_PSN", 8), envd("FSA_PSP", 12), envd("FSA_PBN", 8), envd("FSA_PBP", 8), envd("FSA_PX", 4), envd("FSA_PIB", 0), envd("FSA_PIH", 0)};
   double aNear = envd("FSA_ANEAR", 0.3);
+  int TOURK = (int)envd("FSA_TOURK", 2), TOURP = (int)envd("FSA_TOURP", 16);
   int KB = (int)envd("FSA_KB", 4); int IBF = (int)envd("FSA_IBF", 0); double IBC = envd("FSA_IBC", 14);
   unsigned char mvTab[256], mvTab2[256];
   auto mkTab = [&](const double* w, unsigned char* tab) {
@@ -580,7 +636,7 @@ int main() {
   };
   mkTab(wt, mvTab);
   // late-phase mix (after FSA_SWITCH): MH insertion + symmetric moves only
-  double SWITCH = envd("FSA_SWITCH", 2.0);
+  double SWITCH = envd("FSA_SWITCH", 0.5);
   double wt2[NMV] = {0, 0, envd("FSA_PSN2", 10), 0, envd("FSA_PBN2", 10), 0, envd("FSA_PX2", 5), 0, envd("FSA_PIH2", 75)};
   mkTab(wt2, mvTab2);
   bool switched = false;
@@ -630,6 +686,7 @@ int main() {
     float thr = -(float)T * expTab[r & 4095];
     int mv = mvTab[(r >> 12) & 255];
     int x = (int)((((r >> 20) & 0xFFFF) * (ull)N) >> 16);
+    if (TOURK > 1 && (int)((r >> 60) & 15) < TOURP) { for (int t = 1; t < TOURK; t++) { int y = rndN(N); if (gR[y] < gR[x]) x = y; } }
     unsigned r2 = (unsigned)(r >> 36);
     stProp[mv]++; curMv = mv;
     bool ok = false;
@@ -785,7 +842,11 @@ int main() {
     fprintf(stderr, "N=%d props=%lld (%.1fM/s) acc=%lld (%.3f%%) time=%.3f pts=%.5f (best %.5f) T0=%.3g T1=%.3g sig=%.3g\n", N, it, it / max(1e-9, (tEnd - tStart)) / 1e6, accTot, 100.0 * accTot / max(1LL, it), tt,
             scoreOf(perm), scoreOf(bestPerm), T0, T1, sig);
     for (int k = 0; k < NMV; k++) fprintf(stderr, "  %-8s prop=%11lld gen=%6.2f%% legal=%6.2f%% acc=%7.4f%% acc/legal=%7.4f%%\n", mvName[k], stProp[k], 100.0 * stFeas[k] / max(1LL, stProp[k]), 100.0 * stLegal[k] / max(1LL, stProp[k]), 100.0 * stAcc[k] / max(1LL, stProp[k]), 100.0 * stAcc[k] / max(1LL, stLegal[k]));
-    if (LOG > 1) for (int ph = 0; ph < NPH; ph++) fprintf(stderr, "  ph%02d T=%.3g props=%lld acc=%.3f%% F=%.6f best=%.6f\n", ph, phT[ph], phProp[ph], 100.0 * phAcc[ph] / max(1LL, phProp[ph]), phF[ph], phBest[ph]);
+    if (LOG > 1) {
+      double U = Qs / 1000.0 + 100.0 * (N - 1); ll cum = 0;
+      auto pts = [&](double F) { return F < -1e299 ? 0.0 : 100.0 * exp(F - log(1000.0)) / (U > 0 ? U : 1.0); };
+      for (int ph = 0; ph < NPH; ph++) { cum += phProp[ph]; fprintf(stderr, "  ph%02d T/base=%.3f props=%lld cumM=%.1f acc=%.3f%% pts=%.4f best=%.4f\n", ph, phT[ph] / sig, phProp[ph], cum / 1e6, 100.0 * phAcc[ph] / max(1LL, phProp[ph]), pts(phF[ph]), pts(phBest[ph])); }
+    }
   }
   return 0;
 }
