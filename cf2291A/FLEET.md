@@ -125,3 +125,8 @@ Small items that survived and are in sol_final_r2.cpp (details and line referenc
 - C record harvest (alternating cycles between thermal state and a record copy): +0.026 % net on all large families, trajectory untouched.
 - D Metropolised-Gibbs kernel, acceptance targets x1.24, second draw through a mixer: about +0.02 %. Side finding: consecutive outputs of the solver's xorshift are correlated in the top bits; never use two raw draws in one step.
 sol_final_r2.cpp: 63,392 B, md5 d863ec50061714474723234c7d338f05. Fresh-seed replication against sol_final_ld: +0.055 +- 0.016 % on the 68 large stand-ins (both copies), 0 invalid; max user CPU 4.745 s; contention guard ends at 8.5 s wall. Expected about +0.3 points on the 25 preliminary tests and about +1.3 on the final 100. Upload as a file (CRLF pasting would push it past 64,000 B).
+
+## Status 17 Dec 15:30 UTC — sol_final_r2 on the judge: 909.577 (time-based single run)
+Earlier single runs of the table-free solver: 908.0-908.8; ledger mean of the seven det rounds 908.371. So r2 is about +1 point,
+three times the stand-in estimate. Per test in seedlog/r2_timebased.txt. Test 6 +0.244 (gapsym), tests 3, 10, 16, 22 up by 2-4 sd.
+Family specialists (fleet/CLASSES.md) started 15:03 UTC on branches claude/fleet-c{10,03,15,06,13,09,12}.

@@ -1,0 +1,28 @@
+# sol_final_r2.cpp (md5 d863ec50061714474723234c7d338f05), time-based run on the judge, 17 Dec. Total 909.577.
+# Not replayable (clock-driven). Ledger mean of rounds 1-7 (older bases, det mode): 908.371; best earlier single round 909.646 (best-per-test table).
+# test points  (delta vs ledger mean, in sd of the ledger where known)
+1 47.9797105872
+2 43.6934170027
+3 34.9079632348   +0.175 (2.4 sd)
+4 33.0097765652   +0.109
+5 29.9980044751
+6 38.4741994422   +0.244 (3.0 sd)  gapsym gate: transfers far better than the stand-ins said (+0.03 %)
+7 32.0870967875
+8 39.8139472775
+9 29.3373658974
+10 37.6073635615  +0.275 (1.8 sd)
+11 46.8811825075
+12 27.5184082562
+13 25.4190718819  +0.017 (2.4 sd)  base rescale: about +0.07 %, half the stand-in figure
+14 46.8004784653
+15 44.3687709632
+16 36.1235404116  +0.047 (4.2 sd)
+17 33.1670355999
+18 30.1134010940  +0.021 (2.2 sd)
+19 40.2190705899
+20 29.2808911263
+21 41.1668364916
+22 29.8492252750  +0.041 (3.2 sd)
+23 36.3005498496
+24 47.6832718175  -0.079 (-1.4 sd)
+25 27.7765363114
