@@ -1,0 +1,35 @@
+candidate sol_sop3_final.cpp sha1 a7f10de5 (58041 bytes); baseline sol_final.cpp 9c4418ef (wallSlack=100, CPU clock)
+mode small: 60 jobs x 4 arms, ~5.1 min; outputs in /tmp/claude-0/s/051638780192/scratchpad/refh/cf2291A/fleet/ref/.cache/runs/1217_034542_a7f10de5_small
+  10/60 jobs, 0.8 min
+  20/60 jobs, 1.6 min
+  30/60 jobs, 2.5 min
+  40/60 jobs, 3.3 min
+  50/60 jobs, 4.1 min
+  60/60 jobs, 4.9 min
+
+family     n  base pts  cand pts  gain% cand-base   gain% 2+2 arms    floor base2-base  floor cand2-cand 
+---------------------------------------------------------------------------------------------------------
+c11_n200_1   1    37.365    37.367  -0.116 ± n/a      +0.006 ± n/a      -0.027 ± n/a      +0.216 ± n/a     
+c11_n200_2   1    39.188    39.024  -0.405 ± n/a      -0.421 ± n/a      +0.003 ± n/a      -0.030 ± n/a     
+c11_n400_1   1    33.427    33.342  -0.646 ± n/a      -0.253 ± n/a      -0.431 ± n/a      +0.355 ± n/a     
+c11_n400_2   1    29.998    30.041  +0.342 ± n/a      +0.143 ± n/a      +0.502 ± n/a      +0.103 ± n/a     
+c11_n80_1   1    34.296    34.289  -0.094 ± n/a      -0.021 ± n/a      -0.094 ± n/a      +0.051 ± n/a     
+c12_n200_1   1    28.793    28.792  -0.005 ± n/a      -0.002 ± n/a      -0.034 ± n/a      -0.027 ± n/a     
+c12_n400_1   1    30.159    30.167  -0.007 ± n/a      +0.026 ± n/a      -0.045 ± n/a      +0.021 ± n/a     
+c12_n400_2   1    24.073    24.072  -0.010 ± n/a      -0.005 ± n/a      -0.126 ± n/a      -0.115 ± n/a     
+s0_n90     1    37.883    37.887  +0.119 ± n/a      +0.010 ± n/a      +0.119 ± n/a      -0.098 ± n/a     
+s1_n60     1    47.211    47.223  +0.052 ± n/a      +0.026 ± n/a      +0.094 ± n/a      +0.042 ± n/a     
+s1_n90     1    46.538    46.537  -0.043 ± n/a      -0.003 ± n/a      +0.011 ± n/a      +0.092 ± n/a     
+s2_n90     1    30.075    30.074  -0.063 ± n/a      -0.002 ± n/a      -0.058 ± n/a      +0.063 ± n/a     
+s5_n90     1    33.273    33.269  +0.000 ± n/a      -0.012 ± n/a      +0.000 ± n/a      -0.024 ± n/a     
+t8_n200    1    28.137    28.131  -0.022 ± n/a      -0.020 ± n/a      -0.010 ± n/a      -0.006 ± n/a     
+t8_n500    1    27.438    27.401  -0.280 ± n/a      -0.137 ± n/a      -0.222 ± n/a      +0.064 ± n/a     
+(45 small instances with |all columns| < 0.02 omitted; all are in the TOTAL)
+---------------------------------------------------------------------------------------------------------
+TOTAL     60    29.632    29.628  -0.019 ± 0.015    -0.011 ± 0.009    -0.005 ± 0.012    +0.011 ± 0.008   
+total gain (cand vs base) = -0.019% = -1.3 se;  both-copies estimate -0.011 ± 0.009
+jobs where cand > base: 4/60
+invalid outputs (points = 0, crash, or killed at 9 s wall): base 0, cand 0, base2 0, cand2 0   OK
+max user CPU s: base 4.74 cand 4.74 base2 4.74 cand2 4.74   max RSS MB: base 15.5 cand 16.7
+no run above 4.9 s CPU
+per-run data: /tmp/claude-0/s/051638780192/scratchpad/refh/cf2291A/fleet/ref/.cache/runs/1217_034542_a7f10de5_small/results.tsv

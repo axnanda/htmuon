@@ -186,6 +186,7 @@ return true;
 }
 namespace S3{
 // run ILS from route src[1..n] (feasible) until deadline; result in S3::bestP3
+static ll hist[8];static ll nInf=0;
 static void runILS(const int*src,double deadline,double Tils,int kMax,bool verb){
 fullState(src);rebuildV3();buildNb();buildAdj();
 invB=1.0/(double)B;
@@ -227,15 +228,17 @@ Fold=Fx();
 jN=0;jover=false;
 applySW(h,h+l1,h+w);applySW(h,h+l2,h+l2+l3); // B C D -> C D B -> D C B
 nKick++;
-if(!winFeasible(h+1,h+w)||C>B){undoTo(0);continue;}
+if(!winFeasible(h+1,h+w)||C>B){undoTo(0);nInf++;continue;}
 push(P[h]);push(P[h+1]);push(P[h+l3]);push(P[h+l3+1]);push(P[h+l3+l2]);push(P[h+l3+l2+1]);push(P[h+w]);if(h+w+1<=n)push(P[h+w+1]);
 }
 localSearch();
 double Fn=Fx();
+if(verb){double d=Fn-Fold;int b=d>1e-12?0:d>-1e-12?1:d>-1e-4?2:d>-3e-4?3:d>-1e-3?4:5;hist[b]++;}
 if(Fn>Fold-1e-13||(Tcur>0&&Fn-Fold>Tcur*log((double)(rnd()>>11)*(1.0/9007199254740992.0)+1e-300))){
 nAcc++;if(Fn>bestF3+1e-13){bestF3=Fn;memcpy(bestP3,P,sizeof(int)*(n+2));nImp++;if(jN>=3&&false){}}
 }else{undoTo(0);}
 }
+if(verb)fprintf(stderr,"kick outcome: better %lld equal %lld (-1e-4,0) %lld (-3e-4,-1e-4] %lld (-1e-3,-3e-4] %lld worse %lld infeasible %lld\n",hist[0],hist[1],hist[2],hist[3],hist[4],hist[5],nInf);
 if(verb)fprintf(stderr,"ILS end: F0 %.6f best %.6f kicks %lld (cost %lld) acc %lld imp %lld moves %lld eval %lld\n",F0,bestF3,nKick,nCK,nAcc,nImp,nMoves,nEval);
 }
 }
