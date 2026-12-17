@@ -646,7 +646,7 @@ if(sparseS)GB=(tl6?0.359994:0.45)*base;if(sparseS&&tl6)fU=0.128558;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 
 const bool lkIn=n>=200&&getenv("LKIN")&&atoi(getenv("LKIN"))>0;const int lkMask=getenv("LKM")?atoi(getenv("LKM")):1023;const double lkEl=getenv("LKEL")?atof(getenv("LKEL")):0.5;const int lkDA=getenv("LKDA")?atoi(getenv("LKDA")):5;
-double elG=0;static int tb2[MAXN];int st2=0;ll lkCh=0,lkChA=0;
+double elG=0;static int tb2[MAXN];int st2=0;ll lkCh=0,lkChA=0;ll lkDh[8]={0},lkPos[2]={0},lkNeg[2]={0};
 auto vA=[&](int u,int v)->double{return (double)V[lab[u]*ST+lab[v]];};
 auto evA=[&](int a,int len,int q,double&dF,ll&dC)->bool{
 int e=a+len-1;if((q>=a-1&&q<=e)||q<0||q>n||q>e+64||q<a-65)return false;
@@ -695,7 +695,7 @@ g+=bg;if(g>gb){gb=g;kb=sp2;}
 for(int k=sp2-1;k>=kb;k--)unA(sA[k],sL[k],sQ[k]);
 bool ok=kb>0&&(gb>0||gb>T*(double)logtab[rnd()&0xffff]);
 if(!ok){for(int k=kb-1;k>=0;k--)unA(sA[k],sL[k],sQ[k]);return;}
-lkChA++;acc++;
+lkChA++;acc++;lkDh[min(kb,7)]++;if(gb>0)lkPos[elG<0.75?0:1]++;else lkNeg[elG<0.75?0:1]++;
 int i=max(1,lo_-1),k=min(n,hi_+1);
 for(int x=i;x<=k;x++){int v=p[x];setPos(v,x);sl[x]=x-lo[v];sr[x]=hi[v]-x;}
 syncFast(i,k+1);
@@ -1398,7 +1398,7 @@ while(qh!=qt){inq[qu[qh]]=0;qh=(qh+1)&4095;}
 }
 if(getenv("LKDBG"))fprintf(stderr,"lk: start %.6f afterLS %+.4f%% (%.3fs) final %+.4f%% (%.3fs) kicks %lld accepted %lld improvements %lld\n",F00,100*(F01-F00),t01-t00,100*(bestF-F00),now()-t00,lkKick,lkAcc,lkImp);
 }
-if(getenv("LKDBG"))fprintf(stderr,"chains %lld accepted %lld\n",lkCh,lkChA);
+if(getenv("LKDBG")){fprintf(stderr,"chains %lld accepted %lld depth",lkCh,lkChA);for(int k=1;k<8;k++)fprintf(stderr," %lld",lkDh[k]);fprintf(stderr," | gain>0 el<.75 %lld el>=.75 %lld; gain<=0 %lld %lld\n",lkPos[0],lkPos[1],lkNeg[0],lkNeg[1]);}
 int*outP=haveBest?bestP:minCP;
 double verified;ll actual;
 string out;for(int x=1;x<=n;x++){out+=to_string(outP[x]+1);out+=x==n?'\n':' ';}
