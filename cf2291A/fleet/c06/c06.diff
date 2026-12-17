@@ -1,0 +1,8 @@
+574c574
+< double symC=0;{double a=0,b=0,aa=0,bb=0,ab=0;double c=0;for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){double x=W[i*ST+j].s,y=W[j*ST+i].s;a+=x;b+=y;aa+=x*x;bb+=y*y;ab+=x*y;c+=1;}if(c>1){double va=aa/c-(a/c)*(a/c),vb=bb/c-(b/c)*(b/c);if(va>0&&vb>0)symC=(ab/c-(a/c)*(b/c))/sqrt(va*vb);}}bool gpSym=symC<=0.3;
+---
+> double symC=0;{double a=0,b=0,aa=0,bb=0,ab=0;double c=0;for(int i=0;i<n;i++)for(int j=i+1;j<n;j++){double x=W[i*ST+j].s,y=W[j*ST+i].s;a+=x;b+=y;aa+=x*x;bb+=y*y;ab+=x*y;c+=1;}if(c>1){double va=aa/c-(a/c)*(a/c),vb=bb/c-(b/c)*(b/c);if(va>0&&vb>0)symC=(ab/c-(a/c)*(b/c))/sqrt(va*vb);}}bool gpSym=symC<=0.3;bool cW=0;if(!gpSym){vector<double>v(n),w(n);double g=0,M[2]={},C[2]={},q=0;for(int i=0;i<n;i++){v[i]=i*7919%13-6;for(int j=0;j<n;j++)g+=W[i*ST+j].s;}g/=n*(n-1.)/2;for(int t=0;t<12;t++){double a=0;for(double x:v)a+=x;for(int i=0;i<n;i++){double s=-g*a;for(int j=0;j<n;j++)s+=(W[i*ST+j].s+WT[i*ST+j].s)*v[j];w[i]=s;}v=w;}for(int i=0;i<n;i++)for(int j=0;j<n;j++)if(i!=j){double s=W[i*ST+j].s;int k=v[i]>0==v[j]>0;M[k]+=s;C[k]++;q+=s*s;}double c=C[0]+C[1],m=(M[0]+M[1])/c;cW=M[1]/C[1]-M[0]/C[0]>sqrt(q/c-m*m);}
+675c675
+< if(sparseS)GB=(tl6?0.359994:0.45)*base;if(sparseS&&tl6)fU=0.128558;if(ldF)fU=0.11371;
+---
+> if(sparseS)GB=(tl6?0.359994:0.45)*base;if(cW)GB*=.5;if(sparseS&&tl6)fU=0.128558;if(ldF)fU=0.11371;

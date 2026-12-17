@@ -46,4 +46,12 @@ rep("if(phase0&&p0Len>3&&(r>>2&3)==0){int L=4<<rnk(p0Lev);if(L>p0Len)L=p0Len;len
     "if(phase0&&p0Len>3&&(r>>2&3)==0){int L=4<<rnk(p0Lev);if(L>p0Len)L=p0Len;lenSel=1+rnk(L);}\n"
     "if(kLen&&!phase0){if(kLen==1){if(lenSel&1)lenSel++;}else if(kLen==2){if(lenSel>1&&(lenSel&1))lenSel--;}else if(kLen==3){if(lenSel==3)lenSel=2;}if(lenSel>lenMax&&lenMax>3)lenSel=lenMax&~1;}")
 rep("+(thOn?thB:0.0))*1.001f+1e-30f;", "+(thOn?thB:0.0)+fabs(hom)*fabs(cMw-cMb)*fabs((double)iv))*1.001f+1e-30f;")
+rep("if(sparseS)GB=(tl6?0.359994:0.45)*base;", "if(sparseS)GB=(tl6?0.359994:0.45)*base;if(cK){GB*=kn(\"KGB\",1);if(kn(\"KGS\",1)==0)gS=0;fU=kn(\"KFU\",fU);}")
+rep("const float gThr=sparseS&&tl6?", "float gThr=sparseS&&tl6?")
+rep("if(sparseS&&tl6)fU=0.128558;if(ldF)fU=0.11371;", "if(sparseS&&tl6)fU=0.128558;if(ldF)fU=0.11371;if(cK){fU=kn(\"KFU\",fU);if(kn(\"KGT\",-1)>0){gThr=(float)kn(\"KGT\",0);gDen=1.0f-gThr;}qF=kn(\"KQF\",qF);qM=kn(\"KQM\",qM);if(kn(\"KMG\",1)==0&&MGk){MGk=0;adA0/=1.24;adA1/=1.24;}}")
+rep("for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=gThr){gn[u]=cand[u];", "for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=gThr&&!(kGX&&cK&&((cK==1)==(cmL[u]!=cmL[cand[u]])))){gn[u]=cand[u];")
+rep("const int kLen=", "const int kGX=(int)kn(\"KGX\",0);const int kLen=")
+rep("if(cK){GB*=kn(\"KGB\",1);", "if(cK){gE2=kn(\"KGE\",gE2);GB*=kn(\"KGB\",1);")
+rep("if(cand[u]==v)ema[u]=ema[u]*.9f+.1f;else{ema[u]*=.9f;", "if(cand[u]==v)ema[u]=ema[u]*kEm+(1-kEm);else{ema[u]*=kEm;")
+rep("const int kGX=", "const float kEm=cK?(float)kn(\"KEMA\",.9):.9f;const int kGX=")
 open(sys.argv[2], "w").write(src)
