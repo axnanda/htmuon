@@ -381,15 +381,17 @@ def replays(state, log):
 
 
 def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005,
-           ptrunc=4.70, drule=None, rref=None):
+           ptrunc=4.70, drule=None, rref=None, r2ref=None):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
     (ALLDET=0) with the given tl / wallSlack. Prints the per-test choice.
     drule {test: D} (coordinator, r3 files): a row is kept only if its banked score >= E, where E estimates what the
-    time-based unknown path scores on that test: the mean of >= 2 r3 draws (rounds on the r3 base plus rref {test: [scores]}
-    of time-based r3 uploads), else the mean of the r2 judge draws (non-final rounds on the r2 base) + D (0 for a test
-    not in drule). A dropped test has no row and runs the time-based solver."""
+    time-based unknown path scores on that test. Only PLAIN draws count (variant runs are another distribution):
+    E = mean of the plain r3 draws (rows that ran mode 0 / variant 0 in non-final rounds on the r3 base, plus rref
+    {test: [scores]} of time-based r3 uploads) as soon as there is one; else the mean of the plain r2 draws (v0 rows of
+    non-final rounds on the r2 base, plus r2ref of time-based r2 uploads) + D (0 for a test not in drule).
+    A dropped test has no row and runs the time-based solver."""
     import hashlib
     tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
     K = M.knowledge(state, log)
@@ -414,12 +416,17 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
                 print('test %2d: best run r%d (%.4f) took %.2f s; using r%d (%.4f, %.2f s) instead (within %.3f)' % (
                     i, b['k'], b['score'], b['t'], b2['k'], b2['score'], b2['t'], risk_tol)); b = b2
         if drule is not None:
-            r2d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R2TAG and not rd.get('final') and (rd['k'], i) in log]
-            r3d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R3TAG and not rd.get('final') and (rd['k'], i) in log] + list((rref or {}).get(i, []))
-            E = (sum(r3d) / len(r3d)) if len(r3d) >= 2 else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None)
+            def _plain(rd):   # the round's row for test i ran plain (mode 0, variant 0)
+                row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
+                return bool(row) and row[0][3] == 0
+            r2d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R2TAG and not rd.get('final') and (rd['k'], i) in log and _plain(rd)] \
+                + list((r2ref or {}).get(i, []))
+            r3d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R3TAG and not rd.get('final') and (rd['k'], i) in log and _plain(rd)] \
+                + list((rref or {}).get(i, []))
+            E = (sum(r3d) / len(r3d)) if r3d else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None)
             if E is not None and b['score'] < E:
                 print('test %2d: DROPPED (banked %.4f < E %.4f: %s) -> time-based solver' % (i, b['score'], E,
-                      'mean of %d r3 draws' % len(r3d) if len(r3d) >= 2 else 'mean of %d r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0)))); continue
+                      'mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0)))); continue
         off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         tot += b['score']
@@ -575,7 +582,8 @@ if __name__ == '__main__':
         final5(st, M.readlog(a[3]), a[4], a[5], float(kv['tl']), float(kv['wslack']), kv.get('v5', '1') == '1',
                [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2],
                drule={int(x.split(':')[0]): float(x.split(':')[1]) for x in kv['drule'].split(',')} if 'drule' in kv else None,
-               rref=({int(l.split()[0]): [float(v) for v in l.split()[1:]] for l in open(kv['rref']) if l.strip()} if 'rref' in kv else None))
+               rref=({int(l.split()[0]): [float(v) for v in l.split()[1:]] for l in open(kv['rref']) if l.strip()} if 'rref' in kv else None),
+               r2ref=({int(l.split()[0]): [float(v) for v in l.split()[1:]] for l in open(kv['r2ref']) if l.strip()} if 'r2ref' in kv else None))
         sys.exit(0)
     if len(a) > 1 and a[1] == 'compat2':   # compat2 STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4] [tests=1,2,..]
         kv = dict(x.split('=', 1) for x in a[7:])

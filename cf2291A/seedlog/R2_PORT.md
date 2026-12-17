@@ -490,14 +490,19 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   coordinator asked.
 
 ### best3 row rule (coordinator's decision)
-- **Rule:** keep a row only if banked >= E.
-  - E = mean of the r2 judge draws (non-final rounds on the r2 base) + D.
-  - D = 0.7 x the stand-in gain of r3 x the test score, from the coordinator's fresh-file gate: 3 0.050, 10 0.093, 23 0.108,
-    12 0.021, 25 0.011, 8 0.020, 21 0.022, 6 0.025, 19 0.007; 0 elsewhere.
-  - With >= 2 r3 draws on a test (time-based r3 uploads via `rref=`, r3a's rows), E = their mean instead.
-  - A dropped test has no row and runs time-based r3.
-- **Usage:** `final5 ... drule=3:0.050,10:0.093,...`.
-- **Before best2's readback** the rule drops 10, 21 and 25 (the coordinator's list) and also 13. Test 13's round-8 run (4.718 s)
-  is possibly truncated; the r9 run (25.4300) is below the r2 mean (25.4359). If best2 reproduces round 8's 25.4417, test 13
-  is kept.
-- best3 will be rebuilt with this rule, the readback verdicts and BGUARD 4.75 once the pastes are in.
+- **Rule:** keep a row only if banked >= E, where E estimates the time-based unknown path on that test.
+- **Only plain draws count** (variant runs are a different distribution).
+  - E = the mean of the plain r3 judge draws as soon as there is one. These are mode-0/v0 rows of non-final rounds on the r3 base
+    (r3a), plus `rref=` time-based r3 uploads.
+  - Otherwise, E = the mean of the plain r2 draws + D. Those are v0 rows of rounds 8, 9 and 11, plus `r2ref=` time-based r2.
+- **D** = 0.7 x the stand-in gain of r3 x the test score, from the coordinator's fresh-file gate: 3 0.050, 10 0.093, 23 0.108,
+  12 0.021, 25 0.011, 8 0.020, 21 0.022, 6 0.025, 19 0.007; 0 elsewhere.
+- A dropped test has no row and runs time-based r3. Usage: `final5 ... drule=3:0.050,10:0.093,... [rref=FILE] [r2ref=FILE]`.
+- **Before best2's readback the rule drops 6, 10, 13, 21 and 25** (20 rows left).
+  - 6: the only plain r2 draw is the banked run itself (38.5899 < 38.6149).
+  - 10: v5 r5 37.4736 < 37.5917.
+  - 13: round 8's 25.4417 (4.718 s) is held back as possibly truncated, and r9's 25.4300 < 25.4359. It returns if best2
+    reproduces round 8.
+  - 21: 41.1850 < 41.1889. 25: 27.8009 < 27.8109.
+- best3 will be rebuilt with this rule, the readback verdicts and BGUARD 4.75 once the pastes are in. Each new plain draw
+  (r2c, r3a, the time-based r3 reference) re-evaluates the rule automatically.
