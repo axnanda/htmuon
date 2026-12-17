@@ -1,0 +1,5 @@
+knob.cpp = mkknob.py(sol_final_r2.cpp) + wallSlack=100
+knob2.cpp = knob.cpp + fixed geometric schedule  if(fixA>0)Tad=base*fixA*pow(fixB/fixA,el)  (env KFA, KFB)
+knob3.cpp = knob2.cpp + cost homotopy for c13: lamL=log(KLAM) (condition lamL>0 -> lamL!=0), KLP, KLE
+knob4.cpp = knob3.cpp + INIT=file warm start (tryOrder on the given order after the initial constructions)
+knobv.cpp = knob.cpp + VV=1 stderr trace of the acceptance controller every 5 % of el
