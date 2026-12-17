@@ -1,3 +1,9 @@
+# best3 rebuilt with round 11 (md5 9d527f14, 23 rows): identity vs sol_final_r3, row replays
+MAXIT=1500000 : identical outputs 162/162
+MAXIT=300000 SEED=37: identical outputs 162/162
+best3m: time-based path (virtual clock) identical 162/162 
+row replays identical to their original base: 23/23
+
 # final best3 (md5 b41a9e75, 23 rows): identity vs sol_final_r3, row replays
 MAXIT=1500000 : identical outputs 162/162
 MAXIT=300000 SEED=37: identical outputs 162/162

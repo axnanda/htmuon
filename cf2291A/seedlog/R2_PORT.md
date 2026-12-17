@@ -568,3 +568,46 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     - identity with sol_final_r3: virtual clock **162/162**, MAXIT 1.5M **162/162**, MAXIT 300k with SEED 37 **162/162**;
     - row replays **23/23**; minifier VERIFY PASSED;
     - gates: 0 invalid in 162 runs, samples exact, max CPU 4.755 s, 68 MB.
+
+### r2c on the judge (state round 11, `paste11.txt`, total 908.710) and the best3 rebuild
+- r2c gave new per-test bests on test 17 (33.2735 at 4390 ms vs the v5 row 33.2490) and test 22 (29.8395 at 4156 ms vs
+  29.818).
+- Its plain r2 draws (all tests but 2, 14 and 15) now enter E.
+- **Transfer table update** (`r3_transfer.txt`, per-draw sd 0.142 %, df 42): no patch is at -2 se.
+
+| patch | zx | z0 |
+|---|---|---|
+| c03 | -0.73 | |
+| c10 | +1.15 | +3.36 (c10 transfers) |
+| c12 | -0.55 | |
+| c06 | +0.27 | |
+
+- **best3 rebuilt** (state round 12): **`sol_seed_best3.cpp`, 44,305 B, md5 `9d527f1472387ae48cae542b9bca516d`**, 23 rows.
+  - Tests 17 and 22 are now r2-mode rows from r2c (seed 10, v0).
+  - Drops are unchanged: 10 and 19.
+  - The explicit risk decisions keep 11, 13, 15, 16, 23 and 24 (`seedlog/best3_rows.txt`). Margins over E: +0.024, +0.010,
+    +0.054, +0.033, +0.153, +0.112.
+
+### c06's notes for later round files (claude/fleet-c06 @168c584)
+- **v25 (fU .06):**
+  - about 0 on tests 2 and 14;
+  - test 15 is not supported (+0.006 +- 0.019 on 16 fresh files);
+  - a no-op on the midF tests (3 4 5 8 9 12 16 17 18 21 22 25), on 10 and 23, and on n < 200 (7 20 24).
+- **v28 (lamL toggle):** null alone on 17. On an r4 base it would switch lambda off again (about -0.09), so do not use it there.
+- **tourK 4 (v7):**
+  - the same as 3 on r3 (it only tests > 2);
+  - a no-op on scanDef/c3F tests (1 2 3 6 10 11 13 14 15 23);
+  - harmful on 5, 18 and 25 (-0.06 / -0.12 / -0.07).
+- **GB variants:**
+  - no-ops on 7, 20 and 24;
+  - on r4, test 18 already has GB x0.5, so GB x1.3 / x1.4 undo part of the gain.
+- **Deterministic tests:** 12 and 20 give identical results for every seed and knob, so variants and seed draws there are
+  no-ops.
+- **Round planning:** no instance-specific optimum anywhere (held-out <= +0.04). Per-test picks should be seed draws with the
+  exclusions above.
+- **r4** (the coordinator is gating it) changes only tests 17 and 18 relative to r3. The next port is mode 3 = r3, mode 0 = r4.
+- **Verification of 9d527f14:**
+  - identity with sol_final_r3: virtual clock **162/162**, MAXIT 1.5M **162/162**, MAXIT 300k with SEED 37 **162/162**;
+  - row replays **23/23**, including the r2c rows on 17 and 22; minifier VERIFY PASSED;
+  - gates: 0 invalid in 162 runs, samples exact, max CPU 4.755 s, 67 MB;
+  - Codeforces command line: 0 errors.

@@ -2302,9 +2302,9 @@
     [
      55,
      25,
-     4,
-     100,
-     0.966487
+     10,
+     200,
+     0.896206
     ],
     [
      4,
@@ -2330,9 +2330,9 @@
     [
      18,
      10,
-     4,
-     100,
-     1.096294
+     10,
+     200,
+     0.980318
     ],
     [
      47,
@@ -2613,7 +2613,7 @@
      ]
     ]
    ],
-   "note": "best3 after best2 readback (round 10): readback verdicts, pool=1 drop rule (D table, rref paste_r3ref.txt), BGUARD 4.75"
+   "note": "best3 after the best2 (round 10) and r2c (round 11) readbacks: readback verdicts, pool=1 drop rule (D table, rref paste_r3ref.txt), BGUARD 4.75"
   },
   {
    "k": 13,

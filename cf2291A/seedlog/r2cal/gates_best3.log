@@ -1,6 +1,6 @@
-size 44303 bytes, ASCII True, CR False, NUL False
+size 44305 bytes, ASCII True, CR False, NUL False
 runs 162, invalid 0 []
-max user+sys CPU 4.755 s (t8_n500.txt), max user 4.750, max wall 4.89 s, max RSS 68 MB
+max user+sys CPU 4.755 s (p15_s4.txt), max user 4.746, max wall 4.87 s, max RSS 67 MB
 samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
-sib: 100 runs, sum 3638.023
-small: 60 runs, sum 1777.886
+sib: 100 runs, sum 3638.547
+small: 60 runs, sum 1777.906
