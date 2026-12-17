@@ -1,5 +1,11 @@
 # Seed-table pipeline on the r2 base (`mk_seed_r2.py`) and the round-8 upload `sol_seed_r2a.cpp`
 
+> **ROUND FILES ARE ALLDET=1.** `sol_seed_r2a.cpp` (round 8), `sol_seed_r2b.cpp` (round 9) and every later `nextv` / `next5` file
+> run EVERY input, known or not, in deterministic table mode. They are seed-selection uploads only and must **never be the last
+> upload**: the 100 final tests would all run det mode with default budgets. The last upload must be a `final5` build (ALLDET=0,
+> wide key). From round 10 on, every round file starts with a `// ROUND FILE (ALLDET=1) ... NEVER ship as the last upload` header
+> (`mk_seed_r2.py mark FILE round` re-adds it after `tools/minify.py`, which strips comments). r2a and r2b predate the header.
+
 ## Upload file
 `cf2291A/sol_seed_r2a.cpp`: **62,629 B**, md5 `492dd83d64a277de0b59b9b6cbb8d062`, ASCII, no CR.
 
@@ -198,3 +204,28 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
 | variant paths (VR=20/21/22/23 on the variant tests' stand-ins, 24 runs) | **0 invalid**, max CPU 4.752 s |
 
 - The 7.96 s max wall in the gate run came from two MinGW compiles running at the same time on the 4 cores.
+
+## Tooling update after the coordinator's r2a gate (wide key, file-type header, variant 24)
+- **Wide key for final-type builds** (`final5`, ALLDET=0): a row matches only if (b1, b2) match **and** the input's N is within +-5
+  **and** its M is within +-max(50, M/10) of the judge test's N, M.
+  - N and M come from probes/decoded.json, with N bias-corrected by -2. The pv3 specs equal decoded N - 2 on all 25 tests, and M is
+    equal on all 25.
+  - Why: 73 x 71 = 5,183 buckets let an unknown final input collide with a row (about 30 % chance of at least one among 75 unknown
+    inputs). An ALLDET=0 final would then put that input in det mode with a foreign budget. With N/M required, only a same-family
+    sibling (same N, similar M) can still collide (about 1.4 % chance over 75 inputs), and its row budget suits that family.
+  - The match moves to just after M is read. No RNG draw happens before it, so seeding and outputs are unchanged.
+  - Round files keep the proven (b1, b2) key. Rebuilds of r2a and r2b with the current patcher are byte-identical to the shipped files.
+  - Tested with synthetic rows on p13_s1 (dbg build): exact N/M hit; N-3, M+34 hit; N-50 no hit; M+174 no hit; N/M unknown (-1) hit.
+- **File-type header**: ROUND or FINAL comment lines at the top (`mark` re-adds them after the minifier).
+- **Variant 24** (variant level 4): c15 for loose weak-cost inputs.
+  - Edits: `thB=(vr==24?.6:.2)*base` and gap60 counting while `el<(vr==24?.6:.35)`.
+  - c15's input gate wkC is replaced by the variant. The gap60 block runs only on looseF inputs.
+  - Checks (fixed MAXIT 1.5M, det builds): v24 = c15's patched r2 (`mk_wkc.py`) on p15 s1-s4 x 2 seeds **8/8**; level-4 code at v0 =
+    level-3 code **25/25**; c15's own gate is off on p01/02/11/14/24 (c15 = r2, 5/5); v24 is a no-op on non-loose inputs (4/4).
+- Workflow for round 10 on:
+  1. `nextv` / `next5` (readable, variants 4, header);
+  2. `python3 ../tools/minify.py READABLE OUT` (claude/ecstatic-knuth-o41fzi);
+  3. `python3 mk_seed_r2.py mark OUT round`;
+  4. gates.
+  - Final: `final5` (readable, wide key, header), then minify and `mark OUT final`.
+

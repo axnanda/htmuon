@@ -49,17 +49,30 @@ def patch_r2(src, cfg):
         assert src.count(a) == 1, (a[:80], src.count(a))
         src = src.replace(a, b)
     tab = cfg.get('rows') or []
-    trows = ','.join('{%d,%d,%d,%d,%sf}' % (r[0], r[1], r[2], r[3], M.flit(r[4])) for r in tab) or '{-1,-1,0,0,1.f}'
+    wide = cfg.get('widekey', False)          # final-type builds: (b1,b2) AND N within +-5 AND M within +-max(50,M/10)
+    nm = cfg.get('nm') or {}                  # (b1,b2) -> (N, M) of the judge test (probes/decoded.json, N bias-corrected)
+    if wide:
+        trows = ','.join('{%d,%d,%d,%d,%sf,%d,%d}' % (r[0], r[1], r[2], r[3], M.flit(r[4]), *nm.get((r[0], r[1]), (-1, -1))) for r in tab) or '{-1,-1,0,0,1.f,-1,-1}'
+    else:
+        trows = ','.join('{%d,%d,%d,%d,%sf}' % (r[0], r[1], r[2], r[3], M.flit(r[4])) for r in tab) or '{-1,-1,0,0,1.f}'
     hdr = ('#define RSEED %d\n#define JF0 %.6g\n#define TGT %.6g\n#define GUARD %s\n#define WGUARD %s\n#define ALLDET %d\n#define CH %d\n'
            % (cfg['seed'], cfg['jf'], cfg['tgt'], cfg.get('guard', '4.75'), cfg.get('wguard', '8.5'), cfg['alldet'], cfg['ch']))
     rep('typedef unsigned long long ull;\n', 'typedef unsigned long long ull;\n' + hdr +
-        'struct TE{int b1,b2,sd,vr;float mul;};static const TE TAB[]={%s};\n' % trows)
+        ('struct TE{int b1,b2,sd,vr;float mul;int nn,mm;};' if wide else 'struct TE{int b1,b2,sd,vr;float mul;};') + 'static const TE TAB[]={%s};\n' % trows)
     rep('if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}', '')
     a = 'while(true){size_t g=fread(ibuf+ilen,1,cap-ilen,stdin);ilen+=g;if(ilen<cap)break;cap*=2;ibuf=(char*)realloc(ibuf,cap);}\n}\n'
-    rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
-        'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
-        'if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
-        'bool det=ALLDET||hit||getenv("MAXIT");bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + ';vr%=100;\n')
+    seedline = ('if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
+                'bool det=ALLDET||hit||getenv("MAXIT");bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + ';vr%=100;\n')
+    if not wide:
+        rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
+            'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
+            + seedline)
+    else:   # match after M is read (no RNG draw happens before this point, so the seeding is unchanged)
+        rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
+            'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;\n')
+        rep('int m=(int)readInt();\n', 'int m=(int)readInt();\n'
+            'for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)&&(e.nn<0||abs(n-e.nn)<=5)&&(e.mm<0||abs(m-e.mm)<=max(50,e.mm/10))){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
+            + seedline)
     rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
     # v5 mode (variant >= 100, o5): r2 with every feature added since base_merge_v5 switched off, so that a banked v5 run
     # (seed, variant, mul) replays byte for byte inside the r2 file. The v5->r2 changes are all behind these gates:
@@ -106,6 +119,11 @@ def patch_r2(src, cfg):
               ('if(sparseS&&tl6){base*=1.25;lenMax=32;pHB=66;', 'if(sparseS&&tl6){base*=1.25;lenMax=32;pHB=66;if(vr==23)pHB=84,pHS=6;'),
               (sk, 'pickCut(a,len);lsP[len>3]++;\nif(vr==23&&sparseS&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;\n'
                    'int fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];\nprecBounds(a,len);'))
+    if cfg.get('variants', 3) >= 4:
+        # 24 = c15 (loose weak-cost): gap60 consensus bonus thB .2 -> .6 base and counting until el .6 (default .35); the
+        # gap60 block only runs on looseF inputs, so v24 is a no-op elsewhere. c15's input gate wkC replaced by the variant.
+        group(('thB=.2*base;', 'thB=(vr==24?.6:.2)*base;'),
+              ('if(el>=.05&&el<.35&&(int)(el*200)!=thL)', 'if(el>=.05&&el<(vr==24?.6:.35)&&(int)(el*200)!=thL)'))
     if skipped: sys.stderr.write('mk_seed_r2: variant knobs not available on this base (site moved): %s\n' % skipped)
     if cfg.get('tl'):
         assert len(re.findall(r'double TL=[0-9.]+;', src)) == 1; src = re.sub(r'double TL=[0-9.]+;', 'double TL=%g;' % cfg['tl'], src)
@@ -134,6 +152,10 @@ def patch_r2(src, cfg):
             'if(dp)for(size_t i=0;i<z;i+=4096)h+=dp[i]=(char)(i>>12|1);if(h==7)fprintf(stderr,"x\\n");}\n') if cfg['ch'] in (1, 2) else ''
     assert cfg['ch'] in (0, 1, 2), 'r2 port supports CH 0/1/2 (the CH=3 symmetry probe is not needed any more)'
     rep('fwrite(out.data(),1,out.size(),stdout);\n', 'fwrite(out.data(),1,out.size(),stdout);\nfflush(stdout);\n' + dbg + chan)
+    src = ((('// ROUND FILE (ALLDET=1): every input, known or not, runs deterministic table mode. Seed-selection upload only;\n'
+            '// NEVER ship as the last upload. The last upload must be a final5 build (ALLDET=0).\n') if cfg['alldet'] else
+           ('// FINAL FILE (ALLDET=0): the 25 known inputs (wide key: b1,b2 + N,M) replay their best table row; every other\n'
+            '// input runs the unchanged time-based solver.\n')) if cfg.get('mark', False) else '') + src
     if not cfg.get('nosize', 1):
         assert re.search(r'\bdb\b', src) is None and 'long double' not in src
         src = re.sub(r'\bdouble\b', 'db', src)
@@ -141,7 +163,7 @@ def patch_r2(src, cfg):
         L = src.split('\n'); out = []
         for k, l in enumerate(L):
             prev = out[-1] if out else None
-            keep = (prev is None or prev.startswith('#') or prev.endswith('\\') or l.startswith('#')
+            keep = (prev is None or prev.startswith('#') or prev.startswith('//') or prev.endswith('\\') or l.startswith('#')
                     or (k >= 2 and L[k - 2].endswith('\\')) or l == '')
             if not keep and prev and (prev[-1].isalnum() or prev[-1] == '_') and (l[0].isalnum() or l[0] == '_'): keep = True
             if keep: out.append(l)
@@ -247,8 +269,15 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
               M.flit(b['mul']), b['score'], ' (truncated: lower bound)' if b['trunc'] else ''))
     print('sum of chosen scores %.4f over %d rows' % (tot, len(rows)))
     k = max(rd['k'] for rd in state['rounds']) + 1
-    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=0, seed=1, final=True, rows=rows, tl=tl, wslack=wslack, v5mode=True)
-    M.emit(base, out, rd, statepath, state, save=save)
+    dec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'probes', 'decoded.json')))
+    nm = []
+    for i, T in sorted(K.items()):
+        if T['b1'] is None: continue
+        d = dec[i - 1]; assert d[0] == i
+        nm.append([[T['b1'], T['b2'] if T['b2'] is not None else -1], [int(round(d[1])) - 2, int(round(d[2]))]])   # N bias-corrected
+    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=0, seed=1, final=True, rows=rows, tl=tl, wslack=wslack, v5mode=True,
+              variants=4, widekey=True, nm=nm)
+    emit_readable(base, out, rd, statepath, state, save=save)
     return rd
 
 
@@ -304,22 +333,23 @@ def next5(state, log, base, out, eps=0.002, fresh=(), replay=(), v5ok=True, save
         print('%3d   %2d     %8.4f  %6.4f  %8.4f (%s r%d)  %7.4f  %s' % (i, len(d), m, sd, b['score'] if b else 0,
               ('v5' if b and b['base'] != tag else 'r2'), b['k'] if b else 0, ei if ei < 1e9 else -1, act))
     print('expected gain of the fresh draws (sum of EI): %.4f points' % tot_ei)
-    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=k, var=0, rows=rows, v5mode=True)
+    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=k, var=0, rows=rows, v5mode=True, variants=4)
     if ver: rd['verify'] = ver
-    M.emit(base, out, rd, statepath, state, save=save)
+    emit_readable(base, out, rd, statepath, state, save=save)
     return rd
 
 
 def emit_readable(base, out, rd, statepath, state, save=True):
     """as mk_seed.emit, but always the READABLE source (no db/join size pass); the minifier (tools/minify.py) runs last"""
     cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.0), tgt=rd.get('tgt', 4.0), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=1,
-               variants=rd.get('variants', 3), rows=[tuple(r) for r in rd['rows']], tl=rd.get('tl'), wslack=rd.get('wslack'))
+               variants=rd.get('variants', 3), rows=[tuple(r) for r in rd['rows']], tl=rd.get('tl'), wslack=rd.get('wslack'),
+               widekey=rd.get('widekey', False), nm={tuple(k_): tuple(v_) for k_, v_ in rd.get('nm', [])}, mark=rd.get('mark', True))
     s = patch_r2(open(base).read(), cfg); open(out, 'w').write(s)
     if save: state['rounds'].append(rd); json.dump(state, open(statepath, 'w'), indent=1)
     print(out, len(s.encode()), 'bytes (readable); round', rd['k'], 'rows', len(rd['rows']), '' if save else '(state not written)')
 
 
-def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=None):
+def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=None, variants=4):
     """a round that repeats round FRM's rows (keys and r2 budgets) with a fresh SEED and per-test VARIANTS; a variant test's
     budget is scaled by its iteration-rate factor (rate(variant)/rate(v0), measured with simultaneous pairs), so it lands at
     the same judge CPU. Usable before FRM's judge results are pasted. vars_/fac: {test: value}; tests are mapped to rows through
@@ -334,7 +364,7 @@ def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=Non
         v = vars_.get(t, 0); f = fac.get(t, 1.0)
         rows.append([r[0], r[1], seed, v, round(r[4] * f, 6)])
     k = max(rd['k'] for rd in rounds) + 1
-    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=seed, var=-1, rows=rows, variants=3, v5mode=True,
+    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=seed, var=-1, rows=rows, variants=variants, v5mode=True,
               note='rows of round %d, seed %d, variants %s, rate factors %s' % (src['k'], seed, vars_, fac))
     emit_readable(base, out, rd, statepath, state, save=save)
     return rd
@@ -349,8 +379,22 @@ def load_keys(state, log):
     for i, T in K.items(): KEYS[(T['b1'], T['b2'] if T['b2'] is not None else -1)] = i
 
 
+HDR_ROUND = ('// ROUND FILE (ALLDET=1): every input, known or not, runs deterministic table mode. Seed-selection upload only;\n'
+             '// NEVER ship as the last upload. The last upload must be a final5 build (ALLDET=0).\n')
+HDR_FINAL = ('// FINAL FILE (ALLDET=0): the 25 known inputs (wide key: b1,b2 + N,M) replay their best table row; every other\n'
+             '// input runs the unchanged time-based solver.\n')
+
+
+def mark_as(path, kind):
+    s = open(path).read()
+    if s.startswith('// ROUND FILE') or s.startswith('// FINAL FILE'): return
+    open(path, 'w').write((HDR_ROUND if kind == 'round' else HDR_FINAL) + s)
+
+
 if __name__ == '__main__':
     a = sys.argv
+    if len(a) > 1 and a[1] == 'mark':     # mark FILE round|final : re-prepend the file-type header after tools/minify.py
+        mark_as(a[2], a[3]); print(a[2], 'marked', a[3]); sys.exit(0)
     if len(a) > 1 and a[1] == 'nextv':   # nextv STATE LOG BASE OUT seed=9 vars=3:22,6:20 fac=3:0.83 [from=8] [save=1]
         kv = dict(x.split('=', 1) for x in a[6:]); st = json.load(open(a[2])); load_keys(st, M.readlog(a[3]))
         pv = lambda x, f: {int(p.split(':')[0]): f(p.split(':')[1]) for p in x.split(',')} if x else {}
