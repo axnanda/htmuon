@@ -81,6 +81,13 @@ Run 5 is not resolved (1.3 se) and costs +285 B, so shaping is out.
 Byte cost: +3,084 B (beam 2,836 B + two hooks). The file is 66,476 B and needs about 2.5 KB from the minifier.
 Trims already taken: shaping (−285 B), sort-based variant (−86 B but 50 % fewer states), single final candidate.
 
+
+## 3b. Official harness, default mode (68 stand-ins, all 17 families, 1 seed; real-clock candidate)
+Family 12: +0.105 ± 0.026 (2+2 +0.117 ± 0.021); family 25: +0.187 ± 0.059 (2+2 +0.110 ± 0.035). 0 invalid, max user CPU
+4.74 s, max RSS 66 MB. The other 15 families run identical logic (byte-identical at fixed MAXIT), so their rows are noise;
+this run's TOTAL floor (base2−base) is −0.077 ± 0.026, i.e. a noisy run by the README rule; TOTAL cand−base −0.023 ± 0.025.
+Log: `harness_default_c12e.log`.
+
 ## 4. Sub-family 4/17 (negative)
 One-knob screens with a knob build (16 instances: p04/p17 stand-ins s1-s4 + fresh s11-s14, seed 1, paired vs base, 4.75 s):
 | knob | p04 | p17 | all |
@@ -113,5 +120,8 @@ p04_s1/s2 and p17_s1/s2; exact DP is impossible (100-200 agents can occupy each 
 - 12/25: the beam is time-limited on p25/q12 (gain still rising with width: 3k → 10k → 30k). A faster child loop
   (AVX2 candidate filter, measured −15 % time standalone) or packed history to allow a larger width would add a little.
   The exact DP covers layered 12 completely (+0.075 % ceiling vs the 4.75 s annealer).
-- Cross-class: the same beam might help other dense-precedence families (5/18 M = 5N, 8/21 M = 3N); not measured here
-  (the gate excludes them).
+- Cross-class (measured, information only; the gate excludes these): as a post-pass on a full 4.75 s annealer the injected
+  beam (cap 10k, ±31 corridor) also improves p05 +0.10..+0.22 % (mean +0.15), p18 0..+0.15 (mean +0.06), p21 +0.04..+0.14
+  (mean +0.07). Integrated (annealer time traded for beam time, gate widened to m >= 3n), 4-arm A/B on the 12 stand-ins x
+  3 seeds: beam share 0.6 −0.031 ± 0.035 (p05 −0.03, p18 −0.10, p21 +0.04 ± 0.02); share 0.2 +0.026 ± 0.025 (p21
+  +0.045 ± 0.019). Their annealer time curve is steeper, so the trade does not pay there at these shares.
