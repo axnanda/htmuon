@@ -1,0 +1,17 @@
+base	-
+skip128	SKIP=128
+skip0	SKIP=0
+skip26	SKIP=26
+ada0x0.7	ADA0M=0.7
+ada0x1.4	ADA0M=1.4
+ada1x0.6	ADA1M=0.6
+ada1x1.6	ADA1M=1.6
+noglue	NOGLUE=1
+glue2	GBM=2
+sw28	PHB=72 PHS=28
+sw10	PHB=90 PHS=10
+len15	LENMAX=15
+len50	LENMAX=50
+qf08	QF=0.08
+met4	PHB=78 PHS=18
+basex0.8	BASEM=0.8

@@ -1,0 +1,50 @@
+111a112,114
+> #include <signal.h>
+> #include <sys/time.h>
+> static volatile int curBr=0;static long long brCnt[16];static void profH(int){brCnt[curBr]++;}
+411c414
+< double T_START=now();
+---
+> double T_START=now();if(getenv("PROF")){signal(SIGPROF,profH);itimerval tv;tv.it_interval.tv_sec=0;tv.it_interval.tv_usec=1000;tv.it_value=tv.it_interval;setitimer(ITIMER_PROF,&tv,0);}
+525c528
+< auto hH=[&](int x){if(!haveBest)return;if(bestF>hL){hL=bestF;memcpy(hD,bestP,4*n+8);double d=bestF;if(hF>-1e299)hI(hD,d,hR),hI(hR,hF,bestP);if(d>hF)memcpy(hR,hD,4*n+8),hF=d;}
+---
+> auto hH=[&](int x){curBr=7;if(!haveBest)return;if(bestF>hL){hL=bestF;memcpy(hD,bestP,4*n+8);double d=bestF;if(hF>-1e299)hI(hD,d,hR),hI(hR,hF,bestP);if(d>hF)memcpy(hR,hD,4*n+8),hF=d;}
+593c596
+< auto rebuildV=[&](){
+---
+> auto rebuildV=[&](){int sb=curBr;curBr=8;
+603c606
+< vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(thOn?thB:0.0))*1.001f+1e-30f;
+---
+> vMaxAbs=(float)(maxSabs*fabs((double)iv)+(double)rm*maxRabs+(glueOn?(double)GB:0.0)+(thOn?thB:0.0))*1.001f+1e-30f;curBr=sb;
+695c698
+< if((iters&255)==0){
+---
+> if((iters&255)==0){curBr=6;
+759c762
+< body:;
+---
+> body:;curBr=0;
+769c772
+< if(typ2<pHB&&lenSel==1&&useSkip&&(int)(r>>8&127)<skipRate){
+---
+> if(typ2<pHB&&lenSel==1&&useSkip&&(int)(r>>8&127)<skipRate){curBr=1;
+860c863
+< if(fast&&typ2<pHB){
+---
+> if(fast&&typ2<pHB){curBr=2;
+956c959
+< if(typ2<pHB){
+---
+> if(typ2<pHB){curBr=3;
+1040c1043
+< if(typ2<pHB+pHS){
+---
+> if(typ2<pHB+pHS){curBr=4;
+1116c1119
+< int i,j,k;const double thr=T*logtab[thrI];
+---
+> curBr=5;int i,j,k;const double thr=T*logtab[thrI];
+1290a1294
+> if(getenv("PROF")){long long t=0;for(int k=0;k<16;k++)t+=brCnt[k];for(int k=0;k<16;k++)if(brCnt[k])fprintf(stderr,"br%d %.1f%%\n",k,100.0*brCnt[k]/t);}
