@@ -1,0 +1,5 @@
+# widekey2.py: one row keyed to a stand-in, its (N, M) reference shifted; hit read from the SDV debug line
+# p09_s1 (N 400, M 410, window max(200, M/4) = 200): 13/13 as expected
+#   dN 0/+5/-5 hit; dN +6/-6 miss; dM +200/-200 hit; dM +201/-201 miss; wrong b1 miss; wrong b2 miss; b2 wildcard hit; dN +3 dM -150 b2 any hit
+# p12_s1 (N 450, M 4941, window M/4 = 1235): 5/5 as expected
+#   dM -900 hit (mm 4041, window 1010); dM -1300 miss (mm 3641, window 910); dM +1200 hit; dM +1600 hit (mm 6541, window 1635); dN +2 hit

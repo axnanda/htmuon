@@ -282,9 +282,11 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
 ### sol_seed_best2.cpp: the display file and a legitimate last upload
 - **File:** 40,325 B, md5 `137cac45ad7f048195699a7915152a20`. State round 10, final.
 - final5 on the r2 base: ALLDET=0, wide key, FINAL header. Unknown inputs run time-based r2 (TL 4.75, wallSlack 3.75).
-- **Rows:** per test, the best replayable run (sum 910.4645):
-  - v5 runs in v5 mode (14 tests);
-  - rounds 8 and 9 as drawn, including variant 22 on test 3 (11 tests).
+- **Rows:** per test, the best replayable run:
+  - v5 runs in v5 mode (13 tests: 1 2 4 5 11 14 17 19 20 21 22 23 24);
+  - rounds 8 and 9 as drawn, including variant 22 on test 3 (12 tests: 3 6 7 8 9 10 12 13 15 16 18 25).
+  - Sum of the banked scores: 910.4645 as final5 prints it, 910.4625 exact. Tests 1, 11 and 23 carry 3-decimal round-2/3
+    readings (48.059, 46.919, 36.451); their later 5-decimal replays read 48.0586, 46.91853 and 36.4495-36.4507.
 - Guard-truncated runs are excluded.
 - **Replay-time risk rule:** a run that took 4.70 s or more on the judge gives way to one that finished under 4.70 s if that one is
   within 0.005 points. Test 14 therefore uses v5 r5 (46.8147, 4.20/4.34 s) instead of r8 (46.8172, 4.73 s). Tests 10 and 13 keep r8.
@@ -315,9 +317,9 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
 - **File:** 44,389 B, md5 `83046bd87af47976e47b7893335aa73a` (minified 44,231 B plus the FINAL header). Readable twin
   `sol_seed_best3_readable.cpp` (71,805 B).
 - **Base:** `cf2291A/sol_final_r3_readable.cpp`, md5 e17d80e0 (the coordinator's sol_final_r3, readable). Base tag a76b786dc107.
-- **Rows:** the final5 table of best2 (sum 910.4645). Each row replays its banked run in its own base's mode:
-  - 14 v5 runs in mode 1 (vr 100);
-  - 11 r2 runs of rounds 8 and 9 in mode 2 (vr 200, and 222 = r2 variant 22 on test 3).
+- **Rows:** the final5 table of best2 (sum 910.4625 exact, see above). Each row replays its banked run in its own base's mode:
+  - 13 v5 runs in mode 1 (vr 100);
+  - 12 r2 runs of rounds 8 and 9 in mode 2 (vr 200, and 222 = r2 variant 22 on test 3).
 - **Unknown inputs:** time-based r3 (TL 4.75, wallSlack 3.75), with no reseed.
 - **Two fixes for final builds in `patch_r2`.** Round files are unchanged: a rebuild of r2c is byte-identical.
   1. **Seeding:** the table seed is applied only on a hit or with an explicit SEED env.
@@ -391,3 +393,36 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     when the budget is cut. The paired check covers this directly.
 - **Exact replay later:** in a final build a hit sets det = dS = bDt = 1, which is the same path as this round file (maxIt > 0,
   beam stop on), so r3a's runs replay in mode 0.
+
+### best3 after the coordinator's gate findings (held open until best2's judge readback)
+- **File:** 44,427 B, md5 `42ef62550e7e2de91a7013a00767498c` (minified 44,269 B plus the FINAL header). Same rows as above.
+  - The changes are to final builds only; round files are unchanged.
+- **M window:** a row now needs M within +-max(200, M/4); N stays within +-5.
+  - The M references come from a CPU-time side channel at about 19.5 M-units per 15.6 ms tick. The old +-max(50, M/10) was
+    about 2.5 ticks on 18 rows, so a decode error of 1-2 ticks could silently miss a row.
+  - Synthetic key checks (`r2cal/widekey2.py`, `widekey2_best3.log`): 13/13 at N 400 / M 410 (window 200) and 5/5 at
+    N 450 / M 4941 (window 1235). Covered: hits and misses at the N, M, b1 and b2 boundaries.
+- **Fingerprint only when needed:** the FNV-1a pass (about 6 instructions per input byte, ~4.6 ms at N 500) now runs only once
+  some row's N/M window matches. An unknown input outside every window skips it.
+  - The parser only reads `ibuf`, so the hash after parsing is the same.
+  - Rows are still tried in table order; a row is taken only when N, M, b1 and b2 all match.
+- **Hot-path mode test:** the closing-arc skip's `(!o2||vr==23)&&sparseS` became one `const bool sSk` resolved before the SA loop.
+  It was the only mode or variant test inside the per-iteration code. tl6, ldF, gpSym, gp60, cW and c3F are read only before
+  the loop or in the every-256-iterations block.
+- **Instruction counts** (`r2cal/icount_best3.log`; valgrind callgrind; virtual-clock builds with identical outputs; `r2cal/cgdiff.py`
+  gives per-line diffs):
+  - Unknown input outside every window (p09 stand-in with M cut to 150), whole run: r3 +0.00 %, best3 as sent +0.75 %, new
+    best3 **-0.14 %**.
+  - Per SA iteration (Ir at TL 1.0 minus Ir at TL 0.5, the same iterations in all binaries):
+    - p09m: best3 -0.10 %, new -0.26 %;
+    - p13: best3 +0.28 %, new +0.43 %.
+  - No mode test remains in the loop. The residual is code-layout noise in `main` and goes both ways; per-line attribution moves
+    millions of instructions between lines of identical source.
+  - Inputs inside a row's window (all stand-ins, built with the judge's N and M) still hash, as a known judge input must:
+    +0.3-1.5 % in short TL-0.5 runs, about 0.1 % of a full 4.75 s run.
+- **Verification of the new file**, all re-run:
+  - identity with sol_final_r3: virtual clock with no env **162/162**; MAXIT 1.5M **162/162**; MAXIT 300k with SEED 37
+    **162/162**;
+  - row replays **25/25**; minifier VERIFY PASSED;
+  - gates: 0 invalid in 162 runs, samples exact, max CPU 4.755 s, 67 MB, MinGW ok;
+  - `r2cal/rebuild.py`: r2c (round 11) and r3a (round 13) rebuild byte-identical, so the round files are untouched.

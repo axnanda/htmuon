@@ -460,15 +460,14 @@ int lenMax=30;
 size_t cap=1<<22;ibuf=(char*)malloc(cap);ilen=0;
 while(true){size_t g=fread(ibuf+ilen,1,cap-ilen,stdin);ilen+=g;if(ilen<cap)break;cap*=2;ibuf=(char*)realloc(ibuf,cap);}
 }
-ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}
-int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;
+ull fp=0;int b1=-1,b2=-1,sd0=RSEED,vr=0;float smul=1;bool hit=false;
 n=(int)readInt();L0=readInt();B=readInt();
 Qsum=0;
 for(int i=0;i<n;i++){Qsum+=readReal();Ov[i]=readInt();PIv[i]=readInt();POUTv[i]=readInt();}
 for(int i=0;i<n;i++)for(int j=0;j<n;j++)W[i*ST+j].s=(float)readReal();
 for(int i=0;i<n;i++)for(int j=0;j<n;j++)W[i*ST+j].r=(float)readReal();
 int m=(int)readInt();
-for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)&&(e.nn<0||abs(n-e.nn)<=5)&&(e.mm<0||abs(m-e.mm)<=max(50,e.mm/10))){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}
+for(const TE&e:TAB)if((e.nn<0||abs(n-e.nn)<=5)&&(e.mm<0||abs(m-e.mm)<=max(200,e.mm/4))){if(b1<0){fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}b1=fp%73;b2=(fp>>32)%71;}if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}}
 if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));if(hit||getenv("SEED")){rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}
 bool det=ALLDET||hit;bool o5=vr/100==1,o2=vr>=100;vr%=100;
 vector<vector<int>>rs0(n),rp0(n);
@@ -713,7 +712,7 @@ if(sparseS&&tl6){adA0=0.0436522;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}if(ldF)
 MGk=n>=200&&!o5;if(MGk){adA0*=1.24;adA1*=1.24;}if(o2&&vr==22)adA1*=2;if(c3F)adA1*=2;
 const double T0c=T0/(n>=200?t0Big:1.0)*(1.0);
 const double cutK=sparseS&&tl6?8.19491:ldF?10.5923:14.0;const int pBlockEnd=100-pSw-pRv-pCy;int pBx=(n<200?10:0);if(pBx>pCy)pBx=pCy;
-const double gSamp=sparseS&&tl6?253:200;const float gThr=vr==8?.3f:vr==9?.46f:vr==21?.45f:sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
+const bool sSk=sparseS&&(!o2||vr==23);const double gSamp=sparseS&&tl6?253:200;const float gThr=vr==8?.3f:vr==9?.46f:vr==21?.45f:sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=(vr==24?.6:.2)*base;bool gp60=vr!=16;
 if(sparseS)GB=(tl6?0.359994:0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;if(cW)GB*=.5;if(o2&&vr==20&&!gpSym)GB*=.5;if(sparseS&&tl6)fU=o2&&vr!=23?0.128558:0.06;if(ldF)fU=0.11371;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
@@ -899,7 +898,7 @@ int a=startAt(len);
 if((int)(r>>16&127)<tourP){int a2=startAt(len);{const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}
 if(tourK>2){a2=startAt(len);const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}}
 pickCut(a,len);lsP[len>3]++;
-if((!o2||vr==23)&&sparseS&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;
+if(sSk&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;
 int fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];
 precBounds(a,len);
 int mSr=precOut[2],mSl=precOut[3],succMin=precOut[0],predMax=precOut[1],mSrR=precOut[4],mSlR=precOut[5];

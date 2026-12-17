@@ -1,0 +1,17 @@
+# instruction counts (valgrind callgrind, Ir), virtual-clock builds (cpuNow +2e-4 s per call), identical outputs in all three
+# per-iteration cost = Ir(TL 1.0) - Ir(TL 0.5): same SA iterations in all three binaries, no setup, no fingerprint
+input    binary   Ir TL0.5        Ir TL1.0        delta (SA only)   vs r3
+p09m     r3         1658816818      2982826598      1324009780   +0.000%
+p09m     best3      1671193176      2993888046      1322694870   -0.099%
+p09m     best3c     1656567065      2977181331      1320614266   -0.256%
+p13_s1   r3         1700793585      2944996436      1244202851   +0.000%
+p13_s1   best3      1725076125      2972696448      1247620323   +0.275%
+p13_s1   best3c     1726893333      2976497612      1249604279   +0.434%
+
+# whole runs at TL 0.5 (setup + SA + fingerprint where computed); fingerprint ~6.0 Ir per input byte
+input     r3 Ir           best3 (sent 83046bd8)   best3c (gate fixes)   input bytes   N/M in a row window
+p09_s1       1333357383      1351066330 +1.328%      1348956972 +1.170%    2094482   yes
+p09m         1658816818      1671193176 +0.746%      1656567065 -0.136%    2092484   no (M cut to 150)
+p13_s1       1700793585      1725076125 +1.428%      1726893333 +1.535%    3242898   yes
+p05_s1       1333857457      1354867976 +1.575%      1350822632 +1.272%    2642160   yes
+p12_s1       5153603798      5171345618 +0.344%      5170020420 +0.319%    2662196   yes

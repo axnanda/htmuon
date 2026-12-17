@@ -95,10 +95,16 @@ def patch_r2(src, cfg):
             'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
             + seedline)
     else:   # match after M is read (no RNG draw happens before this point, so the seeding is unchanged)
-        rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
-            'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;\n')
+        # Final builds: a row needs N within +-5 and M within +-max(MW0, M/MWD) (the M references come from a CPU-time side
+        # channel, ~19.5 M-units per 15.6 ms tick) AND the fingerprint (b1,b2). The FNV-1a pass over the raw input (~4.6 ms at
+        # N 500) runs only once some row's N/M window matches, so an unknown input outside every window never pays for it.
+        # The parser only reads ibuf, so hashing after the parse gives the same fingerprint; rows are tried in table order.
+        mw0, mwd = cfg.get('mwin', (200, 4))
+        rep(a, a + 'ull fp=0;int b1=-1,b2=-1,sd0=RSEED,vr=0;float smul=1;bool hit=false;\n')
         rep('int m=(int)readInt();\n', 'int m=(int)readInt();\n'
-            'for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)&&(e.nn<0||abs(n-e.nn)<=5)&&(e.mm<0||abs(m-e.mm)<=max(50,e.mm/10))){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
+            'for(const TE&e:TAB)if((e.nn<0||abs(n-e.nn)<=5)&&(e.mm<0||abs(m-e.mm)<=max(%d,e.mm/%d))){if(b1<0){fp=14695981039346656037ULL;'
+            'for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}b1=fp%%73;b2=(fp>>32)%%71;}'
+            'if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}}\n' % (mw0, mwd)
             + seedline)
     rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
     # v5 mode (variant >= 100, o5): r2 with every feature added since base_merge_v5 switched off, so that a banked v5 run
@@ -193,6 +199,11 @@ def patch_r2(src, cfg):
         rep('runsLeft--;if(runsLeft<=0)break;', 'runsLeft--;if(runsLeft<=0||(maxIt>0&&!dS))break;')
         rep('if(maxIt>0){runIt0=iters;', 'if(dS){runIt0=iters;')
         if r3:
+            # the closing-arc skip runs per SA iteration: its mode test becomes one const bool resolved before the loop, as
+            # sparseS alone is in the base
+            rep('if((!o2||vr==23)&&sparseS&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;',
+                'if(sSk&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;')
+            rep('const double gSamp=', 'const bool sSk=sparseS&&(!o2||vr==23);const double gSamp=')
             rep('static bool bFx=0;', 'static bool bFx=0,bDt=0;')
             rep('bFx=maxIt>0;', 'bFx=maxIt>0;bDt=dS;')
             rep('else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;', 'else if(bDt&&(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD))return;')

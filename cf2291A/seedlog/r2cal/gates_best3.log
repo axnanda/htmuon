@@ -1,6 +1,6 @@
-size 44389 bytes, ASCII True, CR False, NUL False
+size 44427 bytes, ASCII True, CR False, NUL False
 runs 162, invalid 0 []
-max user+sys CPU 4.756 s (p23_s1.txt), max user 4.750, max wall 4.88 s, max RSS 69 MB
+max user+sys CPU 4.755 s (p01_s1.txt), max user 4.749, max wall 4.87 s, max RSS 67 MB
 samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
-sib: 100 runs, sum 3639.010
-small: 60 runs, sum 1777.827
+sib: 100 runs, sum 3638.091
+small: 60 runs, sum 1777.889
