@@ -685,7 +685,7 @@ SA_DUR/=runsLeft;
 static float tmpS[MAXN+2],tmpR[MAXN+2];
 int pCy=20;if(ldF)pCy=23;
 int tourP=128;
-bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);bool tourHop=false;
+bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);bool tourHop=false;
 double tEndM=6.0,qFrac=0.1;
 int adaN=200;
 bool ada=n>=adaN;
@@ -698,7 +698,7 @@ const double T0c=T0/(n>=200?t0Big:1.0)*(1.0);
 const double cutK=sparseS&&tl6?8.19491:ldF?10.5923:14.0;const int pBlockEnd=100-pSw-pRv-pCy;int pBx=(n<200?10:0);if(pBx>pCy)pBx=pCy;
 const double gSamp=sparseS&&tl6?253:200;const float gThr=sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=.2*base;bool gp60=true;
-if(sparseS)GB=(tl6?0.359994:0.45)*base;if(cW)GB*=.5;if(sparseS&&tl6)fU=0.06;if(ldF)fU=0.11371;
+if(sparseS)GB=(tl6?0.359994:0.45)*base;if(cW||G5)GB*=.5;if(sparseS&&tl6)fU=0.06;if(ldF)fU=0.11371;
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 while(true){
 if(phase0){

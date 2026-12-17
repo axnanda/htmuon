@@ -1,0 +1,13 @@
+set    jobs  gb05                  null_r3               null_k              
+p05      32  +0.048 ± 0.014 (+3.5)  +0.009 ± 0.022 (+0.4)  +0.008 ± 0.021 (+0.4)
+ALL      32  +0.048 ± 0.014 (+3.5)  +0.009 ± 0.022 (+0.4)  +0.008 ± 0.021 (+0.4)
+per instance (mean over seeds):
+  p05_s21.txt    gb05 +0.062  null_r3 -0.062  null_k +0.140
+  p05_s22.txt    gb05 +0.066  null_r3 -0.034  null_k -0.000
+  p05_s23.txt    gb05 +0.074  null_r3 -0.049  null_k +0.074
+  p05_s24.txt    gb05 +0.040  null_r3 +0.169  null_k -0.031
+  p05_s25.txt    gb05 +0.022  null_r3 +0.002  null_k +0.018
+  p05_s26.txt    gb05 +0.031  null_r3 +0.046  null_k -0.050
+  p05_s27.txt    gb05 +0.060  null_r3 -0.008  null_k -0.057
+  p05_s28.txt    gb05 +0.031  null_r3 +0.007  null_k -0.030
+invalid: {'base': 0, 'gb05': 0, 'base2': 0, 'gb052': 0}  max user CPU: {'base': 4.73, 'gb05': 4.74, 'base2': 4.73, 'gb052': 4.72}

@@ -1,0 +1,22 @@
+set    jobs  lttk                  null_r3               null_k              
+p19      48  -0.029 ± 0.016 (-1.8)  -0.008 ± 0.022 (-0.3)  +0.046 ± 0.023 (+2.0)
+p19A     48  -0.029 ± 0.016 (-1.8)  -0.008 ± 0.022 (-0.3)  +0.046 ± 0.023 (+2.0)
+ALL      48  -0.029 ± 0.016 (-1.8)  -0.008 ± 0.022 (-0.3)  +0.046 ± 0.023 (+2.0)
+per instance (mean over seeds):
+  p19_s21.txt  2 lttk +0.067  null_r3 +0.090  null_k -0.033
+  p19_s22.txt  2 lttk -0.182  null_r3 -0.056  null_k +0.012
+  p19_s23.txt  2 lttk +0.058  null_r3 +0.029  null_k -0.111
+  p19_s26.txt  2 lttk -0.072  null_r3 -0.010  null_k +0.046
+  p19_s27.txt  2 lttk -0.048  null_r3 -0.092  null_k +0.213
+  p19_s28.txt  2 lttk -0.083  null_r3 +0.046  null_k +0.036
+  p19_s32.txt  2 lttk -0.013  null_r3 -0.044  null_k +0.094
+  p19_s33.txt  2 lttk -0.052  null_r3 +0.045  null_k -0.014
+  p19_s34.txt  2 lttk -0.007  null_r3 -0.013  null_k +0.048
+  p19_s38.txt  2 lttk +0.049  null_r3 +0.052  null_k +0.035
+  p19_s39.txt  2 lttk -0.094  null_r3 +0.018  null_k +0.242
+  p19_s40.txt  2 lttk +0.010  null_r3 +0.107  null_k -0.116
+  p19_s44.txt  2 lttk -0.010  null_r3 +0.050  null_k +0.098
+  p19_s45.txt  2 lttk -0.037  null_r3 -0.100  null_k +0.018
+  p19_s46.txt  2 lttk -0.115  null_r3 -0.104  null_k +0.139
+  p19_s47.txt  2 lttk +0.057  null_r3 -0.141  null_k +0.030
+invalid: {'base': 0, 'lttk': 0, 'base2': 0, 'lttk2': 0}  max user CPU: {'base': 4.73, 'lttk': 4.73, 'base2': 4.72, 'lttk2': 4.71}

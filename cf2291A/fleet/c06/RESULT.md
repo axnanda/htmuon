@@ -399,18 +399,25 @@ fU 0.06 (variant 24) +0.094 ± 0.038 (6/8 instances positive; stand-ins +0.101 �
 fU 0.06 + GB x1.5 +0.084 ± 0.037; + targets x0.8 as well +0.052 ± 0.033. Variants kept: 24 and 27; 25/26 dropped.
 
 ## r4 base patch on top of sol_final_r3_readable.cpp (coordinator, 17 Dec evening)
-Deliverable (`r4/`):
+**Final deliverable (`r4/`), r4 = components A + B:**
 - `mk_r4.py`: patches sol_final_r3_readable.cpp (md5 e17d80e0...).
-- `sol_r4_readable.cpp` (68,995 B).
-- `sol_r4.cpp`: `tools/minify.py`, VERIFY PASSED; 41,990 B; md5 c7c2f2fa1febf4d7b1c9c10e6b73e39d.
-- `r4.diff`.
+- `sol_r4_readable.cpp` (69,027 B).
+- `sol_r4.cpp`: `tools/minify.py`, VERIFY PASSED; 42,015 B; md5 28f9857799d2be18085494954ae007e9.
+- `r4.diff`: two lines.
+- `sol_r4_A.cpp`: the first delivery, A only (41,990 B, md5 c7c2f2fa...), kept for reference.
 
-The pipeline reproduces sol_final_r3.cpp byte for byte from the readable (md5 476875a7...). The whole patch is one line:
+The pipeline reproduces sol_final_r3.cpp byte for byte from the readable (md5 476875a7...).
 ```
-bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);
+688: bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);
+701: ...;if(cW||G5)GB*=.5;...                                   (was: if(cW)GB*=.5;)
 ```
-Test 17 only: a 3-way tournament for block-move starts, plus the looseF cost-weight schedule (lamL = ln 1.5 up to el 0.4,
-tapering to 0 at el 0.8).
+- A, test 17 only: a 3-way tournament for block-move starts plus the looseF cost-weight schedule (lamL = ln 1.5 up to
+  el 0.4, tapering to 0 at el 0.8). Expected +0.09 % on test 17.
+- B, tests 5 and 18 (midF && 4n ≤ m < 8n): glue strength ×0.5. Expected about +0.04 % on test 5 and +0.06 % on test 18.
+- Byte-identical to r3 at fixed MAXIT on every other file checked: 132/144 identical, and only the p05, p17 and p18
+  stand-ins differ.
+
+Component A evidence and checks follow; component B is in "r4 final" below.
 
 Gate:
 - `midF&&fullW*8>=3*n&&m<=2*n` selects exactly the p04 and p17 stand-ins: 24/24 of theirs and 0/200 others (all 25
@@ -509,3 +516,76 @@ Protocol for every number below:
   - Fresh p05 s13–20 × 4, 2+2 (`g7_p05`): **+0.034 ± 0.018**, not yet resolved.
   - A second fresh set (s21–28) is queued. Gate it if pooled fresh is ≥ +0.05 % at ≥ 2 se.
   - Candidate gate: midF && 4n ≤ m < 8n, i.e. p05 + p18. p18's GB ×0.5 arm is in batch mB2.
+
+### Follow-ups after the r4 delivery (`knobs/r4data/g8..g10`, `mA3`)
+**p05 glue ×0.5 replicates.** All fresh pv3 files, CPU clock, TL 4.75.
+
+| run | GB ×0.5 vs r3 |
+|---|---|
+| discovery (stand-ins, mA2) | +0.064 ± 0.021 |
+| g7 fresh s13–20 × 4, 2+2 | +0.034 ± 0.018 |
+| g8 fresh s21–28 × 4, 2+2 | +0.048 ± 0.014 |
+| g10 fresh s29–36 × 4, single base | +0.034 ± 0.021 |
+| pooled fresh (24 files) | **+0.041 ± 0.010** (3.3 se with se × 1.27) |
+
+- Dose response in g10, on the same jobs:
+  - ×0.25: +0.041 ± 0.020 (+0.007 ± 0.020 against ×0.5);
+  - ×0 (glue off): −0.124 ± 0.026;
+  - ×1.5 (mA1): −0.077 ± 0.029.
+  The optimum is a plateau between 0.25 and 0.5, so ×0.5 stays.
+- The size is below the +0.05 bar used for item (1), so it is an optional component B in `mk_r4.py`.
+  Gate: midF && 4n ≤ m < 8n, which selects p05 + p18 among all stand-ins. p18's own GB ×0.5 arm is in batch mB2.
+
+**p19 type A: the p06 settings (λ + tourK 3) do not transfer.**
+- Hypothesis: p06 runs λ + tourK 3 through its looseF/scanDef gates, and p19 (n 319) misses both. In round 2, λ and tourK
+  were each positive on the p19 type-A stand-ins (+0.081 ± 0.045, +0.089 ± 0.045).
+- Fresh p19 type-A files (pv3 seeds 21–47, 16 files × 3, 2+2, `g9_p19A`): **−0.029 ± 0.016**. Rejected.
+
+**Round 3, set A, batch 3:**
+- pHS 20, quench 0.13 and fU 0.06 are null on 05, 09 and 12. On 13 they read −0.012 / −0.008 / −0.021, ± 0.006–0.009.
+- Set A in total (9 settings): held-out of per-instance choice is 05 +0.034 ± 0.039, 09 −0.005 ± 0.033, 12 0,
+  13 +0.012 ± 0.009.
+- Pooled interaction Q 116.5 on 108 dof (p 0.27). All of it comes from p05 (Q 53.7 on 27 dof, p 0.002).
+
+### Round 3, set B: families 18, 21, 22, 25 (stand-ins s1–4 × 8 seeds; `knobs/r4data/mB1..mB3`)
+| setting | p18 | p21 | p22 | p25 |
+|---|---|---|---|---|
+| targets ×0.8 | −0.059 ± 0.032 | −0.004 ± 0.008 | +0.014 ± 0.033 | +0.002 ± 0.017 |
+| targets ×1.25 | +0.014 ± 0.040 | −0.009 ± 0.009 | +0.016 ± 0.032 | +0.018 ± 0.013 |
+| GB ×0.5 | **+0.058 ± 0.030** (4/4 inst > 0) | +0.010 ± 0.011 | −0.127 ± 0.035 | +0.001 ± 0.015 |
+| GB ×1.5 | −0.075 ± 0.031 | −0.020 ± 0.011 | +0.012 ± 0.028 | +0.003 ± 0.014 |
+| λ on | −0.006 ± 0.027 | −0.009 ± 0.009 | **+0.052 ± 0.025** (4/4 ≥ +0.01) | −0.027 ± 0.019 |
+| tourK 3 | −0.116 ± 0.032 | −0.016 ± 0.009 | +0.012 ± 0.021 | −0.069 ± 0.017 |
+| pHS 20 | −0.001 ± 0.034 | −0.014 ± 0.010 | −0.065 ± 0.027 | −0.006 ± 0.015 |
+| quench 0.13 | −0.025 ± 0.030 | −0.013 ± 0.012 | −0.015 ± 0.024 | +0.016 ± 0.013 |
+| fU 0.06 | −0.011 ± 0.031 | −0.001 ± 0.008 | −0.044 ± 0.026 | +0.005 ± 0.014 |
+
+- Held-out of per-instance choice (9 settings): 18 −0.022 ± 0.017, 21 −0.020 ± 0.004, 22 +0.012 ± 0.027,
+  25 −0.001 ± 0.011.
+- Pooled interaction Q 102.8 on 108 dof (p 0.62): no instance-specific optimum in set B.
+- Family-level leads, under fresh test:
+  - p18 GB ×0.5: the same dose response as p05. It shares the G5 gate.
+  - p22 λ on: p09 is its generator sibling (same S/pin spec plus wdist=exp) and read +0.019 ± 0.026.
+- tourK 3 hurts the m ≈ 5n / 10n families (p18 −0.12, p25 −0.07, p05 −0.06): tourK 2 is right there.
+
+### r4 final = A + B: component B (glue ×0.5 on midF && 4n ≤ m < 8n, i.e. tests 5 and 18)
+| family | evidence | GB ×0.5 vs r3 |
+|---|---|---|
+| p05 | 3 fresh sets, 24 files (g7, g8, g10) | **+0.041 ± 0.010** |
+| p18 | stand-ins s1–4 × 8 (mB2) | +0.058 ± 0.030 (4/4 inst > 0) |
+| p18 | fresh s13–20 × 4, 2+2: the r4b binary vs r4 (`g11_p18`) | **+0.060 ± 0.022** (6/8 files > 0) |
+
+- The dose response is the same on both families: ×1.5 gives −0.077 / −0.075.
+- On p05: ×0.25 is no better than ×0.5, and ×0 gives −0.124.
+- p22 λ on did not resolve on fresh files (`g12_lt`): p22 +0.022 ± 0.017, sibling p09 +0.023 ± 0.021. Not included.
+
+Safety:
+- `ident.sh` (MAXIT 300000, SEED 37), r3 vs r4 (A+B): 132/144 identical (68 ref + 16 r3-set + 60 small). Only
+  p05_s1–4, p17_s1–4 and p18_s1–4 differ. 0 invalid.
+- Earlier checks still hold: r4 (A) vs r4 (A+B), 136/144 identical with only p05/p18 different; and 28 p04 files
+  identical to r3.
+- r4b vs the knob build (IGB=0.5) on 15 p05/p18 files: 15/15 identical.
+- Minified judge build vs readable CPU build: 6/6 identical.
+- Judge build `sol_r4.cpp` at the default TL (`val_r4abmin.txt`): 18/18 valid (p05 ×7, p18 ×6, p17 ×2, p12, p03, p23).
+  Max user CPU 4.737 s.
+- All paired runs: max CPU 4.75 s.

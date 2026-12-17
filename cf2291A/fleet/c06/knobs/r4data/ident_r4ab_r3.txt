@@ -1,0 +1,2 @@
+identical 132, different 12, invalid(B) 0
+different: p05_s1 p05_s2 p05_s3 p05_s4 p17_s1 p17_s2 p17_s3 p17_s4 p18_s1 p18_s2 p18_s3 p18_s4
