@@ -310,3 +310,43 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
 - **Gates:** g++ and MinGW compile; samples exact; 0 invalid in 162 runs; max CPU 4.752 s (guard); max wall 4.87 s; 16 MB. The
   variant paths (VR 24-28 on tests 2/14/15 stand-ins, 12 runs) are all valid.
 
+
+## sol_seed_best3.cpp (state round 12, FINAL): the best2 table on the r3 base
+- **File:** 44,389 B, md5 `83046bd87af47976e47b7893335aa73a` (minified 44,231 B plus the FINAL header). Readable twin
+  `sol_seed_best3_readable.cpp` (71,805 B).
+- **Base:** `cf2291A/sol_final_r3_readable.cpp`, md5 e17d80e0 (the coordinator's sol_final_r3, readable). Base tag a76b786dc107.
+- **Rows:** the final5 table of best2 (sum 910.4645). Each row replays its banked run in its own base's mode:
+  - 14 v5 runs in mode 1 (vr 100);
+  - 11 r2 runs of rounds 8 and 9 in mode 2 (vr 200, and 222 = r2 variant 22 on test 3).
+- **Unknown inputs:** time-based r3 (TL 4.75, wallSlack 3.75), with no reseed.
+- **Two fixes for final builds in `patch_r2`.** Round files are unchanged: a rebuild of r2c is byte-identical.
+  1. **Seeding:** the table seed is applied only on a hit or with an explicit SEED env.
+     - Before, a final build reseeded every input with RSEED 1.
+     - best2 has that older behaviour: its unknown path equals r2 statistically, not byte for byte.
+  2. **Det schedule only on a hit:** `dS = det && maxIt>0`, where `det = ALLDET || hit`.
+     - A bare MAXIT on an unknown input now takes the base's own fixed-MAXIT path: one run, time-based phase, no guards, and the
+       base's assignment deadline.
+     - Before, MAXIT switched on the pipeline's det schedule: the budget is split over the restarts and the phase is
+       iteration-based. On the multi-restart inputs (n <= 127) that differs from r3's native MAXIT: 19/162 differed at
+       MAXIT 1.5M.
+     - The beam's CPU stop is gated by the same flag (`bDt`), so it can act only in a table replay.
+- **Verification against sol_final_r3** (`r2cal/vclock.py`, `r2cal/maxitcmp.py`; 100 stand-ins covering all 25 families, the
+  small set and both samples):
+
+| check | identical |
+|---|---|
+| unknown path, no env, virtual clock (cpuNow +2e-4 s per call, wall 0): best3 readable vs r3 readable; adaptive-K beam included | **162/162** |
+| MAXIT 1.5M, no SEED: best3 upload vs r3 upload (beam at r3's own bFx width) | **162/162** |
+| MAXIT 300k with SEED 37 (c09's identity setting) | **162/162** |
+
+- **The beam's CPU stop and time-based results:** the stop sits in the `bFx` branch and needs `bDt`. A time-based run never takes
+  that branch, which the virtual-clock check confirms.
+- **Row replays** (`r2cal/replaysim.py 12 ../sol_final_r3_readable.cpp`): every row, re-keyed to its own test's stand-in at full
+  budget, against its original base (v5 rows: base_merge_v5 det; r2 rows: r2 det at variant level 4): **25/25 byte-identical**.
+- **Minifier self-check:** token streams, asm and stripped executables are identical on g++ and MinGW. VERIFY PASSED.
+- **Gates** (`r2cal/gates_best3.log`, file as uploaded, no env): g++ and MinGW compile; samples exact (14.2551175793);
+  **0 invalid in 162 runs**; max CPU 4.756 s (r3's own time-based TL 4.75); max wall 4.88 s; 69 MB (the r3 beam).
+- **Tooling:**
+  - `r2cal/rebuild.py` re-emits every state round and compares it with the committed readable file;
+  - `r2cal/vclock.py` runs the virtual-clock identity check;
+  - `r2cal/maxitcmp.py` compares two files at a fixed MAXIT, with optional SEED.

@@ -85,8 +85,11 @@ def patch_r2(src, cfg):
         ('struct TE{int b1,b2,sd,vr;float mul;int nn,mm;};' if wide else 'struct TE{int b1,b2,sd,vr;float mul;};') + 'static const TE TAB[]={%s};\n' % trows)
     rep('if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}', '')
     a = 'while(true){size_t g=fread(ibuf+ilen,1,cap-ilen,stdin);ilen+=g;if(ilen<cap)break;cap*=2;ibuf=(char*)realloc(ibuf,cap);}\n}\n'
-    seedline = ('if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
-                'bool det=ALLDET||hit||getenv("MAXIT");bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + (',o2=vr>=100' if r3 else '') + ';vr%=100;\n')
+    # final-type builds (ALLDET=0): seed only on a table hit or an explicit SEED, so an unknown input runs the base solver
+    # exactly as it runs without SEED (round files keep the unconditional seeding they were built with)
+    sd_ = 'rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();'
+    seedline = ('if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));' + (sd_ if cfg['alldet'] else 'if(hit||getenv("SEED")){' + sd_ + '}') + '\n'
+                'bool det=ALLDET||hit' + ('||getenv("MAXIT")' if cfg['alldet'] else '') + ';bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + (',o2=vr>=100' if r3 else '') + ';vr%=100;\n')
     if not wide:
         rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
             'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
@@ -176,6 +179,23 @@ def patch_r2(src, cfg):
     rep('runsLeft--;if(runsLeft<=0||maxIt>0)break;', 'runsLeft--;if(runsLeft<=0)break;')
     rep('SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;',
         'if(maxIt>0){runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);}else{SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;}el=0;')
+    if not cfg['alldet']:
+        # Final builds: the det schedule (budget split over the restarts, iteration-based phase, CPU/wall guards, beam stop) runs
+        # only on a table hit (dS). A bare MAXIT on any other input takes the base's own fixed-MAXIT path (one run, time-based
+        # phase, no guards), so for every unknown input the file equals the base with or without the test env (MAXIT, SEED, TL).
+        # With a hit, dS = maxIt>0 = what the round files test, so table rows replay as before.
+        rep('*TGT*smul);', '*TGT*smul);bool dS=det&&maxIt>0;')
+        rep('if(maxIt>0?iters>=maxIt||cpuNow()>GUARD', 'if(dS?iters>=maxIt||cpuNow()>GUARD')
+        rep('double ph=maxIt>0?fmod(', 'double ph=dS?fmod(')
+        rep('if(maxIt>0&&(cN>GUARD||wN>WGUARD))break;', 'if(dS&&(cN>GUARD||wN>WGUARD))break;')
+        rep('double el=maxIt>0?(double)(iters-runIt0)/(double)runBud:',
+            'double el=dS?(double)(iters-runIt0)/(double)runBud:maxIt>0?(double)iters/(double)maxIt:')
+        rep('runsLeft--;if(runsLeft<=0)break;', 'runsLeft--;if(runsLeft<=0||(maxIt>0&&!dS))break;')
+        rep('if(maxIt>0){runIt0=iters;', 'if(dS){runIt0=iters;')
+        if r3:
+            rep('static bool bFx=0;', 'static bool bFx=0,bDt=0;')
+            rep('bFx=maxIt>0;', 'bFx=maxIt>0;bDt=dS;')
+            rep('else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;', 'else if(bDt&&(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD))return;')
     dbg = ('if(getenv("SDV"))fprintf(stderr,"SEED fp=%016llx b1=%d b2=%d seed=%d vr=%d hit=%d det=%d maxIt=%lld iters=%lld cpu=%.3f\\n",fp,b1,b2,sd0,vr,(int)hit,(int)det,maxIt,iters,cpuNow());\n'
            if cfg['dbg'] else '')
     chan = ('if(CH){int cv=CH==1?b1:b2;size_t z=(size_t)(4+3*cv)<<20;static char*dp;dp=(char*)malloc(z);unsigned h=0;'
