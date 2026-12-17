@@ -1,0 +1,10 @@
+664c664
+< int tourK=scanDef?3:2;bool tourHop=false;int diP=getenv("DIP")?atoi(getenv("DIP")):0,diR=getenv("DIR")?atoi(getenv("DIR")):30;rlxOn=getenv("RELAX")!=0;int fiP=getenv("FINS")?atoi(getenv("FINS")):0,fsP=getenv("FSW")?atoi(getenv("FSW")):0;static int freeL[MAXN];int nFree=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)freeL[nFree++]=i;if(getenv("TOURK"))tourK=atoi(getenv("TOURK"));if(getenv("TOURP"))tourP=atoi(getenv("TOURP"));if(getenv("TRIES"))tries=atoi(getenv("TRIES"));if(getenv("TRYFREQ"))tryFreq=atoi(getenv("TRYFREQ"));if(getenv("TWEIGHT"))weight=atof(getenv("TWEIGHT"));if(getenv("TRYMAX"))tryMax=atoi(getenv("TRYMAX"));
+---
+> int tourK=scanDef?3:2;bool tourHop=false;int ftP=getenv("FSWT")?atoi(getenv("FSWT")):0,ftK=getenv("FSWK")?atoi(getenv("FSWK")):3;int wsP=getenv("WSW")?atoi(getenv("WSW")):0,swD=getenv("SWD")?atoi(getenv("SWD")):n;int diP=getenv("DIP")?atoi(getenv("DIP")):0,diR=getenv("DIR")?atoi(getenv("DIR")):30;rlxOn=getenv("RELAX")!=0;int fiP=getenv("FINS")?atoi(getenv("FINS")):0,fsP=getenv("FSW")?atoi(getenv("FSW")):0;static int freeL[MAXN];int nFree=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)freeL[nFree++]=i;if(getenv("TOURK"))tourK=atoi(getenv("TOURK"));if(getenv("TOURP"))tourP=atoi(getenv("TOURP"));if(getenv("TRIES"))tries=atoi(getenv("TRIES"));if(getenv("TRYFREQ"))tryFreq=atoi(getenv("TRYFREQ"));if(getenv("TWEIGHT"))weight=atof(getenv("TWEIGHT"));if(getenv("TRYMAX"))tryMax=atoi(getenv("TRYMAX"));
+1048a1049
+> if(wsP>0&&lo[p[a]]<=1&&hi[p[a]]>=n&&(int)rnk(100)<wsP)a=startAt(1);if(ftP>0&&nFree>2&&(int)rnk(100)<ftP){int b0=pos[freeL[rnk(nFree)]];for(int t=1;t<ftK;t++){int b1=pos[freeL[rnk(nFree)]];if(eV[b1-1]+eV[b1]<eV[b0-1]+eV[b0])b0=b1;}a=b0;}
+1050c1051
+< int D=n;
+---
+> int D=swD;

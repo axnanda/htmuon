@@ -28,6 +28,11 @@ p20_s1..8, p16_s1..16, statement samples s1/s2. Only p03 files differ. Test 16 i
 | val1 (gate n>=200 build, same p03 code path) | fresh p03_s9..16 | 24 | +0.174 ± 0.052 | +0.183 ± 0.026 | -0.011 ± 0.058 | +0.006 ± 0.053 | 0 | 4.74 |
 | val2 (final file) | fresh p03_s9..24, new seeds | 48 | **+0.159 ± 0.040** | **+0.143 ± 0.024** | +0.056 ± 0.038 | +0.025 ± 0.041 | 0 | 4.74 |
 
+`ref.sh fleet/c03/sol_c03.cpp` (default, 68 large stand-ins x 1 seed, baseline = r2): family 03 +0.330 ± 0.207 (both copies
++0.233 ± 0.162, n = 4); TOTAL +0.041 ± 0.032 (both copies +0.006 ± 0.021); 0 invalid; max user CPU 4.75 s. The other 16
+families run the identical code path (byte-identical at fixed MAXIT), so their per-family numbers (04 -0.152 ± 0.062,
+18 +0.178 ± 0.087, ...) are timing noise (`res/ref_default.log`).
+
 Speed robustness (CPU clock, p03_s1..8 x 3 seeds, 24 pairs, final file): TL 3.2 s +0.264 ± 0.071; TL 6.4 s +0.108 ± 0.047.
 The gain is a relaxation speed-up: it shrinks with more time (TL 4.75 -> 60 s on p03 is worth +0.72 %).
 Expected transfer to judge test 3: +0.1 to +0.2 % (about +0.03 to +0.07 points per test-3 instance; 5 such instances in the
@@ -108,6 +113,13 @@ Sweep 6 (24 pairs): t4a2s (= c0) +0.257 ± 0.054; with accept x3 +0.183 ± 0.053
   attempt with a random partner (swap heat-bath: 3.1 %). 20 % of swap moves: +0.008 ± 0.055; 50 %: -0.097 ± 0.052.
 - Free-agent targeting (above): negative. Quench length 6 % -0.049 ± 0.062, 1.5 % -0.010 ± 0.045; lenMax 20 +0.034 ± 0.051,
   40 -0.028 ± 0.051; glue x1.2 -0.005 ± 0.051.
+- Swap distance cap: 40 positions -0.277 ± 0.045, 100 positions -0.112 ± 0.053: long-range swaps (full-window agents across
+  the whole order) carry real value on this class.
+- Swap starters: redraw a full-window starter 50 % -0.102 ± 0.063, 100 % -0.002 ± 0.055; starter = worst of 3 random
+  full-window agents for 25 % / 50 % of swaps -0.137 ± 0.056 / -0.146 ± 0.053 (worst of 5: -0.083 ± 0.064; with swaps 34 %:
+  -0.197 ± 0.040). The 3-way tournament over all agents is the best selection found.
+- Swap share on top of c0 (32 pairs, p03_s1..8 x 4 seeds): 34 % -0.022 ± 0.034, 40 % -0.049 ± 0.040, 46 % -0.037 ± 0.044
+  (an earlier 24-pair cell had 34 % at +0.122 ± 0.062: noise). Controller window 4096 -0.038 ± 0.042.
 
 ## Test 16 and the small tests
 - p16: every knob within noise (sweeps 1-4); with the combo on fresh p16_s5..12 x 3 seeds (referee protocol) +0.003 ± 0.026,
