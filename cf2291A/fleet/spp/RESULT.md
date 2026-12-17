@@ -35,7 +35,9 @@ Loop throughput, all delivered steps together (in-process A/B, see Measurement; 
 (mean-based estimator; the median-of-groups estimator gives 1.019 / 1.042 because it discounts the intermittent
 harvest and rebuild costs that S3/S4 remove.) MAXIT=3M runs are 5x shorter than a real run, so the per-run events
 (harvest, rebuilds) weigh more there; the time-based column is the one that matters.
-On top of that, set-up is 8–22 ms shorter (S5), which in time mode becomes annealing time (+0.2–0.5 %).
+On top of that, set-up (input to first step) is 15–28 ms shorter (S5 + S10; min of 5: p02 34.8→16.9 ms, p03 55.5→28.7, p06 57.1→28.8,
+p09 35.6→16.4, p10 50.6→23.0, p12 36.0→21.4, p15 49.2→25.0, p18 48.3→28.2, p25 42.9→22.8), which in time mode becomes
+annealing time (+0.3–0.6 %).
 
 ## Time-mode check (as asked: TL 4.75 against the base)
 
@@ -81,6 +83,7 @@ On this VM the null column shows the noise floor; the in-process A/B table above
 | S7 `s7_glue` | V/VT reads via pl[x] instead of lab[p[x]] (invariant checked by `-DS7CHECK`); tournament carries the incumbent's float endpoint sum. | +0.49 ± 0.06 % (17 large families, 2 seeds); mid/small neutral | 208/208 + S7CHECK |
 | S8 `s8_clock` | controller reads the CPU-time clock (a syscall, ~1,100 cycles here) every 4th tick; in between last reading + steady-clock delta (never behind the CPU clock; error < 0.2 ms). el does not use the clock under MAXIT, so fixed-MAXIT output is identical; in time mode the schedule moves by < 0.2 ms. | +0.73 ± 0.08 % | 208/208 |
 | S9 `s9_metro_prefetch` | prefetch the W entries of a Metropolis proposal before its legality loops. | +0.20 ± 0.05 % on metro families | 208/208 |
+| S10 `s10_assign` | Hungarian start (assignment): the two O(n) loops per augmenting step in AVX2 (same element-wise ops; argmin by the base's rule: last unmatched column at the minimum, else the first column at the minimum; u updates over the visited list, distinct owners). | one-off: 10.4→2.8 ms (p02), 20.6→6.6 (p03), 13.6→5.5 (p15), 12.9→3.8 (p10) | 208/208 |
 
 ## Negatives (measured, not delivered)
 
