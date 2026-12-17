@@ -1,0 +1,80 @@
+set    jobs  fU06                  null_r3               null_fu             
+p01      24  +0.042 ± 0.018 (+2.3)  -0.018 ± 0.024 (-0.7)  +0.004 ± 0.030 (+0.1)
+p02      24  +0.018 ± 0.018 (+1.0)  -0.023 ± 0.023 (-1.0)  -0.026 ± 0.027 (-1.0)
+p06      24  +0.030 ± 0.029 (+1.0)  -0.039 ± 0.030 (-1.3)  +0.040 ± 0.032 (+1.3)
+p06A     15  +0.028 ± 0.042 (+0.7)  -0.008 ± 0.039 (-0.2)  +0.064 ± 0.035 (+1.8)
+p06W      9  +0.032 ± 0.039 (+0.8)  -0.091 ± 0.046 (-2.0)  +0.001 ± 0.062 (+0.0)
+p11      24  -0.005 ± 0.018 (-0.3)  +0.007 ± 0.027 (+0.3)  -0.012 ± 0.028 (-0.4)
+p13      24  -0.014 ± 0.007 (-2.1)  +0.004 ± 0.011 (+0.4)  +0.003 ± 0.009 (+0.4)
+p14      24  -0.003 ± 0.022 (-0.1)  +0.018 ± 0.028 (+0.6)  -0.029 ± 0.024 (-1.2)
+p15      24  -0.012 ± 0.033 (-0.4)  -0.007 ± 0.031 (-0.2)  -0.016 ± 0.057 (-0.3)
+p19      24  +0.009 ± 0.024 (+0.4)  -0.003 ± 0.028 (-0.1)  -0.021 ± 0.034 (-0.6)
+p19A      9  +0.006 ± 0.030 (+0.2)  -0.006 ± 0.047 (-0.1)  +0.002 ± 0.052 (+0.0)
+p19W     15  +0.011 ± 0.034 (+0.3)  -0.002 ± 0.036 (-0.0)  -0.035 ± 0.046 (-0.8)
+ALL     192  +0.008 ± 0.008 (+1.0)  -0.008 ± 0.009 (-0.8)  -0.007 ± 0.011 (-0.6)
+per instance (mean over seeds):
+  p01_s13.txt    fU06 +0.052  null_r3 -0.032  null_fu +0.113
+  p01_s14.txt    fU06 +0.056  null_r3 +0.018  null_fu -0.078
+  p01_s15.txt    fU06 +0.024  null_r3 -0.162  null_fu +0.104
+  p01_s16.txt    fU06 +0.019  null_r3 +0.073  null_fu -0.172
+  p01_s17.txt    fU06 +0.070  null_r3 +0.059  null_fu -0.089
+  p01_s18.txt    fU06 +0.102  null_r3 -0.130  null_fu +0.047
+  p01_s19.txt    fU06 -0.036  null_r3 +0.026  null_fu -0.020
+  p01_s20.txt    fU06 +0.049  null_r3 +0.007  null_fu +0.127
+  p02_s13.txt    fU06 +0.080  null_r3 -0.099  null_fu -0.062
+  p02_s14.txt    fU06 +0.008  null_r3 +0.043  null_fu +0.012
+  p02_s15.txt    fU06 -0.085  null_r3 -0.069  null_fu +0.013
+  p02_s16.txt    fU06 -0.003  null_r3 -0.028  null_fu +0.033
+  p02_s17.txt    fU06 +0.042  null_r3 -0.067  null_fu -0.075
+  p02_s18.txt    fU06 +0.051  null_r3 +0.086  null_fu -0.002
+  p02_s19.txt    fU06 +0.023  null_r3 -0.060  null_fu -0.075
+  p02_s20.txt    fU06 +0.027  null_r3 +0.009  null_fu -0.053
+  p06_s13.txt  1 fU06 -0.014  null_r3 -0.066  null_fu -0.020
+  p06_s14.txt  2 fU06 +0.066  null_r3 -0.132  null_fu +0.016
+  p06_s15.txt  2 fU06 +0.004  null_r3 +0.020  null_fu +0.228
+  p06_s16.txt  2 fU06 +0.168  null_r3 -0.001  null_fu +0.009
+  p06_s17.txt  2 fU06 -0.048  null_r3 +0.026  null_fu +0.026
+  p06_s18.txt  1 fU06 +0.078  null_r3 -0.005  null_fu +0.065
+  p06_s19.txt  1 fU06 +0.032  null_r3 -0.203  null_fu -0.044
+  p06_s20.txt  2 fU06 -0.048  null_r3 +0.046  null_fu +0.040
+  p11_s13.txt    fU06 +0.051  null_r3 +0.036  null_fu -0.003
+  p11_s14.txt    fU06 +0.059  null_r3 -0.004  null_fu -0.063
+  p11_s15.txt    fU06 +0.004  null_r3 +0.003  null_fu +0.062
+  p11_s16.txt    fU06 -0.023  null_r3 +0.034  null_fu +0.016
+  p11_s17.txt    fU06 -0.023  null_r3 -0.033  null_fu -0.055
+  p11_s18.txt    fU06 -0.071  null_r3 +0.032  null_fu -0.088
+  p11_s19.txt    fU06 +0.021  null_r3 -0.088  null_fu +0.039
+  p11_s20.txt    fU06 -0.056  null_r3 +0.076  null_fu -0.004
+  p13_s13.txt    fU06 -0.018  null_r3 -0.005  null_fu +0.040
+  p13_s14.txt    fU06 -0.009  null_r3 +0.019  null_fu +0.014
+  p13_s15.txt    fU06 -0.024  null_r3 +0.000  null_fu +0.023
+  p13_s16.txt    fU06 -0.006  null_r3 +0.043  null_fu -0.007
+  p13_s17.txt    fU06 -0.029  null_r3 +0.016  null_fu +0.013
+  p13_s18.txt    fU06 -0.003  null_r3 -0.037  null_fu -0.019
+  p13_s19.txt    fU06 -0.010  null_r3 -0.007  null_fu -0.049
+  p13_s20.txt    fU06 -0.012  null_r3 +0.006  null_fu +0.012
+  p14_s13.txt    fU06 -0.013  null_r3 -0.027  null_fu -0.058
+  p14_s14.txt    fU06 -0.074  null_r3 +0.160  null_fu -0.005
+  p14_s15.txt    fU06 -0.066  null_r3 +0.052  null_fu +0.057
+  p14_s16.txt    fU06 -0.024  null_r3 -0.009  null_fu +0.017
+  p14_s17.txt    fU06 -0.027  null_r3 -0.187  null_fu -0.167
+  p14_s18.txt    fU06 +0.146  null_r3 +0.005  null_fu -0.081
+  p14_s19.txt    fU06 -0.056  null_r3 +0.066  null_fu -0.001
+  p14_s20.txt    fU06 +0.089  null_r3 +0.084  null_fu +0.010
+  p15_s13.txt    fU06 +0.103  null_r3 +0.069  null_fu +0.019
+  p15_s14.txt    fU06 -0.017  null_r3 +0.032  null_fu +0.042
+  p15_s15.txt    fU06 -0.042  null_r3 -0.227  null_fu -0.145
+  p15_s16.txt    fU06 -0.075  null_r3 +0.074  null_fu +0.156
+  p15_s17.txt    fU06 -0.050  null_r3 +0.023  null_fu -0.010
+  p15_s18.txt    fU06 +0.080  null_r3 -0.031  null_fu -0.069
+  p15_s19.txt    fU06 -0.081  null_r3 -0.086  null_fu +0.150
+  p15_s20.txt    fU06 -0.013  null_r3 +0.089  null_fu -0.267
+  p19_s13.txt  2 fU06 -0.009  null_r3 -0.034  null_fu -0.096
+  p19_s14.txt  2 fU06 +0.083  null_r3 +0.093  null_fu +0.036
+  p19_s15.txt  1 fU06 -0.091  null_r3 +0.068  null_fu -0.020
+  p19_s16.txt  1 fU06 -0.047  null_r3 -0.015  null_fu -0.057
+  p19_s17.txt  2 fU06 -0.054  null_r3 -0.076  null_fu +0.065
+  p19_s18.txt  1 fU06 +0.021  null_r3 +0.084  null_fu +0.049
+  p19_s19.txt  1 fU06 +0.092  null_r3 -0.127  null_fu -0.035
+  p19_s20.txt  1 fU06 +0.082  null_r3 -0.018  null_fu -0.111
+invalid: {'base': 0, 'fu': 0, 'base2': 0, 'fu2': 0}  max user CPU: {'base': 4.75, 'fu': 4.75, 'base2': 4.75, 'fu2': 4.75}

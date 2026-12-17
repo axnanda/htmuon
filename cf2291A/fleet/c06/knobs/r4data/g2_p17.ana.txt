@@ -1,0 +1,22 @@
+set    jobs  lt                    tk3                   lt+tk3                lttk-lt               lttk-tk             
+p04      24  +0.001 ± 0.030 (+0.0)  -0.014 ± 0.029 (-0.5)  +0.062 ± 0.030 (+2.1)  +0.061 ± 0.036 (+1.7)  +0.076 ± 0.027 (+2.8)
+p17      24  -0.073 ± 0.042 (-1.7)  -0.038 ± 0.051 (-0.7)  +0.036 ± 0.047 (+0.8)  +0.109 ± 0.055 (+2.0)  +0.074 ± 0.057 (+1.3)
+ALL      48  -0.036 ± 0.026 (-1.4)  -0.026 ± 0.029 (-0.9)  +0.049 ± 0.027 (+1.8)  +0.085 ± 0.033 (+2.6)  +0.075 ± 0.031 (+2.4)
+per instance (mean over seeds):
+  p04_s13.txt    lt +0.034  tk3 -0.159  lt+tk3 +0.063  lttk-lt +0.029  lttk-tk +0.221
+  p04_s14.txt    lt +0.040  tk3 +0.122  lt+tk3 +0.197  lttk-lt +0.157  lttk-tk +0.076
+  p04_s15.txt    lt +0.090  tk3 +0.178  lt+tk3 +0.208  lttk-lt +0.119  lttk-tk +0.030
+  p04_s16.txt    lt -0.164  tk3 -0.148  lt+tk3 -0.019  lttk-lt +0.145  lttk-tk +0.129
+  p04_s17.txt    lt -0.009  tk3 +0.008  lt+tk3 +0.118  lttk-lt +0.127  lttk-tk +0.110
+  p04_s18.txt    lt +0.021  tk3 -0.024  lt+tk3 -0.004  lttk-lt -0.025  lttk-tk +0.019
+  p04_s19.txt    lt +0.003  tk3 -0.082  lt+tk3 -0.033  lttk-lt -0.036  lttk-tk +0.049
+  p04_s20.txt    lt -0.002  tk3 -0.008  lt+tk3 -0.032  lttk-lt -0.030  lttk-tk -0.024
+  p17_s13.txt    lt -0.020  tk3 -0.132  lt+tk3 +0.090  lttk-lt +0.110  lttk-tk +0.222
+  p17_s14.txt    lt +0.009  tk3 +0.035  lt+tk3 -0.018  lttk-lt -0.027  lttk-tk -0.053
+  p17_s15.txt    lt -0.195  tk3 -0.080  lt+tk3 +0.054  lttk-lt +0.249  lttk-tk +0.134
+  p17_s16.txt    lt -0.064  tk3 -0.046  lt+tk3 +0.210  lttk-lt +0.274  lttk-tk +0.256
+  p17_s17.txt    lt +0.089  tk3 -0.118  lt+tk3 -0.081  lttk-lt -0.170  lttk-tk +0.037
+  p17_s18.txt    lt -0.099  tk3 +0.077  lt+tk3 -0.040  lttk-lt +0.059  lttk-tk -0.118
+  p17_s19.txt    lt -0.193  tk3 -0.101  lt+tk3 -0.144  lttk-lt +0.049  lttk-tk -0.043
+  p17_s20.txt    lt -0.107  tk3 +0.060  lt+tk3 +0.220  lttk-lt +0.327  lttk-tk +0.160
+invalid: {'base': 0, 'lt': 0, 'tk4': 0, 'lttk': 0}  max user CPU: {'base': 4.75, 'lt': 4.75, 'tk4': 4.74, 'lttk': 4.75}

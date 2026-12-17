@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""arun.py: paired multi-arm runner (ref.py protocol: all arms of a job at once, one per core, arm->core rotated per job).
+"""arun.py: paired multi-arm runner (ref.py protocol: all arms of a job at once, one per core, arm->core rotated per job and per seed pass).
 usage: arun.py TAG INSTS SEEDS ARM [ARM ...]
   INSTS : comma list of instance files or globs
   SEEDS : e.g. 1001-1006 or 1001,1002
@@ -46,7 +46,7 @@ t00 = time.time()
 for k, (f, sd) in enumerate(jobs):
     procs = []
     for i, (name, binp, env) in enumerate(arms):
-        core = cores[(i + k) % len(cores)]
+        core = cores[(i + k + k // len(files)) % len(cores)]   # rotate per seed pass too (fixed map when len(files) % 4 == 0)
         e = dict(os.environ); e.pop("TL", None); e.pop("MAXIT", None); e.update(env); e["SEED"] = str(sd)
         op = os.path.join(outdir, "%s_%s_%d.out" % (name, os.path.basename(f)[:-4], sd))
         fin = open(f, "rb"); fout = open(op, "wb")

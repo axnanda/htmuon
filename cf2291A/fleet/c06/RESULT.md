@@ -397,3 +397,115 @@ Held-out gain (`knobs/ana_int.py`): per instance choose the best setting (defaul
 ### Confirmation of the p15 glue-end effect on fresh instances (pv3 seeds 5-12 x 4 seeds, `knobs/k15.tsv`)
 fU 0.06 (variant 24) +0.094 ± 0.038 (6/8 instances positive; stand-ins +0.101 ± 0.030; pooled about +0.10 ± 0.024);
 fU 0.06 + GB x1.5 +0.084 ± 0.037; + targets x0.8 as well +0.052 ± 0.033. Variants kept: 24 and 27; 25/26 dropped.
+
+## r4 base patch on top of sol_final_r3_readable.cpp (coordinator, 17 Dec evening)
+Deliverable (`r4/`):
+- `mk_r4.py`: patches sol_final_r3_readable.cpp (md5 e17d80e0...).
+- `sol_r4_readable.cpp` (68,995 B).
+- `sol_r4.cpp`: `tools/minify.py`, VERIFY PASSED; 41,990 B; md5 c7c2f2fa1febf4d7b1c9c10e6b73e39d.
+- `r4.diff`.
+
+The pipeline reproduces sol_final_r3.cpp byte for byte from the readable (md5 476875a7...). The whole patch is one line:
+```
+bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);
+```
+Test 17 only: a 3-way tournament for block-move starts, plus the looseF cost-weight schedule (lamL = ln 1.5 up to el 0.4,
+tapering to 0 at el 0.8).
+
+Gate:
+- `midF&&fullW*8>=3*n&&m<=2*n` selects exactly the p04 and p17 stand-ins: 24/24 of theirs and 0/200 others (all 25
+  families' stand-ins + 60 small files; flags in `knobs/r4data/flags_all.txt`, made by `tools/mk_probe.py`).
+- The nearest outsiders are p16 (fullW/n ≤ 0.32) and p12/p25 (m/n ≈ 10).
+- `n>=390` drops p04 (n 358, against 419), where the change is null.
+
+Protocol for every number below:
+- Simultaneous arms, one per core, CPU clock, TL 4.75.
+- Fresh pv3 files (seeds ≥ 13) unless stated.
+- 2+2 = base, cand, base2, cand2; gain = mean of the two pairs.
+- "null" = base2 − base (same binary).
+- Max user CPU 4.75 s. g1–g7 had 1,888 runs and 0 invalid. mA1/mA2 had 1,024 runs and 1 invalid. That one was a
+  harness wall-kill (9 s) of a CPU-clock knob arm (p05_s2, tourK 3), starved by my concurrent judge-build check: user CPU
+  4.13 s at 9.0 s wall. It is not a solver failure, and that row is excluded.
+
+### Item (1): glue end fU 0.06 on the loose / ldF families: no gate (`knobs/r4data/g1_fu, g4_res`)
+| family | jobs | fU 0.06 vs r3 (2+2) | null base2 − base |
+|---|---|---|---|
+| p01 | 48 (16 files) | +0.015 ± 0.017 | +0.012 ± 0.020 |
+| p02 | 24 | +0.018 ± 0.018 | −0.023 ± 0.023 |
+| p06 | 24 | +0.030 ± 0.029 | −0.039 ± 0.030 |
+| p11 | 24 | −0.005 ± 0.018 | +0.007 ± 0.027 |
+| p13 | 24 | −0.014 ± 0.007 | +0.004 ± 0.011 |
+| p14 | 24 | −0.003 ± 0.022 | +0.018 ± 0.028 |
+| p15 | 48 (16 files) | +0.006 ± 0.019 | +0.046 ± 0.023 |
+| p19 | 24 | +0.009 ± 0.024 | −0.003 ± 0.028 |
+| all | 240 | +0.008 ± 0.007 | +0.008 ± 0.009 |
+
+- No family reaches the gate criterion (≥ +0.05 %, ≥ 2 se).
+- p01 was +0.042 ± 0.018 on seeds 13–20 and −0.012 ± 0.028 on 21–28.
+- The p15 lead from rounds 1 and k15 (+0.10 ± 0.03, +0.094 ± 0.038) does not replicate: +0.006 ± 0.019 on 16 new files.
+  All post-selection data pooled: +0.024 ± 0.017.
+- p24 (n 129): fU is a no-op, since glue needs n ≥ 200.
+- c13 variant 25 (fU 0.06 on tests 2 and 14) is harmless, with expected gain about 0.
+
+### Item (3): tourK 4 on p06 is a no-op by construction
+- r3 only tests `tourK>2`, and every p06 file has scanDef = 1, so tourK is already 3. Output at MAXIT 300000 is
+  byte-identical (md5).
+- The round-2 +0.062 ± 0.031 was therefore a null event. A direct run on fresh p06 (8 × 3, 2+2) gives
+  +0.028 ± 0.024 (`g3_p06`).
+- The same applies to every earlier "tourK 4" arm on scanDef/c3F tests (01 02 03 06 10 11 13 14 15 23):
+  p03 −0.083 ± 0.037, p10 +0.038 ± 0.056, p15 +0.032 ± 0.039, p23 +0.038 ± 0.049.
+- tourK 4 never differs from 3 in r3.
+
+### Item (2): p17 / p04, cost-weight schedule and tourK 3 (`g2_p17, g5_lttk, g6_r4`)
+| run | arms | p17 | p04 |
+|---|---|---|---|
+| round 2 (stand-ins s1–4 × 8) | λ on / tourK 3 | +0.081 ± 0.040 / +0.052 ± 0.042 | +0.014 ± 0.025 / −0.022 ± 0.024 |
+| g2 fresh s13–20 × 3, single base | λ on | −0.073 ± 0.042 | +0.001 ± 0.030 |
+| | tourK 3 | −0.038 ± 0.051 | −0.014 ± 0.029 |
+| | λ + tourK 3 | +0.036 ± 0.047 | +0.062 ± 0.030 |
+| g5 fresh s21–28 × 4, 2+2 (pre-registered λ + tourK 3) | λ + tourK 3 | **+0.140 ± 0.036** | +0.015 ± 0.022 |
+| g6 fresh s29–36 × 4, 2+2, the r4 binary itself (gate p04+p17) | r4 vs r3 | **+0.059 ± 0.028** (7/8 files > 0) | −0.001 ± 0.019 |
+| pooled independent fresh (g5 + g6) | | **+0.090 ± 0.022** | +0.006 ± 0.014 |
+
+- Neither knob alone holds. Pooled: λ +0.008 ± 0.029, tourK +0.016 ± 0.032.
+- The pair holds on p17 on two independent fresh sets, so it is gated on test 17.
+- On p04 the pair is null, so it is excluded (r4 is byte-identical to r3 there).
+- With the null over-dispersion below (se × 1.27), p17 is +0.090 ± 0.028, i.e. 3.2 se.
+- Expected r4 gain over r3: about +0.09 % on test 17, 0 elsewhere.
+
+### Safety
+- `tools/ident.sh` (MAXIT 300000, SEED 37), r3 vs r4: 164/168 identical. That covers 68 reference + 16 r3-set stand-ins,
+  60 small files and 28 p04 files; only p17_s1..s4 differ.
+- r4 vs the iknob2 build with ILT=1, ITK=4 on 48 p04/p17 files: 48/48 identical. The patch is exactly the tested setting.
+- r4 (p17 gate) vs r4a (p04+p17 gate, the g6 binary) on 28 p17 files: 28/28 identical. g6 therefore validates r4 on p17.
+- Minified judge build vs readable CPU build at MAXIT: 6/6 identical.
+- Judge build `sol_r4.cpp` at the default TL (`val_r4min.txt`): all valid, user CPU ≤ 4.72 s (13 p17 files + other families).
+
+### Protocol note: null over-dispersion and a runner fix
+- Over g1/g3/g4/g5 the 26 null columns give Σz² = 42.1 (ratio 1.62, p 0.02). Two exceed 3 se:
+  - g4 p15 +0.099 ± 0.031;
+  - g5 p04 −0.086 ± 0.026.
+  Per-job standard errors are about 1.27× optimistic in those runs.
+- One cause: `arun.py`, like `fleet/ref/ref.py`, rotates arm → core by job index k with seeds as the outer loop. When the
+  file count is a multiple of 4 (8 here, 68 in ref.py), each (file, arm) runs on the same core for every seed. Time-local
+  core slowdowns then do not average out within a file.
+- No persistent per-core effect was found: the four core pairs over 656 null pairs read between −0.013 and +0.023, ± 0.013.
+- `tools/arun.py` now rotates by k + k // nfiles. The null columns of g6/g7 give Σz² = 4.7 on 6 dof.
+
+### Round 3, set A: families 05, 09, 12, 13 (stand-ins s1–4 × 8 seeds, 3 settings per batch; `knobs/r4data/mA1, mA2`)
+| setting | p05 | p09 | p12 | p13 |
+|---|---|---|---|---|
+| targets ×0.8 | −0.049 ± 0.021 | −0.018 ± 0.031 | 0 | −0.024 ± 0.011 |
+| targets ×1.25 | +0.023 ± 0.019 | −0.026 ± 0.022 | 0 | +0.011 ± 0.011 |
+| GB ×0.5 | **+0.064 ± 0.021** (Q p 0.05) | −0.042 ± 0.028 | 0 | −0.012 ± 0.009 |
+| GB ×1.5 | −0.077 ± 0.029 (Q p 0.001) | +0.017 ± 0.024 | 0 | −0.014 ± 0.009 |
+| λ toggle (on) | +0.001 ± 0.024 | +0.019 ± 0.026 | 0 | −0.023 ± 0.009 |
+| tourK 3 (no-op on 13) | −0.063 ± 0.029 | −0.025 ± 0.029 | 0 | +0.003 ± 0.009 |
+
+- Held-out of per-instance choice among all 6 settings: 05 +0.036 ± 0.037, 09 −0.041 ± 0.046, 12 0, 13 +0.008 ± 0.012.
+- Pooled interaction Q 94.1 on 72 dof (p 0.04). That comes from p05 (Q 48.3 / 18) only.
+- p12 is exactly 0 for every setting and seed: the c12 beam fixes the result.
+- p05 glue lead: GB ×0.5 / ×1.5 give a coherent dose response (+0.064 / −0.077).
+  - Fresh p05 s13–20 × 4, 2+2 (`g7_p05`): **+0.034 ± 0.018**, not yet resolved.
+  - A second fresh set (s21–28) is queued. Gate it if pooled fresh is ≥ +0.05 % at ≥ 2 se.
+  - Candidate gate: midF && 4n ≤ m < 8n, i.e. p05 + p18. p18's GB ×0.5 arm is in batch mB2.

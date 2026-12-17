@@ -1,0 +1,22 @@
+set    jobs  fU06                  null_r3               null_fu             
+p01      24  -0.012 ± 0.028 (-0.4)  +0.042 ± 0.030 (+1.4)  +0.030 ± 0.031 (+1.0)
+p15      24  +0.024 ± 0.021 (+1.1)  +0.099 ± 0.031 (+3.2)  +0.061 ± 0.046 (+1.3)
+ALL      48  +0.006 ± 0.017 (+0.3)  +0.070 ± 0.022 (+3.3)  +0.045 ± 0.027 (+1.7)
+per instance (mean over seeds):
+  p01_s21.txt    fU06 +0.050  null_r3 +0.034  null_fu +0.149
+  p01_s22.txt    fU06 +0.041  null_r3 -0.030  null_fu +0.061
+  p01_s23.txt    fU06 -0.095  null_r3 +0.074  null_fu +0.127
+  p01_s24.txt    fU06 +0.066  null_r3 +0.072  null_fu -0.007
+  p01_s25.txt    fU06 -0.022  null_r3 -0.070  null_fu +0.024
+  p01_s26.txt    fU06 -0.114  null_r3 +0.163  null_fu -0.104
+  p01_s27.txt    fU06 -0.011  null_r3 +0.081  null_fu -0.073
+  p01_s28.txt    fU06 -0.011  null_r3 +0.015  null_fu +0.060
+  p15_s21.txt    fU06 +0.031  null_r3 +0.044  null_fu -0.014
+  p15_s22.txt    fU06 -0.021  null_r3 +0.135  null_fu -0.274
+  p15_s23.txt    fU06 +0.051  null_r3 +0.113  null_fu +0.181
+  p15_s24.txt    fU06 +0.052  null_r3 +0.195  null_fu +0.064
+  p15_s25.txt    fU06 +0.050  null_r3 +0.283  null_fu +0.168
+  p15_s26.txt    fU06 -0.025  null_r3 +0.019  null_fu +0.013
+  p15_s27.txt    fU06 -0.012  null_r3 -0.018  null_fu +0.340
+  p15_s28.txt    fU06 +0.066  null_r3 +0.017  null_fu +0.011
+invalid: {'base': 0, 'fu': 0, 'base2': 0, 'fu2': 0}  max user CPU: {'base': 4.75, 'fu': 4.75, 'base2': 4.75, 'fu2': 4.75}

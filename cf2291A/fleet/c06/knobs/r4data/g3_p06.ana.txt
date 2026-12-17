@@ -1,0 +1,15 @@
+set    jobs  tk4null               r3null                iknull              
+p06      24  +0.028 ± 0.024 (+1.2)  -0.042 ± 0.029 (-1.4)  +0.046 ± 0.031 (+1.5)
+p06A     15  +0.014 ± 0.034 (+0.4)  -0.050 ± 0.034 (-1.5)  +0.062 ± 0.039 (+1.6)
+p06W      9  +0.053 ± 0.030 (+1.7)  -0.029 ± 0.056 (-0.5)  +0.019 ± 0.053 (+0.4)
+ALL      24  +0.028 ± 0.024 (+1.2)  -0.042 ± 0.029 (-1.4)  +0.046 ± 0.031 (+1.5)
+per instance (mean over seeds):
+  p06_s13.txt  1 tk4null +0.071  r3null +0.042  iknull -0.117
+  p06_s14.txt  2 tk4null +0.071  r3null -0.105  iknull +0.173
+  p06_s15.txt  2 tk4null -0.138  r3null +0.002  iknull +0.064
+  p06_s16.txt  2 tk4null +0.037  r3null -0.023  iknull -0.056
+  p06_s17.txt  2 tk4null +0.012  r3null -0.025  iknull +0.011
+  p06_s18.txt  1 tk4null +0.107  r3null -0.048  iknull +0.122
+  p06_s19.txt  1 tk4null -0.021  r3null -0.079  iknull +0.053
+  p06_s20.txt  2 tk4null +0.086  r3null -0.098  iknull +0.116
+invalid: {'base': 0, 'tk4': 0, 'base2': 0, 'tk42': 0}  max user CPU: {'base': 4.75, 'tk4': 4.74, 'base2': 4.75, 'tk42': 4.74}

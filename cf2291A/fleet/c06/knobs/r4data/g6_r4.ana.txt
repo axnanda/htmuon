@@ -1,0 +1,22 @@
+set    jobs  r4                    null_r3               null_r4             
+p04      32  -0.001 ± 0.019 (-0.1)  -0.050 ± 0.035 (-1.4)  -0.032 ± 0.027 (-1.2)
+p17      32  +0.059 ± 0.028 (+2.1)  +0.032 ± 0.034 (+1.0)  -0.006 ± 0.054 (-0.1)
+ALL      64  +0.029 ± 0.017 (+1.7)  -0.009 ± 0.025 (-0.4)  -0.019 ± 0.030 (-0.6)
+per instance (mean over seeds):
+  p04_s29.txt    r4 -0.070  null_r3 -0.068  null_r4 -0.036
+  p04_s30.txt    r4 +0.045  null_r3 -0.210  null_r4 -0.065
+  p04_s31.txt    r4 -0.015  null_r3 +0.116  null_r4 +0.010
+  p04_s32.txt    r4 -0.003  null_r3 -0.045  null_r4 -0.040
+  p04_s33.txt    r4 +0.040  null_r3 -0.052  null_r4 -0.028
+  p04_s34.txt    r4 -0.046  null_r3 +0.136  null_r4 -0.082
+  p04_s35.txt    r4 -0.015  null_r3 -0.251  null_r4 +0.031
+  p04_s36.txt    r4 +0.053  null_r3 -0.022  null_r4 -0.044
+  p17_s29.txt    r4 +0.038  null_r3 +0.111  null_r4 +0.046
+  p17_s30.txt    r4 +0.016  null_r3 +0.030  null_r4 -0.013
+  p17_s31.txt    r4 +0.015  null_r3 +0.087  null_r4 -0.036
+  p17_s32.txt    r4 +0.151  null_r3 +0.100  null_r4 +0.021
+  p17_s33.txt    r4 +0.023  null_r3 +0.003  null_r4 -0.492
+  p17_s34.txt    r4 -0.054  null_r3 -0.022  null_r4 +0.242
+  p17_s35.txt    r4 +0.117  null_r3 -0.007  null_r4 +0.233
+  p17_s36.txt    r4 +0.169  null_r3 -0.045  null_r4 -0.046
+invalid: {'base': 0, 'r4': 0, 'base2': 0, 'r42': 0}  max user CPU: {'base': 4.75, 'r4': 4.75, 'base2': 4.75, 'r42': 4.74}
