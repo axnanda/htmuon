@@ -307,7 +307,7 @@ if(k>1){SR w=W[route[k-1]*ST+u];g+=w.s;e+=w.r;}
 f=scoreOf(g,e,c);
 return true;
 }
-struct BS{ull m;double v;int p;short l;};static bool bFx=0,bDt=0;static int bSl[MAXN];
+struct BS{ull m;double v;int p;short l;};static bool bFx=0;static int bSl[MAXN];
 static bool bSlots(){int d[MAXN],f[64]={};iota(d,d+n,0);sort(d,d+n,[](int a,int b){return lo[a]<lo[b];});for(int t=0;t<n;t++){int x=d[t],s=0;while(s<64&&f[s]>=lo[x])s++;if(s>63)return 0;bSl[x]=s;f[s]=hi[x];}return 1;}
 #define KL(a,b) (Ov[a]*PIv[b]<Ov[b]*PIv[a])
 static void bBeam(int*R,int K,double tE){double G=0,iB=1./B,tS=now(),cs=3e-7;for(int k=1;k<n;k++)G+=W[R[k]*ST+R[k+1]].s;double iQ=1/(Qsum+G);
@@ -328,7 +328,7 @@ for(auto&e:ch){size_t i=(e.m*0x9E3779B97F4A7C15ULL^e.l*0xC2B2AE3D27D4EB4FULL)>>4
 rM=(rM|1ULL<<bSl[R[ps]])&~L;for(auto&e:cm)if(e.m==rM&&e.l==R[ps]){swap(e,cm[0]);break;}
 if((int)cm.size()>K)nth_element(cm.begin()+1,cm.begin()+K,cm.end(),gt),cm.resize(K);
 for(auto&e:cm)pa[ps].push_back(e.p),la[ps].push_back(e.l);
-double t=now();if(cm.size()>99)cs=cs*.7+.3*(t-tS)/cm.size();tS=t;if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));else if(bDt&&(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD))return;}
+double t=now();if(cm.size()>99)cs=cs*.7+.3*(t-tS)/cm.size();tS=t;if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));}
 int i=max_element(cm.begin(),cm.end(),[](const BS&a,const BS&b){return a.v<b.v;})-cm.begin();double f0,f;ll c;static int T[MAXN+2];
 for(int k=n;k;k--)T[k]=la[k][i],i=pa[k][i];if(evaluateOrder(R,f0,c)&&evaluateOrder(T,f,c)&&c<=B&&f>f0)memcpy(R+1,T+1,4*n);}
 static bool deadlineOrder(int*out,bool backwards){
@@ -694,7 +694,7 @@ ll lsP[2]={0,0},lsA[2]={0,0},lsP0[2]={0,0},lsA0[2]={0,0},lsPw[2]={0,0},lsAw[2]={
 int pLq=128;double rhoRef=0.28,rhoPow=4.0,pLmin=0.04,lsDecay=0.8;bool lsAda=true;
 const int pLq0=pLq;
 ll iters=0,acc=0;int dbgLast=-1;ll dbgAcc=0,dbgIt=0;
-bool b8=!o2&&n>=200&&m*2>=5*n&&m<4*n&&fullW*8>=n&&fullW*8<3*n,bG=b8||(!o2&&n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n);bFx=maxIt>0;bDt=dS;double tBm=bG*(b8?.45:.6)*TL;TL-=tBm;
+bool b8=!o2&&n>=200&&m*2>=5*n&&m<4*n&&fullW*8>=n&&fullW*8<3*n,bG=b8||(!o2&&n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n);bFx=maxIt>0;double tBm=bG*(b8?.45:.6)*TL;TL-=tBm;
 double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;
 SA_DUR/=runsLeft;
 ll runIt0=0,runBud=max(1LL,maxIt/runsLeft);

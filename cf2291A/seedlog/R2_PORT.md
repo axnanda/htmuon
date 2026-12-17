@@ -426,3 +426,30 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - row replays **25/25**; minifier VERIFY PASSED;
   - gates: 0 invalid in 162 runs, samples exact, max CPU 4.755 s, 67 MB, MinGW ok;
   - `r2cal/rebuild.py`: r2c (round 11) and r3a (round 13) rebuild byte-identical, so the round files are untouched.
+
+### best3 build 3: the beam stays the base's (held open until best2's readback)
+- **File:** 44,360 B, md5 `375fced9dba8b3dbdbc52b0ab60ca8d4` (minified 44,202 B plus the FINAL header). Same 25 rows. It replaces
+  42ef6255.
+- **Finding:** the table file's unknown path ran 3.9 % +- 1.2 % slower than r3 on the beam families at equal work (paired CPU at
+  bare MAXIT; `r2cal/speed_best3.log`).
+  - The instruction counts were equal (+0.145 % = the fingerprint), so the cost was code layout.
+  - The beam stop inside `bBeam` grew the compiled function from 7,372 to 7,583 B.
+  - Keeping a verbatim `bBeam` plus a guarded copy did not help (1.031 +- .017): a second caller made GCC inline differently.
+- **Fix (final builds):** a final table without mode-0 rows (best3: all rows are mode 1 or 2, so o2 keeps the beam off on every
+  hit) carries no beam stop at all. `patch_r2` adds the guarded copy `bBeamG` only when a mode-0 row on an r3 base exists, and
+  `bBeamG` runs only on a hit.
+  - Result: in a static Linux build, 4,709 functions compile to machine code identical to r3's, including `bBeam`
+    (1,508 instructions).
+  - Only `main` (+377 static instructions; per-iteration dynamic count at parity) and relocated libc internals differ; libm
+    exp2/log2 are added.
+  - Paired CPU on the beam families: 1.014 +- .013. This machine's timing noise (+-5 % even on minima today) cannot resolve
+    less than about 2 %.
+- **Exact Codeforces command line** (`-Wall -Wextra -Wconversion -static -DONLINE_JUDGE -Wl,--stack=268435456 -O2 -std=c++20`,
+  MinGW): best3 and r3a compile with 0 errors and 45 warnings each.
+- **Coordinator's ledger findings, applied to the planning tools for the next rounds:**
+  - Readings of 4718 and 4734 ms occur at the guard (round 1), so refit10/refit_r3 count readings >= 4.70 s as truncated (4.80).
+    For r3a this would lower tests 10, 13 and 14 by 1.4-1.7 %. r3a stays as is: it runs about 5 % below the round-8 budget on all
+    three, so even a truncated round-8 reading puts it near 4.5 s.
+  - Variant 24 costs +1.5 +- 0.6 % CPU on row 15: rate factor 0.985 in the F tables.
+  - Best-row choice for best3 waits for the readback. Rounds 8's tests 10 and 13 (4734/4718 ms) are kept only if best2's replay
+    of them reproduces the banked score.

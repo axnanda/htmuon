@@ -7,7 +7,8 @@ import sys, json, statistics as S
 sys.path.insert(0, '/home/user/htmuon/cf2291A/seedlog'); import mk_seed as M
 SL = '/home/user/htmuon/cf2291A/seedlog'
 st = json.load(open(SL + '/seedstate.json')); log = M.readlog(SL + '/seedlog.tsv')
-F = {(3, 22): 0.844, (10, 23): 1.158, (23, 23): 1.212, (6, 20): 1.0, (19, 20): 1.0}
+F = {(3, 22): 0.844, (10, 23): 1.158, (23, 23): 1.212, (6, 20): 1.0, (19, 20): 1.0, (15, 24): 0.985}   # (15, 24): coordinator's gate, v24 costs +1.5 +- 0.6 % CPU on row 15
+TT = 4.70   # a judge reading at or above this may be guard-truncated (round 1: guard-level readings of 4718 and 4734 ms); it counts as 4.80
 TS, TMAX = 4.45, 4.50
 K = M.knowledge(dict(rounds=[r for r in st['rounds'] if r['k'] <= 7]), log)
 rounds = {r['k']: r for r in st['rounds']}
@@ -18,7 +19,7 @@ for i, T in sorted(K.items()):
     for k in (8, 9):
         row = [r for r in rounds[k]['rows'] if r[0] == key[0] and r[1] == key[1]][0]
         sc, tms, mb = log[(k, i)]; t = tms / 1000.0; eff = 4.0 * row[4]; v = row[3]
-        tt = 4.80 if t >= 4.745 else t
+        tt = 4.80 if t >= TT else t
         rho = (tt - s0) / eff * (F.get((i, v), 1.0) if v else 1.0)
         rh.append(rho); desc.append('r%d: %.3f %.3f%s v%d' % (k, eff, t, 'T' if t >= 4.745 else '', v))
     mr = S.mean(rh); xr = max(rh)

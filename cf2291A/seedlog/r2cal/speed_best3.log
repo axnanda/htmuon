@@ -1,0 +1,16 @@
+# Speed of the table file's unknown path vs sol_final_r3 (Linux g++ -O2 -std=c++20 -static -DONLINE_JUDGE; bare MAXIT, identical work,
+# outputs proven identical). pairspeed.py: simultaneous pairs on two cores, CPU(A)/CPU(B).
+# A = best3 with the beam stop inside bBeam (builds 83046bd8 / 42ef6255), B = r3, MAXIT 1.5M:
+p09m 1.0353 +- .0184 (8) | p13_s1 0.9925 +- .0182 | p05_s1 1.0047 +- .0261 | p03_s1 0.9902 +- .0154 | p21_s1 1.0438 +- .0092 | p01_s1 0.9978 +- .0078
+beam families, 16 pairs each: p21_s2 1.0589 +- .0188 | p12_s2 1.0222 +- .0313 | p25_s2 1.0567 +- .0215 | p08_s2 1.0185 +- .0225 | all 1.0391 +- .0119
+# null control r3 vs r3: p21_s1 1.0000 +- .0163 (12) | p09m 1.0150 +- .0559 (12)
+# instruction counts at MAXIT 300k on p21_s2 (callgrind): best3 9,319,786,088 vs r3 9,306,294,803 = +0.145 % (the fingerprint): same work,
+# so the beam's extra CPU is code layout: the stop branch (inlined clocks) made bBeam 7583 B instead of 7372 B.
+# A = verbatim bBeam + guarded copy bBeamG (second caller: GCC re-inlines, bBeam 6924 B): beam families 1.0309 +- .0173 (no better)
+# A = best3 without any beam stop (bBeam machine code identical to r3's, 1508 instructions): beam families 1.0140 +- .0125 (16 pairs each),
+#     then 24 pairs each p21 1.0291 +- .0234, p25 1.0531 +- .0334, p08 0.9726 +- .0336 (machine noise +-12 % per pair at that time)
+# minspeed.py (one core, alternating, minimum of 10): p21 r3 2.034 / stop-free 1.919 / with stop 1.967; p25 2.044 / 2.144 / 2.092:
+#     +-5 % even on minima, so wall timing cannot resolve 1-3 % on this machine today.
+# Machine code, static Linux build: 4709 functions identical to r3 (bBeam, sampleHB, precBounds, evaluateOrder, assignment, ...);
+# 37 differ: main (+377 instructions: table, det schedule, mode gates; its per-iteration Ir is at parity, icount_best3.log) and
+# relocated libc internals of the same size; best3 adds libm exp2/log2 (det budget formula).
