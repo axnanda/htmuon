@@ -16,10 +16,14 @@ constraints, `pair.py` paired runner, `mkexp.py` env-knob experiment build, iden
   stays 1.15 % below at 4.75 s and 0.76 % below at 300 s. So on p15-like instances annealing has a glass floor about 0.8 %
   under a reachable optimum, caused mainly by the windows (landscape, not wall mechanics).
 - Headroom to 60 s: p15 +0.54 %, p14 +0.23 %, p02 +0.13 %, p01/p11 about +0.18 %, p24 converged; nothing more from 60 to 300 s.
-- 30 calibration arms (risk weight, both acceptance targets, temperature scale, glue, gap60 bonus and its windows, cost-weight
+- 57 calibration arms in 19 screens (risk weight, both acceptance targets, temperature scale, glue, gap60 bonus and its windows, cost-weight
   lambda, quench length and temperature, heat-bath cut, tournament size, hop scan, restarts, looseF and ldF thresholds) are
   all null or negative at class level: r2's calibration is at its optimum for c15 (ldF was largely tuned on these families).
 - Only lead: a 2-3x stronger gap60 consensus-edge bonus gives about +0.07 % on p15-like instances (see C1-C3), 0 on p02/p14.
+  Resolved on fresh p15 instances (C3: +0.067 +- 0.020, 3.3 se) and packaged as an optional +135 B gated patch, but it is
+  worth about +0.01 % on the class average and does not move the planted glass floor.
+- For the c10 owner: the same planted test gives the sparse stand-ins the largest constraint-attributable search deficit
+  (p10_s1 about 1.5 %, p23_s1 about 0.8 % beyond their unconstrained 4.75 s gap).
 
 ## Step 0a: constraint ablation (the question in the brief)
 
@@ -52,7 +56,6 @@ planted instance, so the planted instance's optimum is at least its score.
 |---|---|---|---|---|
 | p15_s1 | -77.863 | -79.006 -79.047 -79.121 -78.889 (-79.016: 1.15 below) | -78.638 (0.78 below) | 0.24 below |
 | p02_s1 | -80.727 | -81.171 -80.727 -81.105 -81.221 (-81.056: 0.33 below) | -80.892 (0.17 below) | 0.34 below |
-
 | p15_s1 windows only | -77.863 | -79.298 -79.469 -79.137 -79.472 (-79.344: 1.48 below) | | |
 | p15_s1 precedence only | -77.863 | -78.906 -78.468 -78.732 -78.777 (-78.721: 0.86 below) | | |
 | p15_s1 windows widened by 6 / 12 / 24 / 48 (objective only, output not valid for the true windows) | -77.863 | 1.10 / 1.18 / 0.87 / 0.81 below (4 seeds each) | | |
@@ -74,6 +77,16 @@ planted instance, so the planted instance's optimum is at least its score.
   p24_s1 returns the planted order exactly in 4/4 seeds; p11_s1 0.08 % below; p01_s1 0.19 %; p14_s1 0.41 %; p02_s1 0.33 %;
   p15_s1 1.15 %. The glass floor is specific to the weak-cost, large-N sub-family (p15 = judge test 15 if its O and pin are
   correlated as in pv3).
+- Planted lab (p15 s1-s4 planted along 120-300 s unconstrained orders, 4 seeds each, 4.75 s): baseline 1.10-1.17 % below the
+  known orders on all four. No knob moves the floor by more than 0.1 %: consensus bonus 0.6 + counting to 0.6 -0.003 +- 0.079,
+  glue x1.67 -0.118 +- 0.052, temperature x1.15 -0.019 +- 0.064, A1 x0.7 +0.091 +- 0.050, A0 x1.25 +0.093 +- 0.064, no early
+  cost weight -0.031 +- 0.058, heat-bath swap share 24 % -0.156 +- 0.076, heat-bath insertion share 58 % -0.064 +- 0.064,
+  two half-length runs -0.463 +- 0.069 (L1-L3).
+- Same planted test on other classes' stand-ins (for their owners; reference = 100 s unconstrained order; same pv3 pairs
+  recipe, span 1.0, so p06's span 0.5 is not reproduced): planted gap at 4.75 s / unconstrained 4.75 s gap to the 100 s
+  order: p06_s1 0.36 / 0.28; p13_s1 0.05 / 0.10; p17_s1 0.03 / - (3 of 4 seeds exact); **p10_s1 2.03 / 0.57; p23_s1
+  1.58 / 0.80**. So the sparse family c10 shows the largest constraint-attributable search deficit (about 1.5 % and 0.8 %),
+  larger than p15's 0.9 %.
 - Repair-based warm starts do not work: an EDF-style list schedule that follows the unconstrained 300 s order scores -130.9
   on p15_s1 (solver -81.0); repairing the widened-window planted solutions to the true windows gives -82.9 ... -96.0 against
   -79.3 for the direct anneal.
@@ -99,7 +112,8 @@ Paired, all arms of a job at the same time on separate cores; gain = 100 ln(arm/
 p14, p15 stand-ins s1-s4 x 2 seeds (24 jobs). Knob names: `RWM` risk weight in the dynamics only (record stays exact),
 `A0M`/`A1M` acceptance-rate targets at el=0/1, `THB` gap60 consensus-edge bonus (default 0.2 base), `GBM` glue bonus (0.3
 base), `BASEM` temperature scale, `LAM0` early cost weight (1.5), `USESKIP`/`SKIPR` hop scan, `RUNS` restarts, `LN` looseF
-min n, `QF`/`QM` final quench length/temperature, `CUTK` heat-bath cut, `LDN` ldF min n.
+min n, `QF`/`QM` final quench length/temperature, `CUTK` heat-bath cut, `LDN` ldF min n, `TOURK` tournament size, `THC`
+end of consensus counting (default 0.35), `PHS`/`PHB` heat-bath swap/insertion shares.
 
 | screen | instances | arm 1 | arm 2 | arm 3 |
 |---|---|---|---|---|
@@ -120,6 +134,8 @@ min n, `QF`/`QM` final quench length/temperature, `CUTK` heat-bath cut, `LDN` ld
 | S13 | large | QF 0.06: -0.019 +- 0.038 | QF 0.1: +0.010 +- 0.036 | QM 0.4: +0.002 +- 0.039 |
 | S14 | large | QM 0.1: -0.056 +- 0.049 | CUTK 8: -0.023 +- 0.028 | CUTK 13: -0.033 +- 0.038 |
 | S17 | p01+p11 s1-s8 (16) | LDN 350 (ldF off): -0.073 +- 0.039 | QF 0.06: -0.050 +- 0.028 | CUTK 8: -0.001 +- 0.025 |
+| S18 | large | tournament size 2: -0.075 +- 0.038 (p15 -0.215 +- 0.078) | 4: +0.011 +- 0.026 | 5: +0.023 +- 0.030 |
+| S19 | p15 s5-s20 x 2 (32) | THB 0.6, count to 0.6: +0.073 +- 0.038 | THB 0.4, count to 0.87: +0.066 +- 0.040 | THB 0.8, count to 0.6: +0.023 +- 0.038 |
 
 Confirmation of the only lead (stronger gap60 consensus bonus), fresh instances and fresh seeds:
 - C1, THB 0.4, p02/p14/p15 s5-s12 x seeds 801/802 (48 jobs), referee 2+2 arms: cand-base +0.016 +- 0.030; 2+2 +0.002 +- 0.020
@@ -128,8 +144,6 @@ Confirmation of the only lead (stronger gap60 consensus bonus), fresh instances 
   +0.091 +- 0.040.
 - Verdict: the consensus bonus is worth about +0.06-0.09 % on p15-like (weak-cost) instances and 0 +- 0.03 on p02/p14.
   Below the +0.15 % bar; not shipped. The screens' p15 numbers were inflated by sharing one base run across three arms.
-| S18 | large | tournament size 2: -0.075 +- 0.038 (p15 -0.215 +- 0.078) | 4: +0.011 +- 0.026 | 5: +0.023 +- 0.030 |
-| S19 | p15 s5-s20 x 2 (32) | THB 0.6, count to 0.6: +0.073 +- 0.038 | THB 0.4, count to 0.87: +0.066 +- 0.040 | THB 0.8, count to 0.6: +0.023 +- 0.038 |
 
 ## Optional patch (below the bar; not recommended unless the bytes are free)
 `fleet/c15/mk_wkc.py` (applied: `fleet/c15/sol_c15_wkc.cpp`, 63,527 B = r2 + 135 B). Gate `wkC = looseF && (cost of the input
