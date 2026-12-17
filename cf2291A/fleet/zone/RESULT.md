@@ -12,7 +12,9 @@ windows (even with exact keep-best acceptance) is worth at most the same time gi
 ## Setup
 - Instances: pv3 stand-ins (fleet-mid `fleet/merge/pv3`, copied to `pv3/`) for the 17 large tests 02 03 04 05 06 09 10
   12 13 14 15 17 18 21 22 23 25, seeds s1-s4 (68 files).
-- Referee: `claude/fleet-ref` 1558aca `ref.py`, run on a local copy. The branch has no `inst/*.txt.xz` and no
+- Referee: `claude/fleet-ref` `ref.py`, run on a local copy (1558aca; the later commits change only the busy check and
+  small-mode printing). The official `inst/` (2a85fb6) is md5-identical to these pv3 files (checked p03_s1, p13_s4), and its
+  `base/sol_final.cpp` is byte-identical. The runs are therefore equivalent to official referee runs (same seeds 1001...). The branch has no `inst/*.txt.xz` and no
   `base/sol_final.cpp`, because `cf2291A/.gitignore` matches `inst/` and `sol_*`; the coordinator was told. The copy uses the
   68 pv3 files above and base = sol_final 878a446 with wallSlack=100 (CPU clock). The candidate is `zone.cpp` with
   wallSlack=100, configured with `CAND_ENV`.
@@ -94,6 +96,13 @@ Setup:
 - So the 4.75 s order is already at (or within 0.04% of) the optimum arrangement of each window's agent set.
 - Wider windows do not help either. W = 150 on p03 (oracle: +0.58%, +0.31%, +0.22% in the three windows), 2 s each, ZTH
   0.25: the re-anneal ends 0.01-0.04% below the 4.75 s order and never beats it.
+- Agent-set overlap per window is the same between a short and the long run as between two short runs, so every run
+  settles on a different agent-to-window assignment:
+
+  | W | short1-long | short2-long | short1-short2 |
+  |---|---|---|---|
+  | 50 | 0.66-0.70 | 0.61-0.74 | 0.63-0.71 |
+  | 150 | 0.82-0.86 | 0.84-0.87 | 0.83-0.86 |
 - **The 5-min gain is in which agents sit in which part of the chain (scale ≥ 50-150 positions), not in local
   arrangement.** Window-restricted moves cannot change that assignment, and the global anneal changes it only with time.
 
@@ -112,7 +121,7 @@ This is the effect B and C were meant to exploit. Equalizing acceptance across r
 
 ## 4. Referee results (TL 4.75)
 
-| variant | env | mode | gain % (2+2 arms) | single pair |
+| variant | env | mode | 2+2 arms | gain % cand−base (number to report) |
 |---|---|---|---|---|
 | A zone, fixed set W80/40, 30% of time | ZF=0.7 ZTH=0.1 | quick | −0.151 ± 0.041 | −0.217 ± 0.056 |
 | A zone as windowed quench, 10% of time | ZF=0.9 ZTH=0.05 ZTC=0.02 | quick | −0.035 ± 0.028 | −0.047 ± 0.041 |
