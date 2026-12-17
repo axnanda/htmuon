@@ -9,7 +9,7 @@ invalid in every run, duplicate floors within 1 se):
 |---|---|---|
 | A. parallel tempering K = 3 (from el 0.4) | **−0.357 ± 0.067 (−5.3 se)** | −0.347 ± 0.060 |
 | A. parallel tempering K = 4 (from el 0.4) | **−0.359 ± 0.069 (−5.2 se)** | −0.341 ± 0.059 |
-| A. parallel tempering K = 8 (from el 0.4) | **−0.278 ± 0.054 (−5.1 se)** | −0.269 ± 0.047 |
+| A. parallel tempering K = 8 (from el 0.4) | **−0.278 ± 0.054 (−5.1 se)**; compact deliverable `sol_ptA.cpp`: −0.373 ± 0.064 (−5.8 se) | −0.269 ± 0.047; −0.359 ± 0.063 |
 | A. parallel tempering K = 4, late (from el 0.8) | **+0.000 ± 0.021 (0.0 se)** | −0.007 ± 0.018 |
 | B. sawtooth with measured melting, 4 cycles (from el 0.4) | **−0.140 ± 0.035 (−4.0 se)** | −0.153 ± 0.034 |
 
@@ -143,7 +143,17 @@ trips (mean 21.6 rounds, `diag/memchk_*`), and the score was no better (−0.37 
 
 ## Validity
 
-(pending: `ref.sh small` for both deliverables, `ref.sh` default for sol_ptA.cpp)
+- `ref.sh sol_ptA.cpp small` (20 small, 16 tight-budget, 24 pinned/narrow-window instances): 0 invalid in all arms, max
+  user CPU 4.74 s, 15.5 MB; −0.029 ± 0.016 against sol_final (it is sol_final below n = 350).
+- `ref.sh sol_ptB.cpp small`: 0 invalid, max user CPU 4.75 s, 15.4 MB; −0.003 ± 0.010.
+- `ref.sh sol_ptA.cpp` (default, the compact deliverable itself): **−0.373 ± 0.064 (−5.8 se)**, 0 invalid. This agrees with
+  the readable build's K = 8 run (−0.278 ± 0.054) within 1.1 se, so the deliverable is the engine that was measured.
+
+## Mechanism probe at TL 20 s (not a result: wrong budget, 17 jobs, local q4)
+
+PT K = 8 (frozen memory, same ladder) against sol_final, both at TL 20 s CPU: −0.324 ± 0.104 (first copies), −0.383 ± 0.126
+(both copies), duplicate floor +0.046 ± 0.038 (`screens/r_tl20.txt`). With 4.2× the time the replicas still lose about the
+same. A 4× faster kernel would not make replica exchange pay at n = 400–500 either.
 
 ## What I would not do again / what is left
 
@@ -152,5 +162,5 @@ trips (mean 21.6 rounds, `diag/memchk_*`), and the score was no better (−0.37 
   coupling is worth 0.
 - The only regime where tempering is free is where the baseline has already converged (13, 12, 05, 25, 21, 18), and there
   it gains nothing either.
-- Tempering would need the replicas to relax in much less than 1/K of the late phase. That is a property of the
-  kernel's speed (the "leaders reach our 1-5 minute quality in 5 s" gap), not of the temperature control.
+- Tempering would need each replica to relax within 1/K of the late phase. At TL 20 s that is still not the case. The
+  temperature control is not where the gap to the leaders is.

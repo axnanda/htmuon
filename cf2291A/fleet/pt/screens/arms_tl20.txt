@@ -1,0 +1,4 @@
+base20|TL=20|/home/user/htmuon/cf2291A/fleet/pt/bin/base
+pt8t20|TL=20 PTK=8 PTMEM=2|/home/user/htmuon/cf2291A/fleet/pt/bin/ptd
+base20b|TL=20|/home/user/htmuon/cf2291A/fleet/pt/bin/base
+pt8t20b|TL=20 PTK=8 PTMEM=2|/home/user/htmuon/cf2291A/fleet/pt/bin/ptd
