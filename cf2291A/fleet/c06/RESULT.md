@@ -336,3 +336,43 @@ help, not only its speed. **Task B stopped as a clean negative** (no SIMD build,
 Seed spread on natural p10 / p23 at 4.75 s (8 seeds per file): sd of 100 ln P per file 0.14-0.39 % (p10 mean 0.284 %,
 p23 0.247 %); best-of-8 minus mean 0.23-0.50 % (p10 0.384 %, p23 0.395 %), about 1.4 sd as expected for the maximum of 8.
 A per-test seed table could harvest about 0.4 % on tests 10 and 23 with 8 draws each.
+
+## Follow-up task C: which knobs have an instance-specific optimum? (base r3, for the per-test variant table)
+Setup: r3 = origin/claude/fleet-c09 `cf2291A/fleet/c09/sol_final_r3.cpp` (CPU clock); `knobs/mk_iknob.py` adds env knobs
+applied right before the main loop (after every family setting), inert when unset (byte-identical at MAXIT on 5 checks).
+Every job runs r3 and 3 settings at once (one per core, TL 4.75), 4 stand-ins per family x 8 seeds (1001-1008).
+Held-out gain (`knobs/ana_int.py`): per instance choose the best setting (default = 0) on seeds 1001-1004, score it on
+1005-1008, and the reverse; mean over both directions and instances. Interaction test: Q = sum over instances of
+(instance mean - weighted mean)^2 / se^2, chi2 with 3 dof per setting, pooled over settings.
+
+### Round 1: families 03, 10, 15, 23 (15 settings; raw rows `knobs/i1..i5.tsv`, full output `knobs/int_round1.txt`)
+| setting | p03 | p10 | p15 | p23 |
+|---|---|---|---|---|
+| acceptance targets x0.8 | +0.021 ± 0.046 | -0.201 ± 0.067 | **+0.097 ± 0.040** | -0.042 ± 0.068 (Q p 0.025) |
+| targets x1.25 | -0.050 ± 0.043 | -0.066 ± 0.044 | -0.139 ± 0.036 | -0.011 ± 0.077 |
+| glue GB x0.5 | -0.189 ± 0.049 | -0.335 ± 0.071 | -0.176 ± 0.040 | -0.466 ± 0.085 |
+| glue GB x1.5 | -0.021 ± 0.038 | -0.214 ± 0.064 | **+0.098 ± 0.039** | -0.164 ± 0.056 |
+| gThr 0.45 | +0.031 ± 0.044 | -0.097 ± 0.063 | -0.025 ± 0.040 | -0.068 ± 0.052 |
+| cost-weight λ toggle | +0.030 ± 0.044 | -0.111 ± 0.064 | +0.018 ± 0.039 (Q p 0.08) | -0.104 ± 0.076 |
+| pHS 20 | -0.086 ± 0.045 | +0.066 ± 0.051 (Q p 0.04) | -0.022 ± 0.042 | -0.072 ± 0.053 |
+| tourK 1 | -0.240 ± 0.047 | -0.100 ± 0.066 | -0.214 ± 0.036 | -0.089 ± 0.052 |
+| tourK 4 | -0.083 ± 0.037 | +0.038 ± 0.056 | +0.032 ± 0.039 | +0.038 ± 0.049 |
+| quench from el 0.80 | -0.129 ± 0.042 (Q p 0.008) | -0.094 ± 0.062 | -0.037 ± 0.034 | -0.167 ± 0.068 |
+| quench from el 0.87 | -0.077 ± 0.042 | -0.108 ± 0.069 | -0.000 ± 0.031 (Q p 0.003) | -0.004 ± 0.063 |
+| quench from el 0.92 | -0.015 ± 0.049 | -0.089 ± 0.067 | +0.009 ± 0.031 | +0.033 ± 0.058 |
+| c03B params outside c03 (pHB 66, pHS 34, adA1 x2, tourK 3) | -0.089 ± 0.053 | -0.412 ± 0.071 | -0.349 ± 0.038 | -0.720 ± 0.073 |
+| glue end fU 0.06 (c10's value) | -0.007 ± 0.045 | +0.077 ± 0.047 (no-op here: null control) | **+0.101 ± 0.030** | -0.041 ± 0.085 (no-op) |
+| adA1 x2 | -0.152 ± 0.052 | -0.093 ± 0.081 | -0.344 ± 0.030 | -0.276 ± 0.075 |
+(32 jobs per cell; 100 ln(setting / r3), mean ± se.)
+- Pooled interaction: Q 233.8 on 180 dof, p 0.004 (03 p 0.012, 10 p 0.06, 15 p 0.04, 23 p 0.62). Q/df 1.3: true per-instance
+  deviations from the family effect of about 0.05 % sd.
+- Held-out gain of choosing per instance among all 15 settings: 03 -0.116 ± 0.072, 10 +0.065 ± 0.055, 15 +0.026 ± 0.037,
+  23 -0.094 ± 0.105. Per knob: -0.12 .. +0.10, and every positive one is a family-wide effect (p15). The fU arm is a no-op
+  on 10/23 and still reads +0.077 ± 0.047 / held-out +0.065 ± 0.054 on p10: held-out values below ~0.1 are noise here.
+- Verdict: on 10, 23, 15 and 3 no knob has a per-test held-out gain >= 0.05 % that can be told from noise; the judge
+  rounds there should be pure seed draws. The p15 results are family calibration (later glue end, stronger glue, cooler
+  targets), to be confirmed on fresh instances.
+- Switches sent to c13 (ids proposed, one site: right before the main loop, after `for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;
+  gw[u]=ema[u]=0;}`): `if(vr==24)fU=0.06;if(vr==25){fU=0.06;GB*=1.5f;}if(vr==26){fU=0.06;GB*=1.5f;adA0*=.8;adA1*=.8;}
+  if(vr==27)lamL=lamL>0?0.0:log(1.5);`. Existing c13 variants already cover targets x0.8 / x1.25 (12/13), tourK 4 (7),
+  GB x0.7 / x1.3 / x1.4 (1/2/17) and gThr 0.45 (21).
