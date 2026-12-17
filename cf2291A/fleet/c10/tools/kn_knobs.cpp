@@ -674,7 +674,7 @@ const double cutK=sparseS&&tl6?KV("CK",8.19491):ldF?10.5923:14.0;const int pBloc
 const double gSamp=sparseS&&tl6?KV("GS",253):200;const float gThr=sparseS&&tl6?(float)KV("GT",0.3505):ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 double gE2=KV("GE2",.1),fU=midF?.06:.13;GB=.3*base;thB=.2*base;bool gp60=true;
 if(sparseS)GB=(tl6?KV("GBK",0.359994):0.45)*base;if(sparseS&&tl6)fU=KV("FU",0.128558);if(ldF)fU=0.11371;
-const float gEm=(float)KV("GEMA",.9),gRep=(float)KV("GREP",.15),gIni=(float)KV("GINI",.1);const double gR0=KV("GR0",1),gR1=KV("GR1",1),gPer=KV("GP",.05),gEs=gE2;const float GB0=GB;const double bvK=KV("BVK",0),gwP=KV("GWP",1.0);const int gPc=(int)KV("GPC",0),gRec=(int)KV("GREC",0);const double gRw=KV("GRW",0.5);const int pCh=(int)KV("PCH",0),chMax=(int)KV("CHMAX",64),chX=(int)KV("CHX",0),chMin=(int)KV("CHMIN",1);
+const float gEm=(float)KV("GEMA",.9),gRep=(float)KV("GREP",.15),gIni=(float)KV("GINI",.1);const double gR0=KV("GR0",1),gR1=KV("GR1",1),gPer=KV("GP",.05),gEs=gE2;const float GB0=GB;const double gQ=KV("GQ",0),gQ0=KV("GQ0",0),bvR=KV("BVR",0),bvK=KV("BVK",0),gwP=KV("GWP",1.0);const int gPc=(int)KV("GPC",0),gRec=(int)KV("GREC",0);const double gRw=KV("GRW",0.5);const int pCh=(int)KV("PCH",0),chMax=(int)KV("CHMAX",64),chX=(int)KV("CHX",0),chMin=(int)KV("CHMIN",1);
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
 while(true){
 if(phase0){
@@ -706,6 +706,7 @@ ema[p[n]]*=gEm;}
 if(gS&&el>=gE2&&el<1.0-fU){
 if(fast){
 for(int u=0;u<n;u++){gn[u]=-1;if(cand[u]>=0&&ema[u]>=gThr){gn[u]=cand[u];gw[u]=(ema[u]-gThr)/gDen*.999f+.001f;if(gwP!=1.0)gw[u]=(float)pow((double)gw[u],gwP);}}
+if(gQ>0){static float vv[MAXN+2];int nv=0;double iv0=1.0/(Qsum+curG+1e-6);for(int x=1;x<n;x++){SR w=W[p[x]*ST+p[x+1]];vv[nv++]=(float)(w.s*iv0-0.002*w.r);}int kq=(int)(nv*gQ);if(kq>=nv)kq=nv-1;if(kq<0)kq=0;nth_element(vv,vv+kq,vv+nv);double vr=vv[kq];if(vr>1e-9)for(int u=0;u<n;u++)if(gn[u]>=0){SR w=W[u*ST+gn[u]];double q=(w.s*iv0-0.002*w.r)/vr;if(q<gQ0)q=gQ0;if(q>1)q=1;gw[u]*=(float)q;}}
 if(gRec&&haveBest){static int bs[MAXN+1];for(int x=1;x<n;x++)bs[bestP[x]]=bestP[x+1];bs[bestP[n]]=-1;for(int u=0;u<n;u++){if(gRec==1){gn[u]=bs[u];gw[u]=(float)gRw;}else if(gn[u]<0&&bs[u]>=0){gn[u]=bs[u];gw[u]=(float)gRw;}}}
 if(gPc){static int pc[MAXN+1];static float pe[MAXN+1];for(int v=0;v<=n;v++){pc[v]=-1;pe[v]=0;}for(int u=0;u<n;u++)if(gn[u]>=0&&ema[u]>pe[gn[u]]){pe[gn[u]]=ema[u];pc[gn[u]]=u;}for(int u=0;u<n;u++)if(gn[u]>=0&&pc[gn[u]]!=u)gn[u]=-1;}
 {double t=(el-gEs)/max(1e-9,(1.0-fU)-gEs);if(t<0)t=0;if(t>1)t=1;GB=GB0*(float)(gR0+(gR1-gR0)*t);}glueOn=true;rebuildV();gE2+=gPer;
@@ -897,6 +898,7 @@ if(dF>cut){cq[nc]=a-1;cF[nc]=dF;nc++;}
 }
 const float*rowT=VT+lab[f2]*ST,*row=V+lab[l2]*ST;
 double bV=baseV+iV-iCt;
+if(ori&&bvR>0&&bV*invTc<-bvR)break;
 {int qmax=min(min(n,succMin-1),a+len-1+rSr);
 double bo=POd[a+len],bp=PPd[a+len];
 int qstart=a+len;if(rSl<0)qstart=max(qstart,a+len-1-rSl);
@@ -940,7 +942,7 @@ if(ori)for(int x=a;x<a+len;x++){int v=p[x];dC+=Ov[v]*(PP[x]-PP[a])-PIv[v]*(PO[x]
 if(q>=a+len)dC+=(PO[q+1]-PO[a+len])*PPSl-POSl*(PP[q+1]-PP[a+len]);
 else if(q<=a-2)dC+=POSl*(PP[a]-PP[q+1])-(PO[a]-PO[q+1])*PPSl;}
 if(hard&&!overNow&&curC+dC>Bw)continue;
-acc++,TA[1]++;if(chM)TA[10]++;else lsA[len>3]++;
+acc++,TA[1]++;if(chM)TA[10]++;else lsA[len>3]++;if(ori)TA[9]++;
 if(q>=a+len){rotate(p+a,p+a+len,p+q+1);int cnt=q-a-len;
 memmove(eS+a,eS+a+len,sizeof(float)*cnt);memmove(eR+a,eR+a+len,sizeof(float)*cnt);memmove(eV+a,eV+a+len,sizeof(float)*cnt);}
 else if(q<=a-2){rotate(p+q+1,p+a,p+a+len);int cnt=a-q-2;
