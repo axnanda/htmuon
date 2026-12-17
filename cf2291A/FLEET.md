@@ -106,3 +106,22 @@ Three g4 judge runs for reference are in the 22:20 block / HANDOFF.
   move-mix reallocation, exact thinning, sliding position boxes, variants pool, edge-consensus guides,
   GLS, termT, multithreading, pinned-compartment assignment, layered-DAG families.
 - **Realistic target** from known items: 910.0–910.5. No known route to 914.
+
+## Status 17 Dec 11:30 UTC — engine tournament and round-2 review closed; new table-free final file sol_final_r2.cpp
+Judge best so far: 909.646 (sol_seed_best1.cpp, per-test seed table; display only). Table-free final candidates: sol_final_ld.cpp, then sol_final_r2.cpp (below).
+
+Engine tournament (six alternative engines, each against sol_final on the referee harness, 4.75 s; write-ups on origin/claude/fleet-<key>:cf2291A/fleet/<key>/RESULT.md). All negative or neutral; do not redo:
+- zone (localised re-annealing / region temperatures): -0.015..-0.058 %. Oracle: re-annealing the best 50-position windows with 7x effort returns the same arrangement, so the gap at N>=350 is the coarse assignment of agents to regions, not the order inside a region.
+- sop3 (segment-swap ILS / tail polish): -0.056 +- 0.022; pure ILS -1.29. Final orders are local optima of all adjacent-segment swaps.
+- vlsn (Hungarian k=N/3, block DP, dynasearch): 2 improving moves in 5.3M exact neighbourhood evaluations. Annealer time curve: +0.22 %/doubling 2.4->4.75 s, +0.15 % 4.75->9.5 s.
+- fastsa (O(1) Metropolis): -2.46 +- 0.30, still -3.1 % at 19 s.
+- lk (ejection chains): -0.005 +- 0.017 over 204 jobs; pure LK-ILS -2.59.
+- pt (parallel tempering, reheats): K=3/4/8 -0.36/-0.36/-0.28; late-only +0.000 +- 0.021. The baseline is relaxation-limited, not barrier-limited.
+
+Round-2 review (six lenses, three skeptics, measured screens). Nothing near +0.5 %. Also closed: two-thread merge DP (1 improvement in ~2,400 partitions of finished orders), EAX / tour merging inside one run, Lagrangian bound, Balas-Simonetti DP (~26 undecided agents per layer), refractory rule, regional energy-feedback temperature, any 3x speed-up at the same sampling law (scan kernels are 46-52 % of the time), order-variable LP bound (gap 1.0-1.3 % already at N=30-60).
+Small items that survived and are in sol_final_r2.cpp (details and line references in fleet/ROUND2_FINAL.md):
+- A gapsym gate (gap60 off when corr(S_ij,S_ji) > 0.3): +0.031 +- 0.008 % on family 06.
+- B self-calibrating base rescale when corr(S,R) > 0.5: +0.15 +- 0.02 % on family 13 stand-ins (real test 13 correlation only known to be >= 0.2).
+- C record harvest (alternating cycles between thermal state and a record copy): +0.026 % net on all large families, trajectory untouched.
+- D Metropolised-Gibbs kernel, acceptance targets x1.24, second draw through a mixer: about +0.02 %. Side finding: consecutive outputs of the solver's xorshift are correlated in the top bits; never use two raw draws in one step.
+sol_final_r2.cpp: 63,392 B, md5 d863ec50061714474723234c7d338f05. Fresh-seed replication against sol_final_ld: +0.055 +- 0.016 % on the 68 large stand-ins (both copies), 0 invalid; max user CPU 4.745 s; contention guard ends at 8.5 s wall. Expected about +0.3 points on the 25 preliminary tests and about +1.3 on the final 100. Upload as a file (CRLF pasting would push it past 64,000 B).
