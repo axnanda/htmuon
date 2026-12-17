@@ -1,0 +1,15 @@
+64 jobs x 4 arms; out /tmp/claude-0/s/785866145111/scratchpad/w/ab/1217_160644
+
+family     n  base pts  cand pts  gain% cand-base   gain% 2+2 arms    floor base2-base  floor cand2-cand 
+---------------------------------------------------------------------------------------------------------
+p12       24    27.558    27.583  +0.096 ± 0.010    +0.092 ± 0.007    +0.005 ± 0.015    -0.002 ± 0.002   
+p25       24    27.643    27.664  +0.065 ± 0.028    +0.074 ± 0.023    +0.025 ± 0.026    +0.044 ± 0.022   
+q12       16    27.494    27.543  +0.171 ± 0.022    +0.176 ± 0.017    -0.004 ± 0.026    +0.007 ± 0.006   
+---------------------------------------------------------------------------------------------------------
+TOTAL     64    27.574    27.603  +0.103 ± 0.013    +0.107 ± 0.011    +0.010 ± 0.013    +0.017 ± 0.009   
+total gain (cand vs base) = +0.103% = 7.7 se;  both-copies estimate +0.107 ± 0.011
+jobs where cand > base: 56/64
+invalid outputs (points = 0, crash, or killed at 9 s wall): base 0, cand 0, base2 0, cand2 0   OK
+max user CPU s: base 4.75 cand 4.66 base2 4.74 cand2 4.67   max RSS MB: base 15.0 cand 60.6
+no run above 4.9 s CPU
+per-run data: /tmp/claude-0/s/785866145111/scratchpad/w/ab/1217_160644/results.tsv
