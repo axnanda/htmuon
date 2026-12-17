@@ -1,6 +1,6 @@
-size 44132 bytes, ASCII True, CR False, NUL False
+size 44161 bytes, ASCII True, CR False, NUL False
 runs 162, invalid 0 []
-max user+sys CPU 4.855 s (p08_s1.txt), max user 4.829, max wall 4.96 s, max RSS 20 MB
+max user+sys CPU 4.755 s (p21_s3.txt), max user 4.743, max wall 4.86 s, max RSS 21 MB
 samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
-sib: 100 runs, sum 3637.653
+sib: 100 runs, sum 3637.611
 small: 60 runs, sum 1777.845

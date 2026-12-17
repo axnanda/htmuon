@@ -35,7 +35,8 @@ for i, T in sorted(K.items()):
         f0, se = R3[i]['f'], R3[i]['se']; f = f0 if abs(f0 - 1) > 2 * se else 1.0; bl = R3[i]['beam_max']
     bj = KAPPA * bl if i in BEAM else 0.0
     e3 = min((TS - s0 - bj) / (mr / f), (TMAX - s0 - bj) / (xr / f))
-    out[i] = round(e3, 6)
+    out[i] = e3   # full precision: nextv rounds mul once, so an unchanged test gets exactly the r2 refit's mul (r3a's rows 13/17
+                  # differ from r2c in the 6th digit because this used to round eff first)
     print('%3d %4d  %s  %.3f  %s  %.3f   %.3f   %.2f      %.2f' % (i, T['N'], ('%.3f (%.3f)' % (R3[i]['f'], se)) if i in R3 else '   -         ',
           f, ('%.3f    %.3f' % (bl, bj)) if i in BEAM else '  -        -  ', e2, e3, s0 + e3 * mr / f + bj, s0 + e3 * xr / f + bj))
 json.dump(out, open(W + '/refit_r3.json', 'w'), indent=1)

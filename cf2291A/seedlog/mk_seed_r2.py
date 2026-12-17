@@ -81,7 +81,7 @@ def patch_r2(src, cfg):
         trows = ','.join('{%d,%d,%d,%d,%sf}' % (r[0], r[1], r[2], r[3], M.flit(r[4])) for r in tab) or '{-1,-1,0,0,1.f}'
     hdr = ('#define RSEED %d\n#define JF0 %.6g\n#define TGT %.6g\n#define GUARD %s\n#define WGUARD %s\n#define ALLDET %d\n#define CH %d\n'
            % (cfg['seed'], cfg['jf'], cfg['tgt'], cfg.get('guard', '4.75'), cfg.get('wguard', '8.5'), cfg['alldet'], cfg['ch']))
-    if r3: hdr += '#define BGUARD %s\n' % cfg.get('bguard', '4.85')
+    if r3: hdr += '#define BGUARD %s\n' % cfg.get('bguard', cfg.get('guard', '4.75'))   # = GUARD (coordinator's r3a gate)
     rep('typedef unsigned long long ull;\n', 'typedef unsigned long long ull;\n' + hdr +
         ('struct TE{int b1,b2,sd,vr;float mul;int nn,mm;};' if wide else 'struct TE{int b1,b2,sd,vr;float mul;};') + 'static const TE TAB[]={%s};\n' % trows)
     rep('if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}', '')
@@ -223,6 +223,15 @@ def patch_r2(src, cfg):
             g = g.replace(st_, 'if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;}')
             src = src[:k + 1] + '\n' + g + src[k + 1:]
             rep('if(bSlots())bBeam(bestP,9000,T_START+TL+tBm-.06);', 'if(bSlots()){if(bDt)bBeamG(bestP,9000,T_START+TL+tBm-.06);else bBeam(bestP,9000,T_START+TL+tBm-.06);}')
+    if r3 and (cfg['alldet'] or any(r[3] < 100 for r in tab)):
+        # a det run that left the annealer through the guard (CPU > GUARD or wall > WGUARD) skips the beam: the beam needs
+        # 0.6-1.7 s and could not finish before BGUARD anyway (coordinator's r3a gate). gStp is set only at the det guard
+        # sites (same clock calls in the same order), so a completed run and the time-based unknown path are unchanged.
+        rep('static bool bFx=0', 'static bool gStp=0,bFx=0')
+        rep('iters>=maxIt||cpuNow()>GUARD||wallNow()-WALL0>WGUARD:', 'iters>=maxIt||(gStp=cpuNow()>GUARD||wallNow()-WALL0>WGUARD):')
+        rep('(cN>GUARD||wN>WGUARD))break;', '(cN>GUARD||wN>WGUARD)){gStp=1;break;}')
+        if 'if(bSlots())bBeam(bestP,' in src: rep('if(bSlots())bBeam(bestP,', 'if(bSlots()&&!gStp)bBeam(bestP,')
+        else: rep('if(bSlots()){if(bDt)bBeamG(', 'if(bSlots()&&!gStp){if(bDt)bBeamG(')
     dbg = ('if(getenv("SDV"))fprintf(stderr,"SEED fp=%016llx b1=%d b2=%d seed=%d vr=%d hit=%d det=%d maxIt=%lld iters=%lld cpu=%.3f\\n",fp,b1,b2,sd0,vr,(int)hit,(int)det,maxIt,iters,cpuNow());\n'
            if cfg['dbg'] else '')
     chan = ('if(CH){int cv=CH==1?b1:b2;size_t z=(size_t)(4+3*cv)<<20;static char*dp;dp=(char*)malloc(z);unsigned h=0;'
@@ -372,11 +381,15 @@ def replays(state, log):
 
 
 def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005,
-           ptrunc=4.70):
+           ptrunc=4.70, drule=None, rref=None):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
-    (ALLDET=0) with the given tl / wallSlack. Prints the per-test choice."""
+    (ALLDET=0) with the given tl / wallSlack. Prints the per-test choice.
+    drule {test: D} (coordinator, r3 files): a row is kept only if its banked score >= E, where E estimates what the
+    time-based unknown path scores on that test: the mean of >= 2 r3 draws (rounds on the r3 base plus rref {test: [scores]}
+    of time-based r3 uploads), else the mean of the r2 judge draws (non-final rounds on the r2 base) + D (0 for a test
+    not in drule). A dropped test has no row and runs the time-based solver."""
     import hashlib
     tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
     K = M.knowledge(state, log)
@@ -400,6 +413,13 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
             if b['score'] - b2['score'] <= risk_tol:
                 print('test %2d: best run r%d (%.4f) took %.2f s; using r%d (%.4f, %.2f s) instead (within %.3f)' % (
                     i, b['k'], b['score'], b['t'], b2['k'], b2['score'], b2['t'], risk_tol)); b = b2
+        if drule is not None:
+            r2d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R2TAG and not rd.get('final') and (rd['k'], i) in log]
+            r3d = [log[(rd['k'], i)][0] for rd in state['rounds'] if rd.get('base') == R3TAG and not rd.get('final') and (rd['k'], i) in log] + list((rref or {}).get(i, []))
+            E = (sum(r3d) / len(r3d)) if len(r3d) >= 2 else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None)
+            if E is not None and b['score'] < E:
+                print('test %2d: DROPPED (banked %.4f < E %.4f: %s) -> time-based solver' % (i, b['score'], E,
+                      'mean of %d r3 draws' % len(r3d) if len(r3d) >= 2 else 'mean of %d r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0)))); continue
         off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         tot += b['score']
@@ -553,7 +573,9 @@ if __name__ == '__main__':
         kv = dict(x.split('=', 1) for x in a[6:])
         st = json.load(open(a[2]))
         final5(st, M.readlog(a[3]), a[4], a[5], float(kv['tl']), float(kv['wslack']), kv.get('v5', '1') == '1',
-               [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2])
+               [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2],
+               drule={int(x.split(':')[0]): float(x.split(':')[1]) for x in kv['drule'].split(',')} if 'drule' in kv else None,
+               rref=({int(l.split()[0]): [float(v) for v in l.split()[1:]] for l in open(kv['rref']) if l.strip()} if 'rref' in kv else None))
         sys.exit(0)
     if len(a) > 1 and a[1] == 'compat2':   # compat2 STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4] [tests=1,2,..]
         kv = dict(x.split('=', 1) for x in a[7:])

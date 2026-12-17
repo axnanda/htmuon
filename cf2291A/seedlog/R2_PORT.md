@@ -465,3 +465,39 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - Before best2's readback this moves tests 10 and 13 from round 8 (4.73/4.72 s) to v5 r5 (37.4736) and r9 (25.4300). If best2
     reproduces the round-8 runs, they return automatically. The committed best3 still has the round-8 rows (as best2 has) until
     the readback.
+
+### r3a rebuilt after the coordinator's gate (BGUARD = GUARD, no beam after a guard-stopped annealer)
+- **File:** `cf2291A/sol_seed_r3a.cpp`, 44,161 B, md5 `1f9d599e0a99a2a987976181af33740e`. Same rows and seed as ad4a8543.
+- **Changes** (r3 round files, and final files that have mode-0 rows):
+  - BGUARD = GUARD = 4.75.
+  - A det run that leaves the annealer through the guard sets `gStp` at the two det guard sites. The same clock calls run in the
+    same order: `iters>=maxIt||(gStp=cpuNow()>GUARD||...)` and `{gStp=1;break;}`.
+  - The beam call becomes `if(bSlots()&&!gStp)bBeam(...)`.
+  - A final file's time-based unknown path never sets `gStp`.
+- **Reason (coordinator's reviewers):**
+  - After a guard-stopped annealer the beam needs 0.6-1.7 s and cannot finish within 100 ms.
+  - Any reading at or above 4750 ms is recorded as truncated anyway.
+  - BGUARD 4.85 only thinned the margin to the 5 s limit: an abort was estimated to read 4.86-4.94 s on the judge.
+- **Verification** (`r2cal/rowcmp.py`, all 25 rows forced by SEED/VR/JF on stand-ins s1 and s2):
+  - With guards off in both builds: **50/50 identical** to ad4a8543.
+  - With real guards (under extra load): 44/50 identical. All 6 differences have a guard-truncated run on at least one side;
+    truncation timing differs between any two runs, even of one binary.
+    - Example: the old build on p21_s1 hit the guard, ran the beam until 4.856 s and was aborted; the new build skips that beam.
+  - Every run that completed in both builds is identical.
+- **Exact Codeforces command line:** 0 errors.
+- **Tooling:** `refit_r3.py` kept 6 decimals of eff before nextv rounded the mul again, so r3a's rows 13/17 differ from r2c in the
+  6th digit (0.822319 vs 0.82232, 0.896205 vs 0.896206). It now keeps full precision. r3a's rows are unchanged, as the
+  coordinator asked.
+
+### best3 row rule (coordinator's decision)
+- **Rule:** keep a row only if banked >= E.
+  - E = mean of the r2 judge draws (non-final rounds on the r2 base) + D.
+  - D = 0.7 x the stand-in gain of r3 x the test score, from the coordinator's fresh-file gate: 3 0.050, 10 0.093, 23 0.108,
+    12 0.021, 25 0.011, 8 0.020, 21 0.022, 6 0.025, 19 0.007; 0 elsewhere.
+  - With >= 2 r3 draws on a test (time-based r3 uploads via `rref=`, r3a's rows), E = their mean instead.
+  - A dropped test has no row and runs time-based r3.
+- **Usage:** `final5 ... drule=3:0.050,10:0.093,...`.
+- **Before best2's readback** the rule drops 10, 21 and 25 (the coordinator's list) and also 13. Test 13's round-8 run (4.718 s)
+  is possibly truncated; the r9 run (25.4300) is below the r2 mean (25.4359). If best2 reproduces round 8's 25.4417, test 13
+  is kept.
+- best3 will be rebuilt with this rule, the readback verdicts and BGUARD 4.75 once the pastes are in.
