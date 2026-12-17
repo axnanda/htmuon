@@ -1,0 +1,5 @@
+val3: 48 jobs, ~4.0 min
+fam       n  gain c-b          gain 2+2          floor b2-b        floor c2-c       
+p03      48  +0.094 ± 0.040    +0.106 ± 0.024    -0.016 ± 0.035    +0.008 ± 0.037   
+TOTAL    48  +0.094 ± 0.040    +0.106 ± 0.024    -0.016 ± 0.035    +0.008 ± 0.037   
+invalid cand outputs: 0   max cand user CPU 4.75

@@ -39,6 +39,20 @@ Expected transfer to judge test 3: +0.1 to +0.2 % (about +0.03 to +0.07 points p
 final 100). Test 3 is one of the most time-sensitive judge tests, so the transfer should be at least as good as on p03, but
 stand-ins over-respond on constrained families; I would budget +0.1 %.
 
+## Larger variant B: + heat-bath exchange of equal-length segments (`sol_c03b.cpp`, `mkc03b.py`)
+`sol_c03b.cpp` = A + in the swap branch, when c3F: 20 % of swap moves become a heat-bath exchange of two equal-length segments
+(L = 2 or 3, non-adjacent, anywhere in the order subject to windows and precedence; nobody else shifts), swap share 34 %.
+**+1,736 B over r2 (65,128 B: over the 64,000 limit on the unminified r2; needs ~1.2 KB of the minifier's savings)**,
+md5 099e19a7c33b89893a2ac4effa131f7b. Segment exchange was never active at n >= 200 before (pBx = 0 there, Metropolis only).
+- Screen vs A (p03_s1..8 x 4 seeds, 32 pairs): 20 % of swap moves at swap share 28 % +0.046 ± 0.042; 40 % +0.065 ± 0.039;
+  20 % at swap share 34 % +0.110 ± 0.044 (chosen). Swap share 34 % alone: -0.022 ± 0.034.
+- Fresh validation vs A (referee protocol, p03_s9..24 x 3 new seeds, 48 jobs): **+0.094 ± 0.040**, both copies
+  **+0.106 ± 0.024**, floors -0.016 ± 0.035 / +0.008 ± 0.037, 0 invalid, max CPU 4.75 s.
+- Fresh validation vs r2 directly (referee protocol, p03_s9..24 x 3 new seeds, 48 jobs): **+0.280 ± 0.035**, both copies
+  **+0.273 ± 0.029**, floors -0.039 ± 0.037 / -0.053 ± 0.031, 0 invalid, max CPU 4.75 s.
+- Correctness: full state recomputation after each of ~1,700 exchanges per run (p03_s1, p03_s9, 3M iterations): 0 mismatches.
+- Identity: the same 158 non-class files byte-identical to r2 (the extra `rnk` draw sits behind c3F).
+
 ## Step 0: headroom (1 seed, CPU clock), gain over TL 4.75 with (S, risk, cost) terms
 | inst | TL 60 | TL 300 |
 |---|---|---|
