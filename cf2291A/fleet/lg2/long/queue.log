@@ -1,0 +1,8 @@
+./runlong.sh: line 7: syntax error near unexpected token `}'
+./runlong.sh: line 7: `SNAPN=200 SNAPF=$d/${i}_${s}.snap ./r3snap < inst/$i.txt > $d/${i}_${s}.out 2> $d/${i}_${s}.err ; } 2> $d/${i}_${s}.time'
+./runlong.sh: line 7: syntax error near unexpected token `}'
+./runlong.sh: line 7: `SNAPN=200 SNAPF=$d/${i}_${s}.snap ./r3snap < inst/$i.txt > $d/${i}_${s}.out 2> $d/${i}_${s}.err ; } 2> $d/${i}_${s}.time'
+./runlong.sh: line 7: syntax error near unexpected token `}'
+./runlong.sh: line 7: `SNAPN=200 SNAPF=$d/${i}_${s}.snap ./r3snap < inst/$i.txt > $d/${i}_${s}.out 2> $d/${i}_${s}.err ; } 2> $d/${i}_${s}.time'
+./runlong.sh: line 7: syntax error near unexpected token `}'
+./runlong.sh: line 7: `SNAPN=200 SNAPF=$d/${i}_${s}.snap ./r3snap < inst/$i.txt > $d/${i}_${s}.out 2> $d/${i}_${s}.err ; } 2> $d/${i}_${s}.time'

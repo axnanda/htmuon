@@ -1,0 +1,9 @@
+inst/
+r3cpu
+r3snap
+r3splice
+rl
+lis
+scorer
+q/*.ord
+*.snap
