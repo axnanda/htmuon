@@ -22,7 +22,7 @@ Owner of class c10: N 500, Q = 0, 80 % of S entries exactly 0 (non-zero part uni
   both samples): 122 identical, the 8 differing files are exactly p10_s1..4 and p23_s1..4; 130/130 valid.
   Samples 14.0714859355 + 0.1836316438 = 14.2551175793. Short runs TL 0.25 and 0.6 x 3 seeds on all 48 sparse
   instances: 288/288 valid.
-- Referee harness default run (`ref_default.log`, 68 jobs, 1 seed, wall-clock build as shipped): family 10 +0.097 ± 0.162
+- Referee harness default run (`ref_default.log`, per-run rows `ref_default_results.tsv`, 68 jobs, 1 seed, wall-clock build as shipped): family 10 +0.097 ± 0.162
   (2+2 +0.092 ± 0.072), family 23 +0.279 ± 0.271 (2+2 +0.360 ± 0.203); the other 15 families run identical code, their
   rows are noise (largest |gain| 0.23); TOTAL +0.037 ± 0.027; 0 invalid; max user CPU 4.75 s; max RSS 15.8 MB.
 - Expected transfer: the class is unconstrained (80 % full windows), so the 1.3-3x over-response seen on constrained
