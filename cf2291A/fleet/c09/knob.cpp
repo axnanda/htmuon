@@ -659,7 +659,7 @@ SA_DUR/=runsLeft;
 static float tmpS[MAXN+2],tmpR[MAXN+2];
 int pCy=20;if(ldF)pCy=23;
 int tourP=128;
-int tourK=scanDef?3:2;bool tourHop=false;
+int tourK=getenv("KTK")?atoi(getenv("KTK")):scanDef?3:2;bool tourHop=false;
 double tEndM=6.0,qFrac=0.1;
 int adaN=200;
 bool ada=n>=adaN;
@@ -697,7 +697,7 @@ memcpy(p,startP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);
 fast=n>=fastN&&Qsum+curG>8000.0;{rebuildV();PF}
 SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;lastReb=0;adIt=-1;qDone=false;fqDone=false;pLq=pLq0;for(int t=0;t<2;t++)lsEP[t]=lsEA[t]=0;
 }
-if(n>=200&&el>=.3&&hE*200<iters&&(int)(el*2000)!=hX)hX=(int)(el*2000),hH(1);
+{static double kHF=KN_("KHF",2000),kHS=KN_("KHS0",.3),kHC=KN_("KHC",200);if(n>=200&&el>=kHS&&hE*kHC<iters&&(int)(el*kHF)!=hX)hX=(int)(el*kHF),hH(1);}
 if(gS&&(int)(el*gSamp)!=lastEma){lastEma=(int)(el*gSamp);
 for(int x=1;x<n;x++){int u=p[x],v=p[x+1];if(cand[u]==v)ema[u]=ema[u]*.9f+.1f;else{ema[u]*=.9f;if(ema[u]<.15f){cand[u]=v;ema[u]=.1f;}}}
 ema[p[n]]*=.9f;}
