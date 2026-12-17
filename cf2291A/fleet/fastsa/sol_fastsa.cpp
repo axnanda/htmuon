@@ -137,8 +137,8 @@ static inline int rndN(int n) { return (int)(((rnd() & 0xFFFFFFFFULL) * (ull)n) 
 static float expTab[4096];
 
 // ---------------- stats ----------------
-enum { MV_IN, MV_IP, MV_SN, MV_SP, MV_BN, MV_BP, MV_X, MV_IB, NMV };
-static const char* mvName[NMV] = {"insNear", "insPart", "swpNear", "swpPart", "blkNear", "blkPart", "blkXchg", "insBestK"};
+enum { MV_IN, MV_IP, MV_SN, MV_SP, MV_BN, MV_BP, MV_X, MV_IB, MV_IH, NMV };
+static const char* mvName[NMV] = {"insNear", "insPart", "swpNear", "swpPart", "blkNear", "blkPart", "blkXchg", "insBestK", "insMH"};
 static ll stProp[NMV], stFeas[NMV], stAcc[NMV], stLegal[NMV]; static int curMv;
 
 // exact acceptance check + bookkeeping helpers
@@ -330,7 +330,7 @@ static inline bool trySeg(int i, int j, int k, float thr) {
 }
 
 // ---------------- partner lists ----------------
-static int K = 8, PD = 40;
+static int K = 8, PD = 40; static bool PLKEEP = true;
 static vector<int> PLs, SLs;   // PL: y with high W[y][x] (x after y); SL: y with high W[x][y] (x before y)
 static void buildPartners() {
   vector<pair<float, int>> ca, cb;
@@ -344,8 +344,8 @@ static void buildPartners() {
       int y = perm[t];
       // x after y: final q = t+1 (t<p) or t (t>p); x before y: q = t (t<p) or t-1 (t>p)
       int qa1 = t < p ? t + 1 : t, qb1 = t < p ? t : t - 1;
-      if (qa1 != p && qa1 >= qa && qa1 <= qb) ca.push_back({-Wm(y, x), y});
-      if (qb1 != p && qb1 >= qa && qb1 <= qb) cb.push_back({-Wm(x, y), y});
+      if ((PLKEEP || qa1 != p) && qa1 >= qa && qa1 <= qb) ca.push_back({-Wm(y, x), y});
+      if ((PLKEEP || qb1 != p) && qb1 >= qa && qb1 <= qb) cb.push_back({-Wm(x, y), y});
     }
     int ka = min((int)ca.size(), K), kb = min((int)cb.size(), K);
     partial_sort(ca.begin(), ca.begin() + ka, ca.end());
@@ -546,7 +546,7 @@ int main() {
   for (int i = 0; i < 4096; i++) expTab[i] = (float)(-log((i + 0.5) / 4096.0));
   rs ^= (ull)(envd("FSA_SEED", 1)) * 0x9E3779B97F4A7C15ULL; if (!rs) rs = 1;
   for (int i = 0; i < 10; i++) rnd();
-  K = (int)envd("FSA_K", 8); PD = (int)envd("FSA_PD", 40);
+  K = (int)envd("FSA_K", 8); PD = (int)envd("FSA_PD", 40); PLKEEP = envd("FSA_PLKEEP", 1) != 0;
   PLs.assign(N * K, 0); SLs.assign(N * K, 0);
   buildPartners();
   // temperature scale: mean absolute deviation of S/(Q+G) and 0.002 R, with the denominator floored at half the G upper bound
@@ -564,17 +564,26 @@ int main() {
     if (sig < 1e-9) sig = 1e-9;
   }
   double T0 = envd("FSA_T0", 0.32) * sig, T1 = envd("FSA_T1", 0.04) * sig;
+  if (getenv("FSA_TABS")) T0 = T1 = atof(getenv("FSA_TABS"));
+  double sumF = 0; ll nF = 0; const bool AVG = getenv("FSA_AVG") != nullptr;
   int D1 = (int)envd("FSA_D1", 12), D2 = (int)envd("FSA_D2", 6), D3 = (int)envd("FSA_D3", 16), LB = (int)envd("FSA_LB", 16), LX = (int)envd("FSA_LX", 16);
   // move mix (weights out of 256)
-  double wt[NMV] = {envd("FSA_PIN", 30), envd("FSA_PIP", 30), envd("FSA_PSN", 8), envd("FSA_PSP", 12), envd("FSA_PBN", 8), envd("FSA_PBP", 8), envd("FSA_PX", 4), envd("FSA_PIB", 0)};
+  double wt[NMV] = {envd("FSA_PIN", 30), envd("FSA_PIP", 30), envd("FSA_PSN", 8), envd("FSA_PSP", 12), envd("FSA_PBN", 8), envd("FSA_PBP", 8), envd("FSA_PX", 4), envd("FSA_PIB", 0), envd("FSA_PIH", 0)};
+  double aNear = envd("FSA_ANEAR", 0.3);
   int KB = (int)envd("FSA_KB", 4); int IBF = (int)envd("FSA_IBF", 0); double IBC = envd("FSA_IBC", 14);
-  unsigned char mvTab[256];
-  {
-    double tot = 0; for (int k = 0; k < NMV; k++) tot += wt[k];
+  unsigned char mvTab[256], mvTab2[256];
+  auto mkTab = [&](const double* w, unsigned char* tab) {
+    double tot = 0; for (int k = 0; k < NMV; k++) tot += w[k];
     double acc = 0; int c = 0;
-    for (int k = 0; k < NMV; k++) { acc += wt[k] / tot * 256.0; while (c < 256 && c < (int)(acc + 0.5)) mvTab[c++] = (unsigned char)k; }
-    while (c < 256) mvTab[c++] = NMV - 1;
-  }
+    for (int k = 0; k < NMV; k++) { acc += w[k] / tot * 256.0; while (c < 256 && c < (int)(acc + 0.5)) tab[c++] = (unsigned char)k; }
+    while (c < 256) tab[c++] = NMV - 1;
+  };
+  mkTab(wt, mvTab);
+  // late-phase mix (after FSA_SWITCH): MH insertion + symmetric moves only
+  double SWITCH = envd("FSA_SWITCH", 2.0);
+  double wt2[NMV] = {0, 0, envd("FSA_PSN2", 10), 0, envd("FSA_PBN2", 10), 0, envd("FSA_PX2", 5), 0, envd("FSA_PIH2", 75)};
+  mkTab(wt2, mvTab2);
+  bool switched = false;
   const double tEnd = TL - envd("FSA_MARGIN", 0.04);
   double T = T0, frac = 0;
   double WALLK = envd("FSA_WALL", 0), WALLEND = envd("FSA_WALLEND", 0.1);
@@ -608,6 +617,7 @@ int main() {
       }
       if (WALLK > 0) { double ex = min(0.05, WALLK * T); if (frac > 1.0 - WALLEND) ex = 0; Bw = Bud + (ll)(ex * (double)Bud); }
       if (!trackBest && frac >= bestOn) { trackBest = true; noteBest(); }
+      if (!switched && frac >= SWITCH) { switched = true; memcpy(mvTab, mvTab2, 256); }
       if (DIAG) { static int dn = 0; if (dn < 4 && frac >= 0.2 + 0.25 * dn) { char tg[16]; snprintf(tg, 16, "f%.2f", frac); diagIns(T, tg); dn++; } }
       int ph = min(NPH - 1, (int)(frac * NPH));
       while (phase < ph) { phF[phase] = Fcur; phBest[phase] = bestF; phT[phase] = T; phase++; }
@@ -714,6 +724,39 @@ int main() {
         else { if (bd < thr) break; ok = doIns(x, bq, bdC, thr); }
         break;
       }
+      case MV_IH: {  // Metropolis-Hastings insertion: mixture of near (uniform in +-D1 legal window) and partner targets
+        int qa = max(lo[x], pos[lp[x]] + 1), qb = min(hi[x], pos[fs[x]] - 1);
+        int na = max(qa, p - D1), nb = min(qb, p + D1), nN = nb - na;
+        int q;
+        float uu = (float)(r2 & 0xFFFF) * (1.0f / 65536.0f);
+        unsigned r3 = r2 >> 16;
+        if (uu < aNear) {
+          if (nN <= 0) break;
+          q = na + (int)(((ull)(r3 & 0xFFFF) * (ull)nN) >> 16); if (q >= p) q++;
+        } else {
+          int k = (r3 >> 1) % K;
+          if (r3 & 1) { int y = PLs[x * K + k]; int py = pos[y]; q = py < p ? py + 1 : py; }
+          else { int y = SLs[x * K + k]; int py = pos[y]; q = py > p ? py - 1 : py; }
+          if (q == p) break;
+        }
+        stFeas[mv]++;
+        ll dC = 0; float d = evalIns(x, q, dC);
+        if (d == NEG) break;
+        stLegal[mv]++;
+        int A, Bn; if (q > p) { A = perm[q]; Bn = perm[q + 1]; } else { A = perm[q - 1]; Bn = perm[q]; }
+        int px = perm[p - 1], nx = perm[p + 1];
+        const int* pl = &PLs[x * K]; const int* sl2 = &SLs[x * K];
+        int cf = 0, cr = 0;
+        for (int k = 0; k < K; k++) { cf += (pl[k] == A) + (sl2[k] == Bn); cr += (pl[k] == px) + (sl2[k] == nx); }
+        int na2 = max(qa, q - D1), nb2 = min(qb, q + D1), nN2 = nb2 - na2;
+        float fwd = aNear * ((q >= na && q <= nb && nN > 0) ? 1.0f / nN : 0.0f) + (1.0f - aNear) * cf * (0.5f / K);
+        float rev = aNear * ((p >= na2 && p <= nb2 && nN2 > 0) ? 1.0f / nN2 : 0.0f) + (1.0f - aNear) * cr * (0.5f / K);
+        if (rev <= 0) break;
+        float th = thr - (float)T * logf(rev / fwd);
+        if (d < th) break;
+        ok = doIns(x, q, dC, th);
+        break;
+      }
       case MV_X: {  // exchange two adjacent blocks of random lengths
         int lb = 1 + (int)((r2 >> 1) % (unsigned)LX), lc = 1 + (int)((r2 >> 8) % (unsigned)LX);
         if (p + lb + lc - 1 >= N) break;
@@ -722,6 +765,7 @@ int main() {
         break;
       }
     }
+    if (AVG) { sumF += Fcur; nF++; }
     if (ok) { stAcc[mv]++; accTot++; phAcc[phase]++; if (trackBest) noteBest(); if (CHK) checkAll(mvName[mv]); }
   }
   while (phase < NPH) { phF[phase] = Fcur; phBest[phase] = bestF; phT[phase] = T; phase++; }
@@ -734,6 +778,7 @@ int main() {
     for (int t = 0; t < N; t++) { s += to_string(bestPerm[t] + 1); s += (t + 1 < N ? ' ' : '\n'); }
     fwrite(s.data(), 1, s.size(), stdout);
   }
+  if (AVG) fprintf(stderr, "avgF %.9f over %lld samples\n", sumF / max(1LL, nF) - log(1000.0), nF);
   if (CHK) { checkAll("final"); fprintf(stderr, "checks passed: %lld\n", nChk); }
   if (LOG) {
     double tt = nowT();
