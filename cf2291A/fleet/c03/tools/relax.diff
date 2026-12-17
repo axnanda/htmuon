@@ -1,0 +1,32 @@
+56c56,57
+< #define CB if(curC<=B){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
+---
+> static bool relaxOn=false;
+> #define CB if(curC<=B&&!relaxOn){double f=scoreOf(curG,curE,curC);if(f>bestF){bestF=f;haveBest=true;memcpy(bestP,p,sizeof(int)*(n+2));}}
+457a459
+> static int loR[MAXN],hiR[MAXN];memcpy(loR,lo,sizeof(lo));memcpy(hiR,hi,sizeof(hi));
+459a462,464
+> auto tighten=[&](int k){for(int i=0;i<n;i++){bool f=loR[i]<=1&&hiR[i]>=n;lo[i]=f?1:max(1,loR[i]-k);hi[i]=f?n:min(n,hiR[i]+k);}
+> for(int t=0;t<n;t++){int v=topo[t];lo[v]=max(lo[v],(int)anc[v].count()+1);for(int u:rp0[v])lo[v]=max(lo[v],lo[u]+1);}
+> for(int t=n-1;t>=0;t--){int u=topo[t];hi[u]=min(hi[u],n-(int)reach[u].count());for(int v:rs0[u])hi[u]=min(hi[u],hi[v]-1);}};
+506c511
+< if(curC>B)return;
+---
+> if(curC>B||relaxOn)return;
+677a683,690
+> int relaxK=getenv("RELAXK")?atoi(getenv("RELAXK")):0;double relaxF=getenv("RELAXF")?atof(getenv("RELAXF")):0.3;long long relaxFail=0;
+> if(relaxK>0&&!phase0&&curC<=B){relaxOn=true;tighten(relaxK);rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();PF}
+> auto repair=[&](int*out)->bool{static int due[MAXN+2],deg[MAXN];static bool used[MAXN];
+> for(int i=0;i<=n+1;i++)due[i]=0;for(int i=0;i<n;i++){due[hi[i]]++;deg[i]=pred[i].size();used[i]=0;}
+> for(int k=1;k<=n;k++){int last=k,cnt=due[k];while(last<n&&cnt<last-k+1)cnt+=due[++last];
+> int x=-1;for(int h=1;h<=n;h++){int i=p[h];if(!used[i]&&!deg[i]&&lo[i]<=k&&hi[i]<=last){x=i;break;}}
+> if(x<0)return false;used[x]=1;due[hi[x]]--;out[k]=x;for(int y:succ[x])deg[y]--;}
+> return true;};
+693a707,709
+> if(relaxOn&&el>=relaxF){relaxOn=false;tighten(0);static int rp[MAXN+2];rp[0]=rp[n+1]=n;
+> if(repair(rp)){double f;ll c;if(evaluateOrder(rp,f,c))memcpy(p,rp,sizeof(int)*(n+2));else{relaxFail++;memcpy(p,bestP,sizeof(int)*(n+2));}}else{relaxFail++;memcpy(p,bestP,sizeof(int)*(n+2));}
+> rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();PF consider();lastReb=0;if(getenv("STATS"))fprintf(stderr,"relax end el %.3f fail %lld score %.6f best %.6f\n",el,relaxFail,scoreOf(curG,curE,curC),bestF);}
+701c717
+< if(n>=200&&el>=.3&&hE*200<iters&&(int)(el*2000)!=hX)hX=(int)(el*2000),hH(1);
+---
+> if(n>=200&&!relaxOn&&el>=.3&&hE*200<iters&&(int)(el*2000)!=hX)hX=(int)(el*2000),hH(1);

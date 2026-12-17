@@ -176,6 +176,14 @@ On this class the confinement cost is about 0.5 % for r2 at 4.75 s, is not persi
 of it; a soft-window sampler has at most ~0.05 % left on planted instances. The natural-instance headroom at 300 s is not a
 funnel around the optimum and is not probed by this test.
 
+Soft-window proxy on natural p03 (relax-then-repair, `tools/relax.diff` on the CPU-clock B): non-full windows widened by k
+positions (pins become width 2k+1; precedence stays hard; no record kept while relaxed) for the first fraction f of the run,
+then the true windows are restored and the order repaired by an order-preserving EDD greedy (fallback: record), then hard
+mode as today. Against B (p03_s1..8 x 3 seeds, 24 pairs): k3 f0.15 +0.046 ± 0.046; k3 f0.3 -0.069 ± 0.050; k8 f0.15
+-0.015 ± 0.050; k8 f0.3 -0.221 ± 0.038; k20 f0.15 -0.084 ± 0.038; k20 f0.3 -0.224 ± 0.041. The loss grows with the amount of
+relaxation; the repair (back to about the start-of-run quality) costs more than the freedom buys. A penalty-annealed sampler
+was not built for this class on this evidence plus the planted result.
+
 ## Reproduce
 ```
 cd cf2291A
