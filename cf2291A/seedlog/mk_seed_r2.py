@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""mk_seed_r2.py: the seed-selection pipeline (mk_seed.py) ported to the r2 base (cf2291A/sol_final_r2.cpp).
+
+Same commands, state and ledger as mk_seed.py (planning code is imported from it unchanged); only the source patcher is new:
+  mk_seed_r2.py src BASE OUT [key=val ...]            build one file (keys as mk_seed.py src, plus nosize=1 default: readable)
+  mk_seed_r2.py next|final|show|check|paste STATE LOG [BASE OUT key=val ...]   as mk_seed.py, emitting through patch_r2
+  mk_seed_r2.py compat STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=..] [par=..]   OLD_BASE may be a merge base (v5/v6/v7),
+                                                     built with mk_seed.patch; NEW_BASE an r2 base, built with patch_r2
+
+What patch_r2 does to r2 (every site asserted unique; the readable r2 source is patched, a minifier may run afterwards):
+- DETERMINISM (det mode): the schedule runs on SA iteration counts instead of the clock, exactly as mk_seed.patch does on the
+  merge bases: phase-0 cost cycles and exit, per-run iteration budgets (restarts for N<=160 kept), the assignment construction
+  always completes. r2's own additions need no extra patch because they are already driven by el and counters:
+  - record harvest: trigger n>=200 && el>=.3 && hE*200<iters && (int)(el*2000)!=hX -- el is iteration-based in det mode,
+    hE counts evaluateOrder calls; the final hH(0) merge runs after the loop on the record;
+  - Metropolised-Gibbs kernel and its rA() mixer: RNG only;
+  - B (corr base rescale) and gapsym gates: input statistics plus fixed RNG draws (rnk) before the SA.
+  Hard guard: CPU > GUARD (4.75 s) or wall > WGUARD (8.5 s) truncates and still outputs the best valid order (record + harvest).
+- maxIt = rate(N,M,full,sparse) * JF0 * TGT * mul with the SAME reference rate formula as mk_seed.py (the v5 fit), so that
+  budgets eff = jf*tgt*mul stay comparable across bases and a base switch carries a test's frozen v5 budget over by its measured
+  r2/v5 iteration-rate ratio (mk_seed.plan with ratio=, from 'compat'). The r2 refit lives in the RESULT note, for prediction only.
+- FINGERPRINT fp = FNV-1a 64 of the raw input; b1 = fp%73, b2 = (fp>>32)%71; TABLE rows {b1,b2,seed,variant,mul}; CH memory
+  channel (0 = off). Env SEED / MAXIT / JF / VR override for local use.
+- Variants (table column 4), re-sited for r2 where the knob still exists: 1/2 glue bonus x0.7/x1.3, 3/4 acceptance targets
+  x0.9/x1.1, 5 glue off, 12/13 targets x0.8/x1.25, 15 adA0 x2, 17 bonus x1.4, 6/7 tourK 2/4, 16 gap60 off, 19 mid-gate A0 .045,
+  8/9 glue threshold .3/.46, 10/11 T0m=T1m .9/1.1, 14 no assignment construction. vr=0 is byte-identical to no variant code.
+- V5 MODE: variant 100+v replays a banked run of base_merge_v5 (seed, variant v, mul) inside the r2 file: every feature added
+  since v5 is switched off (tl6 sparse set, ldF loose-dense set, B rescale, gapsym, record harvest, MG kernel). Exact only for
+  the variants verified byte-identical against the v5 det build (RESULT note); 8/9 are NOT exact in v5 mode (r2's glue
+  denominator differs from v5's variant code).
+"""
+import sys, re, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mk_seed as M
+
+R2_MARK = 'auto hH=[&](int x)'           # r2 signature (record harvest); merge bases do not have it
+
+
+def is_r2(src):
+    return R2_MARK in src
+
+
+def patch_r2(src, cfg):
+    if not is_r2(src):
+        return M.patch_merge(src, cfg)
+
+    def rep(a, b):
+        nonlocal src
+        assert src.count(a) == 1, (a[:80], src.count(a))
+        src = src.replace(a, b)
+    tab = cfg.get('rows') or []
+    trows = ','.join('{%d,%d,%d,%d,%sf}' % (r[0], r[1], r[2], r[3], M.flit(r[4])) for r in tab) or '{-1,-1,0,0,1.f}'
+    hdr = ('#define RSEED %d\n#define JF0 %.6g\n#define TGT %.6g\n#define GUARD %s\n#define WGUARD %s\n#define ALLDET %d\n#define CH %d\n'
+           % (cfg['seed'], cfg['jf'], cfg['tgt'], cfg.get('guard', '4.75'), cfg.get('wguard', '8.5'), cfg['alldet'], cfg['ch']))
+    rep('typedef unsigned long long ull;\n', 'typedef unsigned long long ull;\n' + hdr +
+        'struct TE{int b1,b2,sd,vr;float mul;};static const TE TAB[]={%s};\n' % trows)
+    rep('if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}', '')
+    a = 'while(true){size_t g=fread(ibuf+ilen,1,cap-ilen,stdin);ilen+=g;if(ilen<cap)break;cap*=2;ibuf=(char*)realloc(ibuf,cap);}\n}\n'
+    rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
+        'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
+        'if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
+        'bool det=ALLDET||hit||getenv("MAXIT");bool o5=vr>=100;vr%=100;\n')
+    rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
+    # v5 mode (variant >= 100, o5): r2 with every feature added since base_merge_v5 switched off, so that a banked v5 run
+    # (seed, variant, mul) replays byte for byte inside the r2 file. The v5->r2 changes are all behind these gates:
+    # tl6 (v6/v7 sparse set), ldF (loose-dense set), B (corr base rescale), gapsym, record harvest (trigger + final merge),
+    # MG kernel (MGk, its x1.24 targets and the rA() draw); the rest is clock-only (TL, wallSlack) or token-identical golf.
+    if cfg.get('v5mode', 1):
+        rep('bool tl6=true;', 'bool tl6=!o5;')
+        rep('const bool ldF=n>=200&&!midF&&!sparseS&&(true);', 'const bool ldF=n>=200&&!midF&&!sparseS&&(!o5);')
+        rep('if(!looseF&&q[0]+q[1]-q[2]>sqrt(q[0]*q[1]))base*=e(2)/hypot(e(0),e(1));}', 'if(!o5&&!looseF&&q[0]+q[1]-q[2]>sqrt(q[0]*q[1]))base*=e(2)/hypot(e(0),e(1));}')
+        rep('bool gpSym=symC<=0.3;', 'bool gpSym=symC<=0.3||o5;')
+        rep('MGk=n>=200;if(MGk){adA0*=1.24;adA1*=1.24;}', 'MGk=n>=200&&!o5;if(MGk){adA0*=1.24;adA1*=1.24;}')
+        rep('if(n>=200&&el>=.3&&hE*200<iters&&(int)(el*2000)!=hX)hX=(int)(el*2000),hH(1);', 'if(!o5&&n>=200&&el>=.3&&hE*200<iters&&(int)(el*2000)!=hX)hX=(int)(el*2000),hH(1);')
+        rep('if(n>=200&&haveBest){hH(0);', 'if(!o5&&n>=200&&haveBest){hH(0);')
+    skipped = []
+
+    def group(*pairs):     # all-or-nothing, as in mk_seed.patch
+        nonlocal src
+        if all(src.count(a) == 1 for a, b in pairs):
+            for a, b in pairs: src = src.replace(a, b)
+            return True
+        skipped.append(pairs[0][0][:40]); return False
+    if cfg.get('variants', 2):
+        group(('if(sparseS)GB=(tl6?0.359994:0.45)*base;',
+               'if(sparseS)GB=(tl6?0.359994:0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;'
+               'if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;'))
+        if cfg.get('variants', 2) >= 2:
+            group(('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;'))
+            group(('bool gp60=true;', 'bool gp60=vr!=16;'))
+            group(('if(midF){adA0=0.07;', 'if(midF){adA0=vr==19?0.045:0.07;'))
+            group(('const float gThr=sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,',
+                   'const float gThr=vr==8?.3f:vr==9?.46f:sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,'))
+            group(('double T0=base*0.5*T0m*', 'if(vr==10)T0m=T1m=.9;if(vr==11)T0m=T1m=1.1;double T0=base*0.5*T0m*'))
+            group(('if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();', 'if(curC<=B&&vr!=14&&assignment(proposal,0.002*bound,stop))tryOrder();'))
+    if skipped: sys.stderr.write('mk_seed_r2: variant knobs not available on this base (site moved): %s\n' % skipped)
+    if cfg.get('tl'):
+        assert len(re.findall(r'double TL=[0-9.]+;', src)) == 1; src = re.sub(r'double TL=[0-9.]+;', 'double TL=%g;' % cfg['tl'], src)
+    if cfg.get('wslack'):
+        assert len(re.findall(r'double wallSlack=[0-9.]+;', src)) == 1
+        src = re.sub(r'double wallSlack=[0-9.]+;', 'double wallSlack=%g;' % cfg['wslack'], src)
+    rep('ll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));',
+        'll nRebuild=0;ll maxIt=0;if(getenv("MAXIT"))maxIt=atoll(getenv("MAXIT"));else if(det)maxIt=(ll)(exp2(23.591-0.2201*log2((double)n)'
+        '-0.6883*fullW/(double)n+0.3799*log2(1+(double)m/n)-0.1454*sparseS)*(getenv("JF")?atof(getenv("JF")):JF0)*TGT*smul);')
+    rep('double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;\nSA_DUR/=runsLeft;\n',
+        'double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;\nSA_DUR/=runsLeft;\nll runIt0=0,runBud=max(1LL,maxIt/runsLeft);\n')
+    rep('memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200)gS=1;',
+        'memcpy(startP,p,sizeof(int)*(n+2));haveStart=true;SA_DUR/=runsLeft;lastReb=0;if(xfix&&n>=200&&vr!=5)gS=1;runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);')
+    rep('double t=now();if(t-T_START>TL)break;\ndouble ph=fmod(t-P0_START,cyc)/cyc;',
+        'double t=now();if(maxIt>0?iters>=maxIt||cpuNow()>GUARD||wallNow()-WALL0>WGUARD:t-T_START>TL)break;\n'
+        'double ph=maxIt>0?fmod(iters/(maxIt/4.3*cyc),1.0):fmod(t-P0_START,cyc)/cyc;')
+    rep('double tnow=now();\ndouble el=maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR;',
+        'double cN=cpuNow(),wN=wallNow()-WALL0,tnow=max(cN,wN-wallSlack);if(maxIt>0&&(cN>GUARD||wN>WGUARD))break;\n'
+        'double el=maxIt>0?(double)(iters-runIt0)/(double)runBud:(tnow-SA_START)/SA_DUR;')
+    rep('runsLeft--;if(runsLeft<=0||maxIt>0)break;', 'runsLeft--;if(runsLeft<=0)break;')
+    rep('SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;',
+        'if(maxIt>0){runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);}else{SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;}el=0;')
+    dbg = ('if(getenv("SDV"))fprintf(stderr,"SEED fp=%016llx b1=%d b2=%d seed=%d vr=%d hit=%d det=%d maxIt=%lld iters=%lld cpu=%.3f\\n",fp,b1,b2,sd0,vr,(int)hit,(int)det,maxIt,iters,cpuNow());\n'
+           if cfg['dbg'] else '')
+    chan = ('if(CH){int cv=CH==1?b1:b2;size_t z=(size_t)(4+3*cv)<<20;static char*dp;dp=(char*)malloc(z);unsigned h=0;'
+            'if(dp)for(size_t i=0;i<z;i+=4096)h+=dp[i]=(char)(i>>12|1);if(h==7)fprintf(stderr,"x\\n");}\n') if cfg['ch'] in (1, 2) else ''
+    assert cfg['ch'] in (0, 1, 2), 'r2 port supports CH 0/1/2 (the CH=3 symmetry probe is not needed any more)'
+    rep('fwrite(out.data(),1,out.size(),stdout);\n', 'fwrite(out.data(),1,out.size(),stdout);\nfflush(stdout);\n' + dbg + chan)
+    if not cfg.get('nosize', 1):
+        assert re.search(r'\bdb\b', src) is None and 'long double' not in src
+        src = re.sub(r'\bdouble\b', 'db', src)
+        rep('typedef unsigned long long ull;\n', 'typedef unsigned long long ull;\ntypedef double db;\n')
+        L = src.split('\n'); out = []
+        for k, l in enumerate(L):
+            prev = out[-1] if out else None
+            keep = (prev is None or prev.startswith('#') or prev.endswith('\\') or l.startswith('#')
+                    or (k >= 2 and L[k - 2].endswith('\\')) or l == '')
+            if not keep and prev and (prev[-1].isalnum() or prev[-1] == '_') and (l[0].isalnum() or l[0] == '_'): keep = True
+            if keep: out.append(l)
+            else: out[-1] = prev + l
+        src = '\n'.join(out)
+    return src
+
+
+# route every build in the imported planning code through the dispatcher (merge bases keep the original patcher)
+M.patch_merge = M.patch
+M.patch = patch_r2
+
+
+def build_det(base, exe):
+    """det binary of any base (merge or r2) for local comparisons: no table, CH=0, guards off (only MAXIT ends a run)"""
+    import subprocess
+    cfg = dict(seed=1, jf=1, tgt=4, ch=0, alldet=1, dbg=0, nosize=1, variants=2, rows=[], guard='30', wguard='60')
+    src = patch_r2(open(base).read(), cfg)
+    src = src.replace('#define GUARD 4.75', '#define GUARD 30').replace('#define WGUARD 8.5', '#define WGUARD 60')
+    open(exe + '.cpp', 'w').write(src)
+    subprocess.run(['g++', '-O2', '-std=gnu++20', '-o', exe, exe + '.cpp'], check=True)
+
+
+M.build_det = build_det
+
+
+def cmd_compat2(state, log, old_base, new_base, out, inst, seeds, par, tests=None):
+    """mk_seed.cmd_compat with the same protocol (first pass old-then-new per job at PAR jobs; changed tests re-timed with
+    old-new-old sandwiches at 2 jobs, 2 more seeds per sibling; ratio = median old CPU / new CPU of the sandwiches), plus a raw
+    log OUT.raw: test sibling seed which iters cpu(user+sys) maxIt -- for the r2 rate refit and the per-test CPU prediction."""
+    import subprocess, concurrent.futures as cf
+    K = M.knowledge(state, log)
+    def bdet(base, exe):
+        cfg = dict(seed=1, jf=1, tgt=4, ch=0, alldet=1, dbg=1, nosize=1, variants=2, rows=[], guard='30', wguard='60')
+        src = patch_r2(open(base).read(), cfg).replace('#define GUARD 4.75', '#define GUARD 30').replace('#define WGUARD 8.5', '#define WGUARD 60')
+        open(exe + '.cpp', 'w').write(src); subprocess.run(['g++', '-O2', '-std=gnu++20', '-o', exe, exe + '.cpp'], check=True)
+    bdet(old_base, out + '.old'); bdet(new_base, out + '.new')
+    jobs = []
+    for i, T in sorted(K.items()):
+        if tests and i not in tests: continue
+        jfv = (T['eff'] or T.get('try_') or 4.0) / 4.0
+        for sib in (1, 2, 3, 4):
+            f = os.path.join(inst, 'p%02d_s%d.txt' % (i, sib))
+            if os.path.exists(f):
+                for sd in seeds: jobs.append((i, sib, f, sd, jfv))
+    raw = open(out + '.raw', 'w'); raw.write('# test sib seed which iters cpu maxIt\n')
+    def run1(exe, f, sd, jfv):
+        env = dict(os.environ, SEED=str(sd), JF='%.6f' % jfv, SDV='1'); env.pop('MAXIT', None); env.pop('TL', None)
+        with open(f, 'rb') as fi:
+            p = subprocess.Popen([os.path.abspath(exe)], stdin=fi, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+            o, e = p.communicate(); 
+        m = re.search(r'maxIt=(\d+) iters=(\d+) cpu=([0-9.]+)', e.decode())
+        return o, (float(m.group(3)) if m else 0.0), (int(m.group(2)) if m else 0), (int(m.group(1)) if m else 0)
+    def job(j, sandwich=False):
+        i, sib, f, sd, jfv = j
+        o1, t1, it1, mx = run1(out + '.old', f, sd, jfv); o2, t2, it2, _ = run1(out + '.new', f, sd, jfv)
+        recs = [(i, sib, sd, 'old', it1, t1, mx), (i, sib, sd, 'new', it2, t2, mx)]
+        if sandwich:
+            o3, t3, it3, _ = run1(out + '.old', f, sd, jfv); recs.append((i, sib, sd, 'old2', it3, t3, mx)); t1 = 0.5 * (t1 + t3)
+        return i, o1 == o2 and len(o1) > 0, t1 / max(t2, 1e-9), recs
+    R = {}
+    with cf.ThreadPoolExecutor(max_workers=par) as ex:
+        for i, same, q, recs in ex.map(job, jobs):
+            a = R.setdefault(i, [0, 0, []]); a[0] += same; a[1] += 1; a[2].append(q)
+            for r in recs: raw.write('%d %d %d %s %d %.4f %d\n' % r)
+            raw.flush()
+    extra = [(i, sib, f, sd + 1 + r, jfv) for (i, sib, f, sd, jfv) in jobs if R[i][0] < R[i][1] for r in range(2)]
+    if extra:
+        for i in {e[0] for e in extra}: R[i][2] = []
+        with cf.ThreadPoolExecutor(max_workers=min(2, par)) as ex2:
+            for i, same, q, recs in ex2.map(lambda e: job(e, True), extra):
+                R[i][2].append(q)
+                for r in recs: raw.write('%d %d %d %s %d %.4f %d\n' % r)
+                raw.flush()
+    med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else 0.5 * (sorted(v)[len(v) // 2 - 1] + sorted(v)[len(v) // 2])
+    with open(out, 'w') as fo, open(out + '.ratio', 'w') as fr:
+        fo.write('# test same total rate_ratio(new/old, median)  old=%s new=%s\n' % (old_base, new_base))
+        for i in sorted(R):
+            a = R[i]; fo.write('%d %d %d %.4f %d\n' % (i, a[0], a[1], med(a[2]), len(a[2]))); fr.write('%d %.4f\n' % (i, med(a[2])))
+    same = [i for i in sorted(R) if R[i][0] == R[i][1]]
+    print('byte-identical on every stand-in run: %s' % same); print('changed: %s' % [i for i in sorted(R) if i not in same])
+
+V5TAG = '988a83e53c17'    # sha1[:12] of base_merge_v5.cpp: the base of every banked run in rounds 2-7
+
+
+def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None):
+    """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
+    base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
+    A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
+    (ALLDET=0) with the given tl / wallSlack. Prints the per-test choice."""
+    import hashlib
+    tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
+    K = M.knowledge(state, log)
+    rows = []; tot = 0.0
+    for i, T in sorted(K.items()):
+        if T['b1'] is None: continue
+        c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and (r['base'] == tag or (v5ok and r['base'] == V5TAG and i not in exclude))]
+        if not c: print('test %d: no candidate' % i); continue
+        b = max(c, key=lambda r: r['score']); v5 = b['base'] != tag
+        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + (100 if v5 else 0), b['mul']])
+        tot += b['score']
+        print('test %2d: %s round %d seed %d var %d mul %s score %.4f%s' % (i, 'v5-mode' if v5 else 'r2     ', b['k'], b['seed'], b['var'],
+              M.flit(b['mul']), b['score'], ' (truncated: lower bound)' if b['trunc'] else ''))
+    print('sum of chosen scores %.4f over %d rows' % (tot, len(rows)))
+    k = max(rd['k'] for rd in state['rounds']) + 1
+    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=0, seed=1, final=True, rows=rows, tl=tl, wslack=wslack, v5mode=True)
+    M.emit(base, out, rd, statepath, state, save=save)
+    return rd
+
+
+def v5_draw_sd(state, log):
+    """per-test seed sd (points) from the v5 ledger: fresh v0 draws at the v5 frozen budget (rounds up to the last v5 round);
+    tests with < 3 draws get the pooled relative sd"""
+    v5r = [rd for rd in state['rounds'] if rd.get('base') in (None, V5TAG)]
+    K5 = M.knowledge(dict(rounds=v5r), log)
+    psd = M.pooled_sd_pct(K5) or 0.12
+    out = {}
+    for i, T in K5.items():
+        d = [r['score'] for r in T['repro'] if r['var'] == 0 and not r['replay']]
+        m = sum(d) / len(d) if d else None
+        out[i] = ((sum((x - m) ** 2 for x in d) / (len(d) - 1)) ** 0.5 if len(d) >= 3 else (psd / 100 * m if m else None))
+    return out, psd
+
+
+def next5(state, log, base, out, eps=0.002, fresh=(), replay=(), v5ok=True, save=True, statepath=None):
+    """a round on the r2 base after the switch round. Per test, either REPLAY the best banked run (an r2 run, or a v5 run in
+    v5 mode = variant+100), or draw a FRESH seed k at the test's r2 budget (frozen, else the calibration try), whichever has
+    the larger expected value for the final best-of table: fresh iff EI = E[max(best, X)] - best >= eps points, with
+    X ~ N(mean of the test's fresh r2 draws, sd); sd = sample sd of those draws when >= 3, else the test's v5 ledger seed sd.
+    A test without any r2 draw always gets a fresh one. fresh= / replay= force tests. Replays are recorded in rd['verify'], so
+    'check' reports whether the judge reproduced them (for a v5-mode replay that checks v5 mode on the judge input)."""
+    import hashlib, math
+    tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
+    K = M.knowledge(state, log); k = max(rd['k'] for rd in state['rounds']) + 1
+    sd5, psd = v5_draw_sd(state, log)
+    Phi = lambda z: 0.5 * (1 + math.erf(z / 2 ** 0.5)); phi = lambda z: math.exp(-z * z / 2) / (2 * math.pi) ** 0.5
+    rows = []; ver = {}; tot_ei = 0.0
+    print('test  r2 draws  mean      sd      best (kind round)      EI      action')
+    for i, T in sorted(K.items()):
+        if T['b1'] is None: continue
+        key = [T['b1'], T['b2'] if T['b2'] is not None else -1]
+        c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and (r['base'] == tag or (v5ok and r['base'] == V5TAG))]
+        b = max(c, key=lambda r: r['score']) if c else None
+        d = [r['score'] for r in T['res'] if r['base'] == tag and r['var'] == 0 and not r['replay']]
+        eff = T['eff'] if T['frozen'] else (T.get('try_') or (max((r['eff'] for r in T['res'] if r['base'] == tag), default=None)))
+        if d:
+            m = sum(d) / len(d)
+            sd = (sum((x - m) ** 2 for x in d) / (len(d) - 1)) ** 0.5 if len(d) >= 3 else (sd5.get(i) or psd / 100 * m)
+            sd = max(sd, 1e-9); z = (b['score'] - m) / sd; ei = sd * (phi(z) - z * (1 - Phi(z)))
+        else: m = sd = float('nan'); ei = float('inf')
+        go = (i in fresh) or (i not in replay and ei >= eps) or b is None
+        if go and eff is None: raise SystemExit('test %d: no r2 budget known yet' % i)
+        if go:
+            rows.append(key + [k, 0, round(eff / 4.0, 6)]); act = 'fresh seed %d at eff %.3f' % (k, eff); tot_ei += ei if ei < 1e9 else 0
+        else:
+            v5 = b['base'] != tag
+            rows.append(key + [b['seed'], b['var'] + (100 if v5 else 0), b['mul']])
+            ver[str(i)] = [b['seed'], b['score'], b['base'], b['mul'], b['var'] + (100 if v5 else 0), b['k']]
+            act = 'replay %s round %d (seed %d var %d)' % ('v5-mode' if v5 else 'r2', b['k'], b['seed'], b['var'])
+        print('%3d   %2d     %8.4f  %6.4f  %8.4f (%s r%d)  %7.4f  %s' % (i, len(d), m, sd, b['score'] if b else 0,
+              ('v5' if b and b['base'] != tag else 'r2'), b['k'] if b else 0, ei if ei < 1e9 else -1, act))
+    print('expected gain of the fresh draws (sum of EI): %.4f points' % tot_ei)
+    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=k, var=0, rows=rows, v5mode=True)
+    if ver: rd['verify'] = ver
+    M.emit(base, out, rd, statepath, state, save=save)
+    return rd
+
+
+if __name__ == '__main__':
+    a = sys.argv
+    if len(a) > 1 and a[1] == 'next5':   # next5 STATE LOG BASE OUT [eps=0.002] [fresh=1,2] [replay=3,4] [v5=1] [save=1]
+        kv = dict(x.split('=', 1) for x in a[6:])
+        st = json.load(open(a[2]))
+        next5(st, M.readlog(a[3]), a[4], a[5], float(kv.get('eps', 0.002)),
+              [int(x) for x in kv['fresh'].split(',')] if 'fresh' in kv else (),
+              [int(x) for x in kv['replay'].split(',')] if 'replay' in kv else (), kv.get('v5', '1') == '1', kv.get('save', '1') == '1', a[2])
+        sys.exit(0)
+    if len(a) > 1 and a[1] == 'final5':   # final5 STATE LOG BASE OUT tl=4.75 wslack=3.75 [v5=1] [exclude=3,4] [save=0]
+        kv = dict(x.split('=', 1) for x in a[6:])
+        st = json.load(open(a[2]))
+        final5(st, M.readlog(a[3]), a[4], a[5], float(kv['tl']), float(kv['wslack']), kv.get('v5', '1') == '1',
+               [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2])
+        sys.exit(0)
+    if len(a) > 1 and a[1] == 'compat2':   # compat2 STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4] [tests=1,2,..]
+        kv = dict(x.split('=', 1) for x in a[7:])
+        cmd_compat2(json.load(open(a[2])), M.readlog(a[3]), a[4], a[5], a[6], kv.get('inst', 'v21/inst'),
+                    [int(x) for x in kv.get('seeds', '7').split(',')], int(kv.get('par', '4')),
+                    [int(x) for x in kv['tests'].split(',')] if 'tests' in kv else None)
+        sys.exit(0)
+    if len(a) > 1 and a[1] == 'src':
+        if len(a) < 4: raise SystemExit(__doc__)
+        kv = dict(x.split('=', 1) for x in a[4:])
+        cfg = dict(variants=int(kv.get('variants', 2)), seed=int(kv.get('seed', 1)), jf=float(kv.get('jf', 1.0)), tgt=float(kv.get('tgt', 4.0)),
+                   ch=int(kv.get('ch', 0)), alldet=int(kv.get('alldet', 1)), dbg=int(kv.get('dbg', 0)), nosize=int(kv.get('nosize', 1)),
+                   rows=M.readtab(kv['table']) if 'table' in kv else [], guard=kv.get('guard', '4.75'), wguard=kv.get('wguard', '8.5'))
+        s = patch_r2(open(a[2]).read(), cfg); open(a[3], 'w').write(s); print(a[3], len(s.encode()), 'bytes')
+        sys.exit(0)
+    # every other command: run mk_seed.py's command-line code with the r2 patcher installed (M.patch / M.build_det above)
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mk_seed.py')).read()
+    key = "if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'compat':"
+    g = dict(M.__dict__); g['__name__'] = '__main__'
+    exec(compile(key + src.split(key, 1)[1], 'mk_seed.py:cli', 'exec'), g)

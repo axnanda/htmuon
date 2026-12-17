@@ -1,0 +1,1 @@
+# test same total ratio n -- round 8 treats every test as changed (fresh r2 draw, budget recalibrated on r2)
