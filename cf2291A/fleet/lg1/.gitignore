@@ -1,0 +1,7 @@
+bin/
+inst/
+*.tmp
+*.st
+__pycache__/
+!*.out
+r3*.cpp
