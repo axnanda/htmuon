@@ -187,6 +187,47 @@ mode as today. Against B (p03_s1..8 x 3 seeds, 24 pairs): k3 f0.15 +0.046 ± 0.0
 relaxation; the repair (back to about the start-of-run quality) costs more than the freedom buys. A penalty-annealed sampler
 was not built for this class on this evidence plus the planted result.
 
+## Segment exchange outside the gate (coordinator request after B was taken into r3)
+Arms (`mkseg.py`): seg20 / seg10 = r2 + the segment-exchange heat-bath on 20 % / 10 % of swap moves in every family, nothing
+else changed; B everywhere = B with c3F = 1 (3-way tournament, final acceptance x2 for n >= 200, swap share 34 % on midF
+families, segment exchange 20 %). `ref.sh` default against r2 (68 jobs, 1 seed, both-copies gain per family, n = 4 each):
+
+| family | seg20 (move alone, 20 %) | seg10 (move alone, 10 %) | B everywhere |
+|---|---|---|---|
+| 03 | -0.051 ± 0.122 | +0.067 ± 0.096 | +0.337 ± 0.103 |
+| 17 | -0.028 ± 0.020 | +0.031 ± 0.060 | +0.176 ± 0.134 |
+| 09 | -0.032 ± 0.053 | +0.000 ± 0.034 | +0.091 ± 0.035 |
+| 04 | +0.084 ± 0.034 | -0.050 ± 0.035 | +0.072 ± 0.022 |
+| 18 | -0.018 ± 0.068 | +0.001 ± 0.059 | +0.041 ± 0.053 |
+| 05 | +0.000 ± 0.057 | -0.027 ± 0.032 | +0.033 ± 0.122 |
+| 21 | -0.030 ± 0.024 | -0.010 ± 0.018 | +0.023 ± 0.006 |
+| 13 | +0.023 ± 0.014 | -0.003 ± 0.009 | +0.010 ± 0.005 |
+| 22 | -0.003 ± 0.066 | +0.049 ± 0.069 | -0.016 ± 0.056 |
+| 14 | +0.039 ± 0.027 | -0.050 ± 0.045 | -0.042 ± 0.034 |
+| 12 | +0.023 ± 0.010 | -0.020 ± 0.024 | -0.062 ± 0.023 |
+| 25 | +0.074 ± 0.038 | -0.057 ± 0.040 | -0.073 ± 0.078 |
+| 06 | -0.083 ± 0.030 | -0.015 ± 0.064 | -0.096 ± 0.071 |
+| 02 | -0.020 ± 0.039 | +0.055 ± 0.082 | -0.137 ± 0.096 |
+| 15 | -0.041 ± 0.087 | -0.009 ± 0.101 | -0.383 ± 0.043 |
+| 23 | +0.036 ± 0.171 | -0.026 ± 0.245 | -0.434 ± 0.190 |
+| 10 | +0.030 ± 0.098 | -0.089 ± 0.087 | -0.531 ± 0.098 |
+| TOTAL | +0.000 ± 0.016 | -0.009 ± 0.018 | -0.058 ± 0.031 |
+
+(seg10 run: its duplicate floor cand2-cand was -0.064 ± 0.022, more than 2 se, so treat it as noisy.) Validity: 0 invalid in all
+three runs and in 166 short runs on the small/tight/pinned set, p07, p20, samples and five large families; max CPU 4.75 s.
+
+Families outside the referee set (CPU clock, 8 instances x 3 seeds, 24 pairs, vs r2): p16 seg20 -0.019 ± 0.030, seg10
++0.002 ± 0.026, B everywhere +0.054 ± 0.028; p07 +0.009 ± 0.029, +0.026 ± 0.025, +0.025 ± 0.022; p20 -0.003 ± 0.003, 0.000,
+-0.003 ± 0.003.
+
+Fresh files (p04/p17/p09/p22 s5..8 x 3 seeds, 12 pairs, base2 = second baseline arm as floor):
+p04 B everywhere -0.082 ± 0.038, seg20 -0.138 ± 0.039 (floor -0.059 ± 0.049): the referee-run signal on 04 reverses.
+p09 B +0.066 ± 0.038, seg20 -0.063 ± 0.033 (floor -0.048 ± 0.051). p17 B +0.099 ± 0.060, seg20 +0.061 ± 0.061 (floor
++0.055 ± 0.063). p22 B +0.059 ± 0.029, seg20 +0.059 ± 0.045 (floor +0.007 ± 0.044).
+Verdict: no family outside test 3 reaches +0.08 % resolved on fresh files; the move alone is neutral everywhere (TOTAL
++0.000 ± 0.016), and B's mobility settings cost the loose families 10/15/23 0.4-0.5 %. Closest: 9/22 with B settings (pooled
+about +0.06 ± 0.025, below the line); I would not gate anything new on this.
+
 ## Reproduce
 ```
 cd cf2291A

@@ -1,0 +1,4 @@
+base|/tmp/claude-0/s/498143886067/scratchpad/bin/base	-
+Ball|/tmp/claude-0/s/498143886067/scratchpad/bin/Ballcpu	-
+seg20|/tmp/claude-0/s/498143886067/scratchpad/bin/seg20cpu	-
+base2|/tmp/claude-0/s/498143886067/scratchpad/bin/base	-
