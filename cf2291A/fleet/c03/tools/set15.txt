@@ -1,0 +1,2 @@
+base	-
+Bset	TOURK=3 ADA1M=2 PHB=66 PHS=34 SSP=20

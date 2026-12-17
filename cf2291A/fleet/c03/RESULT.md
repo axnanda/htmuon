@@ -4,7 +4,18 @@ Baseline `cf2291A/sol_final_r2.cpp` (63,392 B), TL 4.75 s, CPU clock (`wallSlack
 Gain = 100 ln(cand/base), paired by (instance, seed). Stand-ins: `p03_s1..4` (fleet/ref) and fresh `p03_s5..24`, `p16_s1..16`,
 `p07_s1..8`, `p20_s1..8` from pv3 `gen6.py` + `specs_v3.txt` lines 03/16/07/20 (p03_s1 is reproduced byte for byte).
 
-## Deliverable
+## Summary
+Two class patches for judge test 3 (N = 500; its 4 final siblings), both behind one detector, nothing else changes:
+| file | bytes over r2 | fresh p03 gain vs r2 (48 jobs, referee protocol) | TL 3.2 / 6.4 (24 pairs) |
+|---|---|---|---|
+| A `sol_c03.cpp` (fits today) | +132 (63,524 B) | +0.159 ± 0.040 (both copies +0.143 ± 0.024) | +0.264 ± 0.071 / +0.108 ± 0.047 |
+| B `sol_c03b.cpp` (= A + segment-exchange heat-bath) | +1,736 (65,128 B: needs the minifier) | **+0.280 ± 0.035** (both copies +0.273 ± 0.029) | +0.280 ± 0.058 / +0.170 ± 0.052 |
+
+0 invalid outputs anywhere; max user CPU 4.75 s. Test 16, 7, 20 untouched (no knob or move helped them; byte-identical).
+Expected on judge test 3: A about +0.1 %, B about +0.2 % (stand-ins over-respond on constrained families; I would budget 2/3
+of the stand-in number), i.e. B ~ +0.07 points per test-3 instance, ~+0.35 points over the 5 test-3 instances of the final 100.
+
+## Deliverable A
 `fleet/c03/sol_c03.cpp` = `sol_final_r2.cpp` + patch (`fleet/c03/mkc03.py`, diff `fleet/c03/sol_c03.diff`): **63,524 B (+132 B)**,
 md5 74c0b43cb395ac5e905b0b85c57abc07. Env knobs unchanged (SEED / TL / MAXIT).
 
@@ -50,8 +61,16 @@ md5 099e19a7c33b89893a2ac4effa131f7b. Segment exchange was never active at n >= 
   **+0.106 ± 0.024**, floors -0.016 ± 0.035 / +0.008 ± 0.037, 0 invalid, max CPU 4.75 s.
 - Fresh validation vs r2 directly (referee protocol, p03_s9..24 x 3 new seeds, 48 jobs): **+0.280 ± 0.035**, both copies
   **+0.273 ± 0.029**, floors -0.039 ± 0.037 / -0.053 ± 0.031, 0 invalid, max CPU 4.75 s.
+- Speed robustness vs r2 (CPU clock, p03_s1..8 x 3 seeds, 24 pairs): TL 3.2 s +0.280 ± 0.058; TL 6.4 s +0.170 ± 0.052.
 - Correctness: full state recomputation after each of ~1,700 exchanges per run (p03_s1, p03_s9, 3M iterations): 0 mismatches.
 - Identity: the same 158 non-class files byte-identical to r2 (the extra `rnk` draw sits behind c3F).
+- Validity: 152 short runs (all 24 p03 files, TL 0.25 / 0.6 s, 2-3 seeds) 0 invalid; both files compile with
+  `g++ -O2 -std=c++20` and `-std=gnu++20`; statement samples 14.0714859355 + 0.1836316438 = 14.2551175793.
+- Neighbours of B (vs B, p03_s1..8 x 4 seeds, 28 pairs): L in {2,3,4} +0.028 ± 0.040; L = 2 only -0.060 ± 0.044; 10 % of swap
+  moves +0.049 ± 0.039; 30 % -0.011 ± 0.040. Plateau; B kept.
+- B's settings on p16 (gate forced, p16_s1..8 x 4 seeds, 32 pairs): +0.040 ± 0.030 -> test 16 stays excluded.
+- What the larger version buys: B - A = +0.094 ± 0.040 (both copies +0.106 ± 0.024) for +1,604 B. The block could be golfed
+  by ~300 B (shared V-lookup macro, merged loops) if bytes are tight.
 
 ## Step 0: headroom (1 seed, CPU clock), gain over TL 4.75 with (S, risk, cost) terms
 | inst | TL 60 | TL 300 |
