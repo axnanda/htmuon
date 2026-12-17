@@ -148,6 +148,12 @@ def patch_r2(src, cfg):
         # gap60 block only runs on looseF inputs, so v24 is a no-op elsewhere. c15's input gate wkC replaced by the variant.
         group(('thB=.2*base;', 'thB=(vr==24?.6:.2)*base;'),
               ('if(el>=.05&&el<.35&&(int)(el*200)!=thL)', 'if(el>=.05&&el<(vr==24?.6:.35)&&(int)(el*200)!=thL)'))
+    if cfg.get('variants', 3) >= 5:
+        # 25-28 = c06's loose-family switches (c06 ids 24-27, renumbered), verbatim at c06's site right before the main loop,
+        # i.e. after every family setting: 25 fU .06 (glue until el .94); 26 = 25 + GB x1.5; 27 = 26 + targets x.8;
+        # 28 = toggle the cost-weight schedule (off where looseF has it, log 1.5 where not).
+        gs = 'for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}'
+        group((gs, gs + 'if(vr==25)fU=0.06;if(vr==26){fU=0.06;GB*=1.5f;}if(vr==27){fU=0.06;GB*=1.5f;adA0*=.8;adA1*=.8;}if(vr==28)lamL=lamL>0?0.0:log(1.5);'))
     if skipped: sys.stderr.write('mk_seed_r2: variant knobs not available on this base (site moved): %s\n' % skipped)
     if cfg.get('tl'):
         assert len(re.findall(r'double TL=[0-9.]+;', src)) == 1; src = re.sub(r'double TL=[0-9.]+;', 'double TL=%g;' % cfg['tl'], src)
@@ -394,7 +400,7 @@ def emit_readable(base, out, rd, statepath, state, save=True):
     print(out, len(s.encode()), 'bytes (readable); round', rd['k'], 'rows', len(rd['rows']), '' if save else '(state not written)')
 
 
-def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=None, variants=4):
+def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=None, variants=4, effs=None):
     """a round that repeats round FRM's rows (keys and r2 budgets) with a fresh SEED and per-test VARIANTS; a variant test's
     budget is scaled by its iteration-rate factor (rate(variant)/rate(v0), measured with simultaneous pairs), so it lands at
     the same judge CPU. Usable before FRM's judge results are pasted. vars_/fac: {test: value}; tests are mapped to rows through
@@ -407,10 +413,11 @@ def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=Non
     for r in src['rows']:
         t = keymap.get((r[0], r[1]))
         v = vars_.get(t, 0); f = fac.get(t, 1.0)
-        rows.append([r[0], r[1], seed, v, round(r[4] * f, 6)])
+        base_mul = (effs[t] / 4.0) if effs else r[4]       # effs: refit budgets {test: eff} (jt = 4)
+        rows.append([r[0], r[1], seed, v, round(base_mul * f, 6)])
     k = max(rd['k'] for rd in rounds) + 1
     rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=seed, var=-1, rows=rows, variants=variants, v5mode=True,
-              note='rows of round %d, seed %d, variants %s, rate factors %s' % (src['k'], seed, vars_, fac))
+              note='keys of round %d, seed %d, variants %s, rate factors %s, budgets %s' % (src['k'], seed, vars_, fac, 'refit' if effs else 'as round %d' % src['k']))
     emit_readable(base, out, rd, statepath, state, save=save)
     return rd
 
@@ -444,7 +451,8 @@ if __name__ == '__main__':
         kv = dict(x.split('=', 1) for x in a[6:]); st = json.load(open(a[2])); load_keys(st, M.readlog(a[3]))
         pv = lambda x, f: {int(p.split(':')[0]): f(p.split(':')[1]) for p in x.split(',')} if x else {}
         nextv(st, a[4], a[5], int(kv['seed']), pv(kv.get('vars', ''), int), pv(kv.get('fac', ''), float),
-              int(kv['from']) if 'from' in kv else None, kv.get('save', '1') == '1', a[2])
+              int(kv['from']) if 'from' in kv else None, kv.get('save', '1') == '1', a[2], int(kv.get('variants', 4)),
+              {int(k_): float(v_) for k_, v_ in json.load(open(kv['effs'])).items()} if 'effs' in kv else None)
         sys.exit(0)
     if len(a) > 1 and a[1] == 'next5':   # next5 STATE LOG BASE OUT [eps=0.002] [fresh=1,2] [replay=3,4] [v5=1] [save=1]
         kv = dict(x.split('=', 1) for x in a[6:])

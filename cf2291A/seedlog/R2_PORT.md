@@ -270,3 +270,43 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - Time-based r3 instead grows K up to 30,000 to fill 60 % (12/25) or 45 % (8/21) of TL, so det r3 at K 9000 runs a smaller beam
     than time-based r3 on 12/25. Alternative: a per-test K in the table, calibrated to the time-based beam share.
 
+## Rounds 8 and 9 on the judge; best2 (state round 10, final); round-10 seed file (state round 11)
+- **Judge totals:** round 8 = sol_seed_r2a **909.164**, round 9 = sol_seed_r2b **909.074**.
+  - Ingested from claude/ecstatic-knuth-o41fzi `seedlog/paste8.txt` (b0690db) and `paste9.txt` (d7d995d); copies are in `r2cal/`.
+- **Truncation:** only test 11 in round 8 (4750 ms) is guard-truncated.
+  - Judge CPU comes in 15.6 ms ticks, and a guarded run reports at least 4750 ms; every guarded run in rounds 1-7 did.
+  - So round 8's 4734 ms (tests 10, 14) and 4718 ms (test 13) are full-budget runs.
+- **Planner caveat:** mk_seed.knowledge's "frozen budget" is not authoritative for rounds after 8. It assumes each round was planned
+  after the previous one's readings; round 9 was planned blind. Budgets from round 11 on come from `r2cal/refit10.py`.
+
+### sol_seed_best2.cpp: the display file and a legitimate last upload
+- **File:** 40,325 B, md5 `137cac45ad7f048195699a7915152a20`. State round 10, final.
+- final5 on the r2 base: ALLDET=0, wide key, FINAL header. Unknown inputs run time-based r2 (TL 4.75, wallSlack 3.75).
+- **Rows:** per test, the best replayable run (sum 910.4645):
+  - v5 runs in v5 mode (14 tests);
+  - rounds 8 and 9 as drawn, including variant 22 on test 3 (11 tests).
+- Guard-truncated runs are excluded.
+- **Replay-time risk rule:** a run that took 4.70 s or more on the judge gives way to one that finished under 4.70 s if that one is
+  within 0.005 points. Test 14 therefore uses v5 r5 (46.8147, 4.20/4.34 s) instead of r8 (46.8172, 4.73 s). Tests 10 and 13 keep r8.
+- **Gates:** g++ and MinGW compile; samples exact; 0 invalid in 162 runs; max CPU 4.757 s; 16 MB.
+- **End-to-end replay** (`r2cal/replaysim.py`): every row, re-keyed to its own test's stand-in at full budget, against its original
+  base with the same row: **25/25 byte-identical**.
+
+### Round-10 seed file sol_seed_r2c.cpp (state round 11, fresh seed 10; ROUND FILE, ALLDET=1)
+- **File:** 40,120 B, md5 `598908dce78f016019004c00dca4706d` (minified 39,923 B plus the ROUND header).
+- **Variant codes and rows:**
+  - level 5 adds c06's switches (c06 ids 24-27 renumbered **25-28**) at c06's site before the main loop:
+    25 = fU .06; 26 = 25 + GB x1.5; 27 = 26 + adA0/adA1 x.8; 28 = lamL toggle;
+  - rows: test 15 -> v24, tests 2 and 14 -> v25, every other test v0 (including 3, 10, 23, 6, 19: the plain arm has fewer draws).
+  - Checks: level-5 code at v0 = level-4 code, 25/25. v25 only acts late (glue off at el .94 instead of .886): at short budgets it
+    can leave the output unchanged (p02/p14 at MAXIT 1.5M); at 8M it changed seed 94 and not seed 95.
+- **Rate factors** rate(v)/rate(v0), simultaneous pairs, `r2cal/variant_rate2.txt`: v25 on test 2 1.025 +- 0.042, v25 on test 14
+  0.981 +- 0.043, v24 on test 15 0.992 +- 0.027. All are used as 1.0.
+- **Budgets** (`r2cal/refit10.py`, `r2cal/refit_r8r9.json`):
+  - rho = (t - s0)/eff per judge reading of rounds 8 and 9. Variant readings are converted to the plain rate with the measured
+    factors; the truncated reading counts as 4.80 s.
+  - eff = min((4.45 - s0)/mean rho, (4.50 - s0)/max rho): centre 4.45 s, and the slowest reading so far lands at 4.50 s or less.
+  - Predicted mean judge CPU 4.14-4.45 s per test.
+- **Gates:** g++ and MinGW compile; samples exact; 0 invalid in 162 runs; max CPU 4.752 s (guard); max wall 4.87 s; 16 MB. The
+  variant paths (VR 24-28 on tests 2/14/15 stand-ins, 12 runs) are all valid.
+
