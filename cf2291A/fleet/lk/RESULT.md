@@ -7,10 +7,13 @@
   whole order, at least 51-103 segment moves apart, every relink path 2.5-11% below the start). The long run's
   advantage is a different basin, not compound moves that the short run misses.
 - Best wrapper: the LK chain as a move type inside the annealer (`sol_lk_final.cpp`, 58,578 bytes). It is
-  **neutral**: about +0.01 to +0.03% ± 0.02 in every referee run. The polish wrapper loses (-0.04%), and a pure
-  LK-ILS engine loses -2.6%.
-- Partial credit: test 15 reads +0.10..+0.13% in all four chain-in-annealer runs, and test 03 about +0.1% (noisy).
-  Nothing else is resolvable. Worth about 0.05 points per 25 tests.
+  **exactly neutral**: official full run (204 jobs) -0.005 ± 0.017%, 2+2 arms -0.003 ± 0.012, 0 invalid. The polish
+  wrapper loses (-0.040 ± 0.017), and a pure LK-ILS engine loses -2.59 ± 0.55%.
+- Partial credit: none resolved. Families 15 and 03 looked positive (about +0.1%) in four single-seed runs. The 3-seed
+  official run (204 jobs) puts them at -0.04 and -0.02, so that was noise. The sparse families 10 and 23 lean
+  positive (+0.16 ± 0.09 and +0.10 ± 0.09), under 2 se.
+- Official full run of the deliverable: **-0.005 ± 0.017% (2+2 arms -0.003 ± 0.012), 106/204 wins, 0 invalid**, max
+  4.75 s CPU, 15.8 MB.
 
 Referee = `fleet/ref/ref.py` (claude/fleet-ref 2a85fb6; q4 protocol, TL 4.75, baseline sol_final 9c4418ef). Its 68
 instances and baseline are byte-identical (sha1) to the copy I used before the data landed, so the "local q4" rows use
@@ -44,6 +47,9 @@ A = sol_final TL 4.75 (seed 1); B = sol_final TL 300 (seed 7). Instances are the
 | p06_s1 4.75 s | 0 of 40.1M | 0 of 42.2M | 0 |
 | p03_s1 4.75 s | 0 of 40.1M | 0 of 16.2M | 0 |
 | p03/p06/p14 300 s | not run | 0 / 0 / 0 (12.6M / 33.7M / 19.0M) | 0 (depth 4) |
+| p06_s1 4.75 s, segments len ≤ 8 at depth 2 | 0 of 2.0M | 0 of 31.0M | 0 (depth 3) |
+| referee base outputs (4.75 s, official runs): p10_s1 / p25_s1 / p05_s2 | 0 / 0 / 0 | 0 / 2 (+0.004%) / 0 | 0 / 0 / 0 (depth 5) |
+| referee base outputs: p13_s2 / p18_s3 / p23_s4 | 0 / 0 / 0 | 2 (+0.0001%) / 0 / 0 | 2 (+0.0001%) / 0 / **4 at depth 3, best +0.048%** |
 
 These numbers agree with loo's greedy KL chains, which found 0 improving chains from 70% starts.
 
@@ -78,15 +84,18 @@ The wrappers:
 | B at 4x rate (1/256) | local q4 | 68 | +0.012 ± 0.026 | -0.005 ± 0.019 | -0.028 / -0.063 | 0 |
 | B from el ≥ 0.15, 1/512, depth 4 | **official** | 68 | +0.030 ± 0.031 | +0.021 ± 0.023 | +0.015 / -0.003 | 0 |
 | pure LK-ILS (annealer 1% = quench) | **official quick** | 17 | **-2.59 ± 0.55** | -2.59 ± 0.56 | | 0, 0/17 wins |
-| `sol_lk_final.cpp` (= B, constants fixed) | **official full** | 204 | see §4 | | | |
+| `sol_lk_final.cpp` (= B, constants fixed) | **official full** | 204 | **-0.005 ± 0.017** | **-0.003 ± 0.012** | +0.018 / +0.021 | 0 |
+| `sol_lk_final.cpp` | official small (validity) | 60 | -0.002 ± 0.005 | -0.001 ± 0.005 | -0.004 / -0.001 | 0 |
 
 - In wrapper A, the LK phase itself adds +0.004 to +0.031% in 0.47 s on p03/p06/p14. It accepts 0-2 of
   1,000-14,000 kicks (34-420 µs per kick). Giving up 10% of the annealer's time costs more than that.
-- Family pattern of B over its 4 runs:
-  - 15: +0.13 / +0.11 / +0.10 / +0.10 — consistent;
+- Family pattern of B over its four single-seed runs:
+  - 15: +0.13 / +0.11 / +0.10 / +0.10;
   - 03: +0.22 / -0.01 / +0.12 / +0.14;
-  - 06: -0.09 / -0.32 / +0.08 / +0.17 — noise;
-  - every other family is within noise.
+  - 06: -0.09 / -0.32 / +0.08 / +0.17.
+- The 3-seed official run does not confirm any of them: 15 -0.04 ± 0.07, 03 -0.02 ± 0.07, 06 -0.04 ± 0.06 (2+2 arms).
+  The only rows above 1 se are the sparse families 10 (+0.16 ± 0.09) and 23 (+0.10 ± 0.09), and neither is
+  resolved. **No family is a resolved win.**
 
 ## 4. Deliverable and gates
 
@@ -98,7 +107,17 @@ readable `sol_lk_read.cpp` (64,984 bytes) by `minify.py`, which only adds keywor
   calls; the clock code is the baseline's own.
 - The chain move only runs for n ≥ 200 in the fast path. Smaller instances run exactly the baseline code.
 
-(official full and small runs: pending; filled in below when done)
+- Official full (204 jobs) and small (60 small, tight and pinned files): 0 invalid outputs; max user CPU 4.75 s.
+
+## 5. What I would (not) do next
+- Do not spend more time on LK, ejection chains or ILS for this problem. Exhaustive depth 2 finds nothing on 9 of 11
+  orders tested (4.75 s and 300 s). The rare finds are worth 0.0001-0.05%, and 3-opt with segments up to 200 finds
+  nothing at all.
+- The deficit is basin-level: a single global region, 50-100+ segment moves deep, with the long run's gain in risk and
+  S. Closing it needs either more sweeps at the formative temperatures (kernel throughput) or a better macro
+  structure before freezing, not stronger end-game local search.
+- Sparse-S instances (10, 23) are the only place where depth-3 improving chains exist at the end (p23: +0.048%). A
+  targeted end-game depth-3 search there is worth at most a few hundredths of a percent.
 
 ## Files
 - `difftool.py INST A B [maxk]`: shared edges, blocks, independent regions, block-move bounds, and per-region exact BFS of
