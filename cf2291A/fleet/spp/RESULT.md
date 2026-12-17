@@ -1,0 +1,145 @@
+# spp — throughput round, half P (everything in a step outside the scan kernels)
+
+Base: `sol_final_r3_readable.cpp` (md5 e17d80e084e08c0c961f0aa26f6435a1); this build: `sol_spp_readable.cpp` md5 9eec0a9c37e645bc7fa026e06b142f13, `sol_spp.cpp` md5 110443b6d42dd342a204b1cda66407a5. Deliverable: `mk.sh` applies the step
+patches in `steps/` to the base and writes `sol_spp_readable.cpp`; `MIN=1 ./mk.sh` also minifies to `sol_spp.cpp`.
+Every delivered step is tier 1: byte-identical output for `MAXIT=300000 SEED=37` and `MAXIT=3000000 SEED=5` on all
+68 stand-ins, 16 mid/small pv3 stand-ins (families 01 07 08 11 16 19 20 24, N 63–319), 18 small/tight/pinned inputs
+from `fleet/ref/small/gen.cpp`, and both samples: **208/208 identical** (`tools/ident.py`).
+
+## Result
+
+Loop throughput, all delivered steps together (in-process A/B, see Measurement; >1 = faster):
+
+| family (judge test) | time-based TL 4.75, 4 inst x 2 seeds | MAXIT=3M, 4 inst x 1 seed |
+|---|---|---|
+| 02 loose | 1.030 | 1.079 |
+| 03 windowed+pins | 1.033 | 1.077 |
+| 04 planted | 1.012 | 1.062 |
+| 05 M~5N | 1.030 | 1.060 |
+| 06 symmetric | 1.036 | 1.063 |
+| 09 Q25 windowed | 1.016 | 1.050 |
+| 10 sparse | 1.044 | 1.100 |
+| 12 tight M=11N (+beam) | 1.124 | 1.121 |
+| 13 copula | 1.049 | 1.118 |
+| 14 loose | 1.028 | 1.058 |
+| 15 loose | 1.027 | 1.058 |
+| 17 windowed | 1.012 | 1.053 |
+| 18 M~5N pins | 1.023 | 1.060 |
+| 21 M~3N (+beam) | 1.026 | 1.060 |
+| 22 Q25 windowed | 1.018 | 1.076 |
+| 23 sparse | 1.040 | 1.089 |
+| 25 tight M=11N (+beam) | 1.085 | 1.097 |
+| **all 68 stand-ins** | **1.0369 ± 0.0025** (n=136) | **1.0750 ± 0.0033** (n=68) |
+| mid/small pv3 (01 07 08 11 16 19 20 24) | 1.024 ± 0.004 (n=16) | – |
+
+(mean-based estimator; the median-of-groups estimator gives 1.019 / 1.042 because it discounts the intermittent
+harvest and rebuild costs that S3/S4 remove.) MAXIT=3M runs are 5x shorter than a real run, so the per-run events
+(harvest, rebuilds) weigh more there; the time-based column is the one that matters.
+On top of that, set-up is 8–22 ms shorter (S5), which in time mode becomes annealing time (+0.2–0.5 %).
+
+## Time-mode check (as asked: TL 4.75 against the base)
+
+`fleet/ref` harness, baseline = `sol_final_r3_readable.cpp` (CPU clock), candidate = `sol_spp_readable.cpp`,
+68 stand-ins x 2 seeds x 4 arms, core = (i + k + k // 68) % 4:
+**+0.023 ± 0.016 %** (cand-base), both copies **+0.011 ± 0.011 %**, duplicate floors +0.003 ± 0.019 / −0.020 ± 0.016;
+expected +0.22 % x log2(1.037) ≈ +0.012 %. 0 invalid outputs in all four arms; max user CPU: cand 4.754 s, base 4.748 s
+(user+sys max 4.755 both); max RSS cand 80.5 MB, base 82.2 MB.
+
+Fixed-MAXIT CPU table (`MAXIT=3000000 SEED=5`, min of 7 runs, 4 workers one per core; includes set-up and the beam).
+On this VM the null column shows the noise floor; the in-process A/B table above is the precise number.
+
+| instance | base CPU s | spp CPU s | base it/s | spp it/s | spp/base | null (base copy/base) |
+|---|---|---|---|---|---|---|
+| p02_s1 | 0.956 | 0.817 | 3.14M | 3.67M | 1.170 | 1.046 |
+| p03_s1 | 1.032 | 0.961 | 2.91M | 3.12M | 1.074 | 0.901 |
+| p04_s1 | 0.834 | 0.755 | 3.60M | 3.97M | 1.105 | 1.021 |
+| p05_s1 | 0.721 | 0.596 | 4.16M | 5.03M | 1.210 | 1.015 |
+| p06_s1 | 1.070 | 0.936 | 2.80M | 3.21M | 1.143 | 1.269 |
+| p09_s1 | 0.761 | 0.679 | 3.94M | 4.42M | 1.121 | 1.011 |
+| p10_s1 | 0.962 | 0.865 | 3.12M | 3.47M | 1.112 | 1.000 |
+| p12_s1 | 1.109 | 1.174 | 2.71M | 2.56M | 0.945 | 0.969 |
+| p13_s1 | 0.993 | 0.927 | 3.02M | 3.24M | 1.071 | 0.939 |
+| p14_s1 | 0.814 | 0.758 | 3.69M | 3.96M | 1.074 | 0.922 |
+| p15_s1 | 1.126 | 1.033 | 2.66M | 2.90M | 1.090 | 1.167 |
+| p17_s1 | 1.037 | 0.938 | 2.89M | 3.20M | 1.106 | 1.062 |
+| p18_s1 | 0.772 | 0.664 | 3.89M | 4.52M | 1.163 | 1.060 |
+| p21_s1 | 1.833 | 1.637 | 1.64M | 1.83M | 1.120 | 1.100 |
+| p22_s1 | 0.775 | 0.813 | 3.87M | 3.69M | 0.953 | 0.862 |
+| p23_s1 | 0.945 | 0.821 | 3.17M | 3.65M | 1.151 | 0.962 |
+| p25_s1 | 2.103 | 2.071 | 1.43M | 1.45M | 1.015 | 0.965 |
+| geomean | | | | | **1.093** | 1.012 (per-instance 0.86–1.27) |
+
+
+## Delivered steps (in `mk.sh` order; each is independent of the others and of the K half)
+
+| step | what | gain (loop, time-based) | identity |
+|---|---|---|---|
+| S1 `s1_logtab` | Metropolis threshold: reject if dF < T·logtab[0], accept if dF ≥ T·logtab[65535], read the 256 KB table only in between (4–6 % of proposals). Same boolean for every dF. | +0.64 ± 0.19 % on the 11 families with Metropolis moves | 208/208 |
+| S3 `s3_harvest` | record harvest: children walked and scored per segment of the parent tour (cuts after disagreeing nodes, depot, A[n]); next-segment tables per segment end (no toggling during walks); window intervals, internal cost, cross-segment predecessor lists per segment. G/E exact in any order (all S, R floats are multiples of 2^-33 and partial sums stay below 2^20). Same enumeration order, same hE count. | harvest 1.1–5.4x cheaper per call; loop share saved p12 11.7, p25 7.7, p21 4.8, p05 2.9, p18 1.6, p08 1.4, p09/p13 1.2, p06/p22 1.0, others 0.1–0.8 % | 208/208 + `-DS3CHECK` (re-runs base walk + evaluateOrder per child, bit-compares validity, cost, score) |
+| S4 `s4_rebuildv` | rebuildV: V by 8-lane gathers (same mul/mul/sub, no FMA), VT written as the in-register 8x8 transpose of each block (VT is V transposed bit for bit; bonuses still added to both mirrors). | 1.2–1.9x per rebuild; p10 2.0, p23 1.3, p13 0.7, others 0.2–0.5 % | 208/208 |
+| S5 `s5_nblists` | 8-NN lists by partial_sort (strict total order, same first 8). | one-off: 14→2.3 ms (p02), 21→3.4 (p15), 24→4.2 (p03), 10.7→3.1 (p12) | 208/208 |
+| S7 `s7_glue` | V/VT reads via pl[x] instead of lab[p[x]] (invariant checked by `-DS7CHECK`); tournament carries the incumbent's float endpoint sum. | +0.49 ± 0.06 % (17 large families, 2 seeds); mid/small neutral | 208/208 + S7CHECK |
+| S8 `s8_clock` | controller reads the CPU-time clock (a syscall, ~1,100 cycles here) every 4th tick; in between last reading + steady-clock delta (never behind the CPU clock; error < 0.2 ms). el does not use the clock under MAXIT, so fixed-MAXIT output is identical; in time mode the schedule moves by < 0.2 ms. | +0.73 ± 0.08 % | 208/208 |
+| S9 `s9_metro_prefetch` | prefetch the W entries of a Metropolis proposal before its legality loops. | +0.20 ± 0.05 % on metro families | 208/208 |
+
+## Negatives (measured, not delivered)
+
+- **S2 branchless pickCut** (`steps/s2_pickcut_NEGATIVE.py`): legality as a non-short-circuit expression and V read for
+  every try: **−3.2 ± 0.2 %** (12 loose/sparse/mid instances). Two-phase variant (legality of all tries first, V only
+  for legal ones, in order): **−1.7 ± 0.2 %**. pickCut is bound by the V misses, not by the mispredicts; the
+  branchy base lets the legal tries' loads start early. Base kept.
+- **S6 vectorised move application** (`steps/s6_apply_NEGATIVE.py`): displaced positions as shifted copies (pl, sl±len,
+  sr∓len, PO/PP ± segment constant, exact double/float copies) with AVX2, only the moved segment recomputed: correct
+  (BKCHECK of every derived array after every move, 208/208 identical) but **−0.13 ± 0.08 %**: the per-position work
+  that remains (pos and predecessor references) dominates and moves are only ~2 % of steps.
+- **S1 smaller than the profile suggested**: the eager logtab load was 3.6–4.5 % of samples but removing it gave
+  +0.64 %: it overlapped with the W misses of the same proposal. Sample share of a load stall is not the gain.
+
+## Profile of the base (sampling profiler, TL 4.75, inline attribution; no PMU in this VM)
+
+P (outside the scan kernels) = 45–58 % of CPU on non-beam families (loose 52–56, windowed 45–55, sparse 57–58,
+mid N 200–350 55–64), 75–84 % on beam families (beam 33–47 %). Per heat-bath step (TSC cycles): no candidate 265–570,
+sampled but not moved 390–900, moved 900–3250; moves ≈ 2 % of steps ≈ 8 % of time. Largest P items (% of total CPU):
+insertion set-up incl. pickCut 8–19 (pickCut 6–9 on loose/sparse/mid), precBounds 4–9, harvest + evaluateOrder
+3.3–6.6, reverse-orientation set-up 3–6, move application 2–5, Metropolis W/logtab misses ~8 on 11 families,
+rebuildV 1–4.7, controller clock 0.7, set-up 38–64 ms (neighbour sorts 10–25, assignment 13–21).
+After the delivered steps (p02/p03/p09/p10/p12/p18/p13/p05): P = 44–56 % (beam families 77 %); harvest ≤ 0.7 %,
+rebuildV 0.6–3.4 %; the rest is latency-bound set-up glue (precBounds 4.5–10, insertion set-up 3.6–10.5, scan glue
+2.7–10.4, reverse set-up 3–6, swap set-up 1–7.5, apply 2–5).
+
+## Measurement
+
+This VM's speed drifts ±10–30 % between and within runs (same binary alone on one core: 0.71–0.94 s; per-window
+timings vary 2x inside one run), so separate-process CPU timing cannot resolve a 2 % step (null: base vs byte-identical
+copy, min of 5, per instance ±11 %, geomean 0.981–0.993). Tier-1 variants evolve identical state, so both versions are
+compiled into one binary and alternated inside one run:
+- `tools/abinst2.py`: the main loop becomes a generic lambda instantiated twice (old/new via `constexpr bool NEWV`);
+  a driver runs it in chunks of 3072 steps in an ABBA pattern and times each chunk with the TSC; set-up and the final
+  phase are shared. Harvest/rebuildV use the arm flag at function level.
+- `tools/ab.py`: per run, speed-up = mean chunk time old / new ("mean-based"), or the median of ABBA-group ratios
+  (robust, but discounts intermittent work). Null (no code difference): 1.0006 ± 0.0008 (time-based, 17 families).
+- Per-call costs of harvest and rebuildV were also timed per arm (`tools/hhrun.sh`).
+Identity: `tools/ident.py CAND_BIN` (cached base md5s). Profiles: `tools/sprof.c` (LD_PRELOAD sampler, 50 µs) +
+`tools/sprof_tab.py` (llvm-symbolizer, inline chains). Cycle accounting per move type: `tools/instr.py`.
+
+## For the K half / merge notes
+
+- S4 relies on VT being the exact transpose of V and writes VT with 32-byte stores at stride ST; if the kernels change
+  the V/VT layout or element type, S4's block loop must follow (or be dropped: it is independent).
+- S7 relies on the invariant pl[x] == lab[p[x]] (true in the base at every step; `-DS7CHECK` verifies it).
+- The scalar fallback loops of the insertion scans (short ranges, `qmax-qstart < simdMin`) and the sampling are not
+  touched; on M~5N windowed families (05, 18) "scan glue" is ~9–10 % of CPU: worth a look from the K side.
+- The beam (08/12/21/25: 33–47 % of the run) was not touched: in time mode its speed only changes its width.
+
+## Checks
+
+- Identity: 208/208 byte-identical (`tools/ident.py bin`), also for the `-DS3CHECK` and `-DS7CHECK` self-check builds.
+- Codeforces command line `x86_64-w64-mingw32-g++ -Wall -Wextra -Wconversion -static -DONLINE_JUDGE
+  -Wl,--stack=268435456 -O2 -std=c++20 sol_spp.cpp`: compiles, 0 errors (45 warnings vs 37 for sol_final_r3.cpp: new
+  ones are 2 misleading-indentation and unused-but-set variables, harmless).
+- wine (`/usr/lib/wine/wine64`, `env -i HOME PATH WINEPREFIX`): MinGW build gives the same output as the Linux base at
+  `MAXIT=300000 SEED=37` on p02_s1, p12_s1, sample 1, t8_n500; time-based runs on p02_s1/p25_s1 valid, 4.5 s user.
+- Minified: `sol_spp.cpp` 45,519 B (md5 110443b6d42dd342a204b1cda66407a5), `tools/minify.py` verification: g++ and
+  MinGW executables byte-identical to the readable file's.
+- Peak RSS 80.5 MB (≤ 110 MB).
+
