@@ -45,3 +45,5 @@ for f in insts:
     print("%-14s A %.3f  B %.3f  B/A(min) %.4f  B/A(med pair) %.4f  %s" % (os.path.basename(f), min(ta), min(tb), r, statistics.median(rat), "same" if same else "DIFF"), flush=True)
 import math
 print("geomean B/A(min) %.4f over %d instances" % (math.exp(sum(math.log(x) for x in lr) / len(lr)), len(lr)))
+mp = [statistics.median([b / a for a, b in zip(res[f][0], res[f][1])]) for f in insts]
+print("geomean B/A(med pair) %.4f" % math.exp(sum(math.log(x) for x in mp) / len(mp)))
