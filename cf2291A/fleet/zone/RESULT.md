@@ -14,12 +14,14 @@ windows (even with exact keep-best acceptance) is worth at most the same time gi
   12 13 14 15 17 18 21 22 23 25, seeds s1-s4 (68 files).
 - Referee: `claude/fleet-ref` `ref.py`, run on a local copy (1558aca; the later commits change only the busy check and
   small-mode printing). The official `inst/` (2a85fb6) is md5-identical to these pv3 files (checked p03_s1, p13_s4), and its
-  `base/sol_final.cpp` is byte-identical. The runs are therefore equivalent to official referee runs (same seeds 1001...). The branch has no `inst/*.txt.xz` and no
-  `base/sol_final.cpp`, because `cf2291A/.gitignore` matches `inst/` and `sol_*`; the coordinator was told. The copy uses the
-  68 pv3 files above and base = sol_final 878a446 with wallSlack=100 (CPU clock). The candidate is `zone.cpp` with
-  wallSlack=100, configured with `CAND_ENV`.
+  `base/sol_final.cpp` is byte-identical. The runs are therefore equivalent to official referee runs (same seeds 1001...).
+  - Why a local copy: until 2a85fb6 the branch had no `inst/*.txt.xz` and no `base/sol_final.cpp` (`cf2291A/.gitignore`
+    matches `inst/` and `sol_*`).
+  - The copy uses the 68 pv3 files above and base = sol_final 878a446 with wallSlack=100 (CPU clock).
+  - The candidate is `zone.cpp` with wallSlack=100, configured with `CAND_ENV`.
   - Protocol: 4 arms at once (base, cand, base2, cand2), one per core, TL 4.75.
-  - "Gain" is the 2+2-arm estimate, 100·ln(cand/base) in %, ± se.
+  - Gains are 100·ln(cand/base) in %, ± se. §4 gives both the first pair ("gain% cand-base", the number the referee README
+    says to report) and the 2+2-arm estimate.
   - quick = 17 jobs (s1), default = 68 jobs (s1-s4).
 - Premise experiments use `run.py` (3 parallel jobs) and `ana.py` (paired % ± se), and `prof.py` for local profiles.
 
@@ -139,23 +141,35 @@ This is the effect B and C were meant to exploit. Equalizing acceptance across r
 RT=1 and RC carry about 4.5% per-iteration overhead from counting, about −0.025% (`MAXIT=8e6` p03: 1.67 s vs 1.60 s).
 RT=2 counts cheaply and still reads −0.052 ± 0.016. B is null or slightly negative.
 
-Per family, nothing is positive beyond 1 se in either default run.
+Per family (2+2 column), nothing is positive beyond 2 se in either default run; the largest is B 02 at 1.7 se, one of 17 families.
 - A ZF 0.9: 14 +0.10 ± 0.11, 06 +0.06 ± 0.10, 04 +0.05 ± 0.06; 02 −0.10 ± 0.02 and 15 −0.20 ± 0.07 are clearly negative.
 - B RT=1: 10 +0.15 ± 0.10, 15 +0.09 ± 0.07, 02 +0.07 ± 0.04; 09 −0.18 ± 0.05, 03 −0.18 ± 0.10, 17 −0.16 ± 0.05.
 - No family or N range has a partial win to claim.
 
 ## What failed and why
-- A spends part of the budget on windows instead of the global schedule. Section 2 shows window time is worth at most
-  global time, so compressing the global phase loses, and losing more as the zone share grows: ZF 0.9 −0.035, ZF 0.7
-  −0.10 to −0.15. The fixed-set restriction gives about +15% iterations through shorter scans, which is not enough. Exact
-  keep-best per window cannot harvest the 0.12% per-window run-to-run noise: that noise comes with different agent sets,
-  and a fixed set has far less room.
-- B: equalizing per-region acceptance removes the frozen/fluid split but not the quality limit. Per-agent effort sets the
-  quality, and B neither adds effort nor uses it better.
-- C: moving proposals from frozen to fluid regions takes away the rare but useful acceptances in frozen regions. The fluid
-  regions are close to equilibrium at their T and gain nothing from more proposals. Improvement-rate weights are noisy:
-  the sign alternates between neighbouring regions because gains are attributed to the origin.
+Measured:
+- A spends part of the budget on windows instead of the global schedule. Window time is worth at most global time (§2),
+  and the window arrangement is already optimal for its agent set (§2b).
+  - So A loses, and loses more as the zone share grows (2+2): ZF 0.9 −0.035 / −0.041, ZF 0.7 −0.10 to −0.15.
+  - The fixed-set restriction gives about +15% iterations through shorter scans (p03: 28.8M vs 25.1M), which is not
+    enough (one run each).
 - D: freezing the chain front to back is strongly negative.
+
+Explanations (not measured separately):
+- A: exact keep-best per window cannot harvest the 0.12% per-window run-to-run noise. That noise comes with different
+  agent sets, and a fixed set leaves almost no room (§2b).
+- B: equalizing per-region acceptance removes the frozen/fluid split but not the quality limit. That limit appears to be
+  the per-agent effort, which B neither adds to nor uses better.
+- C: moving proposals from frozen to fluid regions probably removes rare but useful acceptances in frozen regions: their
+  dF per proposal is small but positive late in the run. The fluid regions fluctuate around zero dF per proposal, so more
+  proposals there buy nothing. Improvement-rate weights (RC=2) are noisy: the sign alternates between neighbouring
+  regions because gains are attributed to the origin.
+
+## What I would do next (not in this family)
+§2b says the large-N gap is in the coarse agent-to-region assignment (about 30% of each 50-window's agents differ between
+any two runs), while local order saturates within 4.75 s. A large-N engine would therefore need moves or a representation
+that changes the assignment cheaply. Local polish of any kind (windows, DP, per-region T) has nothing left to find.
+Coarse-layout shortcuts (asg, vote) and long-range exchanges are already closed, so I have no concrete candidate.
 
 ## Files
 - `zone.cpp`: sol_final plus the env-gated variants.
