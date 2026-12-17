@@ -51,6 +51,23 @@ S units (0.002 (Q+G) = 87), mean arc value S - 87 R is 70-71, while the assignme
 The order is far from Smith (median |pos - Smith rank| 34-37, median Smith step between neighbours 52-58) at only
 3.3-4.1 % cost excess: the cost landscape is flat here (corr(O, pin) 0.42-0.57).
 
+## Where the 12 % gap to the assignment bound comes from (what-if instances, baseline, TL 4.75, one seed)
+
+Mean arc value S - 87 R over the 499 arcs (R priced in S units). Variants: precedence removed, all windows [1, N],
+both, budget x1000 (cost term ~0), and both + budget x1000 (pure asymmetric TSP on S and R). AP = assignment bound.
+
+| instance | real | no prec | full windows | no constraints | no cost | no constraints, no cost | AP bound |
+|---|---|---|---|---|---|---|---|
+| p10_s1 | 71.73 | 73.30 | 73.48 | 76.14 | 73.91 | 82.18 | 82.30 |
+| p10_s2 | 69.96 | 72.67 | 72.98 | 75.44 | 71.67 | 81.83 | 81.92 |
+| p23_s1 | 69.63 | 71.46 | 72.59 | 75.28 | 71.27 | 80.18 | 80.30 |
+| p23_s2 | 68.89 | 71.80 | 72.10 | 74.74 | 71.18 | 79.85 | 79.93 |
+
+In points (same runs): precedence alone costs 0.8-2.4 %, windows alone 1.6-3.5 %, both 3.7-5.0 %. Without constraints
+and cost the annealer lands within 0.1 S unit per arc of the assignment bound, so the gap is the price of cost +
+windows + precedence (they interact: each alone costs 2-4 units, together 10-11), not a search failure. The search
+residual at 4.75 s is what the 60-300 s runs recover (+0.6-0.7 %).
+
 ## Dynamics of the baseline on this class (instrumented copy, p10_s5)
 
 - Temperature in S units (T (Q+G)) is about 15 from el 0.05 to 0.85 (the acceptance controller holds it); the cooling
@@ -97,6 +114,12 @@ Gain = 100 ln(variant / reference), mean ± se over jobs. Per-job sd of a paired
 | glue weighted by arc value, on c2 | ref = 25th pct / median / median, floor 0.5 | -0.048 ± 0.065 / +0.037 ± 0.058 / +0.010 ± 0.054 |
 | glue ramps, on c2 | 0.5 -> 1.5 / 1.5 -> 0.5 / 0.7 -> 1.3 | -0.139 ± 0.064 / -0.110 ± 0.076 / -0.096 ± 0.063 |
 | glue refresh / start, on c2 | every 0.025 / 0.0125 el; start el 0.05 | +0.028 ± 0.075 / +0.009 ± 0.071 / +0.071 ± 0.068 |
+| move shares, on c2 | pHS 3 / pHS 0 / pHB 90 | +0.053 ± 0.051 / -0.014 ± 0.057 / +0.044 ± 0.060 |
+| controller targets, on c2 | adA1 x0.7 / x1.4 / adA0 x0.8 | -0.108 ± 0.062 / -0.002 ± 0.064 / -0.154 ± 0.065 |
+| misc, on c2 | lamL log 2 / base x1.12 / gSamp 150 | -0.072 ± 0.069 / -0.054 ± 0.065 / -0.100 ± 0.062 |
+| quench, on c2 | qF 0.05 / qF 0.02 / qM 0.35 | +0.030 ± 0.074 / +0.119 ± 0.071 / +0.112 ± 0.075 |
+| quench qM 0.35, increment over c2 on FRESH instances (64 jobs, 2+2) | | +0.027 ± 0.035 (cand-base -0.002 ± 0.051): null, not shipped |
+| pickCut, on c2 | tries 10 / 20 / weight x1.55 | -0.075 ± 0.078 / **-0.360 ± 0.087** / -0.018 ± 0.073 |
 | chain-aligned segments (new move: segment = run of glued arcs), r2 | 10 % / 30 % / 60 % of segment proposals | +0.026 ± 0.067 / -0.099 ± 0.069 / **-0.562 ± 0.072** |
 
 Reading: the existing sparse tuning (tl6 set) is at a local optimum for every scale it contains. What was off is the
