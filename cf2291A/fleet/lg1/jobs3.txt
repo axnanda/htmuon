@@ -1,0 +1,40 @@
+r3guide p03_s1 1 oL_f2from01 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.1
+r3guide p03_s1 1 oL_f2from02 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.2
+r3focus p03_s1 1 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p03_s1 1 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p03_s1 1 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p15_s1 1 oL_f2from01 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.1
+r3guide p15_s1 1 oL_f2from02 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.2
+r3focus p15_s1 1 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p15_s1 1 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p15_s1 1 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p03_s1 2 oL_f2from01 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.1
+r3guide p03_s1 2 oL_f2from02 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.2
+r3focus p03_s1 2 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p03_s1 2 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p03_s1 2 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p15_s1 2 oL_f2from01 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.1
+r3guide p15_s1 2 oL_f2from02 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.2
+r3focus p15_s1 2 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p15_s1 2 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p15_s1 2 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p03_s1 3 oL_f2from01 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.1
+r3guide p03_s1 3 oL_f2from02 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.2
+r3focus p03_s1 3 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p03_s1 3 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p03_s1 3 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p15_s1 3 oL_f2from01 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.1
+r3guide p15_s1 3 oL_f2from02 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.2
+r3focus p15_s1 3 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p15_s1 3 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p15_s1 3 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p03_s1 4 oL_f2from01 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.1
+r3guide p03_s1 4 oL_f2from02 GUIDE=guides/p03_s1_L101.g GF=2 GE0=0.2
+r3focus p03_s1 4 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p03_s1 4 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p03_s1 4 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
+r3guide p15_s1 4 oL_f2from01 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.1
+r3guide p15_s1 4 oL_f2from02 GUIDE=guides/p15_s1_L101.g GF=2 GE0=0.2
+r3focus p15_s1 4 in_c0-01 FK=2 FC0=0 FC1=0.1
+r3focus p15_s1 4 in_c0-01s2 FK=2 FC0=0 FC1=0.1 FS2=1
+r3focus p15_s1 4 in_c0-35run FK=2 FC0=0 FC1=0.35 FS=0.02
