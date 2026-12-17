@@ -17,6 +17,7 @@
 | same move, CPU cost | about 50 % of throughput at the 5 % rate | |
 | post-move hole repair, equal CPU | −0.25 ± 0.08 % | 18 |
 | more time for the descent (plateau compression), equal CPU | −0.24 … −0.36 % | 18 |
+| less time for the descent (plateau stretch), fresh instances, equal CPU | +0.01 ± 0.05 % | 54 |
 | periphery-focused proposals, equal CPU | −0.06 … −0.08 % | 18 |
 
 - **New fact: where the short run's errors sit.** About a third of the short run's final edges are absent from both
@@ -170,13 +171,20 @@ Implementation in `r3ch.cpp`, env-gated; with the knobs off the code path is the
 | periphery focus 50 %, el ≥ 0.5 | equal CPU | −0.084 ± 0.058 | 18 |
 | periphery focus 100 %, el ≥ 0.6 | equal CPU | −0.079 ± 0.088 | 18 |
 | periphery focus 50 %, el ≥ 0.2 | equal CPU | −0.062 ± 0.068 | 18 |
+| plateau stretched to el < 0.58 (descent compressed), screen | equal CPU, stand-ins s1/s2 | +0.108 ± 0.061 (p06 +0.06, **p10 +0.33 ± 0.08**, p23 −0.07) | 18 |
+| plateau stretched to el < 0.65, screen | equal CPU, stand-ins | +0.039 ± 0.091 (p10 +0.28) | 18 |
+| **plateau stretched to el < 0.58, fresh confirmation** | equal CPU, **fresh** p06/p10/p23 seeds 11–16, run seeds 71–73 | **+0.014 ± 0.049** (p06 +0.026 ± 0.043, p10 +0.035 ± 0.091, p23 −0.021 ± 0.109) | 54 |
 
 Protocol notes:
 - The screens use the stand-ins p{06,10,23}_s{1,2} with 3 run seeds. Paired per (instance, seed) against r3ch at
   default knobs, same seed, TL 4.75 CPU clock.
 - Up to 3 screen processes ran at once, plus 2–4 long runs on the 4 cores. The CPU clock keeps the budget fair, but
   the cache sharing adds noise.
-- Nothing came within reach of the +0.15 % win bar, so nothing was confirmed on fresh instances.
+- Only the plateau stretch looked positive on the screen, and only through one family. It was re-run on 18 fresh
+  instances (`fresh/`, made with pv3's `gen6.py` + `specs_v3.txt`, seeds 11–16; the generator reproduces the
+  reference stand-in p10_s1 byte for byte) and came out null. The p10 effect was selection noise.
+- So the schedule sits at an optimum in both directions: compressing the plateau loses 0.24–0.36 %, stretching it
+  gives +0.01 ± 0.05 %. This agrees with `lam`.
 
 **Why this route cannot reach the gap.**
 - Every transition type on the path is already in the kernel's single-step repertoire: far single insertions, small
@@ -194,4 +202,4 @@ Protocol notes:
 |---|---|
 | solver copies | `r3cpu.cpp` (CPU clock), `r3snap.cpp` (snapshots by el: SNAPN/SNAPF), `r3snapit.cpp` (snapshots every SNAPIT iterations in [SNAPA, SNAPB]), `r3splice.cpp` (INIT order, EL0, TSET, EMA0, TFIX fixed-T mode), `r3ch.cpp` (step-2 knobs above) |
 | tools | `tools/rl.cpp` (decomposition, block-join relinking), `tools/lis.cpp` (single-insertion relinking), `tools/isq.cpp` (IS quench), `tools/*.py` (analyses named above), `tools/step1.sh`, `tools/summary.py`, `tools/quench.sh`, `tools/qcurve.sh` |
-| data | `long/`, `short/` (orders, scores, CPU times), `snap/*.out` (snapshot runs' outputs; `.snap` files are git-ignored, regenerate with r3snap), `q/qcurve.txt`, `oracle/results.txt`, `screen/results.txt`, `screen2/results.txt` |
+| data | `long/`, `short/` (orders, scores, CPU times), `snap/*.out` (snapshot runs' outputs; `.snap` files are git-ignored, regenerate with r3snap), `q/qcurve.txt`, `oracle/results.txt`, `screen/results.txt`, `screen2/results.txt`, `screen3/results.txt`, `conf/results.txt` (fresh instances are git-ignored; regenerate with `OUT=fresh SEEDS="11 12 13 14 15 16" TESTS="06 10 23" fleet/pv3/mk_v3.sh`) |
