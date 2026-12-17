@@ -1,0 +1,16 @@
+r3focus p03_s1 1 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 1 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 2 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 2 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 3 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 3 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 4 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 4 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 5 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 5 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 6 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 6 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 7 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 7 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p03_s1 8 inB05 FK=2 FB=1 FC0=0 FC1=0.05
+r3focus p15_s1 8 inB05 FK=2 FB=1 FC0=0 FC1=0.05

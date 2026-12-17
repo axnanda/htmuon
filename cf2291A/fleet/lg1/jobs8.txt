@@ -1,0 +1,32 @@
+r3guide p03_s2 1 oL_f2 GUIDE=guides/p03_s2_L101.g GF=2
+r3guide p03_s2 1 oL_f2late GUIDE=guides/p03_s2_L101.g GF=2 GE0=0.35
+r3guide p14_s1 1 oL_f2 GUIDE=guides/p14_s1_L101.g GF=2
+r3guide p14_s1 1 oL_f2late GUIDE=guides/p14_s1_L101.g GF=2 GE0=0.35
+r3guide p14_s2 1 oL_f2 GUIDE=guides/p14_s2_L101.g GF=2
+r3guide p14_s2 1 oL_f2late GUIDE=guides/p14_s2_L101.g GF=2 GE0=0.35
+r3guide p15_s2 1 oL_f2 GUIDE=guides/p15_s2_L101.g GF=2
+r3guide p15_s2 1 oL_f2late GUIDE=guides/p15_s2_L101.g GF=2 GE0=0.35
+r3guide p03_s2 2 oL_f2 GUIDE=guides/p03_s2_L101.g GF=2
+r3guide p03_s2 2 oL_f2late GUIDE=guides/p03_s2_L101.g GF=2 GE0=0.35
+r3guide p14_s1 2 oL_f2 GUIDE=guides/p14_s1_L101.g GF=2
+r3guide p14_s1 2 oL_f2late GUIDE=guides/p14_s1_L101.g GF=2 GE0=0.35
+r3guide p14_s2 2 oL_f2 GUIDE=guides/p14_s2_L101.g GF=2
+r3guide p14_s2 2 oL_f2late GUIDE=guides/p14_s2_L101.g GF=2 GE0=0.35
+r3guide p15_s2 2 oL_f2 GUIDE=guides/p15_s2_L101.g GF=2
+r3guide p15_s2 2 oL_f2late GUIDE=guides/p15_s2_L101.g GF=2 GE0=0.35
+r3guide p03_s2 3 oL_f2 GUIDE=guides/p03_s2_L101.g GF=2
+r3guide p03_s2 3 oL_f2late GUIDE=guides/p03_s2_L101.g GF=2 GE0=0.35
+r3guide p14_s1 3 oL_f2 GUIDE=guides/p14_s1_L101.g GF=2
+r3guide p14_s1 3 oL_f2late GUIDE=guides/p14_s1_L101.g GF=2 GE0=0.35
+r3guide p14_s2 3 oL_f2 GUIDE=guides/p14_s2_L101.g GF=2
+r3guide p14_s2 3 oL_f2late GUIDE=guides/p14_s2_L101.g GF=2 GE0=0.35
+r3guide p15_s2 3 oL_f2 GUIDE=guides/p15_s2_L101.g GF=2
+r3guide p15_s2 3 oL_f2late GUIDE=guides/p15_s2_L101.g GF=2 GE0=0.35
+r3guide p03_s2 4 oL_f2 GUIDE=guides/p03_s2_L101.g GF=2
+r3guide p03_s2 4 oL_f2late GUIDE=guides/p03_s2_L101.g GF=2 GE0=0.35
+r3guide p14_s1 4 oL_f2 GUIDE=guides/p14_s1_L101.g GF=2
+r3guide p14_s1 4 oL_f2late GUIDE=guides/p14_s1_L101.g GF=2 GE0=0.35
+r3guide p14_s2 4 oL_f2 GUIDE=guides/p14_s2_L101.g GF=2
+r3guide p14_s2 4 oL_f2late GUIDE=guides/p14_s2_L101.g GF=2 GE0=0.35
+r3guide p15_s2 4 oL_f2 GUIDE=guides/p15_s2_L101.g GF=2
+r3guide p15_s2 4 oL_f2late GUIDE=guides/p15_s2_L101.g GF=2 GE0=0.35

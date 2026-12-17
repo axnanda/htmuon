@@ -1,0 +1,16 @@
+p14_s1 S1->L101_T600: blocks 178 steps 144 end +0.260% min -5.249% at step 105 max +0.260% infeasible-steps 0  move len mean 3.5 med 2 max 52 dist mean 39.8 med 21
+Traceback (most recent call last):
+  File "/home/user/htmuon/cf2291A/fleet/lg1/relink.py", line 92, in <module>
+    print('  profile at 0,10,..,100% of steps:', ' '.join(f'{pr[min(k-1, int(round(q*(k-1))))]:+.3f}' for q in np.linspace(0, 1, 11)))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+p14_s1 L102_T600->L101_T600: blocks 116 steps 85 end -0.026% min -2.733% at step 53 max +0.000% infeasible-steps 5  move len mean 3.8 med 2 max 38 dist mean 36.3 med 25
+p03_s2 S1->L101_T600: blocks 299 steps 254 end +0.689% min -10.633% at step 82 max +0.689% infeasible-steps 171  move len mean 3.4 med 2 max 35 dist mean 35.3 med 23
+Traceback (most recent call last):
+  File "/home/user/htmuon/cf2291A/fleet/lg1/relink.py", line 92, in <module>
+    print('  profile at 0,10,..,100% of steps:', ' '.join(f'{pr[min(k-1, int(round(q*(k-1))))]:+.3f}' for q in np.linspace(0, 1, 11)))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+p03_s2 L102_T600->L101_T600: blocks 221 steps 182 end -0.050% min -8.548% at step 60 max +0.000% infeasible-steps 120  move len mean 4.8 med 2 max 57 dist mean 31.6 med 18
+p15_s2 S1->L101_T600: blocks 269 steps 242 end +0.369% min -4.592% at step 119 max +0.369% infeasible-steps 3  move len mean 5.2 med 2 max 289 dist mean 60.6 med 34
+p15_s2 L102_T600->L101_T600: blocks 233 steps 201 end +0.036% min -4.757% at step 159 max +0.036% infeasible-steps 1  move len mean 3.9 med 2 max 55 dist mean 62.7 med 39
