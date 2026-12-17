@@ -272,3 +272,50 @@ classify all 72 instances identically if bytes or time matter.
   `tc.sh` (time curve).
 - `types.txt`: community type of every instance (1 = assortative W, 2 = alternating A; seeds 1-36 for p06 and p19).
 - `data/`: every screen's raw rows (`inst seed arm pts G E cost B user wall rc`), headroom and time-curve results.
+
+## Follow-up task A (coordinator, 17 Dec 16:45): planted-constraint test on 06/19, 10/23, 04/17
+pi* = r2 300 s (seed 7) on the instance with M = 0 and all windows [1, N]; windows and precedence regenerated around pi*
+with the family's gen6 recipe (`plant/plant2.py`: u2 extents w = 0.1 N; precedence span 06 0.5, 19 0.4, others 1.0;
+full-window share and M from the source); pi* is feasible on all 16 plantings (`plant/pistar_check.log`).
+Numbers: 100 ln(P / P(pi*)); unconstrained = r2 4.75 s on the stripped instance (2 seeds); planted = hard r2 on the planted
+instance (2 plantings x 2 seeds). Table: `plant/TABLE.txt`.
+| base | unconstrained 4.75 s | planted hard 4.75 s | planted hard 60 s |
+|---|---|---|---|
+| p06 W (s1) | -0.388 ± 0.017 | -0.069 ± 0.050 | -0.026 ± 0.018 |
+| p06 A (s3) | -0.273 ± 0.014 | -0.135 ± 0.086 | -0.094 ± 0.041 |
+| p19 W (s1) | -0.006 ± 0.004 | +0.014 ± 0.008 | +0.014 ± 0.008 |
+| p19 A (s2) | -0.046 ± 0.045 | -0.316 ± 0.188 (2 runs exact, 2 at -0.74 / -0.53) | 0.000 (4/4 exact) |
+| p10 s1 | -0.632 ± 0.126 | -1.167 ± 0.410 | -0.236 ± 0.236 |
+| p23 s1 | -0.073 ± 0.087 | -1.680 ± 0.204 | -0.504 ± 0.164 |
+| p04 s1 | -0.086 ± 0.007 | 0.000 (4/4 exact) | 0.000 |
+| p17 s1 | -0.189 ± 0.038 | 0.000 (4/4 exact) | 0.000 |
+06/19 have no hidden constraint loss; 04/17 behave like c09's families; only the sparse pair loses (p10 -0.54, p23 -1.61
+beyond the unconstrained search's own gap at 4.75 s).
+
+Diagnostic on planted p10 / p23 (hard r2 4.75 s, 2 plantings x 2 seeds): precedence only -1.445 / -1.228, windows only
+-2.987 / -2.183, both -1.167 / -1.680, neither -0.632 / -0.073. Dropping either class does not recover pi*; per-run spread
+with both is exact pi* to -1.8 %. Basin selection, and pi* is the unconstrained search's own basin: the planted test is
+biased toward unconstrained-first schedules.
+
+## Follow-up task B: soft windows / precedence with annealed penalties (sparse 10/23)
+Independent build (`tools/mk_soft2.py`, `mk_soft3.py`, `mk_soft4.py`; identical to r2 when `SOFT` is unset, checked at
+MAXIT=300000 SEED=37). Violation amount = window overshoot (positions outside the tightened [lo, hi]) + inversion distance
+max(0, pos u - pos v) per reduced-DAG edge u->v; 0 iff feasible. Soft move: scalar heat-bath segment insertion
+(forward, len <= 4, +-64 positions); per candidate the exact change of the amount: movers' window terms per position,
+shifted agents' window terms accumulated along the scan, movers' edges re-evaluated per position, shifted agents' edges
+to non-movers accumulated (edges whose both ends are shifted cancel). Penalty wP(el) geometric from SW0·base to
+SW1·base; feasible-only record; exact recount at the switch (never mismatched); hard r2 afterwards.
+Planted p10 / p23 at 4.75 s, 100 ln(P/P(pi*)) (hard r2 -1.167 / -1.680):
+| schedule | p10 | p23 |
+|---|---|---|
+| pair-count precedence, soft 0-0.6 (first build) | | -5.6 (1 run; stalled at 9 violations, fell back to the start order) |
+| distance penalties, soft 0-0.6 | | -6.5 (1 run; violations 0 by el 0.48, but 0.56 M iterations by el 0.58 vs ~10 M for r2) |
+| unconstrained (r2's fast moves) to 0.35 + soft ramp to 0.55 + hard | | -4.95 / -3.02 (repairing 12.6-13.9 k violation units wrecks the state) |
+| soft to 0.2 (SW0 3) | -3.598 | -2.872 |
+| soft to 0.3 (SW0 1) | -5.751 | -4.592 |
+| soft to 0.5 (SW0 0.3) | -8.071 | -6.025 |
+| hybrid: soft move in 10 % of iterations to 0.2, rest r2's hard moves | -2.078 | -2.079 |
+| hybrid 10 % to 0.4 | -3.163 | -2.613 |
+| hybrid 30 % to 0.4 | -4.451 | -3.264 |
+(2 plantings x 2 seeds per cell unless noted.) The scalar scan is ~20x slower than r2's SIMD scan; every schedule loses
+and the loss grows with the soft share. Zero-build test of "speed vs mechanism" (iteration-matched soft runs): below.
