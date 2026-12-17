@@ -56,6 +56,11 @@ python3 mk_seed_r2.py show|check STATE LOG;   python3 mk_seed_r2.py paste STATE 
 - **20/20 byte-identical** alone, under 8 processes on 4 cores, and alone with TL=1. Under load, CPU per run rose by 0-50 %.
 - Script: `r2cal/dettest.py`.
 
+## Det mode costs nothing measurable on r2
+- The check: r2 det at each test's round-8 budget against r2 time-based with TL equal to the det run's own CPU.
+- Setup: stand-ins p01-p25 s2, seeds 31-32 (50 jobs), 4 at a time.
+- Result: det - time-based = **-0.038 +- 0.028 %** (1.4 se; the old merge check read -0.030 +- 0.058 %). Script: `r2cal/detvstime.py`.
+
 ## V5 mode is exact (`r2cal/v5mode.py`)
 - At MAXIT 1.5M on stand-ins `p01-p25` (`sib/`; the 8 small families generated with pv3 gen6 + specs_v3, seeds 1-4):
   - r2 with vs without the v5-mode code, VR unset: **25/25** identical;
