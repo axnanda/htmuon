@@ -233,3 +233,41 @@ Soft iteration rate (AVX scan): 75-84 % of hard (real p15_s1 11.4M vs 15.1M; pla
   order exists on the natural instances, nor that relaxation would find it.
 - Not tried: Lagrangian-style per-constraint adaptive weights (the deformation cost, not the weight schedule, is what loses
   on natural instances, so I do not expect it to change the sign); soft windows on p02/p14.
+
+## Round 3c (coordinator): instance-specific knob optima on the loose families (per-test table question)
+Setup: 24 stand-ins = s1-s4 of p01, p02, p11, p14, p15, p24; 6 seeds (1001-1006) each; every job runs default and three
+alternatives at the same time on separate cores (paired), TL 4.75 s. **Held-out gain** (`heldout.py`): for each instance pick
+the best of {default, alternatives} on 3 seeds, score that choice against default on the other 3 seeds, both folds, mean over
+the 6 held-out seeds; the **family-choice** variant picks one setting per family on the pooled selection seeds. Built-in
+negative control: knobs that are inert on a family (A1/A0 targets and glue are off for N < 200 = p24; the gap60 bonus and
+the lambda homotopy are off for N < 350 = p01, p11, p24) show the procedure's noise floor: per-family held-out within
++-0.07, overall +-0.015.
+
+| knob (run-time switch) | settings | per-instance held-out, ALL (24 inst) | family-choice held-out, ALL | notable family rows (per-instance / family-choice) |
+|---|---|---|---|---|
+| A1 acceptance target (`adA1*=v` after the MGk line; N >= 200) | x0.8, x1.25 | -0.011 +- 0.010 | -0.028 +- 0.010 | p15 x1.25 full-sample -0.165; p24 (inert) -0.068 |
+| gap60 consensus bonus (`thB=v*base`; looseF && gpSym) | 0.4 (default 0.2) | +0.004 +- 0.014 | +0.004 +- 0.010 | p15 +0.068 +- 0.061 / +0.074 +- 0.047 |
+| glue bonus (`GB=v*base`; N >= 200) | 0.15, 0.45 (default 0.3) | +0.002 +- 0.015 | +0.023 +- 0.015 | p15 +0.045 / +0.052 (0.45); p02 +0.037 / +0.054 (0.15); p24 (inert) +0.031 / +0.051 |
+| lambda cost homotopy off (`lamL=0`; looseF) | lambda 1.0 (default 1.5) | +0.002 +- 0.009 | -0.002 +- 0.003 | none above noise |
+| A0 acceptance target (`adA0*=v`; N >= 200) | x0.8, x1.25 | +0.005 +- 0.017 | +0.008 +- 0.012 | **p15 +0.104 +- 0.067 / +0.113 +- 0.044 (x0.8; full-sample +0.113)**; p24 (inert) -0.011 |
+| glue threshold (`gThr`; default 0.343 under ldF) | 0.45 | -0.006 +- 0.008 | -0.006 +- 0.008 | none above noise |
+
+Choice among all 9 alternatives (`heldall.py`, gains against each screen's own default):
+- per-instance best-of-9, held out: ALL +0.017 +- 0.023; p15 **+0.178 +- 0.053**; p01 -0.049, p02 -0.025, p11 +0.007, p14 +0.011,
+  p24 -0.021 (all within noise).
+- family-level best-of-9, held out: p15 picks A0 x0.8 in both folds, **+0.113 +- 0.044**; p02 +0.018 +- 0.029, p14 -0.021 +- 0.040,
+  p01 -0.028 +- 0.030, p11 +0.007 +- 0.028 (picks flip between folds).
+- p15 per-instance picks are stable across folds (s1 gap60 bonus, s2 glue x1.5, s4 A0 x0.8), all of the "colder start / more
+  persistence" kind; the per-instance extra over the family choice (+0.065) is not resolved with 6 seeds.
+
+Verdict: no instance-specific optimum on families 1, 2, 11, 14, 24 (held-out <= 0.02 %, i.e. judge rounds there are seed
+draws). Family 15 has a family-level preference (colder start / stronger persistence), about +0.1 % held out, on stand-ins
+whose weak-cost structure is not verified for the judge test.
+- Replication on p15 s1-s8 x 3 fresh seeds (X4, 24 jobs): A0 x0.8 **+0.007 +- 0.032** (the X3 +0.113 held-out did not
+  replicate: one 2.6 se result among about 54 family x knob tests); consensus bonus 0.6 + counting to 0.6 **+0.104 +- 0.041**;
+  both together +0.081 +- 0.047.
+- Ranked list for the per-test table (loose families): (1) test 15 only: consensus-edge bonus `thB=(T15?.6:.2)*base` plus
+  consensus counting to el 0.6 (`el<(T15?.6:.35)` in the gap60 counting condition), the `mk_wkc.py` patch with its input
+  gate replaced by the table switch; resolved +0.067 +- 0.020 (C3, 48 jobs) and +0.104 +- 0.041 (X4); worth one judge round
+  on test 15 if a round is cheap. (2) Nothing else: every other held-out gain on 1, 2, 11, 14, 24 is below 0.05 %, so judge
+  rounds there are pure seed draws.
