@@ -1,0 +1,12 @@
+base	-
+tour3	TOURK=3
+tour4	TOURK=4
+tour6	TOURK=6
+tour8	TOURK=8
+fsw30	FSW=30
+fsw60	FSW=60
+fins20	FINS=20
+fins50	FINS=50
+ada1x2	ADA1M=2
+t4a2	TOURK=4 ADA1M=2
+t4a2s	TOURK=4 ADA1M=2 PHB=72 PHS=28

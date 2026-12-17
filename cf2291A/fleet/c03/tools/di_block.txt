@@ -1,0 +1,63 @@
+if(diP>0&&(int)rnk(100)<diP){
+cP[10]++;
+int bhi=min(min(n,succMin-1),a+sr[a]),blo=max(max(1,predMax+1),a-sl[a]);
+if(bhi-blo<4)continue;
+int b=blo+(int)rnk(bhi-blo+1);
+if(b>=a-2&&b<=a+2)continue;
+int y=p[b];
+if(b>a){if(sl[b]<b-a)continue;bool ok=true;for(int s:pred[y])if(pos[s]>=a){ok=false;break;}if(!ok)continue;}
+else{if(sr[b]<a-b)continue;bool ok=true;for(int s:succ[y])if(pos[s]<=a){ok=false;break;}if(!ok)continue;}
+ll ox=Ov[x],px=PIv[x];
+SR w1=W[p[a-1]*ST+y],w2=W[y*ST+p[a+1]],w3=W[p[b-1]*ST+x],w4=W[x*ST+p[b+1]];
+double dG=(double)w1.s+w2.s+w3.s+w4.s-eS[a-1]-eS[a]-eS[b-1]-eS[b];
+double dE=(double)w1.r+w2.r+w3.r+w4.r-eR[a-1]-eR[a]-eR[b-1]-eR[b];
+ll dC;
+if(b>a){ll mO=PO[b]-PO[a+1],mP=PP[b]-PP[a+1];dC=mO*px-ox*mP+Ov[y]*px-ox*PIv[y]+Ov[y]*mP-mO*PIv[y];}
+else{ll mO=PO[a]-PO[b+1],mP=PP[a]-PP[b+1];dC=mO*PIv[y]-Ov[y]*mP+ox*PIv[y]-Ov[y]*px+ox*mP-mO*px;}
+double Fsw=(double)V[lab[p[a-1]]*ST+lab[y]]+V[lab[y]*ST+lab[p[a+1]]]+V[lab[p[b-1]]*ST+lab[x]]+V[lab[x]*ST+lab[p[b+1]]]-eV[a-1]-eV[a]-eV[b-1]-eV[b]-(double)dC*invB;
+auto swapAB=[&](int a1,int b1){int u=p[a1],v=p[b1];p[a1]=v;p[b1]=u;setPos(v,a1);setPos(u,b1);pl[a1]=lab[v];pl[b1]=lab[u];
+sl[a1]=a1-lo[v];sr[a1]=hi[v]-a1;sl[b1]=b1-lo[u];sr[b1]=hi[u]-b1;
+for(int t=0;t<2;t++){int c0=t?b1:a1;for(int e=c0-1;e<=c0;e++){SR w=W[p[e]*ST+p[e+1]];eS[e]=w.s;eR[e]=w.r;eV[e]=V[lab[p[e]]*ST+lab[p[e+1]]];}}
+int l1=min(a1,b1),l2=max(a1,b1);ll dO=Ov[p[l1]]-Ov[p[l2]],dP=PIv[p[l1]]-PIv[p[l2]];for(int t=l1+1;t<=l2;t++){PO[t]+=dO;PP[t]+=dP;POd[t]=(double)PO[t];PPd[t]=(double)PP[t];POf[t]=(float)PO[t];PPf[t]=(float)PP[t];}};
+static int cqA[80],cqB[80];static double cfA[80],cfB[80];int nA=0,nB=0;
+auto scanLoc=[&](int s,int qa,int qb,int*cqL,double*cfL,int&ncL){
+int v=p[s];ncL=0;int sMin=n+1,pMax=0;
+for(int u:succ[v]){int ps=pos[u];if(ps>s&&ps<sMin)sMin=ps;}for(int u:pred[v]){int ps=pos[u];if(ps<s&&ps>pMax)pMax=ps;}
+double bs=(double)V[lab[p[s-1]]*ST+lab[p[s+1]]]-eV[s-1]-eV[s];
+double ov=(double)Ov[v]*invB,pv=(double)PIv[v]*invB;
+const float*rowT=VT+lab[v]*ST,*row=V+lab[v]*ST;
+int qmax=min(min(min(qb,sMin-1),hi[v]),n);
+for(int q=s+1;q<=qmax&&ncL<78;q++){if(sl[q]<1)break;
+double ct=(POd[q+1]-POd[s+1])*pv-ov*(PPd[q+1]-PPd[s+1]);
+cqL[ncL]=q;cfL[ncL]=bs+rowT[pl[q]]+row[pl[q+1]]-eV[q]-ct;ncL++;}
+int qmin=max(max(max(qa,pMax+1),lo[v]),1);
+for(int q=s-1;q>=qmin&&ncL<78;q--){if(sr[q]<1)break;
+double ct=-(POd[s]-POd[q])*pv+ov*(PPd[s]-PPd[q]);
+cqL[ncL]=q;cfL[ncL]=bs+rowT[pl[q-1]]+row[pl[q]]-eV[q-1]-ct;ncL++;}
+};
+auto applyLoc=[&](int s,int q){
+int i=min(s,q),k=max(s,q);
+double oG=0,oE=0;for(int t=i-1;t<=k;t++){oG+=eS[t];oE+=eR[t];}
+int v=p[s];ll Ovv=Ov[v],Pvv=PIv[v];ll dCl;
+if(q>s)dCl=Pvv*(PO[q+1]-PO[s+1])-Ovv*(PP[q+1]-PP[s+1]);else dCl=-Pvv*(PO[s]-PO[q])+Ovv*(PP[s]-PP[q]);
+if(q>s)rotate(p+s,p+s+1,p+q+1);else rotate(p+q,p+s,p+s+1);
+for(int t=i;t<=k;t++){int u=p[t];setPos(u,t);pl[t]=lab[u];sl[t]=t-lo[u];sr[t]=hi[u]-t;PO[t+1]=PO[t]+Ov[u];PP[t+1]=PP[t]+PIv[u];POd[t+1]=(double)PO[t+1];PPd[t+1]=(double)PP[t+1];POf[t+1]=(float)PO[t+1];PPf[t+1]=(float)PP[t+1];}
+double nG=0,nE=0;for(int t=i-1;t<=k;t++){int u1=p[t],u2=p[t+1];SR w=W[u1*ST+u2];eS[t]=w.s;eR[t]=w.r;eV[t]=V[lab[u1]*ST+lab[u2]];nG+=w.s;nE+=w.r;}
+curG+=nG-oG;curE+=nE-oE;curC+=dCl;};
+swapAB(a,b);
+int Lp=min(a,b),Rp=max(a,b),md=(Lp+Rp)/2;
+scanLoc(Lp,Lp-diR,md-1,cqA,cfA,nA);scanLoc(Rp,md+1,Rp+diR,cqB,cfB,nB);
+double ZA=1,ZB=1;for(int c=0;c<nA;c++){cfA[c]=exp(cfA[c]*invTc);ZA+=cfA[c];}for(int c=0;c<nB;c++){cfB[c]=exp(cfB[c]*invTc);ZB+=cfB[c];}
+double lw=Fsw*invTc+log(ZA)+log(ZB);
+double u=(double)(rnd()>>11)*0x1p-53;
+if(lw<-30||u*(1.0+exp(-lw))>=1.0){swapAB(a,b);continue;}
+curG+=dG;curE+=dE;curC+=dC;
+int qA=Lp,qB=Rp;
+{double z=(double)(rnd()>>11)*0x1p-53*ZA-1.0;if(z>=0)for(int c=0;c<nA;c++){z-=cfA[c];if(z<0){qA=cqA[c];break;}}}
+{double z=(double)(rnd()>>11)*0x1p-53*ZB-1.0;if(z>=0)for(int c=0;c<nB;c++){z-=cfB[c];if(z<0){qB=cqB[c];break;}}}
+if(qB!=Rp)applyLoc(Rp,qB);
+if(qA!=Lp)applyLoc(Lp,qA);
+acc++;cA[10]++;
+CB
+continue;
+}

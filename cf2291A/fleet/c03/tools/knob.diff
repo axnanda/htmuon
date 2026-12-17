@@ -1,11 +1,22 @@
-111a112
+111c111,112
+< static int MGk=0;
+---
+> static int MGk=0;static int rlxQ[4],rlxN=0,rlxOn=0;
 > static long long cA[12],cP[12],cN[12];
 573a575
 > if(getenv("BASEM"))base*=atof(getenv("BASEM"));
+645c647
+< int runsLeft=n<=40?8:n<=70?5:n<=110?3:n<=160?2:1;
+---
+> int runsLeft=n<=40?8:n<=70?5:n<=110?3:n<=160?2:1;if(getenv("RUNS"))runsLeft=atoi(getenv("RUNS"));
 662c664
 < int tourK=scanDef?3:2;bool tourHop=false;
 ---
-> int tourK=scanDef?3:2;bool tourHop=false;if(getenv("TOURK"))tourK=atoi(getenv("TOURK"));if(getenv("TOURP"))tourP=atoi(getenv("TOURP"));if(getenv("TRIES"))tries=atoi(getenv("TRIES"));if(getenv("TRYFREQ"))tryFreq=atoi(getenv("TRYFREQ"));if(getenv("TWEIGHT"))weight=atof(getenv("TWEIGHT"));if(getenv("TRYMAX"))tryMax=atoi(getenv("TRYMAX"));
+> int tourK=scanDef?3:2;bool tourHop=false;rlxOn=getenv("RELAX")!=0;int fiP=getenv("FINS")?atoi(getenv("FINS")):0,fsP=getenv("FSW")?atoi(getenv("FSW")):0;static int freeL[MAXN];int nFree=0;for(int i=0;i<n;i++)if(lo[i]<=1&&hi[i]>=n)freeL[nFree++]=i;if(getenv("TOURK"))tourK=atoi(getenv("TOURK"));if(getenv("TOURP"))tourP=atoi(getenv("TOURP"));if(getenv("TRIES"))tries=atoi(getenv("TRIES"));if(getenv("TRYFREQ"))tryFreq=atoi(getenv("TRYFREQ"));if(getenv("TWEIGHT"))weight=atof(getenv("TWEIGHT"));if(getenv("TRYMAX"))tryMax=atoi(getenv("TRYMAX"));
+665c667
+< bool ada=n>=adaN;
+---
+> if(getenv("ADAN"))adaN=atoi(getenv("ADAN"));bool ada=n>=adaN;
 668a671
 > if(getenv("SKIP"))skipRate=atoi(getenv("SKIP"));if(getenv("PHB"))pHB=atoi(getenv("PHB"));if(getenv("PHS"))pHS=atoi(getenv("PHS"));
 670a674
@@ -15,7 +26,7 @@
 < const double gSamp=sparseS&&tl6?253:200;const float gThr=sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=(sparseS&&tl6)||ldF?1.0f-gThr:.6f;int gS=n>=200&&haveStart,lastEma=-1;
 ---
 > const double cutK=getenv("CUTK")?atof(getenv("CUTK")):sparseS&&tl6?8.19491:ldF?10.5923:14.0;const int pBlockEnd=100-pSw-pRv-pCy;int pBx=(n<200?10:0);if(getenv("PBX"))pBx=atoi(getenv("PBX"));if(pBx>pCy)pBx=pCy;
-> const double gSamp=getenv("GSAMP")?atof(getenv("GSAMP")):sparseS&&tl6?253:200;const float gThr=getenv("GTHR")?(float)atof(getenv("GTHR")):sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=getenv("GDEN")?(float)atof(getenv("GDEN")):(sparseS&&tl6)||ldF?1.0f-gThr:.6f;const float gDec=getenv("GDEC")?(float)atof(getenv("GDEC")):.9f,gRes=getenv("GRES")?(float)atof(getenv("GRES")):.15f;const double gStep=getenv("GSTEP")?atof(getenv("GSTEP")):.05;int gS=n>=200&&haveStart,lastEma=-1;
+> const double gSamp=getenv("GSAMP")?atof(getenv("GSAMP")):sparseS&&tl6?253:200;const float gThr=getenv("GTHR")?(float)atof(getenv("GTHR")):sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,gDen=getenv("GDEN")?(float)atof(getenv("GDEN")):(sparseS&&tl6)||ldF?1.0f-gThr:.6f;const float gDec=getenv("GDEC")?(float)atof(getenv("GDEC")):.9f,gRes=getenv("GRES")?(float)atof(getenv("GRES")):.15f;const double gStep=getenv("GSTEP")?atof(getenv("GSTEP")):.05;int gS=n>=(getenv("GSN")?atoi(getenv("GSN")):200)&&haveStart,lastEma=-1;
 674a679
 > if(getenv("GBM"))GB*=atof(getenv("GBM"));if(getenv("GE2"))gE2=atof(getenv("GE2"));if(getenv("FU"))fU=atof(getenv("FU"));if(getenv("NOGLUE"))gS=0;
 702,703c707,708
@@ -32,52 +43,81 @@
 > }else if(xfix)gE2+=gStep;else gS=0;
 726a732
 > {static int trL=-1;static ll trI=0,trA=0;if(getenv("TRACE")&&(int)(el*50)!=trL){trL=(int)(el*50);fprintf(stderr,"el %.2f T %.3g thi %.3g tlo %.3g accR %.4f cur %.6f best %.6f C/B %.4f\n",el,T,thi,tlo,(double)(acc-trA)/(double)max(1LL,iters-trI),scoreOf(curG,curE,curC),bestF,(double)curC/B);trI=iters;trA=acc;}}
+757c763
+< int typ2=(int)rnk(100);
+---
+> int typ2=(int)rnk(100);if(rlxN>0)typ2=0;
+762c768
+< if(lenSel>n-1)lenSel=1;
+---
+> if(rlxN>0)lenSel=1;if(lenSel>n-1)lenSel=1;
+765c771
+< if(tourHop&&(int)(r>>16&127)<tourP){int a2=startAt(1);if(eV[a2-1]+eV[a2]<eV[a-1]+eV[a])a=a2;}
+---
+> if(tourHop&&(int)(r>>16&127)<tourP){int a2=startAt(1);if(eV[a2-1]+eV[a2]<eV[a-1]+eV[a])a=a2;}if(rlxN>0)a=pos[rlxQ[--rlxN]];
 833a840
 > cP[1]++;cN[1]+=nc;
 844c851
 < acc++;
 ---
 > acc++,cA[1]++;
-915a923
+857c864,867
+< if(tourK>2){a2=startAt(len);const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}}
+---
+> if(tourK>2){a2=startAt(len);const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}
+> for(int t=3;t<tourK;t++){a2=startAt(len);const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}}
+> if(fiP>0&&len==1&&nFree>0&&(int)rnk(100)<fiP)a=pos[freeL[rnk(nFree)]];
+> if(rlxN>0&&len==1)a=pos[rlxQ[--rlxN]];
+915a926
 > cP[2]++;cN[2]+=nc;
-932c940
+932c943
 < acc++;lsA[len>3]++;
 ---
 > acc++,cA[2]++;lsA[len>3]++;
-1010a1019
+1010a1022
 > cP[3]++;cN[3]+=nc;
-1015c1024
+1015c1027
 < acc++;lsA[len>3]++;
 ---
 > acc++,cA[3]++;lsA[len>3]++;
-1053a1063
+1034c1046,1048
+< if(tourK>2){a2=startAt(1);const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}}
+---
+> if(tourK>2){a2=startAt(1);const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}
+> for(int t=3;t<tourK;t++){a2=startAt(1);const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}}
+> if(fsP>0&&nFree>0&&(int)rnk(100)<fsP)a=pos[freeL[rnk(nFree)]];
+1053a1068
 > cP[4]++;cN[4]+=nc;
-1090a1101
+1090a1106
 > cP[5]++;cN[5]+=nc;
-1095c1106
+1095c1111
 < acc++;
 ---
 > acc++,cA[4]++;
-1146c1157
+1097c1113
+< p[a]=y;p[b]=x;setPos(y,a);setPos(x,b);pl[a]=lab[y];pl[b]=lab[x];
+---
+> p[a]=y;p[b]=x;setPos(y,a);setPos(x,b);pl[a]=lab[y];pl[b]=lab[x];if(rlxOn){rlxQ[0]=x;rlxQ[1]=y;rlxN=2;}
+1146c1162
 < acc++;
 ---
 > acc++,cA[5]++;
-1180c1191
+1180c1196
 < acc++;
 ---
 > acc++,cA[6]++;
-1215c1226
+1215c1231
 < acc++;
 ---
 > acc++,cA[7]++;
-1241c1252
+1241c1257
 < acc++;
 ---
 > acc++,cA[8]++;
-1268c1279
+1268c1284
 < acc++;
 ---
 > acc++,cA[9]++;
-1277a1289,1290
+1277a1294,1295
 > if(getenv("STATS")){fprintf(stderr,"n %d midF %d ldF %d sparse %d skipRate %d useSkip %d scanDef %d pHB %d pHS %d base %.4g T0 %.4g T1 %.4g Tend %.4g iters %lld acc %lld\n",n,midF,(int)ldF,(int)sparseS,skipRate,(int)useSkip,(int)scanDef,pHB,pHS,base,T0,T1,T,iters,acc);
 > for(int k=1;k<12;k++)if(cA[k]||cP[k])fprintf(stderr,"  br%d acc %lld  hbcalls %lld meanCand %.2f\n",k,cA[k],cP[k],cP[k]?(double)cN[k]/cP[k]:0.0);}
