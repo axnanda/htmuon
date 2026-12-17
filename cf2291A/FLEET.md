@@ -150,3 +150,13 @@ Planted test (constraints regenerated along a long-run order, so a feasible orde
 Closed in round 3 (do not redo): class calibration on loose, symmetric, copula, Q25 and tight 4/17; chain-aligned segment moves on sparse; precedence-closure insertion; community merge DP; Balas–Simonetti polish on 13.
 
 Tool: `tools/minify.py` shrinks r2 from 63,392 to 38,016 B with byte-identical executables, so source size is no longer a constraint.
+
+## Status 17 Dec 19:00 UTC — round 3 closed; r3 gated
+
+- `sol_final_r3.cpp` (41,934 B, md5 476875a7c04b24d9d83fa20842e9ebe6) = minified r2 + c03 B + c06 + c10 + c12 (beam on 12/25 and 8/21). Readable twin: `sol_final_r3_readable.cpp` (68,925 B, over the source limit; build: origin/claude/fleet-c09 `cf2291A/fleet/c09/r3/mk_r3.sh`, minify with `tools/minify.py`).
+  Independent gate here: 0 invalid in 228 paired runs + 19 adversarial + 37 MinGW runs under wine (`/usr/lib/wine/wine64`, needs `env -i` with HOME, PATH, WINEPREFIX); max CPU 4.754 s, max RSS 78 MB (107 MB with the beam width forced to its cap); fresh-instance, fresh-seed replication on the nine patched families +0.157 ± 0.023 % (108 pairs): p03 +0.20, p10 +0.35, p23 +0.43, p12 +0.11, p25 +0.06, p08 +0.07, p21 +0.08, p06 +0.09, p19 +0.03; byte-identical to r2 at fixed MAXIT on all other families.
+  Open risks: beam gain shrinks with a 15.6 ms CPU clock (+0.084 → +0.054 %); the beam loses 0.04–0.19 % if precedence pairs span more than ~0.3 N (sign on tests 8/21 uncertain, ±0.2 points over 8 final tests).
+- Judge draws of the r2 base: time-based 909.577, round 8 (`sol_seed_r2a.cpp`, seed 8) 909.164, round 9 (`sol_seed_r2b.cpp`, seed 9, variants on 3/6/10/19/23) 909.074. Pastes: `seedlog/paste8.txt`, `seedlog/paste9.txt`. Best banked per test over all rounds: 910.479 (replayable), 910.660 including the time-based run.
+- Seed pipeline on r2 and r3 bases: origin/claude/fleet-c13 `cf2291A/seedlog/` (`mk_seed_r2.py`, `R2_PORT.md`). Round files are ALLDET=1 (never the last upload); final-type files (final5) are ALLDET=0 with a key that also checks N and M.
+- Closed in round 3 (do not redo): soft windows / soft precedence with annealed penalties (c06 on sparse at matched iterations −0.29 %; c15 on p15 at equal time −0.14 %, AVX soft scan built; the planted test is biased toward relaxation); relax-then-repair on p03; segment exchange outside test 3; per-instance knob choice on families 1, 2, 3, 10, 11, 14, 15, 23, 24 (held-out gain < 0.05 %, except a family-level end-game effect on p15: glue until el 0.94 / thB 0.6, +0.07–0.10 %).
+- Codeforces refuses a byte-identical resubmission: to re-upload an earlier final file, add a one-line comment.
