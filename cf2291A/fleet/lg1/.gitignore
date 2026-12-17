@@ -5,3 +5,5 @@ inst/
 __pycache__/
 !*.out
 r3*.cpp
+!sol_lg1.cpp
+!sol_lg1_readable.cpp
