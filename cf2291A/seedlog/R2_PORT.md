@@ -229,3 +229,44 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   4. gates.
   - Final: `final5` (readable, wide key, header), then minify and `mark OUT final`.
 
+## r3 port (tooling ready, NOT shipped: waiting for the coordinator's r3 gate)
+- Base: `sol_final_r3.cpp` (claude/fleet-c09, readable, md5 e17d80e0, = r2 + c03 B + c06 + c10 + c12 beam). `patch_r2` detects it
+  (`bBeam(`) and adds the r3 mode gates.
+- **Modes:** `vr = 100*mode + variant`. `o5 = (mode == 1)`, `o2 = (mode >= 1)`.
+  - mode 0 = r3;
+  - mode 1 = v5 (o5 and o2: everything since v5 off);
+  - mode 2 = r2 (o2: r3's own features off).
+  - A banked r2 run (variant v) replays in an r3 file as 200+v, a v5 run as 100+v (`mode_offset`; `final5` / `next5` apply it).
+- **r3 features under o2:**
+  - c03 B: `c3F=!o2&&...` (its rnk draw only happens with c3F).
+  - c06: `cW` detector skipped.
+  - c10: `pHB=o2?66:84`, `pHS` 6 only without o2, fU `o2?.128558:.06`, the closing-arc skip only without o2.
+  - c12: `b8`/`bG` false.
+  - The r2 variants 20/22/23 are re-sited to r3's sites and act only with o2 (in mode 0 these features are built in). Variant 24 and
+    the older variants use the same sites as in r2.
+- **Det mode and the beam:**
+  - r3 already fixes the beam width at its start value 9000 when `maxIt>0` (bFx, c09's edit). Det runs are therefore reproducible
+    with the beam on.
+  - The port adds a hard stop: past BGUARD = 4.85 s CPU (or WGUARD wall) the beam returns and leaves the order unchanged.
+  - Check: with JF 3 on p12_s1 the SA stopped at the 4.75 s guard, the beam aborted at 4.85 s, total 4.852 s, valid output.
+    Without the stop, a guard-truncated run would add the whole beam (up to about 2 s) after 4.75 s.
+- **Exactness** (`r2cal/r3check.py`, fixed MAXIT 1.5M, det builds, guards off):
+
+| check | identical |
+|---|---|
+| mode 0 = r3 det without the o2 gates | **25/25** |
+| mode 0 det = r3's own fixed-MAXIT runs (p03 06 08 10 12 13 15 18 19 21 23 25) | **12/12** |
+| mode 1 = base_merge_v5 det (v0) | **25/25** |
+| mode 1 = base_merge_v5 det (v16) | **4/4** |
+| mode 2 = r2 det (variant level 4), v0 | **25/25** |
+| mode 2 = r2 det, v16 / v20 / v21 / v22 / v23 / v24 | **2/2, 4/4, 2/2, 2/2, 4/4, 2/2** |
+
+- **Budget for r3 det rounds** (open):
+  - Tests whose code path equals r2 keep their r2 budgets.
+  - Tests 3 (c03 B), 10/23 (c10) and assortative 6/19 (c06) need an r3/r2 SA-rate factor.
+  - The beam tests 8, 12, 21, 25 need SA budget = (T* - beam CPU) / SA rate, because the beam's cost does not scale with maxIt
+    (a plain ratio would overshoot).
+  - Beam CPU at K 9000 (one process per core, local): p12 0.62-0.70 s, p25 1.69-1.97 s, p08 1.30-1.46 s, p21 1.44-1.81 s.
+  - Time-based r3 instead grows K up to 30,000 to fill 60 % (12/25) or 45 % (8/21) of TL, so det r3 at K 9000 runs a smaller beam
+    than time-based r3 on 12/25. Alternative: a per-test K in the table, calibrated to the time-based beam share.
+

@@ -34,6 +34,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mk_seed as M
 
 R2_MARK = 'auto hH=[&](int x)'           # r2 signature (record harvest); merge bases do not have it
+R3_MARK = 'static void bBeam('            # r3 signature (c12 beam)
+
+
+def is_r3(src):
+    return R3_MARK in src
 
 
 def is_r2(src):
@@ -48,6 +53,24 @@ def patch_r2(src, cfg):
         nonlocal src
         assert src.count(a) == 1, (a[:80], src.count(a))
         src = src.replace(a, b)
+    r3 = is_r3(src)
+    if r3 and cfg.get('r3gates', True):
+        # r3 = r2 + c03 B (c3F) + c06 (cW) + c10 (inside sparseS&&tl6, plus the closing-arc skip) + c12 beam (bG/b8).
+        # o2 (mode >= 1) switches every one of them off, so mode 2 = r2 and mode 1 = v5 (with o5). The r2 variants 20/22/23
+        # (round 9) are re-sited here and act only with o2, so a banked r2 row (variant v) replays in r3 as 200+v.
+        # In det mode the beam keeps its start width (bFx) and aborts, leaving the order unchanged, past BGUARD CPU or WGUARD wall.
+        rep('c3F=midF&&n>=350&&t*40>=n&&m<=2*n;', 'c3F=!o2&&midF&&n>=350&&t*40>=n&&m<=2*n;')
+        rep('bool cW=0;if(!gpSym){', 'bool cW=0;if(!gpSym&&!o2){')
+        rep('pHB=84;pHS=6;if(looseF)lamL=log(1.40825);', 'pHB=o2?66:84;if(!o2)pHS=6;if(o2&&vr==23)pHB=84,pHS=6;if(looseF)lamL=log(1.40825);')
+        rep('if(sparseS&&tl6)fU=0.06;', 'if(o2&&vr==20&&!gpSym)GB*=.5;if(sparseS&&tl6)fU=o2&&vr!=23?0.128558:0.06;')
+        rep('if(sparseS&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;',
+            'if((!o2||vr==23)&&sparseS&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;')
+        rep('bool b8=n>=200&&', 'bool b8=!o2&&n>=200&&')
+        rep(',bG=b8||(n>=200&&m>=4*n&&', ',bG=b8||(!o2&&n>=200&&m>=4*n&&')
+        rep('if(c3F)pHB=66,pHS=34;}', 'if(c3F)pHB=66,pHS=34;if(o2&&vr==22)pHB=72,pHS=28;}')
+        rep('if(MGk){adA0*=1.24;adA1*=1.24;}if(c3F)adA1*=2;', 'if(MGk){adA0*=1.24;adA1*=1.24;}if(o2&&vr==22)adA1*=2;if(c3F)adA1*=2;')
+        rep('int tourK=scanDef||c3F?3:2;bool tourHop=false;', 'int tourK=scanDef||c3F?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;if(o2&&vr==22)tourK=3;')
+        rep('if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));}', 'if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;}')
     tab = cfg.get('rows') or []
     wide = cfg.get('widekey', False)          # final-type builds: (b1,b2) AND N within +-5 AND M within +-max(50,M/10)
     nm = cfg.get('nm') or {}                  # (b1,b2) -> (N, M) of the judge test (probes/decoded.json, N bias-corrected)
@@ -57,12 +80,13 @@ def patch_r2(src, cfg):
         trows = ','.join('{%d,%d,%d,%d,%sf}' % (r[0], r[1], r[2], r[3], M.flit(r[4])) for r in tab) or '{-1,-1,0,0,1.f}'
     hdr = ('#define RSEED %d\n#define JF0 %.6g\n#define TGT %.6g\n#define GUARD %s\n#define WGUARD %s\n#define ALLDET %d\n#define CH %d\n'
            % (cfg['seed'], cfg['jf'], cfg['tgt'], cfg.get('guard', '4.75'), cfg.get('wguard', '8.5'), cfg['alldet'], cfg['ch']))
+    if r3: hdr += '#define BGUARD %s\n' % cfg.get('bguard', '4.85')
     rep('typedef unsigned long long ull;\n', 'typedef unsigned long long ull;\n' + hdr +
         ('struct TE{int b1,b2,sd,vr;float mul;int nn,mm;};' if wide else 'struct TE{int b1,b2,sd,vr;float mul;};') + 'static const TE TAB[]={%s};\n' % trows)
     rep('if(getenv("SEED")){rs^=(ull)atoll(getenv("SEED"))*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();}', '')
     a = 'while(true){size_t g=fread(ibuf+ilen,1,cap-ilen,stdin);ilen+=g;if(ilen<cap)break;cap*=2;ibuf=(char*)realloc(ibuf,cap);}\n}\n'
     seedline = ('if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
-                'bool det=ALLDET||hit||getenv("MAXIT");bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + ';vr%=100;\n')
+                'bool det=ALLDET||hit||getenv("MAXIT");bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + (',o2=vr>=100' if r3 else '') + ';vr%=100;\n')
     if not wide:
         rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
             'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
@@ -247,6 +271,16 @@ def cmd_compat2(state, log, old_base, new_base, out, inst, seeds, par, tests=Non
     print('byte-identical on every stand-in run: %s' % same); print('changed: %s' % [i for i in sorted(R) if i not in same])
 
 V5TAG = '988a83e53c17'    # sha1[:12] of base_merge_v5.cpp: the base of every banked run in rounds 2-7
+R2TAG = 'ae104cf59ddc'    # sha1[:12] of sol_final_r2.cpp: rounds 8, 9, ...
+
+
+def mode_offset(run_base, cur_tag, cur_is_r3):
+    """variant offset that replays a run banked on run_base inside a file built on the current base, or None if impossible:
+    same base 0; base_merge_v5 -> 100 (v5 mode); r2 -> 200 (r2 mode, r3 files only)"""
+    if run_base == cur_tag: return 0
+    if run_base == V5TAG: return 100
+    if run_base == R2TAG and cur_is_r3: return 200
+    return None
 
 
 def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None):
@@ -260,12 +294,14 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
     rows = []; tot = 0.0
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
-        c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and (r['base'] == tag or (v5ok and r['base'] == V5TAG and i not in exclude))]
+        cr3 = is_r3(open(base).read())
+        c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and mode_offset(r['base'], tag, cr3) is not None
+             and (r['base'] != V5TAG or (v5ok and i not in exclude))]
         if not c: print('test %d: no candidate' % i); continue
-        b = max(c, key=lambda r: r['score']); v5 = b['base'] != tag
-        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + (100 if v5 else 0), b['mul']])
+        b = max(c, key=lambda r: r['score']); off = mode_offset(b['base'], tag, cr3)
+        rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         tot += b['score']
-        print('test %2d: %s round %d seed %d var %d mul %s score %.4f%s' % (i, 'v5-mode' if v5 else 'r2     ', b['k'], b['seed'], b['var'],
+        print('test %2d: %s round %d seed %d var %d mul %s score %.4f%s' % (i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'],
               M.flit(b['mul']), b['score'], ' (truncated: lower bound)' if b['trunc'] else ''))
     print('sum of chosen scores %.4f over %d rows' % (tot, len(rows)))
     k = max(rd['k'] for rd in state['rounds']) + 1
@@ -312,7 +348,8 @@ def next5(state, log, base, out, eps=0.002, fresh=(), replay=(), v5ok=True, save
     for i, T in sorted(K.items()):
         if T['b1'] is None: continue
         key = [T['b1'], T['b2'] if T['b2'] is not None else -1]
-        c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and (r['base'] == tag or (v5ok and r['base'] == V5TAG))]
+        cr3 = is_r3(open(base).read())
+        c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and mode_offset(r['base'], tag, cr3) is not None and (r['base'] != V5TAG or v5ok)]
         b = max(c, key=lambda r: r['score']) if c else None
         d = [r['score'] for r in T['res'] if r['base'] == tag and r['var'] == 0 and not r['replay']]
         eff = T['eff'] if T['frozen'] else (T.get('try_') or (max((r['eff'] for r in T['res'] if r['base'] == tag), default=None)))
@@ -326,10 +363,10 @@ def next5(state, log, base, out, eps=0.002, fresh=(), replay=(), v5ok=True, save
         if go:
             rows.append(key + [k, 0, round(eff / 4.0, 6)]); act = 'fresh seed %d at eff %.3f' % (k, eff); tot_ei += ei if ei < 1e9 else 0
         else:
-            v5 = b['base'] != tag
-            rows.append(key + [b['seed'], b['var'] + (100 if v5 else 0), b['mul']])
-            ver[str(i)] = [b['seed'], b['score'], b['base'], b['mul'], b['var'] + (100 if v5 else 0), b['k']]
-            act = 'replay %s round %d (seed %d var %d)' % ('v5-mode' if v5 else 'r2', b['k'], b['seed'], b['var'])
+            off = mode_offset(b['base'], tag, cr3)
+            rows.append(key + [b['seed'], b['var'] + off, b['mul']])
+            ver[str(i)] = [b['seed'], b['score'], b['base'], b['mul'], b['var'] + off, b['k']]
+            act = 'replay %s round %d (seed %d var %d)' % ({0: 'this-base', 100: 'v5-mode', 200: 'r2-mode'}[off], b['k'], b['seed'], b['var'])
         print('%3d   %2d     %8.4f  %6.4f  %8.4f (%s r%d)  %7.4f  %s' % (i, len(d), m, sd, b['score'] if b else 0,
               ('v5' if b and b['base'] != tag else 'r2'), b['k'] if b else 0, ei if ei < 1e9 else -1, act))
     print('expected gain of the fresh draws (sum of EI): %.4f points' % tot_ei)
