@@ -350,3 +350,44 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - `r2cal/rebuild.py` re-emits every state round and compares it with the committed readable file;
   - `r2cal/vclock.py` runs the virtual-clock identity check;
   - `r2cal/maxitcmp.py` compares two files at a fixed MAXIT, with optional SEED.
+
+## Round-10 seed file on r3: sol_seed_r3a.cpp (state round 13, seed 13, mode 0, beam option A; ROUND FILE, ALLDET=1)
+- **File:** 44,132 B, md5 `ad4a85436798b6bbaf8d389a491c2d5f` (minified 43,935 B plus the ROUND header). Readable twin
+  `sol_seed_r3a_readable.cpp` (71,597 B). Base sol_final_r3 (a76b786dc107), variant level 5.
+  - The r2 round-10 file sol_seed_r2c.cpp (state round 11) is the alternative. The two use different seeds, so uploading both wastes
+    no draw.
+- **Rows:** keys of round 11 (= rounds 8/9) and seed 13, all in mode 0 (r3).
+  - Variants: test 15 -> v24, tests 2 and 14 -> v25 (c06's loose switch), every other test v0.
+  - On r3 mode 0, v24/v25 give output identical to r2c's on their stand-ins (`r2cal/r3mode_r3a.log`); those families do not take
+    r3's paths.
+- **Which tests r3 changes** (`r2cal/r3mode.py`: mode 0 vs mode 2 at MAXIT 1.5M):
+  - 3 (c03 B), 6 (c06), 10 and 23 (c10), and 8, 12, 21, 25 (c12 beam) on both stand-ins;
+  - 19 on one stand-in of two (c06's cW detector depends on the instance).
+  - Every other test runs the r2 path exactly and keeps its refit r2 budget (`r2cal/refit10.py`).
+- **Rate factors** rate(r3 mode 0)/rate(r2), from simultaneous pairs at the refit budget (`r2cal/r3rate.py`, `r3rate.log`):
+
+| test | 3 | 6 | 10 | 19 | 23 | 8 | 12 | 21 | 25 |
+|---|---|---|---|---|---|---|---|---|---|
+| factor | **0.809** +- .008 | 1.006 +- .011 | **1.164** +- .026 | 1.025 +- .015 | **1.185** +- .012 | 1.003 +- .008 | 0.994 +- .007 | 1.007 +- .007 | 1.000 +- .010 |
+
+  A factor counts only when it is more than 2 se from 1 (3, 10, 23). The beam tests' SA runs at the r2 rate.
+- **Beam tests (option A: det beam at K 9000):**
+  - Budget = (T* - s0 - beam_j)/rho, against the judge rho of rounds 8/9. beam_j = 1.08 x local max beam CPU: 8 1.33, 12 0.74,
+    21 1.56, 25 1.82 s.
+  - SA budgets drop to 59-83 % of r2's: 2.426 / 2.354 / 2.292 / 1.777 (`r2cal/refit_r3.py`, `refit_r3.json`).
+- **Check against the judge** (`r2cal/pairjudge.py`, `pairjudge_r3a.log`):
+  - Each pair runs the new r3 row and the r2 row the judge ran in round 8 (same budget), on the same stand-in and seed,
+    simultaneously. The ratio R is free of the machine's speed level.
+  - Predicted judge CPU = R x the actual judge readings.
+
+| test | 3 | 8 | 10 | 12 | 21 | 23 | 25 |
+|---|---|---|---|---|---|---|---|
+| R | 1.054 | 1.040 | 0.939 | 1.031 | 1.013 | 0.965 | 1.008 |
+| predicted judge CPU, mean / max (s) | 4.41 | 4.44 / 4.50 | 4.44 | 4.43 / 4.44 | 4.36 / 4.43 | 3.83 (r8); <= 4.40 from r9's v23 reading | 4.27 / 4.44 |
+
+  - Absolute local timings are not usable for this: the same configuration read 4.25 s in one batch and 4.60 s in another
+    (`simbud_r3a.log`, `beamfit_r3a.log`). Hence the paired ratios.
+  - The beam tests carry fixed costs (beam and setup) of 1.3-2.3 s locally. A plain linear model in eff therefore under-predicts
+    when the budget is cut. The paired check covers this directly.
+- **Exact replay later:** in a final build a hit sets det = dS = bDt = 1, which is the same path as this round file (maxIt > 0,
+  beam stop on), so r3a's runs replay in mode 0.

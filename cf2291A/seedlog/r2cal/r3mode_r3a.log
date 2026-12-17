@@ -1,0 +1,32 @@
+# r3mode.py: same r3 det binary, VR=0 (mode 0 = r3) vs VR=200 (mode 2 = r2), MAXIT 1.5M, SEED 5, stand-ins s1 s2
+# Y = identical output (r3's own features do not act); beam = the c12 beam ran (BEAM line on stderr)
+test  1: mode0==mode2 Y Y  beam - -
+test  2: mode0==mode2 Y Y  beam - -
+test  3: mode0==mode2 n n  beam - -
+test  4: mode0==mode2 Y Y  beam - -
+test  5: mode0==mode2 Y Y  beam - -
+test  6: mode0==mode2 n n  beam - -
+test  7: mode0==mode2 Y Y  beam - -
+test  8: mode0==mode2 n n  beam Y Y
+test  9: mode0==mode2 Y Y  beam - -
+test 10: mode0==mode2 n n  beam - -
+test 11: mode0==mode2 Y Y  beam - -
+test 12: mode0==mode2 n n  beam Y Y
+test 13: mode0==mode2 Y Y  beam - -
+test 14: mode0==mode2 Y Y  beam - -
+test 15: mode0==mode2 Y Y  beam - -
+test 16: mode0==mode2 Y Y  beam - -
+test 17: mode0==mode2 Y Y  beam - -
+test 18: mode0==mode2 Y Y  beam - -
+test 19: mode0==mode2 n Y  beam - -
+test 20: mode0==mode2 Y Y  beam - -
+test 21: mode0==mode2 n n  beam Y Y
+test 22: mode0==mode2 Y Y  beam - -
+test 23: mode0==mode2 n n  beam - -
+test 24: mode0==mode2 Y Y  beam - -
+test 25: mode0==mode2 n n  beam Y Y
+# variant knobs on r3 mode 0 vs the r2 round file r2c (guards off), SEED 13, MAXIT 1.5M: identical output
+test 15 s1 VR=24: SAME   test 15 s2 VR=24: SAME
+test  2 s1 VR=25: SAME   test  2 s2 VR=25: SAME
+test 14 s1 VR=25: SAME   test 14 s2 VR=25: SAME
+test 15 s1/s2 VR=0: SAME  test 7 s1/s2 VR=0: SAME

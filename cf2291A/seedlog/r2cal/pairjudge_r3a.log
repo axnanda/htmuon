@@ -1,0 +1,12 @@
+# pairjudge.py: r3 det (mode 0, new budget, beam K 9000) vs r2 det (mode 2, round-8 budget), simultaneous pairs, stand-ins s1-s4 x seeds 13/14
+# judge prediction = R x judge readings at the round-8 budget (tests 3, 10, 23: round 8 only; round 9 ran a variant at another budget)
+{3: [0, 0.815935, 200, 0.95774], 8: [0, 0.606558, 200, 0.834459], 10: [0, 1.231641, 200, 1.114099], 12: [0, 0.588615, 200, 0.683662], 21: [0, 0.573018, 200, 0.860518], 23: [0, 1.225395, 200, 1.085817], 25: [0, 0.444274, 200, 0.740206]}
+test  3: R = t_r3/t_r2(e8) 1.0535 se 0.0056 n 8 -> judge pred mean 4.42 max 4.43  (1.060 1.045 1.066 1.068 1.040 1.054 1.024 1.070)
+test  8: R = t_r3/t_r2(e8) 1.0398 se 0.0166 n 8 -> judge pred mean 4.44 max 4.50  (1.012 1.107 1.067 1.059 1.088 1.015 0.995 0.975)
+test 10: R = t_r3/t_r2(e8) 0.9388 se 0.0128 n 8 -> judge pred mean 4.28 max 4.44  (0.923 0.915 0.927 0.937 0.949 1.024 0.917 0.919)
+test 12: R = t_r3/t_r2(e8) 1.0306 se 0.0270 n 8 -> judge pred mean 4.43 max 4.44  (1.093 1.149 1.009 1.075 0.996 1.014 0.894 1.014)
+test 21: R = t_r3/t_r2(e8) 1.0128 se 0.0182 n 8 -> judge pred mean 4.36 max 4.43  (0.943 0.993 1.086 0.969 1.076 0.979 1.014 1.042)
+test 23: R = t_r3/t_r2(e8) 0.9645 se 0.0170 n 8 -> judge pred mean 4.08 max 4.32  (1.016 0.990 0.994 0.928 1.006 0.949 0.872 0.961)
+test 25: R = t_r3/t_r2(e8) 1.0076 se 0.0139 n 8 -> judge pred mean 4.27 max 4.44  (0.954 0.993 1.046 1.020 0.976 0.988 1.009 1.076)
+
+[exited with code 0]
