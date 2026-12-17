@@ -113,9 +113,9 @@ Validated with a check after every accepted move (`KPCV=1`: `evaluateOrder` + re
 about 120k moves on p05/p08/p09/p18.
 
 - Only 1.7-4.2 % of accepted PCI moves actually carry an agent (p09 0.3 %): carrying a successor breaks too many good edges.
-- Screens (8 stand-ins x 3 seeds, shared base): 5/18 KPCI 32 / 64 / 128: -0.075 ± 0.034 / -0.073 ± 0.036 / -0.05 ± 0.035;
-  8/21: +0.014 ± 0.020 / +0.004 ± 0.019 / -0.010 ± 0.020. The scalar scan is slower than the SIMD insertion it replaces
-  and the extra reach is almost never used.
+- Screens (8 stand-ins x 3 seeds, shared base, 0 invalid): 5/18 KPCI 32 / 64 / 128: -0.075 ± 0.034 / -0.073 ± 0.036 /
+  -0.051 ± 0.034; 8/21: +0.012 ± 0.019 / +0.004 ± 0.017 / -0.010 ± 0.018. The scalar scan is slower than the SIMD
+  insertion it replaces and the extra reach is almost never used.
 
 ## 6. Open
 - Judge transfer: all numbers above are stand-in numbers. Expect at most half of any time-related gain on the judge.
