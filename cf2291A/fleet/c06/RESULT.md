@@ -1,7 +1,37 @@
 # fleet/c06: family specialist for SYM (judge tests 6 and 19)
 
-Status: in progress (first checkpoint 16:03 UTC). Baseline: `cf2291A/sol_final_r2.cpp` at TL 4.75 s, CPU clock
-(`wallSlack=100`). All gains are 100·ln(cand/base), paired per job, mean ± se over jobs, 4 arms at once, one per core.
+Baseline `cf2291A/sol_final_r2.cpp`, TL 4.75 s, CPU clock (`wallSlack=100`). Gains are 100·ln(cand/base), paired per job,
+mean ± se over jobs, all arms of a job at once (one per core). Runner `tools/arun.py` (ref.py protocol), analysis
+`tools/ana.py`, `tools/ana4.py`, `tools/split.py`. Raw rows in `data/`.
+
+## Bottom line
+- **The class is nearly converged on the stand-ins.** 4.75 → 300 s: p06 +0.29 %, p19 +0.23 % (60 s: +0.33 / +0.15).
+- **Structure.** Every stand-in splits exactly into two communities (top eigenvector of S+S^T). The sign of the block matrix
+  is random per instance: half the instances are assortative (W: the path is runs of one community, 16-18 crossings),
+  half anti-assortative (A: the path alternates, same-community arcs already at the minimum |nA-nB|-1 at 4.75 s). The
+  annealer already solves this layout: an exact community merge DP finds 0 improvements on every output (0.1-4.75 s),
+  softening or sharpening the community contrast early loses, whole runs are pinned by windows/precedence, crossing arcs
+  sit at the 95-97th percentile of what is available. Within a community S_ij and S_ji are independent, so reversal and
+  "symmetric" moves have nothing to exploit.
+- **One resolved class-specific gain: halve the glue (persistent-successor) bonus on assortative instances.**
+  Patch `sol_c06.cpp` = r2 + 520 bytes (63,912 B): detector inside r2's symmetric gate + `if(cW)GB*=.5;`.
+  Validation on fresh seeds (4-arm protocol, 72 jobs, 24 fresh + 12 other type-W instances): **+0.066 ± 0.016 % (4.0 se),
+  2+2 arms +0.073 ± 0.013**, floors -0.009 ± 0.019 / +0.005 ± 0.018, 0 invalid, max CPU 4.75 s. Also +0.112 ± 0.041 at
+  TL 3.5 s and +0.097 ± 0.029 at TL 6.5 s, and +0.065 ± 0.023 (2+2) on assortative K3/K4/symmetric-noise variants.
+  Type A: the patch does not fire (byte-identical); measured 2+2 -0.003 ± 0.034. Every other family byte-identical.
+  **Class average: about +0.035 % if half the instances are assortative. Below the +0.15 % bar for the class; on
+  assortative instances it is a resolved +0.07 %.** Ship only if the 520 bytes are cheap.
+- **Nulls** (all with numbers below): type-A move mix, swap share, base scale, acceptance targets, cost weight λ (p06 and
+  p19), contrast homotopy both signs, glue threshold/end/EMA/start, gap60 by type, pickCut/tournament, MG kernel, final
+  quench, merge DP.
+- **Test-6 ledger.** No code path explains v1/v3's 38.385: the only v3→v5 difference that acts on test 6 is gap60, and the
+  judge's gap60-off draw (r6, variant 16) scored 38.265; px13 cannot fire (sprobe a = 0). v1/v3 vs gap60-off: 0.31 ± 0.17
+  (1.8 sigma). On every stand-in and structure variant r2 beats v3 (by 0.17-0.25). The judge draw worth spending is r2
+  itself with a fresh seed on test 6.
+- **Stand-in fidelity.** The judge's test 6 is steeper from 0.2 to 4.6 s (+5.28 %) than any stand-in (type A +4.30, W
+  +3.61, K3/K4/sym-noise +4.2-4.6), while the iid control at the same N matches the judge. Test 19 (+1.06) is flatter than
+  every stand-in. Expect the stand-in numbers to transfer at about x0.7 (pv3's time-transfer factor for 6/19), and only on
+  assortative instances.
 
 ## Instances
 - pv3 generator (`fleet/pv3/gen6.py`, `specs_v3.txt`): p06 (N 500) and p19 (N 319), seeds 1-12 each (s1-s4 = stand-ins,
@@ -68,6 +98,13 @@ The class is close to converged on the stand-ins: 4.75 → 300 s is +0.29 % (p06
 | s8 cost weight on p06 (looseF, λ = 0.405 today) | p06 x 2 | λ off | -0.073 ± 0.050 |
 | | | λ = 0.25 | -0.039 ± 0.040 |
 | | | λ = 0.6 | -0.115 ± 0.035 |
+| s12 misc (seeds 1003-4) | all x 2 | acceptance targets x0.8 | p06 A -0.090 ± 0.049, W -0.026 ± 0.069; p19 A -0.034 ± 0.042, W +0.047 ± 0.038 |
+| | | MG kernel off (targets /1.24) | p06 A -0.082 ± 0.043, W +0.013 ± 0.040; p19 A -0.078 ± 0.039, W +0.075 ± 0.047 |
+| | | final quench 6 pct (qF 0.06) | p06 A -0.044 ± 0.060, W -0.013 ± 0.022; p19 A -0.054 ± 0.033, W +0.097 ± 0.028 |
+| s15 structural glue filter (no glue on crossing edges in W / on same-community edges in A) | fresh 48 x 1 | filter | p06 A -0.125 ± 0.059, W +0.043 ± 0.037; p19 A +0.016 ± 0.049, W +0.010 ± 0.060 |
+| | | filter + GB x0.5 (both types) | p06 A -0.245 ± 0.057, W +0.050 ± 0.078; p19 A -0.021 ± 0.046, W +0.142 ± 0.040 |
+| | | gThr 0.45 (both types) | p06 A -0.156 ± 0.052, W +0.056 ± 0.039; p19 A +0.065 ± 0.049, W +0.043 ± 0.045 |
+(s12 and s15 cells: n = 12 per family x type.)
 
 ## Bisect of the test-6 judge ledger
 Judge (seedlog): v1 (sprobe, time-based TL 4.40) 38.387; r1 (merge v3, det) 38.382; rounds 2-6 all ran ONE v5-family base on
@@ -149,4 +186,78 @@ p06 W +0.103 ± 0.030 (36 jobs). Type A keeps GB x1.
 - 60 small / tight / pinned instances (ref.py `small` set): 60 identical.
 - 36 c06 type-A instances: 36 identical. 36 c06 type-W instances: 36 differ (intended). 0 invalid outputs anywhere.
 
-(continued below as results come in)
+### Validation of the patched file (ref protocol: base, cand, base2, cand2 at once, one per core; CPU clock; TL 4.75)
+Type-W instances: 24 fresh (pv3 seeds 13-36) + 12 stand-in/fresh (seeds 1-12), r2 seeds 1005-1006, 72 jobs (`v1_final`):
+| set | n | gain cand-base | 2+2 arms | floor base2-base | floor cand2-cand |
+|---|---|---|---|---|---|
+| p06 W | 36 | +0.070 ± 0.025 | +0.091 ± 0.020 | -0.027 ± 0.031 | +0.015 ± 0.028 |
+| p19 W | 36 | +0.063 ± 0.022 | +0.055 ± 0.016 | +0.010 ± 0.024 | -0.006 ± 0.022 |
+| **total** | 72 | **+0.066 ± 0.016 (4.0 se)** | **+0.073 ± 0.013** | -0.009 ± 0.019 | +0.005 ± 0.018 |
+44/72 wins, 0 invalid, max user CPU 4.75 s (all arms).
+Type-A instances (patch inactive, only the detector runs), seed 1005, 12 jobs (`v2_finalA`): cand-base -0.049 ± 0.057,
+2+2 arms -0.003 ± 0.034 (null, as expected).
+The validated type-W gain is about half of the best screen cell (+0.13 to +0.17): the screens selected the best of three
+strengths, so their numbers carry selection bias. Use +0.07 % on assortative instances, 0 on anti-assortative ones.
+
+Follow-ups (type W fresh instances, 1 seed, 24 jobs each; n = 12 per cell):
+| screen | reference | arm | p06 W | p19 W |
+|---|---|---|---|---|
+| s16 | r2 | GB x0.5 | +0.129 ± 0.057 | +0.131 ± 0.038 |
+| | r2 | GB x0.5 + gThr 0.45 | +0.074 ± 0.057 | +0.181 ± 0.028 |
+| | r2 | GB x0.5 + glue end 0.8 (fU 0.2) | +0.078 ± 0.061 | +0.081 ± 0.038 |
+| s17 | patch | glue EMA 0.85 | -0.044 ± 0.043 | +0.034 ± 0.057 |
+| | patch | glue EMA 0.95 | -0.149 ± 0.046 | +0.027 ± 0.055 |
+| | patch | glue start el 0.2 | -0.069 ± 0.046 | -0.015 ± 0.075 |
+| s18 | patch | acceptance targets x1.2 | -0.015 ± 0.033 | +0.023 ± 0.032 |
+| | patch | acceptance targets x0.85 | -0.027 ± 0.056 | +0.050 ± 0.048 |
+| | patch | base x0.9 | -0.068 ± 0.041 | -0.001 ± 0.059 |
+Nothing adds to GB x0.5.
+
+Robustness on the structure variants where the detector fires (p06/p19 K3 s2 s3, K4 s2 / s3, sym-noise s1 s2 / s1 s3;
+10 instances x 2 seeds, 4-arm protocol, `s19_variants`): cand-base +0.075 ± 0.038, 2+2 arms +0.065 ± 0.023, floors
++0.038 ± 0.046 / +0.019 ± 0.042, 0 invalid. The weaker glue also helps assortative structures other than the pv3 model.
+
+gap60 by type (p06 only: gap60 needs looseF; 12 stand-in + 24 fresh p06 instances x seed 1009, `s20_gap60`):
+re-enable on type A -0.015 ± 0.047 (n 18), re-enable on type W -0.024 ± 0.038 (n 18): the gapsym gate in r2 is right for
+both types. The patch arm in the same run: p06 W +0.077 ± 0.049, p06 A +0.018 ± 0.046 (inactive there).
+
+More follow-ups:
+| screen | reference | arm | p06 W | p19 W | p06 A | p19 A |
+|---|---|---|---|---|---|---|
+| s21 pickCut / tournament (48 fresh inst x 1 seed) | r2 | pickCut off | -0.072 ± 0.055 | -0.141 ± 0.039 | -0.107 ± 0.043 | -0.023 ± 0.066 |
+| | | tournament of 2 (not 3) | +0.040 ± 0.050 | -0.022 ± 0.046 | -0.066 ± 0.062 | +0.074 ± 0.055 |
+| | | pickCut weight x0.5 | -0.011 ± 0.047 | +0.027 ± 0.040 | -0.005 ± 0.054 | +0.064 ± 0.066 |
+| s23 (fresh W x 2 seeds) | patch | final quench 6 pct (qF 0.06) | +0.023 ± 0.043 | -0.003 ± 0.028 | | |
+| | | MG kernel off (targets back to /1.24) | +0.006 ± 0.028 | -0.002 ± 0.027 | | |
+| | | acceptance targets x0.85 | -0.054 ± 0.034 | -0.084 ± 0.034 | | |
+(n = 12 per cell in s21, 24 in s23.) An earlier r2-referenced screen (s12) had p19 W +0.097 ± 0.028 for the longer quench;
+on top of the patch it is gone (selection bias or overlap with the glue change).
+
+## Budget sensitivity of the patch (fresh type-W instances x seed 1011, 24 jobs, base and patch at the same TL)
+TL 3.5 s: +0.112 ± 0.041 (p06 +0.083 ± 0.037, p19 +0.140 ± 0.075); TL 6.5 s: +0.097 ± 0.029 (p06 +0.115 ± 0.041,
+p19 +0.078 ± 0.041). The gain does not depend on the judge's speed within 0.75-1.4x.
+
+## Validity
+Shipping build (`sol_c06.cpp` as is, wall guard 3.75): statement samples 14.0714859355 + 0.1836316438; 72 short runs
+(TL 0.05 / 0.25 / 0.6 s x 2 seeds on 8 c06 instances and p15 p03 p13 p10): 72 valid. All 4-arm validation and screen runs:
+0 invalid. Detector cost: a few ms at N 500 (MAXIT=1 timing is noise-limited at +-10 ms); 6 iterations instead of 12 would
+classify all 72 instances identically if bytes or time matter.
+
+## What I would do next
+- Judge: one fresh-seed draw of r2 (or of the patch) on test 6 settles whether the v1/v3 level (38.385) is reachable
+  with gap60 off. Nothing else in the code can act on test 6.
+- If a future probe can afford one bit for tests 6/19: the sign of the community structure (assortative vs alternating).
+  The patch only acts on assortative instances; the time curves weakly suggest test 6 is alternating-like and test 19
+  assortative-like.
+- Do not redo: merge DP, community homotopy (either sign), run-level moves, type-A even-length move mix, temperature /
+  target / λ / quench / pickCut / tournament recalibration for this class, gap60 by type, glue timing.
+
+## Files
+- `sol_c06.cpp` (63,912 B) = `mk_c06.py sol_final_r2.cpp`; `c06.diff` (2 lines).
+- `tools/`: `arun.py` (paired multi-arm runner), `ana.py` / `ana4.py` / `split.py` (analysis), `comm.py` (communities and
+  crossings of an output), `mdp.py` (exact community merge DP), `mk_knob.py` (env-knob experiment build, all knobs inert
+  unless the detector fires), `mk_trace.py` (crossings over a run), `strip.py` (drop windows / precedence),
+  `gen6c.py` (gen6 + symmetric K-community `clcs=K:A`), `ident.sh` (MAXIT identity check), `hr.sh` / `hr_ana.py` (headroom),
+  `tc.sh` (time curve).
+- `types.txt`: community type of every instance (1 = assortative W, 2 = alternating A; seeds 1-36 for p06 and p19).
+- `data/`: every screen's raw rows (`inst seed arm pts G E cost B user wall rc`), headroom and time-curve results.
