@@ -2,7 +2,8 @@
 
 **Verdict: clean negative. The class is nearly converged in time and the solver is calibrated for it. No patch is proposed.**
 Nothing reached the win line (+0.15 % at 3 se on fresh instances); the largest resolved effects are +0.025 % (8/21) and
-an unconfirmed +0.03-0.05 % (5/18), both too small to be worth bytes.
+an unconfirmed +0.03-0.05 % (5/18), both too small to be worth bytes. The class-specific structural move (precedence-closure
+insertion for the precedence-limited sub-families) is valid but negative on 5/18 and null on 8/21 (section 5).
 
 Baseline: `cf2291A/sol_final_r2.cpp` (md5 d863ec50...), TL 4.75 s, CPU clock (`wallSlack=100`), runs pinned one per core,
 4 at a time. Gain = 100 ln(cand/base), paired per job. Stand-ins: pv3 `p05 p09 p18 p21 p22 _s1..s4` and generated
@@ -99,14 +100,31 @@ Reading: every knob of the controller, glue, quench, move mix and segment length
 on all three sub-families. The only consistent sign is a slightly cooler end of the anneal on 5/18 and 8/21
 (about +0.03 %, i.e. about +0.02 % on the class, and stand-ins over-respond); 9/22 want the opposite. Not worth a gate.
 
-## 5. Not done / open
-- No new move was implemented. The two structural candidates the diagnosis points to are (a) a precedence-closure
-  insertion for 5/18 (an agent carries its blocking descendants; 55 % of reach stops there) and (b) wall passing for 9/22.
-  (b) already exists (skip insertion) and is null at every rate; by analogy (a) is unlikely to pay, and the converged
-  N=200/300 runs leave no room for a large gain on 18.
+## 5. Structural move for the precedence-limited sub-families (Step 1b) — negative
+
+The diagnosis points at two class-specific structures: precedence stops 45-56 % of insertion reach on 5/18 and 8/21,
+window walls stop 45-63 % on 9/22. Wall passing already exists (skip insertion, section 4: null at every rate).
+For precedence I implemented a **precedence-closure heat-bath insertion** (`knob_pci.cpp`, env `KPCI`=share of len-1
+insertions out of 128, `KPCD`=max carried agents (3), `KPCR`=scan range (48)): agent x moving right carries the
+descendants it meets (they are re-inserted right after x in their order), moving left it carries its ancestors
+(placed before x); every non-carried agent in the range shifts by the number of carried agents before/after it.
+O(1) incremental score per scanned position (pairing chain, cost by block aggregates), exact recomputation on apply.
+Validated with a check after every accepted move (`KPCV=1`: `evaluateOrder` + recomputed G, E, cost): 0 errors over
+about 120k moves on p05/p08/p09/p18.
+
+- Only 1.7-4.2 % of accepted PCI moves actually carry an agent (p09 0.3 %): carrying a successor breaks too many good edges.
+- Screens (8 stand-ins x 3 seeds, shared base): 5/18 KPCI 32 / 64 / 128: -0.075 ± 0.034 / -0.073 ± 0.036 / -0.05 ± 0.035;
+  8/21: +0.014 ± 0.020 / +0.004 ± 0.019 / -0.010 ± 0.020. The scalar scan is slower than the SIMD insertion it replaces
+  and the extra reach is almost never used.
+
+## 6. Open
 - Judge transfer: all numbers above are stand-in numbers. Expect at most half of any time-related gain on the judge.
+- Not tried here: raw speed (a 2x faster engine is worth about +0.08 % on 9/18/22 stand-ins, +0.04 % judge, from the
+  measured time curve); anything that needs the true optimum of N=400-500 instances to evaluate.
 
 ## Files
 `knob.cpp` (env-knob build of r2: KA0 KA1 KHI KHI1 KLO KLO1 KQF KQM KG KWIN KHB KHS KTOUR KTK KLEN KPLQ KSKIP KMG KCUT
-KFU KGB KGT KGE KGS KBASE KHF KHS0 KHC), `run.py` / `sweep.py` (runners), `an.py` / `an22.py` (analysis), `head.py`,
-`reach.py`, `reach2.py`, `cmp2.py`, `bound.py`; raw rows in `data/`.
+KFU KGB KGT KGE KGS KBASE KHF KHS0 KHC; with no env it is byte-identical to r2 at fixed MAXIT), `knob_pci.cpp`
+(= knob.cpp + the precedence-closure move, off unless KPCI is set), `run.py` / `sweep.py` (runners), `an.py` / `an22.py`
+(analysis), `head.py`, `reach.py`, `reach2.py`, `cmp2.py`, `bound.py`; raw rows in `data/` (sw*/g*/b*/c*/a*/pci_*:
+screens; cf_hi07: fresh 2+2; small/mid: N=120/200/300; h300b: extra 300 s runs).
