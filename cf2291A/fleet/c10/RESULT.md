@@ -1,4 +1,4 @@
-# c10 SPARSE (judge tests 10, 23): family specialist, round 3
+# c10 SPARSE (judge tests 10, 23): family specialist, round 3 (final, 17 Dec 17:20 UTC)
 
 Owner of class c10: N 500, Q = 0, 80 % of S entries exactly 0 (non-zero part uniform), R uniform band, OP correlated,
 80 % full windows, M about N. Stand-ins p10_s*, p23_s* (pv3). Baseline `sol_final_r2.cpp` (63,392 B, sha1 ae104cf5), TL 4.75.
@@ -120,6 +120,7 @@ Gain = 100 ln(variant / reference), mean ± se over jobs. Per-job sd of a paired
 | quench, on c2 | qF 0.05 / qF 0.02 / qM 0.35 | +0.030 ± 0.074 / +0.119 ± 0.071 / +0.112 ± 0.075 |
 | quench qM 0.35, increment over c2 on FRESH instances (64 jobs, 2+2) | | +0.027 ± 0.035 (cand-base -0.002 ± 0.051): null, not shipped |
 | pickCut, on c2 | tries 10 / 20 / weight x1.55 | -0.075 ± 0.078 / **-0.360 ± 0.087** / -0.018 ± 0.073 |
+| wall-crossing single insertions (the existing skip kernel, off for this class), on c2 | on, rate 26 / 64 / 128 of 128 | -0.103 ± 0.056 / -0.149 ± 0.057 / **-0.554 ± 0.071** |
 | chain-aligned segments (new move: segment = run of glued arcs), r2 | 10 % / 30 % / 60 % of segment proposals | +0.026 ± 0.067 / -0.099 ± 0.069 / **-0.562 ± 0.072** |
 
 Reading: the existing sparse tuning (tl6 set) is at a local optimum for every scale it contains. What was off is the
@@ -134,6 +135,15 @@ among noisy variants): screen +0.313 vs fresh +0.213 / +0.190.
    segment (change 3). Larger tournaments (activity-weighted selection) lose (-0.17 at 8, -0.52 at 12).
 3. Segment heat-bath already exists (lenMax 32, adaptive long-segment rate). Chain-aligned segments lose.
 4. `sparseS` gates: read and swept; see the table.
+
+## What I would do next (not done)
+- Nothing cheap is left on this class: every scale in the sparse gate, the glue design (strength, threshold, shape,
+  ramps, refresh, record or value weighting), the move mix, the selection (tournament, pickCut) and the quench sit at a
+  local optimum within +-0.1 % (32-job screens) after the three changes above.
+- The remaining headroom is the 4.75 s search residual (+0.6-0.7 % at 60-300 s, mostly risk). The scan kernel is
+  already about 1.2 cycles per position (SIMD gathers); a sparse candidate-list kernel would need about 10 cycles per
+  candidate over about 100 candidates, i.e. it is slower, so throughput is not the lever. A real gain would need a
+  different way to handle windows + precedence (together 3.7-5.0 % of points on these instances, mostly forced).
 
 ## Files
 - `mkcand.py`: the patch (applies to `sol_final_r2.cpp`; arguments pHB pHS fU skipK, defaults = shipped).
