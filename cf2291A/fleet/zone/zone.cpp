@@ -614,10 +614,17 @@ if(n<ZN||ZW>=n)ZF=1.0;if(ZS<=0)ZS=ZW/2;
 const int ZX=getenv("ZX")?atoi(getenv("ZX")):0;int dA=1,dB=n;bool zone=false;int zA=1,zB=n,zK=0,zIdx=0,zOff=0,zAcc=0,zTot=0;double zBeg=0,zEnd=0,zDt=0,zF0=0;
 // region temperatures (fleet/zone, design B): T at origin position a is T*mR[region(a)]; mR adapts so that every region's
 // heat-bath acceptance rate follows the overall rate (frozen regions get hotter, fluid regions colder).
-const int RT=getenv("RT")?atoi(getenv("RT")):0;int RI=getenv("RI")?atoi(getenv("RI")):0;if(RT)RI=1;const int RN=getenv("RN")?atoi(getenv("RN")):10;int rgCur=-1;double rsG=0,rsE=0;ll rsC=0;
-static ll rProp[64],rAcc[64],cProp[64],cAcc[64];static double rDF[64],mR[64];for(int r=0;r<64;r++)mR[r]=1.0;double rM=1.0;
+const int RT=getenv("RT")?atoi(getenv("RT")):0;int RI=getenv("RI")?atoi(getenv("RI")):0;if(RT==1)RI=1;const int RN=getenv("RN")?atoi(getenv("RN")):10;int rgCur=-1;double rsG=0,rsE=0;ll rsC=0;
+static ll rProp[64],rAcc[64],cProp[64],cAcc[64];static double rDF[64],mR[64],cDF[64];for(int r=0;r<64;r++)mR[r]=1.0;double rM=1.0;
 const double RG=getenv("RG")?atof(getenv("RG")):0.1,RM=getenv("RM")?atof(getenv("RM")):4.0;const ll RW=getenv("RW")?atoll(getenv("RW")):65536;ll rtLast=0;
 auto rgOf=[&](int a){return (a-1)*RN/n;};
+// B2/D: per-position multiplier mX (RT=2: log-linear interpolation of mR between region centres; RF>0: moving freeze front
+// mX = exp(RF*tanh((c-a)/RFW)), c = n*el^RFP sweeps the chain, behind the front colder); light accounting via acc
+static float mX[MAXN+2];static unsigned char regA[MAXN+2];for(int a=0;a<=n+1;a++){mX[a]=1.0f;regA[a]=(unsigned char)(a<1?0:a>n?RN-1:(a-1)*RN/n);}
+const double RF=getenv("RF")?atof(getenv("RF")):0.0,RFW=getenv("RFW")?atof(getenv("RFW")):40.0,RFP=getenv("RFP")?atof(getenv("RFP")):1.0;
+const bool light=(RT>=2||RF>0)&&!getenv("RI");ll accSnap=0;int rgL=-1;
+auto smoothX=[&](){for(int a=1;a<=n;a++){double t=((a-0.5)/n)*RN-0.5;int r0=(int)floor(t);double f=t-r0;if(r0<0){r0=0;f=0;}if(r0>=RN-1){r0=RN-2;f=1;}
+mX[a]=(float)exp((1-f)*log(mR[r0])+f*log(mR[r0+1]));}};
 // effort allocation (design C): origin region r drawn with probability ~ wR[r] = clamp((acc_r/acc_mean)^RCG, RCF, 1/RCF), EMA over controller steps
 const int RC=getenv("RC")?atoi(getenv("RC")):0;if(RC)RI=1;const double RCG=getenv("RCG")?atof(getenv("RCG")):1.0,RCF=getenv("RCF")?atof(getenv("RCF")):0.2,RCS=getenv("RCS")?atof(getenv("RCS")):0.5,RCE=getenv("RCE")?atof(getenv("RCE")):0.3;
 static double wR[64],wC[65];for(int r=0;r<64;r++)wR[r]=1.0;for(int r=0;r<=RN;r++)wC[r]=r;bool rcOn=false;static unsigned short rcTab[4096];
@@ -690,6 +697,11 @@ double gE2=.1,fU=midF?.06:.13;GB=.3*base;thB=.2*base;bool gp60=getenv("GAP60")?a
 if(sparseS)GB=(getenv("GBS")?atof(getenv("GBS")):tl6?0.359994:0.45)*base;if(sparseS&&tl6)fU=0.128558;
 if(verbose)fprintf(stderr,"sparseS=%d GB/base=%.3f\n",(int)sparseS,GB/base);
 for(int u=0;u<=n;u++){gn[u]=cand[u]=-1;gw[u]=ema[u]=0;}
+if(getenv("INIT")){FILE*f=fopen(getenv("INIT"),"r");for(int x=1;x<=n;x++){int v;if(fscanf(f,"%d",&v)!=1)break;p[x]=v-1;}fclose(f);
+rebuildAll();invQG=1.0/(Qsum+curG+1e-6);rebuildV();for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}
+phase0=false;gm=1.0;bestF=-1e300;haveBest=false;consider();if(verbose)fprintf(stderr,"INIT loaded F=%.6f C/B=%.5f\n",bestF,(double)curC/B);}
+vector<int>zList;if(getenv("ZLIST")){string s=getenv("ZLIST");size_t q=0;while(q<s.size()){size_t e=s.find(',',q);if(e==string::npos)e=s.size();zList.push_back(atoi(s.substr(q,e-q).c_str()));q=e+1;}}
+size_t zLi=0;
 while(true){
 if(phase0){
 if(curC<minC){minC=curC;memcpy(minCP,p,sizeof(int)*(n+2));}
@@ -708,10 +720,11 @@ if(zone){
 if((iters&255)==0){
 double tnow=now();if(tnow-T_START>TL)break;
 if(tnow>=zEnd){
-zTot++;if(bestF>zF0+1e-12)zAcc++;
+zTot++;if(bestF>zF0+1e-12)zAcc++;if(verbose)fprintf(stderr,"window [%d,%d]: start %.6f end-cur %.6f best %.6f\n",zA,zB,zF0,curC<=B?scoreOf(curG,curE,curC):-1.0,bestF);
 memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();syncFast(1,n+1);
+if(zList.size()){if(zLi>=zList.size())break;zA=max(1,min(zList[zLi++],n-ZW+1));zB=zA+ZW-1;}else{
 if(zB>=n){zK++;zOff=(int)((long long)zK*ZS/max(1,ZP))%ZS;zIdx=0;}else zIdx++;
-{int na=1-zOff+zIdx*ZS;zA=max(1,min(na,n-ZW+1));zB=zA+ZW-1;}if(!ZX){dA=zA;dB=zB;}zF0=bestF;zBeg=tnow;zEnd=tnow+zDt;
+{int na=1-zOff+zIdx*ZS;zA=max(1,min(na,n-ZW+1));zB=zA+ZW-1;}}if(!ZX){dA=zA;dB=zB;}zF0=bestF;zBeg=tnow;zEnd=tnow+zDt;
 }
 double fr=(tnow-zBeg)/zDt;if(fr>1)fr=1;T=base*ZTH*pow(ZTC/ZTH,fr);invTc=1.0/T;
 }
@@ -726,8 +739,8 @@ if(runsLeft<=0&&ZF<1.0&&haveBest&&maxIt==0&&tnow-T_START<TL-0.02){
 zone=true;memcpy(p,bestP,sizeof(int)*(n+2));rebuildAll();invQG=1.0/(Qsum+curG+1e-6);glueOn=thOn=false;rebuildV();
 for(int x=0;x<=n+1;x++){POd[x]=(double)PO[x];PPd[x]=(double)PP[x];POf[x]=(float)PO[x];PPf[x]=(float)PP[x];}
 mu=1.0;invB=invB0;Bw=B;
-int nW=(n-ZW+ZS-1)/ZS+1;zDt=(TL-(tnow-T_START))/(double)(nW*ZP);
-zA=1;zB=ZW;if(!ZX){dA=zA;dB=zB;}zF0=bestF;zBeg=tnow;zEnd=tnow+zDt;
+int nW=(n-ZW+ZS-1)/ZS+1;if(zList.size())nW=(int)zList.size();zDt=(TL-(tnow-T_START))/(double)(nW*ZP);
+zA=1;zB=ZW;if(zList.size()){zA=max(1,min(zList[0],n-ZW+1));zB=zA+ZW-1;zLi=1;}if(!ZX){dA=zA;dB=zB;}zF0=bestF;zBeg=tnow;zEnd=tnow+zDt;
 if(verbose)fprintf(stderr,"zone start at %.3fs: %d windows x %d passes, %.4fs each, best=%.6f\n",tnow-T_START,nW,ZP,zDt,bestF);
 continue;}
 if(runsLeft<=0||maxIt>0)break;
@@ -789,18 +802,21 @@ if((fabs(invQG/invV-1.0)>rebTh||(int)(el*20)!=lastReb)){lastReb=(int)(el*20);reb
 invTc=1.0/T;
 if(RC&&!RT&&iters-rtLast>=RW){rtLast=iters;ll sp=0,sa=0;for(int r=0;r<RN;r++){sp+=cProp[r];sa+=cAcc[r];}
 if(sp>0&&el>=RCE){double g=(sa+0.5)/(sp+1.0);
-for(int r=0;r<RN;r++){double rr=(cAcc[r]+0.05)/(cProp[r]+1.0)*((double)sp/RN)/(cProp[r]+1.0)*(cProp[r]+1.0)/((double)sp/RN);double w=pow(rr/g,RCG);if(w<RCF)w=RCF;if(w>1.0/RCF)w=1.0/RCF;wR[r]=rcOn?wR[r]*(1-RCS)+w*RCS:w;}
-wC[0]=0;for(int r=0;r<RN;r++)wC[r+1]=wC[r]+wR[r];{int r=0;for(int t=0;t<4096;t++){double u=(t+0.5)/4096*wC[RN];while(r<RN-1&&wC[r+1]<=u)r++;rcTab[t]=(unsigned short)r;}}rcOn=true;}
+double sdf=0;for(int r=0;r<RN;r++)sdf+=cDF[r]>0?cDF[r]:0;
+for(int r=0;r<RN;r++){double rr=(cAcc[r]+0.05)/(cProp[r]+1.0);double w=RC==2?(sdf>0?(cDF[r]>0?cDF[r]:0)/(cProp[r]+1.0)/(sdf/sp):1.0):pow(rr/g,RCG);if(w<RCF)w=RCF;if(w>1.0/RCF)w=1.0/RCF;wR[r]=rcOn?wR[r]*(1-RCS)+w*RCS:w;}
+for(int r=0;r<RN;r++)cDF[r]=0;wC[0]=0;for(int r=0;r<RN;r++)wC[r+1]=wC[r]+wR[r];{int r=0;for(int t=0;t<4096;t++){double u=(t+0.5)/4096*wC[RN];while(r<RN-1&&wC[r+1]<=u)r++;rcTab[t]=(unsigned short)r;}}rcOn=true;}
 for(int r=0;r<RN;r++)cProp[r]=cAcc[r]=0;}
 if(RT&&iters-rtLast>=RW){rtLast=iters;ll sp=0,sa=0;for(int r=0;r<RN;r++){sp+=cProp[r];sa+=cAcc[r];}
 if(sp>0){double g=(sa+0.5)/(sp+1.0),lg0=0;
 for(int r=0;r<RN;r++){double rr=(cAcc[r]+0.05)/(cProp[r]+1.0);double st=RG*log(g/rr);if(st>0.1)st=0.1;if(st<-0.1)st=-0.1;mR[r]*=exp(st);}
 for(int r=0;r<RN;r++)lg0+=log(mR[r]);lg0/=RN;for(int r=0;r<RN;r++){mR[r]*=exp(-lg0);if(mR[r]>RM)mR[r]=RM;if(mR[r]<1.0/RM)mR[r]=1.0/RM;}}
-for(int r=0;r<RN;r++)cProp[r]=cAcc[r]=0;}
+for(int r=0;r<RN;r++)cProp[r]=cAcc[r]=0;if(RT>=2)smoothX();}
+if(RF>0&&(iters&65535)==0){double c=n*pow(el<1?el:1.0,RFP);for(int a=1;a<=n;a++)mX[a]=(float)exp(-RF*tanh((c-a)/RFW));}
 }
 iters++;
 body:;
-if(RI){if(rgCur>=0&&(curC!=rsC||curG!=rsG||curE!=rsE)){rAcc[rgCur]++;cAcc[rgCur]++;rDF[rgCur]+=(curG-rsG)*invQG-0.002*(curE-rsE)-(double)(curC-rsC)*invB0;}rgCur=-1;rsC=curC;rsG=curG;rsE=curE;}
+if(light){if(rgL>=0&&acc!=accSnap)cAcc[rgL]++;rgL=-1;accSnap=acc;}
+if(RI){if(rgCur>=0&&(curC!=rsC||curG!=rsG||curE!=rsE)){rAcc[rgCur]++;cAcc[rgCur]++;double dd=(curG-rsG)*invQG-0.002*(curE-rsE)-(double)(curC-rsC)*invB0;rDF[rgCur]+=dd;cDF[rgCur]+=dd;}rgCur=-1;rsC=curC;rsG=curG;rsE=curE;}
 ull r=rnd();
 int typ=(int)((r&0xffff)*100>>16);r>>=16;
 const unsigned thrI=(unsigned)(r&0xffff);r>>=16;
@@ -815,7 +831,7 @@ if(zone&&lenSel>zB-zA)lenSel=1;
 if(!zone&&typ2<pHB&&lenSel==1&&useSkip&&(int)(r>>8&127)<skipRate){
 int a=startAt(1);
 if(tourHop&&(int)(r>>16&127)<tourP){int a2=startAt(1);if(eV[a2-1]+eV[a2]<eV[a-1]+eV[a])a=a2;}
-int x=p[a];if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
+int x=p[a];if(light){rgL=regA[a];cProp[rgL]++;rM=mX[a];}else if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
 precBounds(a,1);int succMin=precOut[0],predMax=precOut[1];
 double ox=(double)Ov[x]*invB,px=(double)PIv[x]*invB;
 bool overNow=curC>Bw;double slackB=(double)(Bw-curC)*invB;
@@ -907,7 +923,7 @@ int len=lenSel;
 int a=startAt(len);
 if((int)(r>>16&127)<tourP){int a2=startAt(len);{const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}
 if(tourK>2){a2=startAt(len);const int bm=-(int)(eV[a2-1]+eV[a2+len-1]<eV[a-1]+eV[a+len-1]);a=(a2&bm)|(a&~bm);}}
-pickCut(a,len);lsP[len>3]++;if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
+pickCut(a,len);lsP[len>3]++;if(light){rgL=regA[a];cProp[rgL]++;rM=mX[a];}else if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
 int fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];
 precBounds(a,len);
 int mSr=precOut[2],mSl=precOut[3],succMin=precOut[0],predMax=precOut[1],mSrR=precOut[4],mSlR=precOut[5];
@@ -1001,7 +1017,7 @@ if(typ2<pHB){
 int len=lenSel;
 int a=startAt(len);
 int D=n;
-pickCut(a,len);lsP[len>3]++;if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
+pickCut(a,len);lsP[len>3]++;if(light){rgL=regA[a];cProp[rgL]++;rM=mX[a];}else if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
 int fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];
 int mSr=1<<30,mSl=1<<30,succMin=n+1,predMax=0,mSrR=1<<30,mSlR=1<<30;
 for(int t=0;t<len;t++){int x=a+t;int u=p[x];
@@ -1084,7 +1100,7 @@ if(typ2<pHB+pHS){
 int a=startAt(1);
 if(fast&&(int)(r>>16&127)<tourP){int a2=startAt(1);{const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}
 if(tourK>2){a2=startAt(1);const int bm=-(int)(eV[a2-1]+eV[a2]<eV[a-1]+eV[a]);a=(a2&bm)|(a&~bm);}}
-int x=p[a];if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
+int x=p[a];if(light){rgL=regA[a];cProp[rgL]++;rM=mX[a];}else if(RI){rgCur=(a-1)*RN/n;rProp[rgCur]++;cProp[rgCur]++;rM=mR[rgCur];}
 int D=n;
 precBounds(a,1);int succMin=precOut[0],predMax=precOut[1];
 int bhi=min(min(dB,succMin-1),a+min(sr[a],D)),blo=max(max(dA,predMax+1),a-min(sl[a],D));
@@ -1194,7 +1210,7 @@ double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
 if(nC>Bw&&curC<=Bw)continue;
-if(dF<thr*(RT?mR[rgOf(i)]:1.0))continue;
+if(dF<thr*(light?(double)mX[i]:RT?mR[rgOf(i)]:1.0))continue;
 acc++;
 memcpy(tmpS,eS+i,sizeof(float)*(la-1));memcpy(tmpR,eR+i,sizeof(float)*(la-1));
 memmove(eS+i,eS+j,sizeof(float)*(lb-1));memmove(eR+i,eR+j,sizeof(float)*(lb-1));
@@ -1229,7 +1245,7 @@ double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
 if(hard){if(nC>Bw&&curC<=Bw)continue;}else if(nC>B||curC>B)dF-=penOf(nC)-penOf(curC);
-if(dF<thr*(RT?mR[rgOf(a)]:1.0))continue;
+if(dF<thr*(light?(double)mX[a]:RT?mR[rgOf(a)]:1.0))continue;
 acc++;
 for(int t=0;t<L;t++){int u=p[a+t];p[a+t]=p[b+t];p[b+t]=u;}
 for(int t=0;t<L;t++){int x=a+t,v=p[x];setPos(v,x);sl[x]=x-lo[v];sr[x]=hi[v]-x;x=b+t;v=p[x];setPos(v,x);sl[x]=x-lo[v];sr[x]=hi[v]-x;}
@@ -1263,7 +1279,7 @@ SR nw[6];for(int t=0;t<ns;t++){nw[t]=W[p[slots[t]]*ST+p[slots[t]+1]];dG+=nw[t].s
 double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
-bool rej=dF<thr*(RT?mR[rgOf(a)]:1.0);if(nC>Bw&&curC<=Bw)rej=true;
+bool rej=dF<thr*(light?(double)mX[a]:RT?mR[rgOf(a)]:1.0);if(nC>Bw&&curC<=Bw)rej=true;
 if(rej){p[a]=x;p[b]=y;p[c]=z;continue;}
 acc++;
 for(int t=0;t<ns;t++){eS[slots[t]]=nw[t].s;eR[slots[t]]=nw[t].r;}
@@ -1290,7 +1306,7 @@ double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
 if(nC>Bw&&curC<=Bw)continue;
-if(dF<thr*(RT?mR[rgOf(a)]:1.0))continue;
+if(dF<thr*(light?(double)mX[a]:RT?mR[rgOf(a)]:1.0))continue;
 acc++;
 p[a]=y;p[b]=x;setPos(y,a);setPos(x,b);
 sl[a]=a-lo[y];sr[a]=hi[y]-a;sl[b]=b-lo[x];sr[b]=hi[x]-b;
@@ -1317,7 +1333,7 @@ double xg=dG*invQG;
 double dF=gm*(lg(xg)-0.002*dE)-(double)dC*invB;
 ll nC=curC+dC;
 if(nC>Bw&&curC<=Bw)continue;
-if(dF<thr*(RT?mR[rgOf(i)]:1.0))continue;
+if(dF<thr*(light?(double)mX[i]:RT?mR[rgOf(i)]:1.0))continue;
 acc++;
 reverse(p+i,p+k);
 for(int x=i;x<k;x++){int a=p[x];setPos(a,x);sl[x]=x-lo[a];sr[x]=hi[a]-x;PO[x+1]=PO[x]+Ov[a];PP[x+1]=PP[x]+PIv[a];}

@@ -1,0 +1,48 @@
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p03_s1.txt	1
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p03_s1.txt	1
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p03_s1.txt	1
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p03_s1.txt	1
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p06_s1.txt	1
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p06_s1.txt	1
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p06_s1.txt	1
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p06_s1.txt	1
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p14_s1.txt	1
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p14_s1.txt	1
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p14_s1.txt	1
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p14_s1.txt	1
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p13_s1.txt	1
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p13_s1.txt	1
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p13_s1.txt	1
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p13_s1.txt	1
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p10_s1.txt	1
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p10_s1.txt	1
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p10_s1.txt	1
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p10_s1.txt	1
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p18_s1.txt	1
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p18_s1.txt	1
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p18_s1.txt	1
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p18_s1.txt	1
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p03_s1.txt	2
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p03_s1.txt	2
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p03_s1.txt	2
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p03_s1.txt	2
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p06_s1.txt	2
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p06_s1.txt	2
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p06_s1.txt	2
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p06_s1.txt	2
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p14_s1.txt	2
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p14_s1.txt	2
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p14_s1.txt	2
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p14_s1.txt	2
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p13_s1.txt	2
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p13_s1.txt	2
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p13_s1.txt	2
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p13_s1.txt	2
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p10_s1.txt	2
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p10_s1.txt	2
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p10_s1.txt	2
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p10_s1.txt	2
+zA	./zone	TL=9.5 ZF=0.5 ZTH=0.05 ZTC=0.02	inst/p18_s1.txt	2
+zB	./zone	TL=9.5 ZF=0.5 ZTH=0.07 ZTC=0.02 ZW=120 ZS=60	inst/p18_s1.txt	2
+zC	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZW=40 ZS=20	inst/p18_s1.txt	2
+zD	./zone	TL=9.5 ZF=0.5 ZTH=0.1 ZTC=0.03 ZP=3	inst/p18_s1.txt	2
