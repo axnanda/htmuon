@@ -283,7 +283,7 @@ def mode_offset(run_base, cur_tag, cur_is_r3):
     return None
 
 
-def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None):
+def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
@@ -297,12 +297,20 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
         cr3 = is_r3(open(base).read())
         c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and mode_offset(r['base'], tag, cr3) is not None
              and (r['base'] != V5TAG or (v5ok and i not in exclude))]
+        if notrunc: c = [r for r in c if not r['trunc']]        # a guard-truncated run does not replay exactly
         if not c: print('test %d: no candidate' % i); continue
-        b = max(c, key=lambda r: r['score']); off = mode_offset(b['base'], tag, cr3)
+        b = max(c, key=lambda r: r['score'])
+        safe = [r for r in c if r['t'] < risk_t]                 # replay-time risk: prefer a run that finished well under the guard
+        if b['t'] >= risk_t and safe:
+            b2 = max(safe, key=lambda r: r['score'])
+            if b['score'] - b2['score'] <= risk_tol:
+                print('test %2d: best run r%d (%.4f) took %.2f s; using r%d (%.4f, %.2f s) instead (within %.3f)' % (
+                    i, b['k'], b['score'], b['t'], b2['k'], b2['score'], b2['t'], risk_tol)); b = b2
+        off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         tot += b['score']
-        print('test %2d: %s round %d seed %d var %d mul %s score %.4f%s' % (i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'],
-              M.flit(b['mul']), b['score'], ' (truncated: lower bound)' if b['trunc'] else ''))
+        print('test %2d: %s round %d seed %d var %d mul %s score %.4f time %.2f%s' % (i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'],
+              M.flit(b['mul']), b['score'], b['t'], ' (truncated: lower bound)' if b['trunc'] else ''))
     print('sum of chosen scores %.4f over %d rows' % (tot, len(rows)))
     k = max(rd['k'] for rd in state['rounds']) + 1
     dec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'probes', 'decoded.json')))
