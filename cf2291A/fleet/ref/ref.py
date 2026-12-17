@@ -131,6 +131,14 @@ def run_job(arms, inst, seed, cores, k, outdir, scorer):
     return res
 
 
+def cpu_busy(dt=1.0):
+    def rd():
+        v = [int(x) for x in open("/proc/stat").readline().split()[1:]]
+        return sum(v), v[3] + v[4]
+    t0, i0 = rd(); time.sleep(dt); t1, i1 = rd()
+    return 1.0 - (i1 - i0) / max(1, t1 - t0)
+
+
 def mse(xs):
     n = len(xs)
     if n == 0: return float("nan"), float("nan")
@@ -186,8 +194,8 @@ def main():
     jobs = [(f, 1000 + s) for s in range(1, seeds + 1) for f in insts] if mode != "small" else [(f, 1001) for f in insts]
     tag = time.strftime("%m%d_%H%M%S") + "_" + shaC + "_" + mode
     outdir = os.path.join(CACHE, "runs", tag); os.makedirs(outdir, exist_ok=True)
-    la = os.getloadavg()[0]
-    if la > 0.8: print("WARNING: load average %.2f at start: other processes may be using cores; results are suspect" % la)
+    busy = cpu_busy()
+    if busy > 0.08: print("WARNING: machine is %.0f%% busy before the run: other processes may be using cores; results are suspect" % (100 * busy))
     print("mode %s: %d jobs x 4 arms, ~%.1f min; outputs in %s" % (mode, len(jobs), len(jobs) * 5.1 / 60, outdir), flush=True)
     rows = []
     t00 = time.time()
@@ -228,11 +236,15 @@ def report(rows, mode, seeds, outdir):
     hdr = "%-8s %3s %9s %9s  %-17s %-17s %-17s %-17s" % ("family", "n", "base pts", "cand pts", "gain% cand-base", "gain% 2+2 arms", "floor base2-base", "floor cand2-cand")
     print(hdr); print("-" * len(hdr))
     tot = dict(g=[], g2=[], fb=[], fc=[], b=[], c=[])
+    nid = 0
     for fam in sorted(fams):
         g = fams[fam]
         for k in tot: tot[k] += g[k]
         mb = sum(g["b"]) / max(1, len(g["b"])); mc = sum(g["c"]) / max(1, len(g["c"]))
+        if mode == "small" and all(abs(x) < 0.02 for x in g["g"] + g["g2"] + g["fb"] + g["fc"]):
+            nid += 1; continue
         print("%-8s %3d %9.3f %9.3f  %-17s %-17s %-17s %-17s" % (fam, len(g["g"]), mb, mc, fmt(*mse(g["g"])), fmt(*mse(g["g2"])), fmt(*mse(g["fb"])), fmt(*mse(g["fc"]))))
+    if nid: print("(%d small instances with |all columns| < 0.02 omitted; all are in the TOTAL)" % nid)
     print("-" * len(hdr))
     mb = sum(tot["b"]) / max(1, len(tot["b"])); mc = sum(tot["c"]) / max(1, len(tot["c"]))
     print("%-8s %3d %9.3f %9.3f  %-17s %-17s %-17s %-17s" % ("TOTAL", len(tot["g"]), mb, mc, fmt(*mse(tot["g"])), fmt(*mse(tot["g2"])), fmt(*mse(tot["fb"])), fmt(*mse(tot["fc"]))))
