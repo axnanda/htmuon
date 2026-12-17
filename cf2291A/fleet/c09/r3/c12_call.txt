@@ -1,0 +1,1 @@
+if(bG&&haveBest){if(!bSlots())for(int x=1;x<=n;x++){int&a=lo[bestP[x]],&b=hi[bestP[x]];a=max(a,x-31);b=min(b,x+31);}if(bSlots())bBeam(bestP,9000,T_START+TL+tBm-.03);}

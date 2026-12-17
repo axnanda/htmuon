@@ -1,0 +1,1 @@
+bool bG=n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n;double tBm=bG*.6*TL;TL-=tBm;
