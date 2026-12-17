@@ -69,6 +69,9 @@ md5 099e19a7c33b89893a2ac4effa131f7b. Segment exchange was never active at n >= 
 - Neighbours of B (vs B, p03_s1..8 x 4 seeds, 28 pairs): L in {2,3,4} +0.028 ± 0.040; L = 2 only -0.060 ± 0.044; 10 % of swap
   moves +0.049 ± 0.039; 30 % -0.011 ± 0.040. Plateau; B kept.
 - B's settings on p16 (gate forced, p16_s1..8 x 4 seeds, 32 pairs): +0.040 ± 0.030 -> test 16 stays excluded.
+- Time curve (p03_s1..4 x seeds 1001/1002, CPU clock): B@60 s vs B@4.75 +0.478 ± 0.120; B@4.75 vs r2@4.75 +0.312 ± 0.132;
+  r2@60 vs r2@4.75 +0.791 ± 0.083; B@60 vs r2@60 +0.060 ± 0.071. B is a pure speed-up: both reach the same level at 60 s, and
+  B covers about 40 % of the 4.75 -> 60 s gap (`res/tcurveB.tsv`).
 - What the larger version buys: B - A = +0.094 ± 0.040 (both copies +0.106 ± 0.024) for +1,604 B. The block could be golfed
   by ~300 B (shared V-lookup macro, merged loops) if bytes are tight.
 
