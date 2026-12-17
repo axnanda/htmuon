@@ -130,3 +130,71 @@ python3 mk_seed_r2.py show|check STATE LOG;   python3 mk_seed_r2.py paste STATE 
      (judge 909.646).
    - Before relying on v5 mode in a final, one round should replay at least a few v5 bests in v5 mode (`next5 replay=...`).
      Byte identity is proven locally, not yet on the judge.
+
+## Round 9: `sol_seed_r2b.cpp` (specialist variants arbitrated on the judge)
+**Upload file:** `cf2291A/sol_seed_r2b.cpp`, **39,802 B**, md5 `4cff99dbfb18f8460cd081704c713ecf`, ASCII, no CR. Upload as a file.
+- It is the output of `tools/minify.py` (claude/ecstatic-knuth-o41fzi) on `sol_seed_r2b_readable.cpp` (65,620 B). The minifier's own
+  verification passed: preprocessed tokens identical on g++ and MinGW (-O0/-O2), -O2 assembly and stripped executables byte-identical
+  on both compilers.
+- Built with `mk_seed_r2.py nextv seedstate.json seedlog.tsv ../sol_final_r2.cpp ../sol_seed_r2b_readable.cpp seed=9`
+  `vars=3:22,6:20,19:20,10:23,23:23 fac=3:0.83,10:1.13,23:1.15 from=8`, then minified.
+- The round repeats round 8's rows (keys, r2 budgets) with seed 9. The variant tests' budgets are scaled by the variant's measured
+  iteration-rate factor. seedstate.json holds round 9 (k=9) after round 8.
+
+### Variant codes (patch_r2 with `variants>=3`; each is a no-op unless selected)
+- **20**: glue bonus GB x0.5, forced inside r2's symmetric gate: `if(vr==20&&!gpSym)GB*=.5;`. This is c06's patch without its
+  assortativity detector. Used on tests 6 and 19.
+- **21**: glue threshold gThr 0.343 -> 0.45 (gDen follows as 1-gThr for ldF). Defined, unused in round 9.
+- **22**: the c03 combo with its gate c3F replaced by the variant:
+  - swap heat-bath share `pHB=72,pHS=28` inside the mid gate;
+  - final acceptance target `adA1*=2` after the MG x1.24;
+  - 3-way start tournament `tourK=3`.
+  Used on test 3.
+- **23**: the c10 sparse patch inside `sparseS&&tl6`:
+  - `pHB=84,pHS=6`;
+  - glue-off fraction 0.06;
+  - closing-arc skip `if(vr==23&&sparseS&&(V[..]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;` in the fast segment heat-bath.
+  Used on tests 10 and 23.
+- **Mode encoding** for later bases: `vr = 100*mode + variant`. Mode 1 = v5 mode. Mode 2 is reserved for a later base: it will mean
+  "r2 mode" (that base's new features off), so r2 rows replay there as 200+v. In r2 itself, mode 2 is plain r2.
+  Round-8's file used `o5 = vr>=100`; it is rebuilt exactly with `variants=2`.
+
+### Verification (`r2cal/varcheck.py`, fixed MAXIT 1.5M, det builds)
+
+| check | identical |
+|---|---|
+| new code with variant 0 = round-8 code (25 stand-ins + 10 small) | **35/35** |
+| v5 mode, v5 det VR=0 / VR=16 vs r2b VR=100 / VR=116 | **25/25** and **25/25** |
+| variant 22 = `mkc03.py`-patched r2 on p03 s1-s4 x 2 seeds | **8/8** |
+| variant 23 = `mkcand.py`-patched r2 (md5 f394d318, c10's published file) on p10/p23 s1-s4 x 2 seeds | **16/16** |
+| variant 20 = c06-patched r2 on the assortative stand-ins (p06 s1 s2, p19 s1 s3) x 2 seeds | **8/8** |
+
+- On the anti-assortative stand-ins c06's own patch does not fire (identical to r2, 4/4), while variant 20, being forced, changes them
+  (0/4 identical): as intended.
+- Variant 21 changes the run on all 5 tested stand-ins.
+
+### Rate factors (`r2cal/variant_rate.txt`)
+Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultaneous pairs, at the round-8 budget.
+
+| test | variant | factor | se | used |
+|---|---|---|---|---|
+| 3 | 22 | 0.844 | 0.019 | 0.83 |
+| 10 | 23 | 1.158 | 0.033 | 1.13 |
+| 23 | 23 | 1.212 | 0.082 | 1.15 |
+| 6 | 20 | 1.010 | 0.031 | 1.0 |
+| 19 | 20 | 0.987 | 0.038 | 1.0 |
+
+- The factors used sit about 0.75 se on the safe (shorter) side.
+- Predicted judge CPU is 4.38 s as in round 8, with wider error on 3, 10 and 23 (rate-factor uncertainty).
+
+### Gates (upload file, as uploaded)
+
+| gate | result |
+|---|---|
+| g++ | compiles |
+| MinGW win32/posix (`-static`) | compiles |
+| samples | 14.2551175793 |
+| 100 stand-ins + 60 small | **0 invalid**; max CPU 4.753 s (guard), max RSS 16 MB |
+| variant paths (VR=20/21/22/23 on the variant tests' stand-ins, 24 runs) | **0 invalid**, max CPU 4.752 s |
+
+- The 7.96 s max wall in the gate run came from two MinGW compiles running at the same time on the 4 cores.

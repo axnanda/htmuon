@@ -59,7 +59,7 @@ def patch_r2(src, cfg):
     rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
         'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
         'if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();\n'
-        'bool det=ALLDET||hit||getenv("MAXIT");bool o5=vr>=100;vr%=100;\n')
+        'bool det=ALLDET||hit||getenv("MAXIT");bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + ';vr%=100;\n')
     rep('double stop=now()+min(0.06,0.035*TL);', 'double stop=det?1e30:now()+min(0.06,0.035*TL);')
     # v5 mode (variant >= 100, o5): r2 with every feature added since base_merge_v5 switched off, so that a banked v5 run
     # (seed, variant, mul) replays byte for byte inside the r2 file. The v5->r2 changes are all behind these gates:
@@ -81,18 +81,31 @@ def patch_r2(src, cfg):
             for a, b in pairs: src = src.replace(a, b)
             return True
         skipped.append(pairs[0][0][:40]); return False
-    if cfg.get('variants', 2):
+    V3 = cfg.get('variants', 3) >= 3
+    if cfg.get('variants', 3):
         group(('if(sparseS)GB=(tl6?0.359994:0.45)*base;',
                'if(sparseS)GB=(tl6?0.359994:0.45)*base;if(vr==1)GB*=.7;if(vr==2)GB*=1.3;if(vr==3){adA0*=.9;adA1*=.9;}if(vr==4){adA0*=1.1;adA1*=1.1;}if(vr==5)gS=0;'
                'if(vr==12){adA0*=.8;adA1*=.8;}if(vr==13){adA0*=1.25;adA1*=1.25;}if(vr==15)adA0*=2;if(vr==17)GB*=1.4;'))
-        if cfg.get('variants', 2) >= 2:
-            group(('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;'))
+        if cfg.get('variants', 3) >= 2:
+            group(('int tourK=scanDef?3:2;bool tourHop=false;', 'int tourK=scanDef?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;' + ('if(vr==22)tourK=3;' if V3 else '')))
             group(('bool gp60=true;', 'bool gp60=vr!=16;'))
             group(('if(midF){adA0=0.07;', 'if(midF){adA0=vr==19?0.045:0.07;'))
             group(('const float gThr=sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,',
-                   'const float gThr=vr==8?.3f:vr==9?.46f:sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,'))
+                   'const float gThr=vr==8?.3f:vr==9?.46f:' + ('vr==21?.45f:' if V3 else '') + 'sparseS&&tl6?(float)0.3505:ldF?(float)0.343:(float)0.4,'))
             group(('double T0=base*0.5*T0m*', 'if(vr==10)T0m=T1m=.9;if(vr==11)T0m=T1m=1.1;double T0=base*0.5*T0m*'))
             group(('if(curC<=B&&assignment(proposal,0.002*bound,stop))tryOrder();', 'if(curC<=B&&vr!=14&&assignment(proposal,0.002*bound,stop))tryOrder();'))
+    if V3:
+        # round-9 specialist variants (each a no-op unless selected; the specialists' own gates replaced by the variant):
+        # 20 = c06 glue bonus x0.5, forced inside the symmetric gate (no assortativity detector); 21 = glue threshold .45;
+        # 22 = c03 combo (swap heat-bath share 28 % inside the mid gate, final acceptance target x2, 3-way start tournament);
+        # 23 = c10 sparse patch (pHB 84 / pHS 6, glue-off fraction .06, closing-arc skip below -12 T), inside sparseS&&tl6.
+        mg = 'MGk=n>=200&&!o5;if(MGk){adA0*=1.24;adA1*=1.24;}' if src.count('MGk=n>=200&&!o5;') else 'MGk=n>=200;if(MGk){adA0*=1.24;adA1*=1.24;}'
+        group(('if(t*20<n)skipRate=0;}}', 'if(t*20<n)skipRate=0;}if(vr==22)pHB=72,pHS=28;}'), (mg, mg + 'if(vr==22)adA1*=2;'))
+        sk = 'pickCut(a,len);lsP[len>3]++;\nint fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];\nprecBounds(a,len);'
+        group(('if(sparseS&&tl6)fU=0.128558;', 'if(vr==20&&!gpSym)GB*=.5;if(sparseS&&tl6)fU=vr==23?0.06:0.128558;'),
+              ('if(sparseS&&tl6){base*=1.25;lenMax=32;pHB=66;', 'if(sparseS&&tl6){base*=1.25;lenMax=32;pHB=66;if(vr==23)pHB=84,pHS=6;'),
+              (sk, 'pickCut(a,len);lsP[len>3]++;\nif(vr==23&&sparseS&&(double)(V[pl[a-1]*ST+pl[a+len]]-eV[a-1]-eV[a+len-1])*invTc<-12)continue;\n'
+                   'int fN=p[a],lN=p[a+len-1],prevN=p[a-1],nextN=p[a+len];\nprecBounds(a,len);'))
     if skipped: sys.stderr.write('mk_seed_r2: variant knobs not available on this base (site moved): %s\n' % skipped)
     if cfg.get('tl'):
         assert len(re.findall(r'double TL=[0-9.]+;', src)) == 1; src = re.sub(r'double TL=[0-9.]+;', 'double TL=%g;' % cfg['tl'], src)
@@ -297,8 +310,53 @@ def next5(state, log, base, out, eps=0.002, fresh=(), replay=(), v5ok=True, save
     return rd
 
 
+def emit_readable(base, out, rd, statepath, state, save=True):
+    """as mk_seed.emit, but always the READABLE source (no db/join size pass); the minifier (tools/minify.py) runs last"""
+    cfg = dict(seed=rd['seed'], jf=rd.get('jf', 1.0), tgt=rd.get('tgt', 4.0), ch=rd['ch'], alldet=rd['alldet'], dbg=0, nosize=1,
+               variants=rd.get('variants', 3), rows=[tuple(r) for r in rd['rows']], tl=rd.get('tl'), wslack=rd.get('wslack'))
+    s = patch_r2(open(base).read(), cfg); open(out, 'w').write(s)
+    if save: state['rounds'].append(rd); json.dump(state, open(statepath, 'w'), indent=1)
+    print(out, len(s.encode()), 'bytes (readable); round', rd['k'], 'rows', len(rd['rows']), '' if save else '(state not written)')
+
+
+def nextv(state, base, out, seed, vars_, fac, frm=None, save=True, statepath=None):
+    """a round that repeats round FRM's rows (keys and r2 budgets) with a fresh SEED and per-test VARIANTS; a variant test's
+    budget is scaled by its iteration-rate factor (rate(variant)/rate(v0), measured with simultaneous pairs), so it lands at
+    the same judge CPU. Usable before FRM's judge results are pasted. vars_/fac: {test: value}; tests are mapped to rows through
+    the (b1,b2) fingerprints of mk_seed.knowledge."""
+    import hashlib
+    tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
+    rounds = state['rounds']; src = [r for r in rounds if r['k'] == frm][0] if frm else rounds[-1]
+    keymap = KEYS
+    rows = []
+    for r in src['rows']:
+        t = keymap.get((r[0], r[1]))
+        v = vars_.get(t, 0); f = fac.get(t, 1.0)
+        rows.append([r[0], r[1], seed, v, round(r[4] * f, 6)])
+    k = max(rd['k'] for rd in rounds) + 1
+    rd = dict(k=k, base=tag, jf=1.0, tgt=4.0, ch=0, alldet=1, seed=seed, var=-1, rows=rows, variants=3, v5mode=True,
+              note='rows of round %d, seed %d, variants %s, rate factors %s' % (src['k'], seed, vars_, fac))
+    emit_readable(base, out, rd, statepath, state, save=save)
+    return rd
+
+
+# judge test -> (b1, b2) fingerprint (decoded in rounds 1-2; seedstate.json, mk_seed.knowledge)
+KEYS = {}
+
+
+def load_keys(state, log):
+    K = M.knowledge(state, log)
+    for i, T in K.items(): KEYS[(T['b1'], T['b2'] if T['b2'] is not None else -1)] = i
+
+
 if __name__ == '__main__':
     a = sys.argv
+    if len(a) > 1 and a[1] == 'nextv':   # nextv STATE LOG BASE OUT seed=9 vars=3:22,6:20 fac=3:0.83 [from=8] [save=1]
+        kv = dict(x.split('=', 1) for x in a[6:]); st = json.load(open(a[2])); load_keys(st, M.readlog(a[3]))
+        pv = lambda x, f: {int(p.split(':')[0]): f(p.split(':')[1]) for p in x.split(',')} if x else {}
+        nextv(st, a[4], a[5], int(kv['seed']), pv(kv.get('vars', ''), int), pv(kv.get('fac', ''), float),
+              int(kv['from']) if 'from' in kv else None, kv.get('save', '1') == '1', a[2])
+        sys.exit(0)
     if len(a) > 1 and a[1] == 'next5':   # next5 STATE LOG BASE OUT [eps=0.002] [fresh=1,2] [replay=3,4] [v5=1] [save=1]
         kv = dict(x.split('=', 1) for x in a[6:])
         st = json.load(open(a[2]))
@@ -321,7 +379,7 @@ if __name__ == '__main__':
     if len(a) > 1 and a[1] == 'src':
         if len(a) < 4: raise SystemExit(__doc__)
         kv = dict(x.split('=', 1) for x in a[4:])
-        cfg = dict(variants=int(kv.get('variants', 2)), seed=int(kv.get('seed', 1)), jf=float(kv.get('jf', 1.0)), tgt=float(kv.get('tgt', 4.0)),
+        cfg = dict(variants=int(kv.get('variants', 3)), seed=int(kv.get('seed', 1)), jf=float(kv.get('jf', 1.0)), tgt=float(kv.get('tgt', 4.0)),
                    ch=int(kv.get('ch', 0)), alldet=int(kv.get('alldet', 1)), dbg=int(kv.get('dbg', 0)), nosize=int(kv.get('nosize', 1)),
                    rows=M.readtab(kv['table']) if 'table' in kv else [], guard=kv.get('guard', '4.75'), wguard=kv.get('wguard', '8.5'))
         s = patch_r2(open(a[2]).read(), cfg); open(a[3], 'w').write(s); print(a[3], len(s.encode()), 'bytes')
