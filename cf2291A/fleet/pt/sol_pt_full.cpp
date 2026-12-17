@@ -691,7 +691,7 @@ const double ptCW=getenv("PTCW")?atof(getenv("PTCW")):1.0;const int ptX=getenv("
 // measured-melting sawtooth: sawO cycles from sawS; each cycle heats (T*=sawH per 256 moves) until fewer than sawOv of the
 // cycle-start successor edges survive (the measured melting point, capped at sawMx*T(fork)), then cools geometrically to
 // sawL*T(fork) at the cycle end
-const int sawO=getenv("SAWO")?atoi(getenv("SAWO")):0;const double sawOv=getenv("SAWOV")?atof(getenv("SAWOV")):0.8,sawH=getenv("SAWH")?atof(getenv("SAWH")):1.005,sawMx=getenv("SAWMX")?atof(getenv("SAWMX")):4.0;
+const int sawO=getenv("SAWO")?atoi(getenv("SAWO")):0;const double sawLi=getenv("SAWLI")?atof(getenv("SAWLI")):-1;const double sawOv=getenv("SAWOV")?atof(getenv("SAWOV")):0.8,sawH=getenv("SAWH")?atof(getenv("SAWH")):1.005,sawMx=getenv("SAWMX")?atof(getenv("SAWMX")):4.0;
 static int refS[MAXN+1];int sawCyc=-1,sawPh=0;double sawTop=0,sawEl0=0,sawTopSum=0;int sawTopN=0;
 const int sawC=getenv("SAW")?atoi(getenv("SAW")):0;const double sawS=getenv("SAWS")?atof(getenv("SAWS")):0.4,sawM=getenv("SAWM")?atof(getenv("SAWM")):1.6,sawL=getenv("SAWL")?atof(getenv("SAWL")):0.5;double sawT0=-1;
 auto lamOf=[&](double e){return lamL>0&&e<lamE?exp(e<lamP?lamL:lamL*(lamE-e)/(lamE-lamP)):1.0;};
@@ -783,7 +783,7 @@ if(sawT0<0){sawT0=Tad;T=Tad;}int cy=(int)((el-sawS)/(1.0-qF-sawS)*sawO);
 if(cy!=sawCyc){sawCyc=cy;sawPh=0;for(int x=1;x<=n;x++)refS[p[x]]=p[x+1];}
 if(sawPh==0){int ov=0;for(int x=1;x<n;x++)ov+=refS[p[x]]==p[x+1];
 if(ov<sawOv*(n-1)||T>sawT0*sawMx){sawPh=1;sawTop=T;sawEl0=el;sawTopSum+=T/sawT0;sawTopN++;if(verbose)fprintf(stderr,"SAWO cycle %d top T/Tfork=%.3f at el=%.4f overlap=%.3f\n",cy,T/sawT0,el,(double)ov/(n-1));}else T*=sawH;}
-else{double ce=sawS+(cy+1)*(1.0-qF-sawS)/sawO,f=(el-sawEl0)/max(1e-9,ce-sawEl0);if(f>1)f=1;T=sawTop*pow(sawT0*sawL/sawTop,f);}
+else{double ce=sawS+(cy+1)*(1.0-qF-sawS)/sawO,f=(el-sawEl0)/max(1e-9,ce-sawEl0);if(f>1)f=1;T=sawTop*pow(sawT0*(sawLi>0&&cy<sawO-1?sawLi:sawL)/sawTop,f);}
 Tad=T;adIt=iters;adAcc=acc;
 }else if(sawC>0&&el>=sawS&&el<1.0-qF){if(sawT0<0)sawT0=Tad;double ph=(el-sawS)/(1.0-qF-sawS)*sawC;ph-=floor(ph);T=Tad=sawT0*sawM*pow(sawL/sawM,ph);adIt=iters;adAcc=acc;
 }else{

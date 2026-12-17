@@ -1,0 +1,6 @@
+PT K=4 st=0 rounds=698 sweeps/slice=4.0 T0/base=0.1713 dur=2.689s
+ ladder0/base: 0.0857 0.1178 0.1620 0.2228
+ ladder/base:  0.0857 0.1230 0.1826 0.2228
+ acc(s,s+1): 0.100(349) 0.112(349) 0.092(349)
+ occupancy: 698 698 698 698
+ roundtrips=0 mean=0.0 rounds

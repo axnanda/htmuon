@@ -1,0 +1,28 @@
+== p02_s2 [PTK=6 PTMEM=2] pts=43.308618 feasible=1
+PT K=6 st=0 rounds=489 sweeps/slice=4.0 T0/base=0.1715 dur=2.687s
+ ladder0/base: 0.0857 0.1038 0.1256 0.1521 0.1841 0.2229
+ ladder/base:  0.0857 0.1369 0.1609 0.1715 0.1900 0.2229
+ acc(s,s+1): 0.275(244) 0.241(245) 0.266(244) 0.273(245) 0.275(244)
+ occupancy: 489 489 489 489 489 489
+ roundtrips=0 mean=0.0 rounds
+== p10_s2 [PTK=6 PTMEM=2] pts=36.908376 feasible=1
+PT K=6 st=0 rounds=232 sweeps/slice=4.0 T0/base=0.2495 dur=2.673s
+ ladder0/base: 0.1248 0.1510 0.1829 0.2214 0.2680 0.3244
+ ladder/base:  0.1248 0.1408 0.2384 0.2813 0.2970 0.3244
+ acc(s,s+1): 0.078(116) 0.129(116) 0.103(116) 0.060(116) 0.095(116)
+ occupancy: 232 232 232 232 232 232
+ roundtrips=0 mean=0.0 rounds
+== p17_s2 [PTK=6 PTMEM=2] pts=33.003528 feasible=1
+PT K=6 st=0 rounds=442 sweeps/slice=4.0 T0/base=0.1774 dur=2.683s
+ ladder0/base: 0.0887 0.1074 0.1300 0.1574 0.1905 0.2306
+ ladder/base:  0.0887 0.1157 0.1426 0.1654 0.2103 0.2306
+ acc(s,s+1): 0.127(221) 0.104(221) 0.109(221) 0.118(221) 0.104(221)
+ occupancy: 442 442 442 442 442 442
+ roundtrips=0 mean=0.0 rounds
+== p22_s2 [PTK=6 PTMEM=2] pts=29.710564 feasible=1
+PT K=6 st=0 rounds=547 sweeps/slice=4.0 T0/base=0.2068 dur=2.680s
+ ladder0/base: 0.1034 0.1252 0.1515 0.1834 0.2220 0.2688
+ ladder/base:  0.1034 0.1229 0.1835 0.2101 0.2343 0.2688
+ acc(s,s+1): 0.099(273) 0.091(274) 0.095(273) 0.102(274) 0.099(273)
+ occupancy: 547 547 547 547 547 547
+ roundtrips=0 mean=0.0 rounds

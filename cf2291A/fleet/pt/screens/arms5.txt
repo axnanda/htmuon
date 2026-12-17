@@ -1,0 +1,4 @@
+base||/home/user/htmuon/cf2291A/fleet/pt/bin/base
+sawo4v9|SAWO=4 SAWOV=0.9|/home/user/htmuon/cf2291A/fleet/pt/bin/ptd
+sawo8|SAWO=8|/home/user/htmuon/cf2291A/fleet/pt/bin/ptd
+sawo2|SAWO=2|/home/user/htmuon/cf2291A/fleet/pt/bin/ptd

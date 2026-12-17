@@ -1,0 +1,4 @@
+base||/home/user/htmuon/cf2291A/fleet/pt/bin/base
+pt4m2|PTK=4 PTMEM=2|/home/user/htmuon/cf2291A/fleet/pt/bin/ptb
+pt4cw3|PTK=4 PTCW=3|/home/user/htmuon/cf2291A/fleet/pt/bin/ptb
+sawo4|SAWO=4|/home/user/htmuon/cf2291A/fleet/pt/bin/ptb
