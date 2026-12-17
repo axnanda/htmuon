@@ -1,0 +1,9 @@
+# screen 6: rigid layered frame + planted path (restores S/edge) for 12 and 18; layer size scan for 12
+lp12a 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:12 plant=1.2:1 rank=1
+lp12b 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:12 plant=2.0:1 rank=1
+l12d 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:16
+l12e 12 450 4941 0.50 0.976 0.978 R=band:0.03:0.97 pmode=layer:19
+lp18a 18 500 2519 0.25 0.953 0.955 pin=0.0042 pmode=layer:10 plant=1.5:1 rank=1
+l18c 18 500 2519 0.25 0.953 0.955 pin=0.0042 pmode=layer:15
+x10 10 500 546 0.80 0.613 0.620 S=sparse:0.8:0:100 Q0=1 R=band:0.04:0.96 OP=corr:0.45
+hp08 8 319 976 0.25 0.824 0.826 R=low span=0.2 hnoise=0 plant=0.7:1 rank=1
