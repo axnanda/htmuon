@@ -96,6 +96,11 @@ Sub-family screens (8 stand-ins x 3 seeds = 24 jobs):
 | 5/18 fresh, 2+2 (16 fresh files x 2 seeds) | upper clamp x0.7: +0.011 ± 0.031 first copies, **+0.030 ± 0.020** 2+2 (p05 -0.003 ± 0.026, p18 +0.063 ± 0.029); floors -0.018 ± 0.032 / +0.020 ± 0.025; 0 invalid |
 | 8/21 | base x0.7 +0.018 ± 0.015; pLq x2 -0.029 ± 0.018; lenMax 12 -0.015 ± 0.014; upper clamp x0.7 **+0.025 ± 0.010**, x0.85 +0.027 ± 0.012, x1.2 +0.000 ± 0.015 |
 
+Gates and r2 items re-checked on this class only (all 24 stand-ins x 2 seeds = 48 jobs, `knob5`/`KMID`):
+midF forced off (the class then runs the ldF parameter set) +0.016 ± 0.021; Metropolised-Gibbs kernel off (item D,
+also drops the x1.24 targets) -0.001 ± 0.022; periodic record harvest off (item C) -0.024 ± 0.019. The class is
+indifferent to all of them; nothing to gate.
+
 Reading: every knob of the controller, glue, quench, move mix and segment lengths is at (or within noise of) its optimum
 on all three sub-families. The only consistent sign is a slightly cooler end of the anneal on 5/18 and 8/21
 (about +0.03 %, i.e. about +0.02 % on the class, and stand-ins over-respond); 9/22 want the opposite. Not worth a gate.
@@ -125,6 +130,6 @@ about 120k moves on p05/p08/p09/p18.
 ## Files
 `knob.cpp` (env-knob build of r2: KA0 KA1 KHI KHI1 KLO KLO1 KQF KQM KG KWIN KHB KHS KTOUR KTK KLEN KPLQ KSKIP KMG KCUT
 KFU KGB KGT KGE KGS KBASE KHF KHS0 KHC; with no env it is byte-identical to r2 at fixed MAXIT), `knob_pci.cpp`
-(= knob.cpp + the precedence-closure move, off unless KPCI is set), `run.py` / `sweep.py` (runners), `an.py` / `an22.py`
+(= knob.cpp + the precedence-closure move, off unless KPCI is set), `knob5.cpp` (= knob.cpp + `KMID` to force the midF gate), `run.py` / `sweep.py` (runners), `an.py` / `an22.py`
 (analysis), `head.py`, `reach.py`, `reach2.py`, `cmp2.py`, `bound.py`; raw rows in `data/` (sw*/g*/b*/c*/a*/pci_*:
 screens; cf_hi07: fresh 2+2; small/mid: N=120/200/300; h300b: extra 300 s runs).
