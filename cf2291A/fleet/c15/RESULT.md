@@ -15,7 +15,8 @@ constraints, `pair.py` paired runner, `mkexp.py` env-knob experiment build, iden
   optimum within 0.0-0.4 % on p24, p11, p01, p02 and p14, but on p15 (O and pin correlated 0.98, cost force nearly flat) it
   stays 1.15 % below at 4.75 s and 0.76 % below at 300 s. So on p15-like instances annealing has a glass floor about 0.8 %
   under a reachable optimum, caused mainly by the windows (landscape, not wall mechanics).
-- Headroom to 60 s: p15 +0.54 %, p14 +0.23 %, p02 +0.13 %, p01/p11 about +0.18 %, p24 converged; nothing more from 60 to 300 s.
+- Headroom to 60 s: p15 +0.54 %, p14 +0.23 %, p02 +0.13 %, p01/p11 about +0.18 % (p24 not run at 60 s; it recovers its planted order
+  in 4/4 seeds and its restart count is null); nothing more from 60 to 300 s (p02/p14/p15 s1-s2).
 - 57 calibration arms in 19 screens (risk weight, both acceptance targets, temperature scale, glue, gap60 bonus and its windows, cost-weight
   lambda, quench length and temperature, heat-bath cut, tournament size, hop scan, restarts, looseF and ldF thresholds) are
   all null or negative at class level: r2's calibration is at its optimum for c15 (ldF was largely tuned on these families).
