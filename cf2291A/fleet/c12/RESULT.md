@@ -5,22 +5,32 @@ Paired gain = 100 ln(cand/base). "4-arm A/B" = the referee protocol (base, cand,
 rotated), driver `tools/ab4.py` (= `fleet/ref/ref.py` with a custom instance list). Machine: 4 cores, nothing else running.
 
 ## Summary
-- **Deliverable: `cand_c12.cpp` (66,476 B, md5 cb854a24...) = `sol_final_r2.cpp` + `mk_c12.py` (patch script, +3,084 B).**
-  Sub-family 12/25 (dense precedence, M ≈ 11N): after the annealer, a **beam over precedence ideals injected with the
-  annealer's best order**. 4-arm A/B, 4.75 s, p12 + p25 (4 stand-ins + 8 fresh each) + q12 (8 fresh; test 12 with the
-  v2.1 random-pair precedence instead of layers):
-  **+0.109 ± 0.010 % (11.4 se, 96 jobs, 87/96 better, 0 invalid)**; p12 +0.090 ± 0.009, p25 +0.076 ± 0.018,
-  q12 +0.187 ± 0.015. Earlier builds of the same method on other seeds: +0.095 ± 0.013, +0.103 ± 0.013, +0.109 ± 0.010.
-- Gate: `n>=200 && m>=4n && 0.375 <= fullWindowShare < 0.65`. Judge (decoded): fires on 12 and 25 only (5/18 have share
-  0.25-0.33, every other test has M < 4N). **Every other family is byte-identical** at `MAXIT=300000 SEED=37`
-  (76/76 files: 4 stand-ins of each of the other 15 families + 8 fresh p04 + 8 fresh p17). Harness small mode 0 invalid
-  (gate never fires there). Statement samples 14.2551175793. Max user CPU 4.66 s, max RSS 78 MB (base 15 MB).
-- **Sub-family 4/17: clean negative.** 300 s headroom is real (+0.30 % / +0.70 %), but 11 one-knob calibration screens
-  are flat or negative and the injected beam finds nothing there (poset far too wide).
-- Expected judge effect: about +0.1 % on tests 12 and 25 (≈ +0.03 points each; ≈ +0.05 on the 25 preliminary tests,
-  ≈ +0.2 on the final 100). Class average ≈ +0.05 % (4/17 at 0). Below the +0.15 % class bar, but resolved at 11 se, gated,
-  and structural (search method, not a time-curve effect), so I expect it to transfer if 12/25 really carry ~11N
-  precedence edges (decoded M 4941 / 4960). Both plausible structures of test 12 (layers K=16, random pairs span 0.26) gain.
+- **Deliverable: `cand_c12.cpp` (66,523 B, md5 1f94cb6f...) = `sol_final_r2.cpp` + `mk_c12.py` (patch script, +3,131 B;
+  bytes are no longer a constraint with `cf2291A/tools/minify.py`).** After the annealer, a **beam over precedence ideals
+  injected with the annealer's best order** (it can only improve that order; every output is re-verified exactly).
+- Two gates (computed from the input in microseconds):
+  - g1, tests 12/25: `n>=200 && m>=4n && 0.375 <= fullWindowShare < 0.65`; beam gets 60 % of TL.
+  - g2, tests 8/21 (added at the coordinator's request after c09's measurement): `n>=200 && 2.5n <= m < 4n`; beam 45 % of TL.
+  - Judge (decoded N, M, window share): g1 fires on 12 and 25 only, g2 on 8 and 21 only (5/18 have m >= 4n but share
+    0.25-0.33; every other test has m < 2.5n).
+  - Beam deadline T_START + TL − 0.1 s (max user CPU 4.59-4.60 s in the final runs; was up to 4.74 with −0.03).
+- **12/25 (final build, seed 1013, 32 jobs): +0.133 ± 0.017 % (8.0 se), 2+2 +0.130 ± 0.016, 30/32 better**; p12 +0.093 ± 0.014,
+  p25 +0.140 ± 0.035, q12 +0.182 ± 0.027. Same method, earlier builds, 4 more runs on seeds 1001-1010 (320 jobs):
+  +0.095 ± 0.013, +0.103 ± 0.013, +0.109 ± 0.010, +0.109 ± 0.010 (run 4: p12 +0.090 ± 0.009, p25 +0.076 ± 0.018, q12 +0.187 ± 0.015).
+- **8/21 fresh (final build, seeds 1001-1002, 32 jobs): +0.063 ± 0.011 % (5.9 se), 2+2 +0.061 ± 0.008, 28/32 better**;
+  p08 +0.061 ± 0.015, p21 +0.066 ± 0.016. (c09's own run of an earlier build: +0.060 ± 0.008 at share 0.30; 0.15/0.30/0.45
+  = +0.039/+0.064/+0.071.) 0 invalid in every run.
+- **Every other family is byte-identical** at `MAXIT=300000 SEED=37` (72/72 files: families 02 03 04 05 06 09 10 13 14 15 17
+  18 22 23, incl. 8 fresh p04 and 8 fresh p17). Harness small mode 0 invalid (see section 3). Statement samples 14.2551175793.
+- **Sub-family 4/17: clean negative.** 300 s headroom is real (+0.30 % / +0.70 %), but 11 one-knob calibration screens are
+  flat or negative and the injected beam finds nothing there (poset far too wide).
+- Expected judge effect: about +0.1 % on 12 and 25 and +0.06 % on 8 and 21 (≈ +0.03 / +0.025 points per test; ≈ +0.1 point
+  on the 25 preliminary tests, ≈ +0.4 on the final 100). Structural gain (search method, not a time-curve effect); both
+  plausible structures of test 12 (layers K=16, random pairs span 0.26) gain. Class c12 average ≈ +0.05 % (4/17 at 0).
+- Combination question (coordinator): measured as a post-pass on the 4.75 s annealer, the INJECTED beam beats "plain beam,
+  then keep the better of beam and annealer": q12 cap 10k +0.20 vs +0.165, p25 +0.14 vs +0.04, q12 cap 3k +0.13 vs +0.06,
+  p25 cap 3k +0.085 vs 0.000. The beam's order as the annealer's start was not tried (the annealer re-heats at T0 and would
+  forget it).
 
 ## 1. Headroom map (seed 1; 4.75 s -> 60 s -> 300 s)
 | inst | 4.75 s | 60 s | 300 s | 300 vs 4.75 |
@@ -75,10 +85,19 @@ Beam-share screen (16 instances, seed 1, single arm vs base): 0.2 +0.05 ± 0.03,
 | 3 | compact, sort dedupe | 1005-7 | 96 | +0.098 ± 0.009 | +0.088 ± 0.022 | +0.156 ± 0.012 | +0.109 ± 0.010 | +0.096 ± 0.008 | 85/96 | 4.68 |
 | 4 | **compact, hash dedupe (shipped)** | 1008-10 | 96 | +0.090 ± 0.009 | +0.076 ± 0.018 | +0.187 ± 0.015 | **+0.109 ± 0.010** | +0.113 ± 0.008 | 87/96 | 4.66 |
 | 5 | + regret shaping vs run-4 build | 1011-2 | 64 | +0.003 ± 0.001 | +0.021 ± 0.022 | +0.007 ± 0.005 | +0.011 ± 0.008 | +0.007 ± 0.006 | 24/64 | 4.67 |
+| 7 | **final build** (g1+g2, deadline −0.1 s) | 1013 | 32 | +0.093 ± 0.014 | +0.140 ± 0.035 | +0.182 ± 0.027 | **+0.133 ± 0.017** | +0.130 ± 0.016 | 30/32 | 4.59 |
+
+Run 6 (final build, tests 8/21, fresh p08 s11-18 and p21 s11-18, seeds 1001-1002, 32 jobs): p08 +0.061 ± 0.015
+(2+2 +0.072 ± 0.011), p21 +0.066 ± 0.016 (2+2 +0.051 ± 0.010), TOTAL **+0.063 ± 0.011** (2+2 +0.061 ± 0.008), 28/32 better,
+floor +0.007 ± 0.012, 0 invalid, max user CPU 4.60 s. Fresh instances: specs_v3 lines 08 / 21 with seed=11..18.
 Floors (base2−base): +0.001 ± 0.014, +0.010 ± 0.013, +0.017 ± 0.009, −0.013 ± 0.011, +0.001 ± 0.005. 0 invalid in every run.
 Run 5 is not resolved (1.3 se) and costs +285 B, so shaping is out.
 
-Byte cost: +3,084 B (beam 2,836 B + two hooks). The file is 66,476 B and needs about 2.5 KB from the minifier.
+Final build validity: harness small mode (60 small / tight / pinned instances, 4 arms): 0 invalid, TOTAL +0.002 ± 0.010; the
+widened gate fired on one of them (c12_n400_2, n 400: beam ran, 4.03 s CPU, +0.125 % 2+2); max candidate user CPU 4.749 s on
+s3_n60 where the beam never runs (baseline timing). Statement samples 14.2551175793.
+
+Byte cost: +3,131 B (beam 2,836 B + two hooks). The file is 66,523 B; minify last with `cf2291A/tools/minify.py`.
 Trims already taken: shaping (−285 B), sort-based variant (−86 B but 50 % fewer states), single final candidate.
 
 
@@ -107,7 +126,8 @@ The injected beam (cap 3k, corridor ±12 / ±25 around the annealer's order) ret
 p04_s1/s2 and p17_s1/s2; exact DP is impossible (100-200 agents can occupy each position).
 
 ## 5. Files
-- `cand_c12.cpp` — candidate (real clock, wallSlack 3.75). `mk_c12.py sol_final_r2.cpp OUT` reproduces it byte for byte.
+- `cand_c12.cpp` — candidate (real clock, wallSlack 3.75; md5 1f94cb6f). `mk_c12.py sol_final_r2.cpp OUT` reproduces it
+  byte for byte. Minify last with `cf2291A/tools/minify.py` (claude/ecstatic-knuth-o41fzi).
 - `beam_patch_c12e.cpp` — the inserted beam code; `beam_readable.cpp` — readable reference version (hash dedupe, shaping).
 - `tools/idp2.cpp` exact ideal DP (+ corridor), `tools/idp6.cpp` / `idp7.cpp` beam with Smith potential, injection,
   shaping, corridor; `tools/ab4.py` 4-arm A/B on any instance list; `tools/run.py`, `sweep.sh`, `ident.sh`, `anal.py`,

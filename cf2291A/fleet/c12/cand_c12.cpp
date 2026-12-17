@@ -678,7 +678,7 @@ ll lsP[2]={0,0},lsA[2]={0,0},lsP0[2]={0,0},lsA0[2]={0,0},lsPw[2]={0,0},lsAw[2]={
 int pLq=128;double rhoRef=0.28,rhoPow=4.0,pLmin=0.04,lsDecay=0.8;bool lsAda=true;
 const int pLq0=pLq;
 ll iters=0,acc=0;int dbgLast=-1;ll dbgAcc=0,dbgIt=0;
-bool bG=n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n;double tBm=bG*.6*TL;TL-=tBm;
+bool g1=n>=200&&m>=4*n&&fullW*8>=3*n&&fullW*20<13*n,g2=n>=200&&2*m>=5*n&&m<4*n,bG=g1||g2;double tBm=(g1?.6:g2?.45:0)*TL;TL-=tBm;
 double SA_START=now();double SA_DUR=TL-(SA_START-T_START);if(SA_DUR<0.05)SA_DUR=0.05;
 SA_DUR/=runsLeft;
 static float tmpS[MAXN+2],tmpR[MAXN+2];
@@ -1300,7 +1300,7 @@ CB
 }
 }
 if(n>=200&&haveBest){hH(0);double q;ll z;if(hF>bestF&&evaluateOrder(hR,q,z)&&z<=B)memcpy(bestP,hR,4*n+8);}
-if(bG&&haveBest){if(!bSlots())for(int x=1;x<=n;x++){int&a=lo[bestP[x]],&b=hi[bestP[x]];a=max(a,x-31);b=min(b,x+31);}if(bSlots())bBeam(bestP,9000,T_START+TL+tBm-.03);}
+if(bG&&haveBest){if(!bSlots())for(int x=1;x<=n;x++){int&a=lo[bestP[x]],&b=hi[bestP[x]];a=max(a,x-31);b=min(b,x+31);}if(bSlots())bBeam(bestP,9000,T_START+TL+tBm-.1);}
 int*outP=haveBest?bestP:minCP;
 string out;for(int x=1;x<=n;x++){out+=to_string(outP[x]+1);out+=x==n?'\n':' ';}
 fwrite(out.data(),1,out.size(),stdout);
