@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+# mkkn.py SRC OUT : knob-exposed CPU-clock variant of sol_final_r2 for sparse-class sweeps (env overrides; defaults = r2)
+import sys
+s = open(sys.argv[1]).read()
+def rep(a, b, cnt=1):
+    global s
+    c = s.count(a)
+    if c != cnt: sys.exit("pattern count %d != %d: %r" % (c, cnt, a))
+    s = s.replace(a, b)
+rep("static double wallSlack=3.75;", "static double wallSlack=100;")
+rep("#define CB if", "static double KV(const char*k,double d){const char*v=getenv(k);return v?atof(v):d;}\n#define CB if")
+rep("double lamL=looseF?log(1.5):0.0,lamP=0.4,lamE=0.8;", "double lamL=looseF?log(1.5):0.0,lamP=KV(\"LP\",0.4),lamE=KV(\"LE\",0.8);")
+rep("int pNb=25;", "int pNb=(int)KV(\"PNB\",25);")
+rep("int pSw=15;", "int pSw=(int)KV(\"PSW\",15);")
+rep("int pRv=10;", "int pRv=(int)KV(\"PRV\",10);")
+rep("int pLong=15;", "int pLong=(int)KV(\"PLONG\",15);")
+rep("int KN=8;", "int KN=(int)KV(\"KN\",8);")
+rep("int pHS=12;", "int pHS=(int)KV(\"PHS\",12);")
+rep("int revMax=8;", "int revMax=(int)KV(\"RM\",8);")
+rep("if(sparseS&&tl6){base*=1.25;lenMax=32;pHB=66;if(looseF)lamL=log(1.40825);}",
+    "if(sparseS&&tl6){base*=KV(\"KB\",1.25);lenMax=(int)KV(\"LM\",32);pHB=(int)KV(\"PHB\",66);if(looseF)lamL=log(KV(\"LL\",1.40825));}")
+rep("double t0Big=0.6;", "double t0Big=KV(\"T0B\",0.6);")
+rep("T1=base*0.016*T1m;", "T1=base*0.016*KV(\"T1M\",1.0);")
+rep("if(sparseS&&tl6)tryFreq=min(100,(int)lround(tryFreq*0.946772));", "if(sparseS&&tl6)tryFreq=min(100,(int)lround(tryFreq*KV(\"TF\",0.946772)));")
+rep("if(sparseS&&tl6)weight*=1.29255;", "if(sparseS&&tl6)weight*=KV(\"WT\",1.29255);")
+rep("int pLq=128;", "int pLq=(int)KV(\"PLQ\",128);")
+rep("int pCy=20;", "int pCy=(int)KV(\"PCY\",20);")
+rep("int tourK=scanDef?3:2;", "int tourK=(int)KV(\"TK\",scanDef?3:2);")
+rep("adG=0.1,", "adG=KV(\"AG\",0.1),")
+rep("qF=0.03,qM=0.2;", "qF=KV(\"QF\",0.03),qM=KV(\"QM\",0.2);")
+rep("ll adWin=openRoute||mixed?3072:12288;", "ll adWin=(ll)KV(\"AW\",openRoute||mixed?3072:12288);")
+rep("if(sparseS&&tl6){adA0=0.0436522;adA1=0.00456341;adHi=2.77916;adHi1=25.6;}",
+    "if(sparseS&&tl6){adA0=KV(\"A0\",0.0436522);adA1=KV(\"A1\",0.00456341);adHi=KV(\"AH\",2.77916);adHi1=KV(\"AH1\",25.6);adLo=KV(\"AL\",0.1);adLo1=KV(\"AL1\",0.5);}")
+rep("const double cutK=sparseS&&tl6?8.19491:", "const double cutK=sparseS&&tl6?KV(\"CK\",8.19491):")
+rep("const double gSamp=sparseS&&tl6?253:200;const float gThr=sparseS&&tl6?(float)0.3505:", "const double gSamp=sparseS&&tl6?KV(\"GS\",253):200;const float gThr=sparseS&&tl6?(float)KV(\"GT\",0.3505):")
+rep("if(sparseS)GB=(tl6?0.359994:0.45)*base;if(sparseS&&tl6)fU=0.128558;", "if(sparseS)GB=(tl6?KV(\"GBK\",0.359994):0.45)*base;if(sparseS&&tl6)fU=KV(\"FU\",0.128558);")
+rep("double muR=0.002,zLo=3.0,zHi=10.0,muMax=1e4;", "double muR=KV(\"MUR\",0.002),zLo=KV(\"ZLO\",3.0),zHi=KV(\"ZHI\",10.0),muMax=1e4;")
+rep("ll Bw=B;double wallW=50.0;", "ll Bw=B;double wallW=KV(\"WW\",50.0);")
+rep("double gE2=.1,", "double gE2=KV(\"GE2\",.1),")
+# verbose stats at the end
+rep("int*outP=haveBest?bestP:minCP;", "if(getenv(\"VERB\"))fprintf(stderr,\"iters %lld acc %lld T %.4g base %.4g T0 %.4g T1 %.4g mu %.3f bestF %.6f looseF %d sparseS %d midF %d scanDef %d openRoute %d mixed %d fast %d\\n\",iters,acc,T,base,T0,T1,mu,bestF,(int)looseF,(int)sparseS,midF,(int)scanDef,(int)openRoute,(int)mixed,(int)fast);\nint*outP=haveBest?bestP:minCP;")
+open(sys.argv[2], "w").write(s)
