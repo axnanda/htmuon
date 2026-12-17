@@ -325,6 +325,7 @@ def cmd_compat2(state, log, old_base, new_base, out, inst, seeds, par, tests=Non
 
 V5TAG = '988a83e53c17'    # sha1[:12] of base_merge_v5.cpp: the base of every banked run in rounds 2-7
 R2TAG = 'ae104cf59ddc'    # sha1[:12] of sol_final_r2.cpp: rounds 8, 9, ...
+R3TAG = 'a76b786dc107'    # sha1[:12] of sol_final_r3_readable.cpp: best3, round-10 r3 file (state 13), ...
 
 
 def mode_offset(run_base, cur_tag, cur_is_r3):
@@ -336,7 +337,42 @@ def mode_offset(run_base, cur_tag, cur_is_r3):
     return None
 
 
-def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005):
+def _same(a, b):
+    """judge scores: early rounds were pasted with 3 decimals, later ones with 10"""
+    sa, sb = repr(a), repr(b)
+    d = min(len(sa.split('.')[1]) if '.' in sa else 0, len(sb.split('.')[1]) if '.' in sb else 0)
+    return abs(a - b) <= (0.5 * 10 ** -d + 1e-12 if d <= 3 else 1e-9 * max(1.0, abs(a)))
+
+
+def _origin(base, vr):
+    """(origin base, variant) of a final row's mode-encoded vr"""
+    mode, var = vr // 100, vr % 100
+    if base == R2TAG: return (V5TAG if mode >= 1 else R2TAG), var
+    if base == R3TAG: return {0: R3TAG, 1: V5TAG, 2: R2TAG, 3: R3TAG}[mode], var
+    return base, var
+
+
+def replays(state, log):
+    """verdicts of the finals that were read back: (test, origin base, seed, var, mul) -> True if a final's row reproduced the
+    banked run's score exactly, False if it read a different score (a key miss or a replay that did not reproduce)"""
+    out = {}
+    for F in [r for r in state['rounds'] if r.get('final')]:
+        if not any((F['k'], i) in log for i in range(1, 26)): continue
+        Kn = M.knowledge(dict(rounds=[r for r in state['rounds'] if r['k'] < F['k']]), log)
+        k2t = {(T['b1'], T['b2'] if T['b2'] is not None else -1): i for i, T in Kn.items()}
+        for r in F['rows']:
+            i = k2t.get((r[0], r[1]))
+            if i is None or (F['k'], i) not in log: continue
+            ob, var = _origin(F['base'], r[3])
+            bk = [x for x in Kn[i]['res'] if x['base'] == ob and x['seed'] == r[2] and x['var'] == var and abs(x['mul'] - r[4]) < 1e-6 * max(1.0, r[4])]
+            if bk:
+                key = (i, ob, r[2], var, round(r[4], 6)); ok = _same(log[(F['k'], i)][0], bk[0]['score'])
+                out[key] = out.get(key, True) and ok if key in out else ok
+    return out
+
+
+def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005,
+           ptrunc=4.70):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
@@ -351,6 +387,11 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
         c = [r for r in T['res'] if abs(r['jt'] - 4.0) < 1e-12 and mode_offset(r['base'], tag, cr3) is not None
              and (r['base'] != V5TAG or (v5ok and i not in exclude))]
         if notrunc: c = [r for r in c if not r['trunc']]        # a guard-truncated run does not replay exactly
+        finals = {rd['k'] for rd in state['rounds'] if rd.get('final')}
+        c = [r for r in c if r['k'] not in finals]               # a final's reading is a replay (mode-encoded var), not a new run
+        rep = replays(state, log); rk = lambda r: (i, r['base'], r['seed'], r['var'], round(r['mul'], 6))
+        c = [r for r in c if rep.get(rk(r)) is not False]         # a final replayed it and read a different score
+        c = [r for r in c if r['t'] < ptrunc or rep.get(rk(r)) is True]   # possibly guard-truncated: only if a final reproduced it
         if not c: print('test %d: no candidate' % i); continue
         b = max(c, key=lambda r: r['score'])
         safe = [r for r in c if r['t'] < risk_t]                 # replay-time risk: prefer a run that finished well under the guard

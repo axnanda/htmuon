@@ -453,3 +453,15 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - Variant 24 costs +1.5 +- 0.6 % CPU on row 15: rate factor 0.985 in the F tables.
   - Best-row choice for best3 waits for the readback. Rounds 8's tests 10 and 13 (4734/4718 ms) are kept only if best2's replay
     of them reproduces the banked score.
+- **Readback tooling, ready for best2's paste:**
+  - `r2cal/readback.py K [paste=FILE] [ref=FILE]` gives a per-row verdict for a final: EXACT (key hit and exact replay), KEY MISS?
+    (guard-level time, different score) or DIFFERENT (det-like time, different score). Possibly-truncated originals get a T flag.
+    `ref=` shows a time-based upload's draw for each test.
+  - Check on the v5 final (state 7): **25/25 EXACT**, including test 19, whose original read 4.70 s.
+  - `final5` now uses the readbacks through `replays()`:
+    - a run that a final failed to reproduce is excluded;
+    - a run read at >= 4.70 s counts only if a final reproduced it;
+    - a final's own readings are never candidates, because their var is mode-encoded.
+  - Before best2's readback this moves tests 10 and 13 from round 8 (4.73/4.72 s) to v5 r5 (37.4736) and r9 (25.4300). If best2
+    reproduces the round-8 runs, they return automatically. The committed best3 still has the round-8 rows (as best2 has) until
+    the readback.
