@@ -107,7 +107,7 @@ TOTAL -2.540 +- 0.313 (-8.1 se); both copies -2.582 +- 0.314; floors base2-base 
 jobs where cand > base: 0/68; invalid 0; max user CPU 4.71 s; max RSS 10.9 MB
 ```
 v2 (plain biased Metropolis), quick run, 17 jobs: TOTAL -2.970 +- 0.665. v1 quick: -3.241 +- 0.912.
-`small` mode (v3): 60 jobs, 0 invalid, -0.309 +- 0.101.
+`small` mode: v3 60 jobs, 0 invalid, -0.309 +- 0.101; final version 60 jobs, 0 invalid, -0.325 +- 0.098 (max CPU 4.71 s).
 
 Final version (v3 + tournament agent selection; this is the committed default), default run, 68 jobs:
 ```
