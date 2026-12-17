@@ -657,3 +657,13 @@ No per-test (instance-specific) knob optimum was found in any of the 19 families
 - pooled Q p 0.27 / 0.62 / 0.98 for sets A / B / C.
 The variant table should be seed draws, with no tourK variant on 5 / 18 / 25 (tourK 3 hurts there) and none on
 scanDef/c3F tests (a no-op there).
+
+### Coordinator's independent gate on the final r4 (md5 1fc7c176, now `cf2291A/sol_final_r4.cpp` on its branch)
+- 104/104 valid; 96 identical to r3 at MAXIT, with only p17/p18 differing; max CPU 4.746 s; MinGW/wine fine.
+- Fresh replication (12 new files per family × 3 seeds):
+  - p17 **+0.017 ± 0.039**, against my +0.090;
+  - p18 **+0.050 ± 0.029**.
+- Pooled over all fresh sets:
+  - p17 +0.072 ± 0.019, but heterogeneous (Q 5.8 on 2 dof). Its size is uncertain: 0 to +0.1 is plausible.
+  - p18 +0.055 ± 0.013, consistent across all three sets.
+- Self-contained summary: `r4/RESULT.md`.
