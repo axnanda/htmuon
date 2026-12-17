@@ -1,0 +1,13 @@
+set    jobs  hs20                  null_r3               null_k              
+p07      32  +0.006 ± 0.011 (+0.5)  -0.005 ± 0.016 (-0.3)  -0.036 ± 0.019 (-1.9)
+ALL      32  +0.006 ± 0.011 (+0.5)  -0.005 ± 0.016 (-0.3)  -0.036 ± 0.019 (-1.9)
+per instance (mean over seeds):
+  p07_s13.txt    hs20 -0.019  null_r3 +0.009  null_k -0.094
+  p07_s14.txt    hs20 +0.002  null_r3 -0.049  null_k -0.094
+  p07_s15.txt    hs20 +0.043  null_r3 +0.019  null_k +0.010
+  p07_s16.txt    hs20 +0.029  null_r3 -0.068  null_k -0.045
+  p07_s17.txt    hs20 +0.047  null_r3 -0.022  null_k -0.055
+  p07_s18.txt    hs20 -0.024  null_r3 +0.037  null_k +0.010
+  p07_s19.txt    hs20 -0.008  null_r3 +0.021  null_k -0.003
+  p07_s20.txt    hs20 -0.023  null_r3 +0.010  null_k -0.016
+invalid: {'base': 0, 'hs20': 0, 'base2': 0, 'hs202': 0}  max user CPU: {'base': 4.74, 'hs20': 4.74, 'base2': 4.74, 'hs202': 4.74}

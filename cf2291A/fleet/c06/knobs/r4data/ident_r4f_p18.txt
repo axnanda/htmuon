@@ -1,0 +1,1 @@
+identical 20, different 0, invalid(B) 0

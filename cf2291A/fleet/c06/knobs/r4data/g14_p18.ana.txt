@@ -1,0 +1,13 @@
+set    jobs  r4                    null_r3               null_r4             
+p18      32  +0.053 ± 0.018 (+2.9)  -0.005 ± 0.033 (-0.1)  +0.005 ± 0.027 (+0.2)
+ALL      32  +0.053 ± 0.018 (+2.9)  -0.005 ± 0.033 (-0.1)  +0.005 ± 0.027 (+0.2)
+per instance (mean over seeds):
+  p18_s21.txt    r4 +0.059  null_r3 -0.009  null_r4 +0.052
+  p18_s22.txt    r4 +0.051  null_r3 -0.057  null_r4 +0.016
+  p18_s23.txt    r4 -0.016  null_r3 +0.015  null_r4 +0.002
+  p18_s24.txt    r4 +0.126  null_r3 -0.141  null_r4 -0.004
+  p18_s25.txt    r4 +0.043  null_r3 -0.123  null_r4 +0.110
+  p18_s26.txt    r4 +0.004  null_r3 +0.130  null_r4 -0.111
+  p18_s27.txt    r4 +0.108  null_r3 +0.040  null_r4 +0.053
+  p18_s28.txt    r4 +0.045  null_r3 +0.108  null_r4 -0.082
+invalid: {'base': 0, 'r4': 0, 'base2': 0, 'r42': 0}  max user CPU: {'base': 4.74, 'r4': 4.74, 'base2': 4.75, 'r42': 4.74}

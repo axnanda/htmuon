@@ -1,7 +1,7 @@
 688c688
 < int tourK=scanDef||c3F?3:2;bool tourHop=false;
 ---
-> bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);bool tourHop=false;
+> bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n&&n>=475;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);bool tourHop=false;
 701c701
 < if(sparseS)GB=(tl6?0.359994:0.45)*base;if(cW)GB*=.5;if(sparseS&&tl6)fU=0.06;if(ldF)fU=0.11371;
 ---

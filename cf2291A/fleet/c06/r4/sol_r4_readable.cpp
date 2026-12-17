@@ -685,7 +685,7 @@ SA_DUR/=runsLeft;
 static float tmpS[MAXN+2],tmpR[MAXN+2];
 int pCy=20;if(ldF)pCy=23;
 int tourP=128;
-bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);bool tourHop=false;
+bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n&&n>=475;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);bool tourHop=false;
 double tEndM=6.0,qFrac=0.1;
 int adaN=200;
 bool ada=n>=adaN;

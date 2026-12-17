@@ -399,23 +399,24 @@ fU 0.06 (variant 24) +0.094 ± 0.038 (6/8 instances positive; stand-ins +0.101 �
 fU 0.06 + GB x1.5 +0.084 ± 0.037; + targets x0.8 as well +0.052 ± 0.033. Variants kept: 24 and 27; 25/26 dropped.
 
 ## r4 base patch on top of sol_final_r3_readable.cpp (coordinator, 17 Dec evening)
-**Final deliverable (`r4/`), r4 = components A + B:**
+**Final deliverable (`r4/`), r4 = A + B. Summary table in "ONE final r4" at the end of this file.**
 - `mk_r4.py`: patches sol_final_r3_readable.cpp (md5 e17d80e0...).
-- `sol_r4_readable.cpp` (69,027 B).
-- `sol_r4.cpp`: `tools/minify.py`, VERIFY PASSED; 42,015 B; md5 28f9857799d2be18085494954ae007e9.
+- `sol_r4_readable.cpp` (69,035 B).
+- `sol_r4.cpp`: `tools/minify.py`, VERIFY PASSED; 42,025 B; md5 1fc7c17619aa60e611ad8d5a92a915ed.
 - `r4.diff`: two lines.
-- `sol_r4_A.cpp`: the first delivery, A only (41,990 B, md5 c7c2f2fa...), kept for reference.
+- Kept for reference:
+  - `sol_r4_A.cpp`: the first delivery, A only (md5 c7c2f2fa...);
+  - `sol_r4_with_p05.cpp`: B also on test 5 (`mk_r4.py ... g5x=`, md5 28f98577...).
 
 The pipeline reproduces sol_final_r3.cpp byte for byte from the readable (md5 476875a7...).
 ```
-688: bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);
+688: bool g17=midF&&fullW*8>=3*n&&m<=2*n&&n>=390;bool G5=midF&&m>=4*n&&m<8*n&&n>=475;int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);
 701: ...;if(cW||G5)GB*=.5;...                                   (was: if(cW)GB*=.5;)
 ```
 - A, test 17 only: a 3-way tournament for block-move starts plus the looseF cost-weight schedule (lamL = ln 1.5 up to
-  el 0.4, tapering to 0 at el 0.8). Expected +0.09 % on test 17.
-- B, tests 5 and 18 (midF && 4n ≤ m < 8n): glue strength ×0.5. Expected about +0.04 % on test 5 and +0.06 % on test 18.
-- Byte-identical to r3 at fixed MAXIT on every other file checked: 132/144 identical, and only the p05, p17 and p18
-  stand-ins differ.
+  el 0.4, tapering to 0 at el 0.8).
+- B, test 18 only: glue strength ×0.5. `midF&&4n<=m<8n` alone selects p05 + p18. Test 5 is left out by `n>=475`:
+  its gain (+0.041 ± 0.013 with the corrected se) is real but under the +0.05 bar.
 
 Component A evidence and checks follow; component B is in "r4 final" below.
 
@@ -568,7 +569,7 @@ Protocol for every number below:
   - p22 λ on: p09 is its generator sibling (same S/pin spec plus wdist=exp) and read +0.019 ± 0.026.
 - tourK 3 hurts the m ≈ 5n / 10n families (p18 −0.12, p25 −0.07, p05 −0.06): tourK 2 is right there.
 
-### r4 final = A + B: component B (glue ×0.5 on midF && 4n ≤ m < 8n, i.e. tests 5 and 18)
+### Component B evidence (glue ×0.5; first gated on tests 5 + 18; the final default is test 18 only, see "ONE final r4")
 | family | evidence | GB ×0.5 vs r3 |
 |---|---|---|
 | p05 | 3 fresh sets, 24 files (g7, g8, g10) | **+0.041 ± 0.010** |
@@ -621,3 +622,38 @@ Safety:
 - The 19 single-base no-op cells give Σz² = 20.4 on 19 dof (p 0.37): single-base standard errors are right
   (×1.04).
 - The 2+2 nulls of g1–g5 were the over-dispersed ones (×1.27), before the rotation fix.
+
+## ONE final r4 (sets A, B, C done): what differs from r3, per-item fresh numbers, checks
+| test | change | selection set | fresh confirmation (2+2, CPU clock, TL 4.75) | pooled fresh, se × 1.27 |
+|---|---|---|---|---|
+| 17 | tourK 3 + lamL ln 1.5 (A) | g2 p17/p04 s13–20 | g5 s21–28 ×4 +0.140 ± 0.036; g6 s29–36 ×4, shipped A binary, +0.059 ± 0.028 | **+0.090 ± 0.028** |
+| 18 | glue ×0.5 (B) | mB1/mB2 stand-ins (+0.058 ± 0.030, ×1.5 −0.075) | g11 s13–20 ×4, r4b vs r4, +0.060 ± 0.022; g14 s21–28 ×4, shipped final binary vs r3, +0.053 ± 0.018 | **+0.056 ± 0.018** |
+| all others | none: byte-identical at MAXIT | | | 0 |
+
+- Identity, r3 vs final r4, MAXIT 300000, SEED 37 (`knobs/r4data/ident_r4f_r3.txt`): 168/176 identical.
+  - Files: 68 reference (all families with stand-ins), 16 r3-set (p07 p08 p16 p20), 60 small, 24 fresh p05, 8 fresh p04.
+  - Only p17_s1–4 and p18_s1–4 differ. 0 invalid.
+- The shipped final binary equals the validated binaries on their families:
+  - on 28 p17 files, the g6 binary (28/28 identical);
+  - on 20 p18 files, the g11 binary (20/20 identical).
+- The minified judge build equals the readable CPU build: 8/8 identical.
+- Judge build `sol_r4.cpp` at the default TL (`val_r4fmin.txt`):
+  - 27/27 valid: p17 ×7, p18 ×8, and p05 p06 p10 p12 p15 p25 p07 p20 p08 p16 p02 p13;
+  - max user CPU 4.749 s.
+- All paired batches of this work: 0 invalid except the one harness wall-kill explained above; max user CPU 4.75 s.
+- Expected gain of r4 over r3: about +0.09 % on test 17 and +0.056 % on test 18, 0 on the other 23 tests.
+- Optional: test 5 with glue ×0.5 (`g5x=`, `sol_r4_with_p05.cpp`), +0.041 ± 0.013 over 24 fresh files.
+
+Rejected on fresh files (a family-level lead that did not replicate):
+- fU 0.06 on loose/ldF (all of 01 02 06 11 13 14 15 19);
+- p19 type A, λ + tourK 3 (−0.029 ± 0.016);
+- p22 λ (+0.022 ± 0.017; sibling p09 +0.023 ± 0.021);
+- p07 pHS 20 (+0.006 ± 0.011);
+- λ + tourK 3 on other midF families (c1/c2 screen: 05 −0.064, 09 +0.040, 18 −0.077, 22 +0.016, 03 +0.015,
+  08 −0.001, 16 +0.005, 21 −0.016, each ± 0.006–0.034).
+
+No per-test (instance-specific) knob optimum was found in any of the 19 families tested:
+- held-out gain of per-instance choice ≤ +0.04 everywhere, mostly ≤ 0;
+- pooled Q p 0.27 / 0.62 / 0.98 for sets A / B / C.
+The variant table should be seed draws, with no tourK variant on 5 / 18 / 25 (tourK 3 hurts there) and none on
+scanDef/c3F tests (a no-op there).

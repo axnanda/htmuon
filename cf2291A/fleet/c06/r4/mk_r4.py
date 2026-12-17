@@ -6,7 +6,8 @@ byte-identical in behaviour to r3 at fixed MAXIT (checked with ident.sh on all r
      p04 + p17 (24/24 of their stand-ins, 0/200 others: all 25 families' stand-ins + 60 small files; nearest outsiders
      p16 fullW/n <= 0.32, p12/p25 m/n ~ 10); n >= 390 drops p04 (n 358; p17 n 419), where the change is null.  On g17: tourK 3 (one more tournament draw in the block-move start pick) AND the cost-weight
      schedule lamL = log 1.5 (as on looseF): neither alone replicates, the pair does.
-  B  G5 = midF && 4n <= m < 8n (p05 + p18 among all stand-ins; option g5x=... appends a condition): glue GB x0.5.
+  B  G5 = midF && 4n <= m < 8n && n >= 475 (default: p18 only; option g5x= with an empty value gives p05 + p18,
+     which is what midF && 4n <= m < 8n selects among all stand-ins): glue GB x0.5.
      p05: +0.041 +- 0.010 over three fresh sets (24 files); dose: x0.25 same as x0.5, x0 -0.124, x1.5 -0.077.
      p18: +0.060 +- 0.022 on fresh files (r4b binary vs r4, 8 files x 4 seeds, 2+2); stand-ins +0.058 +- 0.030.
   cpu: wallSlack 3.75 -> 100 (CPU-clock build for local paired tests)."""
@@ -23,7 +24,7 @@ def rep(a, b, cnt=1):
     assert src.count(a) == cnt, (a[:70], src.count(a))
     src = src.replace(a, b)
 on = lambda k: only is None or k in only
-G5X = ''
+G5X = '&&n>=475'   # default: test 18 only (p05, n 450, is +0.041 +- 0.013: real but under the +0.05 bar); g5x= (empty) adds p05
 for o in opts:
     if o.startswith('g5x='): G5X = o[4:]
 if 'cpu' in opts:
