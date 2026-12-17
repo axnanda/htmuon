@@ -171,3 +171,65 @@ order - Smith cost) < B/7`: fires on p15-like instances (O and pin strongly corr
 - Whether judge test 15 is weak-cost is unverified: pv3 chose OP=corr:0.98 to match its score level. A probe could read
   corr(O,pin) or (cost of input order - Smith cost)/B through a side channel: p15 0.047, p01/p11/p24 0.47-0.54, p02 4.7,
   p14 1.8 (B units). Only if it is weak-cost is a 4.75 s gain of more than about 0.1 % plausible on this class.
+
+## Round 3b (coordinator steer, 16:55-): soft constraints with annealed penalties
+Build chain and env knobs: `fleet/c15/soft/BUILD.md` (scripts `mksoft.py`, `mksoftp.py`, `mksoftavx.py`, `mksoftmix.py`). Every
+stage is byte-identical to r2 at fixed MAXIT when `SOFT` is unset (checked on p15, p02, p24, p10, p13 stand-ins).
+- What is soft: the RAW input windows (penalty = w x positions outside, summed over all agents, including agents pushed out
+  by somebody else's shift); optionally the reduced precedence pairs (w x SPF per violated pair, SPF 10). Precedence-only
+  propagated bounds are used for sl/sr when precedence stays hard. `evaluateOrder` always checks the TRUE bounds; the record
+  (`CB`) needs zero violations and cost <= B, so outputs are valid unconditionally (0 invalid in every run below).
+- Schedule: w = 0 for el < SE0, geometric SW0*base -> SW1*base on [SE0, SE1] (defaults 0.01 -> 10), then x10 per 0.05 el until
+  violations are 0, hard switch at el >= SEH (default SE1) with zero violations, fallback to the best feasible order at SE2.
+- Soft phase: fast insertion heat-bath only (at w = 0 the normal AVX path with windows relaxed; `SOFTMIX=1` runs the full r2
+  move mix at w = 0 with recording suspended). The soft scan exists as a scalar loop and as an AVX2 kernel (prefix / suffix
+  sums of shift penalties and precedence events in the 8-lane blocks, vectorised member term, exact double rescoring of
+  survivors); the AVX kernel reproduces the scalar scan's trajectory exactly (same trace, same output at 4M iterations).
+- Trace (planted p15_s1, w = 0 until 0.3, ramp to 0.8): violations (positions) 2831 at el 0.30, 84 at 0.35, 26 at 0.40, 6 at
+  0.50, 2 at 0.60, 0 from 0.70; energy (ln-score, unnormalised) 10.365 -> 10.375 -> 10.379 -> 10.381 -> 10.383; hard switch at
+  0.80 with no fallback.
+
+### Planted p15 lab, EQUAL ITERATIONS (13M, 4 planted instances x 4 seeds; % below the planted order)
+| arm | gap |
+|---|---|
+| hard r2 | 1.047 +- 0.039 |
+| soft windows, ramp 0.05-0.5 / 0.15-0.6 / 0.3-0.8 / 0.5-0.9 | 0.960 / 0.934 / **0.786 +- 0.062** / 1.031 |
+| soft windows, weak ramps (SW 0.001-1 at 0.05-0.5; 0.0003-3 at 0.15-0.6; 0.001-1 at 0.3-0.8) | 0.835 / 0.817 / 0.929 |
+| soft windows + soft precedence, 0.3-0.8 / 0.15-0.6 weak | 0.661 +- 0.053 / **0.570 +- 0.060** |
+
+### Real instances, EQUAL ITERATIONS (13M, p15 s1-s8 x 4 seeds, paired, deterministic)
+- soft windows 0.3-0.8: **+0.147 +- 0.038 %** vs hard. soft windows + precedence 0.15-0.6 weak: **-0.241 +- 0.081 %**.
+- The planted lab overstates soft precedence: planted pairs agree with an unconstrained optimum, real ones do not.
+
+### EQUAL TIME (TL 4.75, referee-style paired arms on separate cores; gain vs r2)
+Soft iteration rate (AVX scan): 75-84 % of hard (real p15_s1 11.4M vs 15.1M; planted 11.1M vs 13.3M). Scalar scan: about 20 %.
+| screen | instances | arms |
+|---|---|---|
+| T1 (scalar) | planted p15 lab x 4 | windows 0.3-0.35 -0.007 +- 0.062; windows+prec 0.3-0.35 -0.945 +- 0.112; windows 0.3-0.5 -0.332 +- 0.074 |
+| T2 (scalar) | real p15 s1-s8 x 2 | same arms: -0.081 +- 0.045; -0.728 +- 0.107; -0.298 +- 0.052 |
+| T3 (AVX) | planted p15 lab x 4 | windows 0.3-0.8 **+0.070 +- 0.049**; 0.15-0.6 weak -0.104 +- 0.071; 0.3-0.8 weak -0.173 +- 0.060 |
+| T4 (AVX) | real p15 s1-s8 x 2 | windows 0.3-0.8 **-0.137 +- 0.049**; 0.15-0.6 weak -0.107 +- 0.056; 0.3-0.8 weak -0.236 +- 0.065 |
+| T5 (AVX + full mix at w=0) | real p15 s1-s8 x 2 | 0.3-0.8 -0.140 +- 0.060; 0.3-0.6 -0.157 +- 0.074; 0.45-0.8 -0.365 +- 0.064 |
+| T6 (AVX + full mix at w=0) | planted p15 lab x 4 | 0.3-0.8 -0.102 +- 0.068; 0.3-0.6 -0.145 +- 0.060; 0.45-0.8 -0.139 +- 0.091 |
+
+### Sparse planted (c10's class), EQUAL ITERATIONS (13M, 4 seeds; fast path forced on in the soft phase)
+- p10_s1: hard 2.22 % -> soft windows 0.3-0.8 **0.99 %**; p23_s1: hard 1.94 % -> **1.28 %**. (An earlier sparse run was void:
+  the soft phase skipped every move while the linearised path was off at low initial G.)
+- EQUAL TIME, planted p10/p23 (T7, 2 x 4 seeds): soft windows 0.3-0.8 **+0.541 +- 0.219** (p10 +1.018, p23 +0.064); 0.15-0.6
+  +0.651 +- 0.301; 0.3-0.8 with full mix at w=0 +0.408 +- 0.162.
+- EQUAL TIME, REAL p10/p23 stand-ins s1-s4 x 2 (T8, 16 jobs): soft windows 0.3-0.8 **-0.535 +- 0.139**; 0.15-0.6 -0.190 +- 0.124;
+  full mix -0.273 +- 0.135.
+
+### Verdict on soft constraints: clean negative at equal time on natural instances
+- Per iteration the mechanism is real: it removes 25-55 % of the planted search loss on p15 and 35-55 % on sparse p10/p23,
+  and +0.15 % on real p15 with soft windows.
+- At equal time it loses on every natural stand-in tried: p15 -0.11 to -0.37 %, p10/p23 -0.19 to -0.54 %. The soft phase
+  costs 16-25 % of the iterations even with the AVX kernel (wider ranges once windows stop clipping the scan, plus penalty
+  work), and on natural instances the deformation back to feasibility costs about what the relaxed exploration gained.
+- Methodological point: the planted lab is biased toward relaxation. Its constraints agree with an unconstrained optimum, so a
+  chain that first solves the unconstrained problem lands next to a feasible optimum for free. On natural instances the
+  unconstrained optimum violates 82 % of the windows and 25 % of the precedence pairs, and soft precedence even loses per
+  iteration (-0.24 %). The planted gap shows that hard annealing can miss a much better feasible order, but not that such an
+  order exists on the natural instances, nor that relaxation would find it.
+- Not tried: Lagrangian-style per-constraint adaptive weights (the deformation cost, not the weight schedule, is what loses
+  on natural instances, so I do not expect it to change the sign); soft windows on p02/p14.
