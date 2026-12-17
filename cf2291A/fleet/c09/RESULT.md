@@ -37,7 +37,7 @@ Baseline at 4.75 s: 3 seeds per instance (single-run sd 0.05-0.12 %). 60 s: 1 ru
 - 23-31 M iterations per 4.75 s run, 2.4-2.7 % of them accepted (0.6-0.8 M moves, about 1,500 per agent). Normal speed.
 - The acceptance controller keeps T almost **flat** from 5 % to 90 % of the run (p18: 2.2-2.9e-4, p09: 1.7-2.2e-4),
   then the glue is removed (94 %) and the quench drops T 3-5x. The upper clamp is only approached near the end
-  (Tad/thi 0.75-0.85 at el 0.85-0.90). `DBGT` trace in `knob.cpp` notes below.
+  (Tad/thi 0.75-0.85 at el 0.85-0.90). Trace: `knob_dbgT.cpp` (CPU-clock build), env `DBGT=1`, prints every 5 % of the run.
 - Final orders: cost 0.4-2.4 % of B above the Smith order. Median insertion reach 5-7 positions (p22: 12-14).
   What stops an insertion (`reach2.py`, share of agents, right / left):
   5/18: successor or predecessor 54-56 %, another agent's window wall 19-24 %, own window 19-24 %;
