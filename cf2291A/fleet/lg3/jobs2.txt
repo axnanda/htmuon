@@ -1,0 +1,8 @@
+long bin/r3cpu inst/p01_s3.txt out/long/p01_s3_k101.out 600 101
+long bin/r3cpu inst/p11_s3.txt out/long/p11_s3_k101.out 600 101
+long bin/r3cpu inst/p24_s3.txt out/long/p24_s3_k101.out 600 101
+long bin/r3cpu inst/p16_s3.txt out/long/p16_s3_k101.out 600 101
+long bin/r3cpu inst/p01_s3.txt out/long/p01_s3_k102.out 600 102
+long bin/r3cpu inst/p11_s3.txt out/long/p11_s3_k102.out 600 102
+long bin/r3cpu inst/p24_s3.txt out/long/p24_s3_k102.out 600 102
+long bin/r3cpu inst/p16_s3.txt out/long/p16_s3_k102.out 600 102

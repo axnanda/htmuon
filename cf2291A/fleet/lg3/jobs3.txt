@@ -1,0 +1,2 @@
+longx bin/v2long inst/p01_s1.txt out/longx/p01_s1_lam1_k101.out 600 101 LAML=1.0
+longx bin/v2long inst/p24_s1.txt out/longx/p24_s1_lam1_k101.out 600 101 LAML=1.0

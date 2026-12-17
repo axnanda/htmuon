@@ -14,3 +14,19 @@ python3 fleet/pv3/gen6.py fleet/lg3/inst/p01_s4.txt 450 440 0.80 0.578 0.612 S=b
 python3 fleet/pv3/gen6.py fleet/lg3/inst/p11_s4.txt 450 553 0.80 0.598 0.622 R=band:0.044:0.956 qmean=49.2 seed=4
 python3 fleet/pv3/gen6.py fleet/lg3/inst/p24_s4.txt 450 620 0.80 0.578 0.640 qmean=50.0 seed=4
 python3 fleet/pv3/gen6.py fleet/lg3/inst/p16_s4.txt 450 527 0.25 0.836 0.842 pin=0.0333 qmean=49.2 seed=4
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p01_s5.txt 450 440 0.80 0.578 0.612 S=band:1.5:98.5 qmean=50.4 seed=5
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p11_s5.txt 450 553 0.80 0.598 0.622 R=band:0.044:0.956 qmean=49.2 seed=5
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p24_s5.txt 450 620 0.80 0.578 0.640 qmean=50.0 seed=5
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p16_s5.txt 450 527 0.25 0.836 0.842 pin=0.0333 qmean=49.2 seed=5
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p01_s6.txt 450 440 0.80 0.578 0.612 S=band:1.5:98.5 qmean=50.4 seed=6
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p11_s6.txt 450 553 0.80 0.598 0.622 R=band:0.044:0.956 qmean=49.2 seed=6
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p24_s6.txt 450 620 0.80 0.578 0.640 qmean=50.0 seed=6
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p16_s6.txt 450 527 0.25 0.836 0.842 pin=0.0333 qmean=49.2 seed=6
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p01_s7.txt 450 440 0.80 0.578 0.612 S=band:1.5:98.5 qmean=50.4 seed=7
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p11_s7.txt 450 553 0.80 0.598 0.622 R=band:0.044:0.956 qmean=49.2 seed=7
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p24_s7.txt 450 620 0.80 0.578 0.640 qmean=50.0 seed=7
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p16_s7.txt 450 527 0.25 0.836 0.842 pin=0.0333 qmean=49.2 seed=7
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p01_s8.txt 450 440 0.80 0.578 0.612 S=band:1.5:98.5 qmean=50.4 seed=8
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p11_s8.txt 450 553 0.80 0.598 0.622 R=band:0.044:0.956 qmean=49.2 seed=8
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p24_s8.txt 450 620 0.80 0.578 0.640 qmean=50.0 seed=8
+python3 fleet/pv3/gen6.py fleet/lg3/inst/p16_s8.txt 450 527 0.25 0.836 0.842 pin=0.0333 qmean=49.2 seed=8
