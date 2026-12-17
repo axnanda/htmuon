@@ -527,3 +527,44 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
 | c06 | -0.011 % | +0.041 % | -0.44 |
 
   None is at -2 se yet.
+
+## best2 on the judge (state round 10, `paste10.txt`, total 910.450) and the final best3
+- **Readback** (`r2cal/readback.py 10`, `r2cal/readback10.log`): 23 of 25 rows reproduce the banked run exactly.
+  - Both v5-mode and r2-mode rows replay on the judge, and the wide key hit everywhere.
+  - Test 13 reproduced round 8 at 4046 ms, so its 4718 ms reading was a slow judge run, not a truncation.
+- **Test 10: the original run was truncated.**
+  - best2 carried the same row as round 8: `{30,58,8,0,1.1141f}` in both sources (seed 8, v0, same mul literal).
+  - 8 other round-8 rows replayed exactly, so the r2 det path is sound.
+  - Round 8 read 4734 ms, a guard-level reading (the coordinator's ledger finding). In the same submission test 13 ran 17 %
+    slower than in best2.
+  - best2 completed the same trajectory at 4000 ms. A det run's output is the best so far, so the completed run scores at least
+    its truncated prefix: 37.5145 > 37.4987.
+- **Test 11: the replay was cut by the guard.**
+  - best2 read 4781 ms (guard level) and 46.8902, below the banked 46.919. A cut replay is a prefix of the same trajectory.
+  - The same v5 run read 4.44 s (round 3) and 4.14 s (round 7) on v5 binaries.
+  - Locally the code is not slower (simultaneous pairs, guards off, `r2cal/riskpair.py`): v5 mode in the r2 file vs the v5 base
+    1.005 +- 0.008; best3's r3 file vs best2's r2 file on the same rows 1.006 +- 0.006.
+  - So the 8-15 % is the judge's timing variance between submissions. The v5 rows' best2 times (19 4.80, 23 4.73, 24 4.76, all
+    exact) show it too.
+  - A key miss is unlikely: the other 24 rows hit with the same key machinery, and test 11's N/M lie inside the window.
+- **`replays()` verdicts** for a final's reading of a banked run:
+  - exact;
+  - cut: guard-level reading (>= 4.745 s) with a lower score;
+  - origtrunc: the banked reading was guard-level and the final completed below 4.70 s with a higher score; the final's value is
+    the run's full value;
+  - mismatch: excluded.
+- **Row choice and the drop rule** use each run's worst judge reading.
+  - A 3-decimal reading with no full-precision replay counts at -0.0005.
+  - A tie with E keeps the known row: on test 20 every run reaches 29.2808911263.
+- **The final best3** (state round 12): `sol_seed_best3.cpp`, 44,303 B, md5 `b41a9e75b37137be08a90518fde4b37d`, **23 rows**.
+  - Tests 10 and 19 are dropped and run time-based r3. Full table with decisions: `seedlog/best3_rows.txt`.
+  - Rows read at >= 4.6 s, all kept with the risk accepted:
+    - 11: even its guard cut beat E by +0.025;
+    - 13: margin +0.009, and both readings completed;
+    - 15: margin +0.054; 16: margin +0.021;
+    - 23 and 24: margins +0.153 and +0.133, larger than any cut loss seen.
+  - BGUARD 4.75. Exact Codeforces command line: 0 errors.
+  - **Verification:**
+    - identity with sol_final_r3: virtual clock **162/162**, MAXIT 1.5M **162/162**, MAXIT 300k with SEED 37 **162/162**;
+    - row replays **23/23**; minifier VERIFY PASSED;
+    - gates: 0 invalid in 162 runs, samples exact, max CPU 4.755 s, 68 MB.

@@ -1,0 +1,15 @@
+r2/v5  test 11: ratio 0.9991 se 0.0167 n 8
+r2/v5  test 17: ratio 1.0162 se 0.0143 n 8
+r2/v5  test 19: ratio 0.9927 se 0.0184 n 8
+r2/v5  test 23: ratio 1.0068 se 0.0270 n 8
+r2/v5  test 24: ratio 1.0079 se 0.0071 n 8
+r3/r2  test 10: ratio 1.0048 se 0.0073 n 8
+r3/r2  test 11: ratio 1.0109 se 0.0166 n 8
+r3/r2  test 15: ratio 1.0102 se 0.0130 n 8
+r3/r2  test 16: ratio 1.0063 se 0.0060 n 8
+r3/r2  test 17: ratio 1.0024 se 0.0103 n 8
+r3/r2  test 19: ratio 1.0215 se 0.0304 n 8
+r3/r2  test 23: ratio 0.9884 se 0.0267 n 8
+r3/r2  test 24: ratio 1.0033 se 0.0056 n 8
+r3/r2  all: 1.0060 se 0.0058 n 64
+r2/v5  all: 1.0046 se 0.0077 n 40

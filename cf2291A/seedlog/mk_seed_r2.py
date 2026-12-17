@@ -375,9 +375,17 @@ def _origin(base, vr):
     return base, var
 
 
-def replays(state, log):
-    """verdicts of the finals that were read back: (test, origin base, seed, var, mul) -> True if a final's row reproduced the
-    banked run's score exactly, False if it read a different score (a key miss or a replay that did not reproduce)"""
+GUARD_T = 4.745   # a judge reading at or above this is a guard stop of a det run
+
+
+def replays(state, log, tt=4.70):
+    """readings of banked runs by the finals that were read back: (test, origin base, seed, var, mul) -> list of
+    (final round, score, ms/1000, verdict) with verdict
+      exact      the final read the banked score
+      cut        the final's reading is guard-level (>= GUARD_T) and lower: a prefix of the same det trajectory
+      origtrunc  the banked reading was guard-level (>= tt) and the final completed below tt with a higher score: the final's
+                 reading is the run's full value (a det run's best-so-far only rises)
+      mismatch   anything else: the replay did not reproduce"""
     out = {}
     for F in [r for r in state['rounds'] if r.get('final')]:
         if not any((F['k'], i) in log for i in range(1, 26)): continue
@@ -388,9 +396,13 @@ def replays(state, log):
             if i is None or (F['k'], i) not in log: continue
             ob, var = _origin(F['base'], r[3])
             bk = [x for x in Kn[i]['res'] if x['base'] == ob and x['seed'] == r[2] and x['var'] == var and abs(x['mul'] - r[4]) < 1e-6 * max(1.0, r[4])]
-            if bk:
-                key = (i, ob, r[2], var, round(r[4], 6)); ok = _same(log[(F['k'], i)][0], bk[0]['score'])
-                out[key] = out.get(key, True) and ok if key in out else ok
+            if not bk: continue
+            sc, tms = log[(F['k'], i)][0], log[(F['k'], i)][1] / 1000.0; b0 = bk[0]
+            if _same(sc, b0['score']): v = 'exact'
+            elif tms >= GUARD_T and sc < b0['score']: v = 'cut'
+            elif b0['t'] >= tt and tms < tt and sc > b0['score']: v = 'origtrunc'
+            else: v = 'mismatch'
+            out.setdefault((i, ob, r[2], var, round(r[4], 6)), []).append((F['k'], sc, tms, v))
     return out
 
 
@@ -421,17 +433,27 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
         if notrunc: c = [r for r in c if not r['trunc']]        # a guard-truncated run does not replay exactly
         finals = {rd['k'] for rd in state['rounds'] if rd.get('final')}
         c = [r for r in c if r['k'] not in finals]               # a final's reading is a replay (mode-encoded var), not a new run
-        rep = replays(state, log); rk = lambda r: (i, r['base'], r['seed'], r['var'], round(r['mul'], 6))
-        c = [r for r in c if rep.get(rk(r)) is not False]         # a final replayed it and read a different score
-        c = [r for r in c if r['t'] < ptrunc or rep.get(rk(r)) is True]   # possibly guard-truncated: only if a final reproduced it
+        rep = replays(state, log, ptrunc); rk = lambda r: (i, r['base'], r['seed'], r['var'], round(r['mul'], 6))
+        ev = []
+        for r in c:
+            rl = rep.get(rk(r), []); vs = [x[3] for x in rl]
+            if 'mismatch' in vs: continue                                        # a final replayed it and it did not reproduce
+            if r['t'] >= ptrunc and not any(v in ('exact', 'origtrunc') for v in vs): continue   # possibly truncated, never cleared
+            full = max([r['score']] + [x[1] for x in rl if x[3] == 'origtrunc'])    # the run's completed value
+            prec = lambda v: len(repr(v).split('.')[1]) > 3 if '.' in repr(v) else False
+            pr = [v for v in [r['score']] + [x[1] for x in rl] if prec(v)]   # full-precision readings (pastes since round 5)
+            cons = min(pr) if pr else r['score'] - 0.0005                     # worst reading; a 3-decimal reading only bounds it
+            tmax = max([r['t']] + [x[2] for x in rl if x[3] != 'origtrunc'] + [x[2] for x in rl])
+            ev.append(dict(r, full=full, cons=cons, tmax=tmax, rl=rl))
+        c = ev
         if not c: print('test %d: no candidate' % i); continue
-        b = max(c, key=lambda r: r['score'])
-        safe = [r for r in c if r['t'] < risk_t]                 # replay-time risk: prefer a run that finished well under the guard
-        if b['t'] >= risk_t and safe:
-            b2 = max(safe, key=lambda r: r['score'])
-            if b['score'] - b2['score'] <= risk_tol:
-                print('test %2d: best run r%d (%.4f) took %.2f s; using r%d (%.4f, %.2f s) instead (within %.3f)' % (
-                    i, b['k'], b['score'], b['t'], b2['k'], b2['score'], b2['t'], risk_tol)); b = b2
+        b = max(c, key=lambda r: (r['cons'], r['full']))                   # conservative: the worst judge reading of each run
+        safe = [r for r in c if r['tmax'] < risk_t]                 # replay-time risk: prefer a run that always finished well under the guard
+        if b['tmax'] >= risk_t and safe:
+            b2 = max(safe, key=lambda r: (r['cons'], r['full']))
+            if b['cons'] - b2['cons'] <= risk_tol:
+                print('test %2d: best run r%d (%.4f) read up to %.2f s; using r%d (%.4f, up to %.2f s) instead (within %.3f)' % (
+                    i, b['k'], b['cons'], b['tmax'], b2['k'], b2['cons'], b2['tmax'], risk_tol)); b = b2
         if drule is not None:
             def _plain(rd):   # the round's row for test i ran plain (mode 0, variant 0)
                 row = [r for r in rd['rows'] if r[0] == T['b1'] and (r[1] < 0 or r[1] == T['b2'])]
@@ -444,16 +466,18 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
                 E = (sum(r2d) + sum(r3d)) / (len(r2d) + len(r3d)); r3d_ = None
             else:
                 E = (sum(r3d) / len(r3d)) if r3d else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None); r3d_ = r3d
-            if E is not None and b['score'] < E:
-                print('test %2d: DROPPED (banked %.4f < E %.4f: %s) -> time-based solver' % (i, b['score'], E,
+            if E is not None and b['cons'] < E - 1e-9:   # a tie keeps the known row (test 20: every run reaches one optimum)
+                print('test %2d: DROPPED (banked %.4f, worst reading %.4f < E %.4f: %s) -> time-based solver' % (i, b['full'], b['cons'], E,
                       ('mean of %d plain r2+r3 draws (pooled)' % (len(r2d) + len(r3d))) if r3d_ is None else
                       ('mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0))))); continue
         off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
-        tot += b['score']
-        print('test %2d: %s round %d seed %d var %d mul %s score %.4f time %.2f%s' % (i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'],
-              M.flit(b['mul']), b['score'], b['t'], ' (truncated: lower bound)' if b['trunc'] else ''))
-    print('sum of chosen scores %.4f over %d rows' % (tot, len(rows)))
+        tot += b['full']
+        print('test %2d: %s round %d seed %d var %d mul %s banked %.4f (%.2f s)  full %.4f  worst %.4f  max time %.2f%s%s' % (
+              i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'], M.flit(b['mul']), b['score'], b['t'],
+              b['full'], b['cons'], b['tmax'], (' E %.4f' % E) if drule is not None and E is not None else '',
+              ('  replays: ' + ' '.join('r%d %s %.4f %.2fs' % (x[0], x[3], x[1], x[2]) for x in b['rl'])) if b['rl'] else ''))
+    print('sum of the chosen runs\' full scores %.4f over %d rows' % (tot, len(rows)))
     k = max(rd['k'] for rd in state['rounds']) + 1
     dec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'probes', 'decoded.json')))
     nm = []

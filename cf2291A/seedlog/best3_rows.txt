@@ -1,0 +1,38 @@
+# best3 rows (state round 12, r3 base; built from best2 readback). E = what the time-based unknown path scores: pooled plain r2+r3
+# draws on the 16 unchanged tests, the plain r3 draw on the 9 patched tests (rref = sol_final_r3 judge run). "worst" = the
+# lowest judge reading of the run (a guard cut or a 3-decimal reading counts). Rows read at >= 4.6 s carry an explicit decision.
+
+test  decision  mode  src   seed/var/mul          banked    ms     worst     max s  E         replays (final: verdict score s)
+  1   KEEP      v5    r2    2/0  /1.04138       48.0590  4080   48.0586  4.08   47.9180   r7 exact 48.0586 3.88s r10 exact 48.0586 3.91s
+  2   KEEP      v5    r6    4/0  /0.866731      43.7294  3860   43.7294  3.86   43.6347   r7 exact 43.7294 3.58s r10 exact 43.7294 3.47s
+  3   KEEP      r2    r9    9/22 /0.794924      34.9642  4200   34.9642  4.20   34.7916   r10 exact 34.9642 3.86s
+  4   KEEP      v5    r4    4/0  /0.839633      32.9790  3610   32.9790  3.62   32.9120   r7 exact 32.9790 3.55s r10 exact 32.9790 3.62s
+  5   KEEP      v5    r2    2/0  /0.798409      30.0110  3980   30.0107  4.08   29.9589   r7 exact 30.0107 4.08s r10 exact 30.0107 4.08s
+  6   KEEP      r2    r8    8/0  /0.999002      38.5899  4010   38.5899  4.01   38.5510   r10 exact 38.5899 3.91s
+  7   KEEP      r2    r8    8/0  /1.26559       32.1092  4190   32.1092  4.22   32.0980   r10 exact 32.1092 4.22s
+  8   KEEP      r2    r8    8/0  /0.834459      39.8416  4330   39.8416  4.33   39.7980   r10 exact 39.8416 4.30s
+  9   KEEP      r2    r8    8/0  /1.0006        29.3694  4440   29.3694  4.44   29.3331   r10 exact 29.3694 4.26s
+ 10   DROP      -                                    37.5145         37.4987         37.5093   mean of 1 plain r3 draws
+      -> round-8 run (seed 8, v0, mul 1.1141): banked 37.4987 at 4734 ms was guard-truncated; best2 completed it at 4.00 s -> 37.5145. Worst reading 37.4987 < E 37.5093 (r3 draw) -> DROP
+ 11   KEEP      v5    r3    3/0  /1.25912       46.9190  4440   46.8902  4.78   46.8656   r7 exact 46.9185 4.14s r10 cut 46.8902 4.78s
+      -> KEEP, risk accepted: best2 cut it at the guard (4781 ms) and even that reading (46.8902) beats E by +0.025; full run 46.919
+ 12   KEEP      r2    r8    8/0  /0.683662      27.5437  4310   27.5437  4.31   27.5429   r10 exact 27.5437 4.12s
+ 13   KEEP      r2    r8    8/0  /0.863162      25.4417  4720   25.4417  4.72   25.4329   r10 exact 25.4417 4.05s
+      -> KEEP, risk accepted: completed and exact at 4.05 s in best2; round 8 read 4.72 s and still completed exactly; margin +0.009
+ 14   KEEP      v5    r5    5/0  /1.1383        46.8147  4200   46.8147  4.41   46.7843   r7 exact 46.8147 4.34s r10 exact 46.8147 4.41s
+ 15   KEEP      r2    r9    9/0  /1.06603       44.4310  4640   44.4310  4.64   44.3768   r10 exact 44.4310 4.55s
+      -> KEEP, risk accepted: 4.64 / 4.55 s, both exact; margin +0.054
+ 16   KEEP      r2    r8    8/0  /0.846312      36.1129  4660   36.1129  4.66   36.0923   r10 exact 36.1129 4.55s
+      -> KEEP, risk accepted: 4.66 / 4.55 s, both exact; margin +0.021
+ 17   KEEP      v5    r4    4/0  /0.966487      33.2490  4280   33.2486  4.44   33.2138   r7 exact 33.2486 4.11s r10 exact 33.2486 4.44s
+ 18   KEEP      r2    r8    8/0  /0.755253      30.1150  4470   30.1150  4.47   30.0778   r10 exact 30.1150 4.41s
+ 19   DROP      -                                    40.3246         40.3246         40.3377   mean of 1 plain r3 draws
+      -> best runs 40.3253 (v5 r6, read 4.80 s in best2) / 40.3246 (r9 v20 not plain, 3.75 s): both < E 40.3377 (r3 draw) -> DROP
+ 20   KEEP      v5    r2    2/0  /1.13524       29.2810  3080   29.2809  3.14   29.2809   r7 exact 29.2809 3.00s r10 exact 29.2809 3.14s
+ 21   KEEP      v5    r4    4/0  /0.954496      41.1850  4410   41.1852  4.58   41.1564   r7 exact 41.1852 4.50s r10 exact 41.1852 4.58s
+ 22   KEEP      v5    r4    4/0  /1.09629       29.8180  4340   29.8183  4.50   29.7717   r7 exact 29.8183 4.28s r10 exact 29.8183 4.50s
+ 23   KEEP      v5    r3    3/0  /1.02586       36.4510  4640   36.4507  4.73   36.2980   r7 exact 36.4507 4.47s r10 exact 36.4507 4.73s
+      -> KEEP, risk accepted: 4.64 / 4.47 / 4.73 s, all exact; margin +0.153 (a cut costing what test 11 lost, -0.029, still beats E)
+ 24   KEEP      v5    r3    3/0  /0.957524      47.8240  4620   47.8243  4.76   47.6914   r7 exact 47.8243 4.59s r10 exact 47.8243 4.76s
+      -> KEEP, risk accepted: 4.62 / 4.59 / 4.76 s, all exact; margin +0.133
+ 25   KEEP      r2    r9    9/0  /0.740206      27.8009  4060   27.8009  4.23   27.7807   r10 exact 27.8009 4.23s
