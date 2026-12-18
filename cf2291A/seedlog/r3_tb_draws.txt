@@ -1,0 +1,3 @@
+# time-based r3 judge draws from finals: tests without a row run the unknown path (time-based sol_final_r3 code)
+# test score   (source: best3 = state 14, paste14.txt, test 19 dropped)
+19 40.3077764701

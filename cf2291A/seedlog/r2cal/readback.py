@@ -3,7 +3,8 @@
 
 Each row of a final replays a banked run: (seed, variant, mul) on its origin base, selected by the row's mode
 (vr // 100: r2 finals 1 = v5; r3 finals 1 = v5, 2 = r2, 0 = r3). Per test this prints the banked run, the readback and a verdict:
-  EXACT        readback score equals the banked score (to 3 decimals when the banked reading has only 3): the wide key hit
+  EXACT        readback score equals the banked score (to 3 decimals when the banked reading has only 3), or an earlier final's
+               reading of the same run (e.g. a completed replay of a guard-truncated original): the wide key hit
                and the det replay reproduced on the judge
   KEY MISS?    different score at a guard-level time (>= 4.70 s) while the banked run took < 4.60 s: the file most likely ran
                the time-based solver (no table hit)
@@ -63,7 +64,10 @@ def main():
         if i not in rb or bk is None: v = 'n/a'; n['NA'] += 1
         else:
             s, t, _ = rb[i]
+            prior = [log[(F_['k'], i)][0] for F_ in st['rounds'] if F_.get('final') and F_['k'] < K and (F_['k'], i) in log
+                     and any(rr[0] == r[0] and rr[1] == r[1] and rr[2] == r[2] and origin(F_['base'], rr[3]) == (ob, var) and abs(rr[4] - r[4]) < 1e-6 for rr in F_['rows'])]
             if same(s, bk['score']): v = 'EXACT'; n['EXACT'] += 1
+            elif any(same(s, x) for x in prior): v = 'EXACT (= an earlier final)'; n['EXACT'] += 1
             elif t >= TT and bk['t'] < 4.60: v = 'KEY MISS?'; n['MISS'] += 1
             else: v = 'DIFFERENT (%+.4f)' % (s - bk['score']); n['DIFF'] += 1
         name = {V5TAG: 'v5', R2TAG: 'r2', R3TAG: 'r3'}.get(ob, ob[:6])

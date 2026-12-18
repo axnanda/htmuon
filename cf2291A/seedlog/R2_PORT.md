@@ -648,3 +648,14 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     r3 reference. Gates: 0 invalid in 162 runs, max CPU 4.756 s, 67 MB.
   - **r3b:** gates: 0 invalid in 162 runs, max CPU 4.754 s, 20 MB.
   - Both compile with the exact Codeforces command line (0 errors); minifier VERIFY PASSED.
+
+## best3 on the judge (state 14, `paste14.txt`, total 910.585)
+- **Readback** (`r2cal/readback14.log`): all 24 rows replayed exactly.
+  - First judge replays of the r3a rows (3, 7, 21 with its beam, 22) and the r2c row (17).
+  - Test 10 matched its completed value 37.5145. `readback.py` now also accepts an earlier final's reading of the same run.
+  - Test 11 ran uncut (46.9185, 4.48 s).
+- **Test 19** had no row and ran time-based r3: 40.3078.
+  - It is recorded as a time-based r3 draw in `r3_tb_draws.txt`. Pass `rref=paste_r3ref.txt,r3_tb_draws.txt` from now on.
+  - The c06 transfer on 19 drops accordingly.
+- **Uploads are paused** (coordinator). `sol_seed_r3b.cpp` (state 15) is held. The next base is r5 = r4 + throughput + one p03
+  line; the table gets ported once r5 is gated.
