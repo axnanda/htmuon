@@ -57,6 +57,28 @@ No overlaps needed resolving: all spp anchors are outside spk's kernels and layo
   includes lg1's p03 change). **0 invalid** in all four arms; max user CPU cand 4.750 s (base 4.746), user+sys max 4.754;
   max RSS cand 79.3 / 87.4 MB (base 83.1 / 87.7).
 
+## Beam idle time (tier 2 item) — measured, not shipped
+
+`tools/beaminst.py` prints annealer end, beam start/end, reserve, layer widths and K (time mode, r5, this VM):
+
+| family | n | annealer stops | beam time | reserve tBm | idle at the end | layers with K at the 30,000 cap |
+|---|---|---|---|---|---|---|
+| p12 s1–s4 | 450 | 1.90 s | 1.00–1.24 s | 2.85 s | **1.61–1.85 s** | 353–404 of 450 |
+| p25 s1–s4 | 479 | 1.90 s | 2.64–2.75 s | 2.85 s | 0.10–0.21 s | 9–23 |
+| p21 s1–s4 | 358 | 2.61 s | 2.04–2.05 s | 2.14 s | 0.09–0.10 s | 5–10 |
+| p08 s1–s2 | 319 | 2.61 s | 2.02–2.04 s | 2.14 s | 0.09–0.12 s | 11–12 |
+
+(p21/p08 idle ≈ the fixed 0.06 s safety margin plus K-update granularity.) So the leftover is a p12-type effect. But
+the p12 stand-ins have no headroom: every seed gives the identical final score (s1 27.501188 for all seeds, likewise
+s2–s4, and two freshly generated instances p12_s11/s12 from `gen6.py` + `specs_v3.txt`), with or without the leftover:
+a second beam pass from the first pass's output when ≥ 1.2x its duration remains (`r5_b2` variant) gave **+0.0000 %
+on 16/16 paired runs**. Judge test 12 is not converged (27.44–27.53 across rounds in `seedlog/seedlog.tsv`), so the
+stand-ins for this family are too easy to validate any use of its idle time; fresh p25 instances do have spread
+(±0.04–0.14 % run to run) but only 0.1–0.2 s idle. I did not ship a change: none can pass the +0.03 % at 3 se line on
+generated p12/p25/p08/p21 instances. If wanted, the cheapest candidate for the judge is a reserve sized from the beam's
+own measured rate on p12-type runs (K is capped there, so the beam time is about n x 30,000 x cost per state), giving
+the annealer the difference; it needs a harder p12 generator setting to be measurable.
+
 ## Half-P result (on r3)
 
 Loop throughput, all delivered steps together (in-process A/B, see Measurement; >1 = faster):
