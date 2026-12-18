@@ -6,7 +6,54 @@ Every delivered step is tier 1: byte-identical output for `MAXIT=300000 SEED=37`
 68 stand-ins, 16 mid/small pv3 stand-ins (families 01 07 08 11 16 19 20 24, N 63–319), 18 small/tight/pinned inputs
 from `fleet/ref/small/gen.cpp`, and both samples: **208/208 identical** (`tools/ident.py`).
 
-## Result
+## r5 — combined file (merge for the coordinator)
+
+`sol_r5_readable.cpp` (89,683 B, md5 16ba6549e1fd82ff3a430e15b6edc242) and minified **`sol_r5.cpp` (50,514 B, md5
+3f665952a540b15f15c1cfe53487fa37**, minify VERIFY PASSED: g++ and MinGW executables byte-identical to the readable
+file's) = `cf2291A/sol_final_r4_readable.cpp` (claude/ecstatic-knuth-o41fzi, md5 212312c9) + lg1's line
+`if((looseF||c3F)&&gp60&&gpSym)` (claude/fleet-lg1 @c1a422e) + spk steps `ins,lay,dns` (claude/fleet-spk @5c19b30,
+`mkspk.py` default) + spp steps S1 S3 S4 S5 S7 S8 S9 S10 S11 S12. Rebuild: `./mk_r5.sh` (`MIN=1` to minify); it also
+writes the identity reference `ref_r4lg1_readable.cpp` (r4 + lg1 line, md5 71204cd267c30b1075c8790db00258fe).
+No overlaps needed resolving: all spp anchors are outside spk's kernels and layout, and every step applied unchanged
+(spk's `lay` owns p, sl, sr, pl, eV, POf/PPf/POd/PPd; spp code only uses those names).
+
+- **Identity:** 208/208 byte-identical to the reference r4 + lg1 line at `MAXIT=300000 SEED=37` and `MAXIT=3000000
+  SEED=5` (68 stand-ins, 16 mid/small pv3, 18 small/tight/pinned, both samples). r4 itself differs from the reference
+  only on p03_s1..s4 (8 of 208 runs), as lg1 states.
+- **MinGW**, exact Codeforces command line: 0 errors (44 warnings; r4: 38). **wine**: the MinGW `sol_r5.cpp` equals the
+  Linux reference output on 16/16 runs (p02 p03 p05 p12 s1, both samples, t8_n500, c12_n200 at both MAXIT settings).
+- **Speed** (r5 against r4 + lg1 line, same trajectory):
+
+| family | standalone whole run, MAXIT 3M (median of pairs) | standalone loop only (min T3M − min T300k) | in-process A/B, spp steps on top of r4+lg1+spk (TL 4.75, mean-based) | in-process A/B, everything but `lay` (TL 4.75) |
+|---|---|---|---|---|
+| p02 | 1.111 | 1.145 | 1.024 | 1.000 |
+| p03 | 1.213 | 1.121 | 1.035 | 1.090 |
+| p04 | 1.138 | 1.042 | 1.023 | 1.008 |
+| p05 | 1.252 | 1.190 | 1.080 | 1.155 |
+| p06 | 1.131 | 1.103 | 1.064 | 1.004 |
+| p09 | 1.181 | 1.118 | 1.036 | 1.082 |
+| p10 | 1.120 | 1.074 | 1.034 | 1.008 |
+| p12 | 1.150 | 1.359 | 1.151 | 1.284 |
+| p13 | 1.166 | 1.069 | 1.070 | 1.023 |
+| p14 | 1.107 | 1.057 | 1.020 | 0.997 |
+| p15 | 1.090 | 1.045 | 1.021 | 0.991 |
+| p17 | 1.140 | 1.118 | 1.032 | 0.995 |
+| p18 | 1.264 | 1.211 | 1.070 | 1.132 |
+| p21 | 1.068 | 1.147 | 1.065 | 1.140 |
+| p22 | 1.165 | 1.079 | 1.032 | 1.052 |
+| p23 | 1.124 | 0.959 | 1.042 | 1.005 |
+| p25 | 1.062 | 1.065 | 1.163 | 1.223 |
+| **all 68** | **1.145** | **1.109** | **1.056** (n=34) | 1.067 (n=136) |
+
+  The standalone columns time the two binaries in separate processes, interleaved on the same core, 4 reps (spk's
+  method; loop-only takes the difference of the minimum CPU times of the 3M and 300k runs, so it is the noisiest).
+  The in-process columns run both versions in one binary: "spp on top of spk" has spk's kernels and layout in both arms
+  (it isolates this merge's own contribution); "everything but `lay`" also switches spk's kernels against r4's, with
+  the `lay` struct shared — on loose/sparse families it reads about 1.00, below spk's own 1.02–1.04 there (which
+  includes `lay`), and the duplicated two-kernel main may distort it; I report it but rely on the other columns.
+- **Time mode** against r4: R5_TIMEMODE_PLACEHOLDER
+
+## Half-P result (on r3)
 
 Loop throughput, all delivered steps together (in-process A/B, see Measurement; >1 = faster):
 
