@@ -1,0 +1,40 @@
+gen4.py ../instR/g00.txt 500 526 0.6 0.613 0.68 S=add:0.9 seed=100 R=low wdist=exp
+gen13.py ../instR/h01.txt aS=0.996 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=0 seed=201 chains=40 rowonly=2
+gen4.py ../instR/g02.txt 500 526 0.55 0.613 0.72 S=corr:0.3 seed=102
+gen13.py ../instR/h03.txt aS=0.9 aR=0.93 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=0 seed=203 spanAbs=4 rowonly=2
+gen4.py ../instR/g04.txt 500 526 0.8 0.613 0.8 S=corr:0.97 seed=104 Q0=1
+gen13.py ../instR/h05.txt aS=0.996 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=1 seed=205
+gen4.py ../instR/g06.txt 500 526 0.9 0.613 0.8 S=beta:3 seed=106 npin=10
+gen13.py ../instR/h07.txt aS=0.9 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.8 dec=3 seed=207 spanAbs=4 clK=8 clS=1 clR=1
+gen4.py ../instR/g08.txt 500 526 0.85 0.613 0.8 S=add:0.99 seed=108
+gen13.py ../instR/h09.txt aS=0.996 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=3 seed=209 O=logu
+gen4.py ../instR/g10.txt 500 526 0.85 0.613 0.9 S=add:0.99 seed=110 npin=10 wfrac=0.05
+gen13.py ../instR/h11.txt aS=0.97 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=2 seed=211
+gen4.py ../instR/g12.txt 500 526 0.55 0.613 0.8 S=beta:3 seed=112 wdist=exp wfrac=0.05
+gen13.py ../instR/h13.txt aS=0.9 aR=0.93 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.7 dec=3 seed=213 pin=logu chains=40
+gen4.py ../instR/g14.txt 500 526 0.85 0.613 0.8 S=beta:3 seed=114 R=low
+gen13.py ../instR/h15.txt aS=0.996 aR=0.93 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=0 seed=215 rowonly=2
+gen4.py ../instR/g16.txt 500 526 0.7 0.613 0.64 S=corr:0.97 seed=116
+gen13.py ../instR/h17.txt aS=0.9 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=0 seed=217 rowonly=2
+gen4.py ../instR/g18.txt 500 526 0.7 0.613 0.8 S=unif seed=118 R=low
+gen13.py ../instR/h19.txt aS=0.97 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=1 seed=219 chains=40
+gen4.py ../instR/g20.txt 500 526 0.6 0.613 0.8 S=unif seed=120 R=low npin=10
+gen13.py ../instR/h21.txt aS=0.9 aR=0.93 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=3 seed=221 spanAbs=4 chains=40
+gen4.py ../instR/g22.txt 500 526 0.75 0.613 0.8 S=corr:0.3 seed=122
+gen13.py ../instR/h23.txt aS=0.9 aR=0.93 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=3 seed=223
+gen4.py ../instR/g24.txt 500 526 0.85 0.613 0.9 S=beta:3 seed=124
+gen13.py ../instR/h25.txt aS=0.9 aR=0.8 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=3 seed=225 spanAbs=4 pin=logu
+gen4.py ../instR/g26.txt 500 526 0.75 0.613 0.72 S=corr:0.5 seed=126
+gen13.py ../instR/h27.txt aS=0.996 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=2 seed=227 rowonly=2 chains=40
+gen4.py ../instR/g28.txt 500 526 0.62 0.613 0.8 S=beta:3 seed=128 wdist=exp
+gen13.py ../instR/h29.txt aS=0.996 aR=0.8 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.7 dec=1 seed=229 chains=40 clK=8 clS=1 clR=1
+gen4.py ../instR/g30.txt 500 526 0.62 0.613 0.8 S=beta:3 seed=130
+gen13.py ../instR/h31.txt aS=0.9 aR=0.8 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.9 dec=3 seed=231
+gen4.py ../instR/g32.txt 500 526 0.75 0.613 0.64 S=add:0.9 seed=132
+gen13.py ../instR/h33.txt aS=0.996 aR=0.93 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.8 dec=1 seed=233 spanAbs=4
+gen4.py ../instR/g34.txt 500 526 0.6 0.613 0.68 S=unif seed=134 pmode=near span=0.02
+gen13.py ../instR/h35.txt aS=0.996 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.7 dec=0 seed=235 spanAbs=4 chains=40
+gen4.py ../instR/g36.txt 500 526 0.66 0.613 0.68 S=corr:0.3 seed=136 wfrac=0.05 OP=logu
+gen13.py ../instR/h37.txt aS=0.996 aR=0.8 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.6 dec=3 seed=237 clK=8 clS=1 clR=1
+gen4.py ../instR/g38.txt 500 526 0.66 0.613 0.9 S=unif seed=138 OP=logu pmode=near span=0.02
+gen13.py ../instR/h39.txt aS=0.9 aR=0.96 cA=0.3 cE=0.3 Qmax=96 kappa=0.7 full=0.7 dec=2 seed=239 clK=8 clS=1 clR=1 rowonly=2

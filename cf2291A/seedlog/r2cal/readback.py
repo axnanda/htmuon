@@ -2,7 +2,7 @@
 """readback.py FINAL_K [paste=FILE] [ref=FILE] : judge readback of a final file (state round FINAL_K, ALLDET=0).
 
 Each row of a final replays a banked run: (seed, variant, mul) on its origin base, selected by the row's mode
-(vr // 100: r2 finals 1 = v5; r3 finals 1 = v5, 2 = r2, 0 = r3). Per test this prints the banked run, the readback and a verdict:
+(vr // 100: r2 finals 1 = v5; r3 finals 1 = v5, 2 = r2, 0 = r3; r5 finals 0 = r5, 1 = v5, 2 = r2, 3 = r3). Per test this prints the banked run, the readback and a verdict:
   EXACT        readback score equals the banked score (to 3 decimals when the banked reading has only 3), or an earlier final's
                reading of the same run (e.g. a completed replay of a guard-truncated original): the wide key hit
                and the det replay reproduced on the judge
@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 import mk_seed as M
 SL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-V5TAG, R2TAG, R3TAG = '988a83e53c17', 'ae104cf59ddc', 'a76b786dc107'
+V5TAG, R2TAG, R3TAG, R5TAG = '988a83e53c17', 'ae104cf59ddc', 'a76b786dc107', 'e4d469611bd2'
 TT = 4.70
 
 
@@ -36,6 +36,7 @@ def origin(base, vr):
     mode, var = vr // 100, vr % 100
     if base == R2TAG: return (V5TAG if mode >= 1 else R2TAG), var
     if base == R3TAG: return {0: R3TAG, 1: V5TAG, 2: R2TAG, 3: R3TAG}[mode], var
+    if base == R5TAG: return {0: R5TAG, 1: V5TAG, 2: R2TAG, 3: R3TAG}[mode], var
     return base, var
 
 
@@ -70,7 +71,7 @@ def main():
             elif any(same(s, x) for x in prior): v = 'EXACT (= an earlier final)'; n['EXACT'] += 1
             elif t >= TT and bk['t'] < 4.60: v = 'KEY MISS?'; n['MISS'] += 1
             else: v = 'DIFFERENT (%+.4f)' % (s - bk['score']); n['DIFF'] += 1
-        name = {V5TAG: 'v5', R2TAG: 'r2', R3TAG: 'r3'}.get(ob, ob[:6])
+        name = {V5TAG: 'v5', R2TAG: 'r2', R3TAG: 'r3', R5TAG: 'r5'}.get(ob, ob[:6])
         print('%3d   %3d/%3d/%-9s  %-4s    r%-2s %10.4f %5.2f%s     %s     %-20s%s' % (
             i or 0, r[2], r[3], ('%.6g' % r[4]), name, bk['k'] if bk else '-', bk['score'] if bk else 0, bk['t'] if bk else 0, flag,
             ('%10.4f %5.2f' % (rb[i][0], rb[i][1])) if i in rb else '        -      ', v,

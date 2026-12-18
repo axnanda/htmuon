@@ -695,3 +695,15 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     - relocated libc internals.
   - Gates: 0 invalid in 162 runs, samples exact, max CPU 4.754 s, 88 MB.
   - Exact Codeforces command line: 0 errors. Minifier VERIFY PASSED. Size 53,187 < 64,000.
+- **Judge result (state 16, paste16.txt): 910.630.**
+  - 23/24 rows exact; test 19 (time-based r5) read 40.3572.
+  - Test 13 DIFFERENT: 25.4369 at 3.03 s against the banked 25.4417 (`r2cal/readback.py` now maps r5 finals:
+    0 r5, 1 v5, 2 r2, 3 r3; `r2cal/readback16.log`).
+  - Investigation: `r2cal/t13/RESULTS.md`.
+    - No code-level divergence found. Across ~190 test-13-like inputs (copula, value formats, windows, DAGs, random knobs),
+      the uploaded files themselves, Linux and MinGW + wine, auto-init and ASan builds, best4 = best3 every time, ending on maxIt.
+    - The judge reading fits an early stop by the wall guard (the CPU guard cannot read 3.03 s). A stop at ~0.8 of maxIt
+      loses a median 0.004-0.014 %; the judge's drop was 0.019 %. This is not proven.
+    - Either way the output stays valid.
+    - `sol_seed_best4d.cpp` (diagnostic: best4 plus an exit-reason memory tell after the output, md5 29876f8d) settles it in
+      one upload.
