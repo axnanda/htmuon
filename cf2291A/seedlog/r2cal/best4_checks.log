@@ -1,0 +1,35 @@
+# best4 (state 16, r5 base, md5 524c643d) checks
+## compat modes (r2cal/r5compat.py): r5 mode 3 = r3 mode 0 50/50, mode 2 = r2 mode 50/50, mode 1 = v5 mode 50/50; r5 mode 0 differs from r3 only on families 3 17 18
+## time-based r5 vs r3 on p19 stand-ins (r2cal/r5gain.py): +0.0153 % se 0.0299 n 16
+## unknown path vs sol_final_r5
+best4: time-based path (virtual clock) identical 162/162 
+MAXIT=1500000 : identical outputs 162/162
+MAXIT=300000 SEED=37: identical outputs 162/162
+## forced-row replays vs best3 (r2cal/bestpair.py 14 16)
+guards off: state 14 vs state 16 on stand-in s1: identical 24/24
+real guards: state 14 vs state 16 on stand-in s1: identical 24/24
+### real guards, stand-in s1 (CPU best3 -> best4):
+test  1  vr 100 -> 100  CPU 2.620 -> 2.644  IDENTICAL
+test  2  vr 100 -> 100  CPU 2.476 -> 2.264  IDENTICAL
+test  3  vr   0 -> 300  CPU 2.962 -> 2.885  IDENTICAL
+test  4  vr 100 -> 100  CPU 2.424 -> 2.385  IDENTICAL
+test  5  vr 100 -> 100  CPU 2.765 -> 2.364  IDENTICAL
+test  6  vr 200 -> 200  CPU 2.599 -> 2.759  IDENTICAL
+test  7  vr   0 -> 300  CPU 3.673 -> 3.509  IDENTICAL
+test  8  vr 200 -> 200  CPU 2.598 -> 2.414  IDENTICAL
+test  9  vr 200 -> 200  CPU 2.805 -> 2.578  IDENTICAL
+test 10  vr 200 -> 200  CPU 3.296 -> 2.971  IDENTICAL
+test 11  vr 100 -> 100  CPU 3.147 -> 3.203  IDENTICAL
+test 12  vr 200 -> 200  CPU 2.900 -> 2.471  IDENTICAL
+test 13  vr 200 -> 200  CPU 2.645 -> 2.311  IDENTICAL
+test 14  vr 100 -> 100  CPU 3.142 -> 2.960  IDENTICAL
+test 15  vr 200 -> 200  CPU 2.953 -> 3.217  IDENTICAL
+test 16  vr 200 -> 200  CPU 3.239 -> 2.982  IDENTICAL
+test 17  vr 200 -> 200  CPU 3.024 -> 2.946  IDENTICAL
+test 18  vr 200 -> 200  CPU 2.931 -> 2.484  IDENTICAL
+test 20  vr 100 -> 100  CPU 2.928 -> 2.849  IDENTICAL
+test 21  vr   0 -> 300  CPU 2.863 -> 2.536  IDENTICAL
+test 22  vr   0 -> 300  CPU 2.996 -> 2.798  IDENTICAL
+test 23  vr 100 -> 100  CPU 2.867 -> 3.085  IDENTICAL
+test 24  vr 100 -> 100  CPU 3.509 -> 3.150  IDENTICAL
+test 25  vr 200 -> 200  CPU 3.020 -> 2.675  IDENTICAL

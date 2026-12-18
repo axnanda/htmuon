@@ -659,3 +659,39 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - The c06 transfer on 19 drops accordingly.
 - **Uploads are paused** (coordinator). `sol_seed_r3b.cpp` (state 15) is held. The next base is r5 = r4 + throughput + one p03
   line; the table gets ported once r5 is gated.
+
+## Port to r5: best4 (state 16, FINAL) = best3's 24 rows on the r5 base
+- **Base:** `sol_final_r5_readable.cpp`, md5 16ba6549, tag e4d469611bd2 (from claude/ecstatic-knuth-o41fzi @7fddafe).
+  - r5 = r3 + g17 (tourK 3 + lamL, test-17 family) + G5 (GB x0.5, test-18 family) + lg1 (`(looseF||c3F)` gap60 thinning,
+    p03 family) + throughput patches.
+  - The throughput patches keep the trajectory at equal iterations, call `now()` only every 4th check and run about 1.17x faster.
+- **Modes on an r5 file:** 0 = r5, 1 = v5, 2 = r2, 3 = r3. `o5 = mode 1`, `o2 = modes 1-2` (r3's own features off),
+  `o3 = modes >= 1` (g17, G5 and lg1 off). A banked r3 run replays as 300+v (`mode_offset`, `_origin`).
+- **Patcher (`patch_r2`) on r4+ bases:**
+  - the tourK site is `...||g17?3:2;if(g17)lamL=log(1.5);`;
+  - the det guard sits next to r5's cheaper clock and reads the clocks only in det runs, so the time-based path keeps r5's
+    clock calls;
+  - the guarded beam copy and `gStp` are added when a row's mode keeps the beam on (mode 0, or mode 3 on r4+).
+  - Round files r2c / r3a / r3b and finals best3 / best4 all rebuild byte-identically (`r2cal/rebuild.py`).
+- **Compat proof** (`r2cal/r5compat.py`, det, guards off, MAXIT 1.5M, SEED 13, stand-ins s1 s2 of all 25 families):
+  - r5 mode 3 = r3 mode 0: **50/50**; r5 mode 2 = r3 mode 2: **50/50**; r5 mode 1 = r3 mode 1: **50/50**.
+  - r5 mode 0 differs from r3 only on families 3, 17 and 18 (the three gates).
+- **Rows:** best3's 24 rows. The r3a rows on tests 3, 7, 21 and 22 become vr 300 (mode 3, variant 0); v5 rows stay 100 and r2 rows 200.
+  - **Test 19 stays unlisted.** The r3-based rule would keep r9's v20 run by +0.0019 (E = 40.3227 from two plain r3 draws).
+  - But best4's unknown path is r5: time-based r5 vs r3 on p19 stand-ins is +0.015 +- 0.030 % (`r2cal/r5gain.py`, 16 pairs).
+    At 0.7 x that is about +0.0043 points, more than the margin.
+- **best4:** `sol_seed_best4.cpp`, **53,187 B, md5 `524c643d06a8112918349cddd67451f2`** (minified 53,029 B plus the FINAL header),
+  state 16, 24 rows, variant level 5, BGUARD 4.75. Checks are in `r2cal/best4_checks.log`.
+  - Unknown path vs sol_final_r5: virtual clock **162/162**, MAXIT 1.5M **162/162**, MAXIT 300k with SEED 37 **162/162**.
+  - Forced-row replays vs best3 (`r2cal/bestpair.py 14 16`; every row re-keyed to its stand-in in both finals):
+    - guards off **24/24** on s1 and **24/24** on s2;
+    - real guards **24/24** on s1;
+    - replay CPU best4/best3 mean 0.945, median 0.932: more guard margin.
+  - Machine code (static build) vs sol_final_r5: 4,698 functions identical. The differences:
+    - `main` (the table logic);
+    - `bBeam` (1,398 vs 1,506 instructions): the guarded copy `bBeamG` for test 21's r3-compat beam row changes GCC's
+      inlining, as in best3. All four beam tests have rows, so on the judge none of them takes the unknown path.
+    - `assignment`: one instruction;
+    - relocated libc internals.
+  - Gates: 0 invalid in 162 runs, samples exact, max CPU 4.754 s, 88 MB.
+  - Exact Codeforces command line: 0 errors. Minifier VERIFY PASSED. Size 53,187 < 64,000.

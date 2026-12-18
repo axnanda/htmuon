@@ -1,0 +1,6 @@
+size 53187 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.754 s (p14_s1.txt), max user 4.753, max wall 4.82 s, max RSS 88 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3641.714
+small: 60 runs, sum 1778.125

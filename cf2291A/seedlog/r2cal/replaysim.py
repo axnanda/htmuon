@@ -20,13 +20,14 @@ def fpb(path):
 def nm_of(path):
     t = open(path).read().split(); n = int(t[0]); i = 3 + 4 * n + 2 * n * n; return n, int(t[i])
 rows_final, rows_r2, rows_v5, rows_r3, tests = [], [], [], [], []
-R3F = R.is_r3(open(FBASE).read())
+R3F = R.is_r3(open(FBASE).read()) and not R.is_r4p(open(FBASE).read())   # mode 0 = r3 only on an r3 final
 nm = {}
 for r in rd['rows']:
     i = key2test[(r[0], r[1])]; f = W + '/sib/p%02d_s1.txt' % i; b1, b2 = fpb(f); n, m = nm_of(f)
     rows_final.append((b1, b2, r[2], r[3], r[4])); nm[(b1, b2)] = (n, m); tests.append((i, f, r[3]))
     if 100 <= r[3] < 200: rows_v5.append((b1, b2, r[2], r[3] - 100, r[4]))
     elif r[3] < 100 and R3F: rows_r3.append((b1, b2, r[2], r[3], r[4]))     # mode 0 of an r3 final: a banked r3 run
+    elif 300 <= r[3] < 400: rows_r3.append((b1, b2, r[2], r[3] - 300, r[4]))   # mode 3 of an r5 final: a banked r3 run
     else: rows_r2.append((b1, b2, r[2], r[3] % 100, r[4]))
 def build(src_path, exe, cfg, patcher):
     src = patcher(open(src_path).read(), cfg).replace('#define GUARD 4.75', '#define GUARD 30').replace('#define WGUARD 8.5', '#define WGUARD 60')
@@ -40,7 +41,7 @@ def run(exe, f):
     e = dict(os.environ); [e.pop(k, None) for k in ('SEED', 'MAXIT', 'JF', 'VR', 'TL', 'SDV')]
     with open(f, 'rb') as fi: return subprocess.run([exe], stdin=fi, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=e).stdout
 def job(t):
-    i, f, v = t; a = run(D + '/final', f); b = run(D + ('/ref_v5' if 100 <= v < 200 else '/ref_r3' if (v < 100 and R3F) else '/ref_r2'), f)
+    i, f, v = t; a = run(D + '/final', f); b = run(D + ('/ref_v5' if 100 <= v < 200 else '/ref_r3' if ((v < 100 and R3F) or 300 <= v < 400) else '/ref_r2'), f)
     return i, v, a == b and len(a) > 0
 ok = 0
 with cf.ThreadPoolExecutor(4) as ex:

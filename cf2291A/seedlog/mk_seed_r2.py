@@ -35,6 +35,11 @@ import mk_seed as M
 
 R2_MARK = 'auto hH=[&](int x)'           # r2 signature (record harvest); merge bases do not have it
 R3_MARK = 'static void bBeam('            # r3 signature (c12 beam)
+R4_MARK = 'bool g17='                     # r4/r5 signature (g17 + G5 gates; r5 adds the lg1 line and throughput patches)
+
+
+def is_r4p(src):
+    return R4_MARK in src
 
 
 def is_r3(src):
@@ -53,7 +58,8 @@ def patch_r2(src, cfg):
         nonlocal src
         assert src.count(a) == 1, (a[:80], src.count(a))
         src = src.replace(a, b)
-    r3 = is_r3(src)
+    r3 = is_r3(src); r4p = is_r4p(src)
+    beamrows = any(r[3] // 100 in ((0, 3) if r4p else (0,)) for r in (cfg.get('rows') or []))   # rows whose mode keeps the beam on
     if r3 and cfg.get('r3gates', True):
         # r3 = r2 + c03 B (c3F) + c06 (cW) + c10 (inside sparseS&&tl6, plus the closing-arc skip) + c12 beam (bG/b8).
         # o2 (mode >= 1) switches every one of them off, so mode 2 = r2 and mode 1 = v5 (with o5). The r2 variants 20/22/23
@@ -69,9 +75,17 @@ def patch_r2(src, cfg):
         rep(',bG=b8||(n>=200&&m>=4*n&&', ',bG=b8||(!o2&&n>=200&&m>=4*n&&')
         rep('if(c3F)pHB=66,pHS=34;}', 'if(c3F)pHB=66,pHS=34;if(o2&&vr==22)pHB=72,pHS=28;}')
         rep('if(MGk){adA0*=1.24;adA1*=1.24;}if(c3F)adA1*=2;', 'if(MGk){adA0*=1.24;adA1*=1.24;}if(o2&&vr==22)adA1*=2;if(c3F)adA1*=2;')
-        rep('int tourK=scanDef||c3F?3:2;bool tourHop=false;', 'int tourK=scanDef||c3F?3:2;bool tourHop=false;if(vr==6)tourK=2;if(vr==7)tourK=4;if(o2&&vr==22)tourK=3;')
+        tk = 'int tourK=scanDef||c3F||g17?3:2;if(g17)lamL=log(1.5);' if r4p else 'int tourK=scanDef||c3F?3:2;bool tourHop=false;'
+        rep(tk, tk + 'if(vr==6)tourK=2;if(vr==7)tourK=4;if(o2&&vr==22)tourK=3;')
         if cfg['alldet']:   # round files: the one beam carries the stop (every run there is a det run)
             rep('if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));}', 'if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;}')
+    if r4p and cfg.get('r3gates', True):
+        # r4/r5 (mode 0) = r3 + g17 (tourK 3 + lamL on the test-17 family) + G5 (GB x0.5 on the test-18 family) + lg1 (gap60
+        # thinning also on c3F, p03 family). o3 (mode >= 1: v5, r2, r3) switches all three off, so a banked r3 run replays as
+        # mode 3 (300+v); the throughput patches are trajectory-identical at equal iterations.
+        rep('bool g17=midF&&', 'bool g17=!o3&&midF&&')
+        rep('bool G5=midF&&', 'bool G5=!o3&&midF&&')
+        if 'if((looseF||c3F)&&gp60&&gpSym){' in src: rep('if((looseF||c3F)&&gp60&&gpSym){', 'if((looseF||(!o3&&c3F))&&gp60&&gpSym){')
     tab = cfg.get('rows') or []
     wide = cfg.get('widekey', False)          # final-type builds: (b1,b2) AND N within +-5 AND M within +-max(50,M/10)
     nm = cfg.get('nm') or {}                  # (b1,b2) -> (N, M) of the judge test (probes/decoded.json, N bias-corrected)
@@ -90,7 +104,7 @@ def patch_r2(src, cfg):
     # exactly as it runs without SEED (round files keep the unconditional seeding they were built with)
     sd_ = 'rs^=(ull)sd0*0x2545F4914F6CDD1DULL;for(int i=0;i<10;i++)rnd();'
     seedline = ('if(getenv("SEED"))sd0=atoi(getenv("SEED"));if(getenv("VR"))vr=atoi(getenv("VR"));' + (sd_ if cfg['alldet'] else 'if(hit||getenv("SEED")){' + sd_ + '}') + '\n'
-                'bool det=ALLDET||hit' + ('||getenv("MAXIT")' if cfg['alldet'] else '') + ';bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + (',o2=vr>=100' if r3 else '') + ';vr%=100;\n')
+                'bool det=ALLDET||hit' + ('||getenv("MAXIT")' if cfg['alldet'] else '') + ';bool o5=' + ('vr/100==1' if cfg.get('variants', 3) >= 3 else 'vr>=100') + ((',o2=vr>=100&&vr<300,o3=vr>=100' if r4p else ',o2=vr>=100') if r3 else '') + ';vr%=100;\n')
     if not wide:
         rep(a, a + 'ull fp=14695981039346656037ULL;for(size_t i=0;i<ilen;i++){fp^=(unsigned char)ibuf[i];fp*=1099511628211ULL;}\n'
             'int b1=fp%73,b2=(fp>>32)%71,sd0=RSEED,vr=0;float smul=1;bool hit=false;for(const TE&e:TAB)if(e.b1==b1&&(e.b2<0||e.b2==b2)){sd0=e.sd;vr=e.vr;smul=e.mul;hit=true;break;}\n'
@@ -180,9 +194,15 @@ def patch_r2(src, cfg):
     rep('double t=now();if(t-T_START>TL)break;\ndouble ph=fmod(t-P0_START,cyc)/cyc;',
         'double t=now();if(maxIt>0?iters>=maxIt||cpuNow()>GUARD||wallNow()-WALL0>WGUARD:t-T_START>TL)break;\n'
         'double ph=maxIt>0?fmod(iters/(maxIt/4.3*cyc),1.0):fmod(t-P0_START,cyc)/cyc;')
-    rep('double tnow=now();\ndouble el=maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR;',
-        'double cN=cpuNow(),wN=wallNow()-WALL0,tnow=max(cN,wN-wallSlack);if(maxIt>0&&(cN>GUARD||wN>WGUARD))break;\n'
-        'double el=maxIt>0?(double)(iters-runIt0)/(double)runBud:(tnow-SA_START)/SA_DUR;')
+    r5clk = 'double tnow;if((clkK++&3)==0){tnow=now();clkC=tnow;clkW=wallNow();}else tnow=clkC+(wallNow()-clkW);\n'
+    if r5clk in src:   # r5 throughput patch: now() only every 4th check; the det guard reads the clocks only in det runs
+        rep(r5clk + 'double el=maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR;',
+            r5clk[:-1] + 'if(maxIt>0){double cN=cpuNow(),wN=wallNow()-WALL0;if(cN>GUARD||wN>WGUARD)break;}\n'
+            'double el=maxIt>0?(double)(iters-runIt0)/(double)runBud:(tnow-SA_START)/SA_DUR;')
+    else:
+        rep('double tnow=now();\ndouble el=maxIt>0?(double)iters/(double)maxIt:(tnow-SA_START)/SA_DUR;',
+            'double cN=cpuNow(),wN=wallNow()-WALL0,tnow=max(cN,wN-wallSlack);if(maxIt>0&&(cN>GUARD||wN>WGUARD))break;\n'
+            'double el=maxIt>0?(double)(iters-runIt0)/(double)runBud:(tnow-SA_START)/SA_DUR;')
     rep('runsLeft--;if(runsLeft<=0||maxIt>0)break;', 'runsLeft--;if(runsLeft<=0)break;')
     rep('SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;el=0;',
         'if(maxIt>0){runIt0=iters;runBud=max(1LL,(maxIt-iters)/runsLeft);}else{SA_START=tnow;SA_DUR=(TL-(SA_START-T_START))/runsLeft;if(SA_DUR<0.01)break;}el=0;')
@@ -194,7 +214,9 @@ def patch_r2(src, cfg):
         rep('*TGT*smul);', '*TGT*smul);bool dS=det&&maxIt>0;')
         rep('if(maxIt>0?iters>=maxIt||cpuNow()>GUARD', 'if(dS?iters>=maxIt||cpuNow()>GUARD')
         rep('double ph=maxIt>0?fmod(', 'double ph=dS?fmod(')
-        rep('if(maxIt>0&&(cN>GUARD||wN>WGUARD))break;', 'if(dS&&(cN>GUARD||wN>WGUARD))break;')
+        if 'if(maxIt>0){double cN=cpuNow(),wN=wallNow()-WALL0;if(cN>GUARD||wN>WGUARD)break;}' in src:
+            rep('if(maxIt>0){double cN=cpuNow(),wN=wallNow()-WALL0;if(cN>GUARD||wN>WGUARD)break;}', 'if(dS){double cN=cpuNow(),wN=wallNow()-WALL0;if(cN>GUARD||wN>WGUARD)break;}')
+        else: rep('if(maxIt>0&&(cN>GUARD||wN>WGUARD))break;', 'if(dS&&(cN>GUARD||wN>WGUARD))break;')
         rep('double el=maxIt>0?(double)(iters-runIt0)/(double)runBud:',
             'double el=dS?(double)(iters-runIt0)/(double)runBud:maxIt>0?(double)iters/(double)maxIt:')
         rep('runsLeft--;if(runsLeft<=0)break;', 'runsLeft--;if(runsLeft<=0||(maxIt>0&&!dS))break;')
@@ -207,7 +229,7 @@ def patch_r2(src, cfg):
             rep('const double gSamp=', 'const bool sSk=sparseS&&(!o2||vr==23);const double gSamp=')
             # final builds: the base's bBeam stays byte-identical (any change to its body moved its hot loops and cost 2-6 %
             # CPU on the beam families at equal instruction counts); a copy bBeamG carries the stop and runs only on a table hit
-        if r3 and any(r[3] < 100 for r in tab):   # a mode-0 row (a banked r3 run) can reach the beam in a table replay
+        if r3 and beamrows:   # a row whose mode runs the beam (mode 0; mode 3 = r3 compat on r4+ bases) can reach it in a replay
             rep('static bool bFx=0;', 'static bool bFx=0,bDt=0;')
             rep('bFx=maxIt>0;', 'bFx=maxIt>0;bDt=dS;')
             i0 = src.index('static void bBeam('); j = src.index('{', i0); dep = 0; k = j
@@ -223,13 +245,14 @@ def patch_r2(src, cfg):
             g = g.replace(st_, 'if(!bFx)K=min(3e4,max(1.,(tE-t)/(n-k)/cs));else if(cpuNow()>BGUARD||wallNow()-WALL0>WGUARD)return;}')
             src = src[:k + 1] + '\n' + g + src[k + 1:]
             rep('if(bSlots())bBeam(bestP,9000,T_START+TL+tBm-.06);', 'if(bSlots()){if(bDt)bBeamG(bestP,9000,T_START+TL+tBm-.06);else bBeam(bestP,9000,T_START+TL+tBm-.06);}')
-    if r3 and (cfg['alldet'] or any(r[3] < 100 for r in tab)):
+    if r3 and (cfg['alldet'] or beamrows):
         # a det run that left the annealer through the guard (CPU > GUARD or wall > WGUARD) skips the beam: the beam needs
         # 0.6-1.7 s and could not finish before BGUARD anyway (coordinator's r3a gate). gStp is set only at the det guard
         # sites (same clock calls in the same order), so a completed run and the time-based unknown path are unchanged.
         rep('static bool bFx=0', 'static bool gStp=0,bFx=0')
         rep('iters>=maxIt||cpuNow()>GUARD||wallNow()-WALL0>WGUARD:', 'iters>=maxIt||(gStp=cpuNow()>GUARD||wallNow()-WALL0>WGUARD):')
-        rep('(cN>GUARD||wN>WGUARD))break;', '(cN>GUARD||wN>WGUARD)){gStp=1;break;}')
+        if 'if(cN>GUARD||wN>WGUARD)break;}' in src: rep('if(cN>GUARD||wN>WGUARD)break;}', 'if(cN>GUARD||wN>WGUARD){gStp=1;break;}}')
+        else: rep('(cN>GUARD||wN>WGUARD))break;', '(cN>GUARD||wN>WGUARD)){gStp=1;break;}')
         if 'if(bSlots())bBeam(bestP,' in src: rep('if(bSlots())bBeam(bestP,', 'if(bSlots()&&!gStp)bBeam(bestP,')
         else: rep('if(bSlots()){if(bDt)bBeamG(', 'if(bSlots()&&!gStp){if(bDt)bBeamG(')
     dbg = ('if(getenv("SDV"))fprintf(stderr,"SEED fp=%016llx b1=%d b2=%d seed=%d vr=%d hit=%d det=%d maxIt=%lld iters=%lld cpu=%.3f\\n",fp,b1,b2,sd0,vr,(int)hit,(int)det,maxIt,iters,cpuNow());\n'
@@ -335,6 +358,7 @@ def cmd_compat2(state, log, old_base, new_base, out, inst, seeds, par, tests=Non
 V5TAG = '988a83e53c17'    # sha1[:12] of base_merge_v5.cpp: the base of every banked run in rounds 2-7
 R2TAG = 'ae104cf59ddc'    # sha1[:12] of sol_final_r2.cpp: rounds 8, 9, ...
 R3TAG = 'a76b786dc107'    # sha1[:12] of sol_final_r3_readable.cpp: best3, round-10 r3 file (state 13), ...
+R5TAG = 'e4d469611bd2'    # sha1[:12] of sol_final_r5_readable.cpp (r4 gates + lg1 + throughput): best4, ...
 
 
 def mode_offset(run_base, cur_tag, cur_is_r3):
@@ -343,6 +367,7 @@ def mode_offset(run_base, cur_tag, cur_is_r3):
     if run_base == cur_tag: return 0
     if run_base == V5TAG: return 100
     if run_base == R2TAG and cur_is_r3: return 200
+    if run_base == R3TAG and cur_tag == R5TAG: return 300   # r3 compat mode of an r5 file
     return None
 
 
@@ -372,6 +397,7 @@ def _origin(base, vr):
     mode, var = vr // 100, vr % 100
     if base == R2TAG: return (V5TAG if mode >= 1 else R2TAG), var
     if base == R3TAG: return {0: R3TAG, 1: V5TAG, 2: R2TAG, 3: R3TAG}[mode], var
+    if base == R5TAG: return {0: R5TAG, 1: V5TAG, 2: R2TAG, 3: R3TAG}[mode], var
     return base, var
 
 
@@ -485,7 +511,7 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
         src_rounds.add(b['k'])
         tot += b['full']
         print('test %2d: %s round %d seed %d var %d mul %s banked %.4f (%.2f s)  full %.4f  worst %.4f  max time %.2f%s%s' % (
-              i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  '}[off], b['k'], b['seed'], b['var'], M.flit(b['mul']), b['score'], b['t'],
+              i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  ', 300: 'r3-mode  '}[off], b['k'], b['seed'], b['var'], M.flit(b['mul']), b['score'], b['t'],
               b['full'], b['cons'], b['tmax'], (' E %.4f' % E) if drule is not None and E is not None else '',
               ('  replays: ' + ' '.join('r%d %s %.4f %.2fs' % (x[0], x[3], x[1], x[2]) for x in b['rl'])) if b['rl'] else ''))
     print('sum of the chosen runs\' full scores %.4f over %d rows' % (tot, len(rows)))
