@@ -51,7 +51,11 @@ No overlaps needed resolving: all spp anchors are outside spk's kernels and layo
   (it isolates this merge's own contribution); "everything but `lay`" also switches spk's kernels against r4's, with
   the `lay` struct shared — on loose/sparse families it reads about 1.00, below spk's own 1.02–1.04 there (which
   includes `lay`), and the duplicated two-kernel main may distort it; I report it but rely on the other columns.
-- **Time mode** against r4: R5_TIMEMODE_PLACEHOLDER
+- **Time mode** against r4 (`fleet/ref` harness copy, baseline r4 readable with CPU clock, candidate the minified
+  `sol_r5.cpp`, 68 stand-ins x 2 seeds x 4 arms, core = (i + k + k // 68) % 4): **+0.028 ± 0.018 %** (cand−base),
+  both copies +0.010 ± 0.012 %, floors +0.033 ± 0.018 / −0.004 ± 0.014; p03 +0.163 ± 0.129 (2+2 +0.176 ± 0.073, which
+  includes lg1's p03 change). **0 invalid** in all four arms; max user CPU cand 4.750 s (base 4.746), user+sys max 4.754;
+  max RSS cand 79.3 / 87.4 MB (base 83.1 / 87.7).
 
 ## Half-P result (on r3)
 
