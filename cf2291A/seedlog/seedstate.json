@@ -6473,7 +6473,8 @@
       4960
      ]
     ]
-   ]
+   ],
+   "note": "best7 (final, r5 base): best6 + 6 r5b rows. Accepted by the coordinator; handed to the user."
   },
   {
    "k": 25,
@@ -6663,7 +6664,7 @@
    ],
    "variants": 4,
    "v5mode": true,
-   "note": "r5c (round file, r5 base, mode 0, ALL v0): keys of r5b (state 23), fresh seed 25, budgets refit_r5c (r5a + r5b direct readings, r5 mode-0 replays in best6 and same-path final readings x1.0154, refit_r5a model prior; centre 4.45 s, slowest reading <= 4.50 s)."
+   "note": "r5c (round file, r5 base, mode 0, ALL v0): keys of r5b (state 23), fresh seed 25, budgets refit_r5c (r5a + r5b direct readings, r5 mode-0 replays in best6 and same-path final readings x1.0154, refit_r5a model prior; centre 4.45 s, slowest reading <= 4.50 s). Handed to the user as built (no probes)."
   }
  ]
 }
