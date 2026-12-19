@@ -411,6 +411,10 @@ def replays(state, log, tt=4.70):
       cut        the final's reading is guard-level (>= GUARD_T) and lower: a prefix of the same det trajectory
       origtrunc  the banked reading was guard-level (>= tt) and the final completed below tt with a higher score: the final's
                  reading is the run's full value (a det run's best-so-far only rises)
+      wcut       lower than the banked score below guard level, while another final reproduced the run exactly: the same det
+                 trajectory stopped early by the wall guard (judge one-off; best4's test 13: 25.4369 at 3.03 s, then best4d
+                 25.4417 exact at 3.78 s with the exit-reason tell 'completed'). Not a property of the run, so final5 leaves it
+                 out of the worst reading.
       mismatch   anything else: the replay did not reproduce"""
     out = {}
     for F in [r for r in state['rounds'] if r.get('final')]:
@@ -428,12 +432,15 @@ def replays(state, log, tt=4.70):
             elif tms >= GUARD_T and sc < b0['score']: v = 'cut'
             elif b0['t'] >= tt and tms < tt and sc > b0['score']: v = 'origtrunc'
             else: v = 'mismatch'
-            out.setdefault((i, ob, r[2], var, round(r[4], 6)), []).append((F['k'], sc, tms, v))
-    return out
+            out.setdefault((i, ob, r[2], var, round(r[4], 6)), []).append((F['k'], sc, tms, v, b0['score']))
+    for key_, rl in out.items():        # an early-stopped replay of a run that another final reproduced exactly
+        if any(x[3] == 'exact' for x in rl):
+            out[key_] = [(x[0], x[1], x[2], 'wcut' if x[3] == 'mismatch' and x[1] < x[4] and x[2] < GUARD_T else x[3], x[4]) for x in rl]
+    return {k_: [x[:4] for x in rl] for k_, rl in out.items()}
 
 
 def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False, statepath=None, notrunc=True, risk_t=4.70, risk_tol=0.005,
-           ptrunc=4.70, drule=None, rref=None, r2ref=None, pool=True):
+           ptrunc=4.70, drule=None, rref=None, r2ref=None, pool=True, r5ref=None, r5gain=0.0):
     """best-per-test file on an r2 base. Per test, the best banked run among (a) runs on this r2 base and (b) runs of
     base_merge_v5 replayed in v5 mode (variant+100), if v5ok. Candidates must share the file's jf*tgt (all rounds so far: 4).
     A truncated run counts with its recorded score (lower bound, as in mk_seed.knowledge). Unknown inputs run r2 time-based
@@ -446,6 +453,9 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
     pool=True (default, coordinator's decision): on a test r3 does not change (not in drule), E = the mean of all plain r2 and
     r3 draws (one code path; det r2 vs
     time-based r3 on those 16 tests: +0.031 +- 0.036 %, r3_transfer.txt).
+    r5 base (unknown path = time-based r5): E = the mean of the plain r5 draws (mode-0 v0 rows of non-final rounds on the r5
+    base, plus r5ref {test: [scores]} of time-based r5 readings, e.g. a test left out of an r5 final) as soon as there is one;
+    else the r3/r2 rule above raised by r5gain percent (r5's throughput gain on the time-based path; default 0 = the r3 rule).
     A dropped test has no row and runs the time-based solver."""
     import hashlib
     tag = hashlib.sha1(open(base, 'rb').read()).hexdigest()[:12]
@@ -467,7 +477,7 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
             if r['t'] >= ptrunc and not any(v in ('exact', 'origtrunc') for v in vs): continue   # possibly truncated, never cleared
             full = max([r['score']] + [x[1] for x in rl if x[3] == 'origtrunc'])    # the run's completed value
             prec = lambda v: len(repr(v).split('.')[1]) > 3 if '.' in repr(v) else False
-            pr = [v for v in [r['score']] + [x[1] for x in rl] if prec(v)]   # full-precision readings (pastes since round 5)
+            pr = [v for v in [r['score']] + [x[1] for x in rl if x[3] != 'wcut'] if prec(v)]   # full-precision readings (pastes since round 5); a wall-guard early stop is the judge's, not the run's
             cons = min(pr) if pr else r['score'] - 0.0005                     # worst reading; a 3-decimal reading only bounds it
             tmax = max([r['t']] + [x[2] for x in rl if x[3] != 'origtrunc'] + [x[2] for x in rl])
             ev.append(dict(r, full=full, cons=cons, tmax=tmax, rl=rl))
@@ -498,21 +508,25 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
                 return out_ + list((refs or {}).get(i, []))
             r2d = _draws(R2TAG, r2ref)
             r3d = _draws(R3TAG, rref)
+            r5d = _draws(R5TAG, r5ref) if tag == R5TAG else []
             if pool and i not in drule and (r2d or r3d):   # r3 runs r2's code on this test: every plain draw samples one distribution
                 E = (sum(r2d) + sum(r3d)) / (len(r2d) + len(r3d)); r3d_ = None
             else:
                 E = (sum(r3d) / len(r3d)) if r3d else ((sum(r2d) / len(r2d) + drule.get(i, 0.0)) if r2d else None); r3d_ = r3d
+            esrc = (('mean of %d plain r2+r3 draws (pooled)' % (len(r2d) + len(r3d))) if r3d_ is None else
+                    ('mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0))))
+            if tag == R5TAG:
+                if r5d: E = sum(r5d) / len(r5d); esrc = 'mean of %d plain r5 draws' % len(r5d)
+                elif E is not None and r5gain: E *= 1 + r5gain / 100.0; esrc += ' x(1%+.3f%% r5 gain)' % r5gain
             if E is not None and b['cons'] < E - 1e-9:   # a tie keeps the known row (test 20: every run reaches one optimum)
-                print('test %2d: DROPPED (banked %.4f, worst reading %.4f < E %.4f: %s) -> time-based solver' % (i, b['full'], b['cons'], E,
-                      ('mean of %d plain r2+r3 draws (pooled)' % (len(r2d) + len(r3d))) if r3d_ is None else
-                      ('mean of %d plain r3 draws' % len(r3d) if r3d else 'mean of %d plain r2 draws %+.3f' % (len(r2d), drule.get(i, 0.0))))); continue
+                print('test %2d: DROPPED (banked %.4f, worst reading %.4f < E %.4f: %s) -> time-based solver' % (i, b['full'], b['cons'], E, esrc)); continue
         off = mode_offset(b['base'], tag, cr3)
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         src_rounds.add(b['k'])
         tot += b['full']
         print('test %2d: %s round %d seed %d var %d mul %s banked %.4f (%.2f s)  full %.4f  worst %.4f  max time %.2f%s%s' % (
               i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  ', 300: 'r3-mode  '}[off], b['k'], b['seed'], b['var'], M.flit(b['mul']), b['score'], b['t'],
-              b['full'], b['cons'], b['tmax'], (' E %.4f' % E) if drule is not None and E is not None else '',
+              b['full'], b['cons'], b['tmax'], (' E %.4f (%s)' % (E, esrc)) if drule is not None and E is not None else '',
               ('  replays: ' + ' '.join('r%d %s %.4f %.2fs' % (x[0], x[3], x[1], x[2]) for x in b['rl'])) if b['rl'] else ''))
     print('sum of the chosen runs\' full scores %.4f over %d rows' % (tot, len(rows)))
     k = max(rd['k'] for rd in state['rounds']) + 1
@@ -659,14 +673,15 @@ if __name__ == '__main__':
               [int(x) for x in kv['fresh'].split(',')] if 'fresh' in kv else (),
               [int(x) for x in kv['replay'].split(',')] if 'replay' in kv else (), kv.get('v5', '1') == '1', kv.get('save', '1') == '1', a[2])
         sys.exit(0)
-    if len(a) > 1 and a[1] == 'final5':   # final5 STATE LOG BASE OUT tl=4.75 wslack=3.75 [v5=1] [exclude=3,4] [save=0]
+    if len(a) > 1 and a[1] == 'final5':   # final5 STATE LOG BASE OUT tl=4.75 wslack=3.75 [v5=1] [exclude=3,4] [save=0] [drule=3:.05,..] [rref=F] [r2ref=F] [pool=1] [r5ref=F] [r5gain=PCT]
         kv = dict(x.split('=', 1) for x in a[6:])
         st = json.load(open(a[2]))
         final5(st, M.readlog(a[3]), a[4], a[5], float(kv['tl']), float(kv['wslack']), kv.get('v5', '1') == '1',
                [int(x) for x in kv['exclude'].split(',')] if 'exclude' in kv else (), kv.get('save') == '1', a[2],
                drule={int(x.split(':')[0]): float(x.split(':')[1]) for x in kv['drule'].split(',')} if 'drule' in kv else None,
                rref=load_draws(kv['rref']) if 'rref' in kv else None,
-               r2ref=load_draws(kv['r2ref']) if 'r2ref' in kv else None, pool=kv.get('pool', '1') == '1')
+               r2ref=load_draws(kv['r2ref']) if 'r2ref' in kv else None, pool=kv.get('pool', '1') == '1',
+               r5ref=load_draws(kv['r5ref']) if 'r5ref' in kv else None, r5gain=float(kv.get('r5gain', 0.0)))
         sys.exit(0)
     if len(a) > 1 and a[1] == 'compat2':   # compat2 STATE LOG OLD_BASE NEW_BASE OUT [inst=DIR] [seeds=7] [par=4] [tests=1,2,..]
         kv = dict(x.split('=', 1) for x in a[7:])

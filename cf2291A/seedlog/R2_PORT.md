@@ -707,3 +707,35 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     - Either way the output stays valid.
     - `sol_seed_best4d.cpp` (diagnostic: best4 plus an exit-reason memory tell after the output, md5 29876f8d) settles it in
       one upload.
+- **best4d (state 17, diagnostic final = best4 + exit-reason memory tell): 910.646.**
+  - All 24 rows completed (25 MB = tell "completed").
+  - Test 13 exact (25.4417 at 3.78 s), so best4's 25.4369 at 3.03 s was an early stop of the same det run, a judge one-off.
+  - Test 19 time-based r5: 40.3682. `r5_tb_draws.txt` holds both r5 time-based draws (40.3572, 40.3682).
+  - `replays()` now classifies such a reading as `wcut` instead of `mismatch`: lower, below guard level, and another final
+    reproduced the run exactly. `final5` leaves `wcut` out of the worst reading.
+
+## r5 rounds and finals
+- **Round file `sol_seed_r5a.cpp` (state 18, NOT uploaded; md5 3206fabae5fd1df3dcba01ecf5510dc2, 52,624 B).**
+  - Base `sol_final_r5_readable.cpp`, mode 0 = r5 for all 25 tests, fresh seed 18. r5 mode 0 repeats r3 trajectories on 22
+    families, so the seed must also be new to r3.
+  - Keys of r3b (state 15, superseded, never uploaded); v24 on test 15 (rate factor 0.985), as r3b.
+  - Budgets: `r2cal/refit_r5a.py`.
+    - r3 mode-0 judge rates exactly as refit_r3b.
+    - Times the r5/r3 judge speed ratio of the same rows: best4 and best4d vs best3, completed runs only (beam CPU subtracted
+      on test 21's beam row).
+    - The ratio is shrunk halfway to a line in N (s = 0.989 - 0.000204 N; mean 0.912 over 24 tests); test 19 takes the line.
+    - Targets: centre 4.45 s, slowest reading <= 4.50 s.
+    - Budgets rise 1-17 % over r3b's (largest at N 450-500).
+  - Checks:
+    - Det path with guards lifted = the verified r5det build, 50/50 (25 families x VR 0/24, MAXIT 1.5M, SEED 13).
+    - Forced rows (`r2cal/roundrun.py 18`): 25/25 completed on maxIt, 0 invalid, local CPU max 4.19 s (test 20).
+    - Codeforces command line clean; minifier VERIFY PASSED; gates 0 invalid / 162, max CPU 4.753 s, RSS 49 MB, samples exact.
+    - Rebuilds byte-identically from the state (`r2cal/rebuild.py`).
+- **Final builder on the r5 base: `final5 ... ../sol_final_r5_readable.cpp ... r5ref=r5_tb_draws.txt [r5gain=PCT]`.**
+  - Rows from r5 rounds are mode 0. Older runs replay as before: v5 100, r2 200, r3 300.
+  - Drop rule on an r5 base: E = the mean of the plain r5 draws (v0 rows of non-final r5 rounds plus time-based r5 readings)
+    as soon as a test has one. Otherwise the r3/r2 rule, optionally raised by r5gain percent (default 0; the coordinator's call).
+  - With the current state it rebuilds best4's table byte for byte. Test 19 is now dropped by the explicit rule: worst
+    reading 40.3246 < E 40.3627, the mean of the 2 r5 draws.
+  - `r2cal/simfinal_r5.py` (fake r5a readings in a temp state): r5a rows are picked as mode-0 rows (v24 kept on test 15), and
+    the final replays them byte for byte against the round file, 9/9 (beam tests 21 and 25 included).

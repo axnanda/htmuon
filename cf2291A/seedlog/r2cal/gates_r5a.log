@@ -1,0 +1,6 @@
+size 52624 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.753 s (p25_s2.txt), max user 4.735, max wall 4.79 s, max RSS 49 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3637.795
+small: 60 runs, sum 1777.926
