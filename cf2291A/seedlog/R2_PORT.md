@@ -801,3 +801,7 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     - Forced rows complete 25/25 on s2 and 24/25 on s1. Test 20 reaches the guard on this slower host, as r5a's own row now
       does here; every run of test 20 reaches the same optimum.
     - Gates 0 invalid / 162, max CPU 4.754 s; Codeforces command line clean; minifier VERIFY PASSED.
+  - **Name collision.** `cf2291A/sol_seed_r5b.cpp` used to hold the v5-era "round 5 rebuilt with full-length budgets"
+    (commit eae4bd9, md5 7ee7c3ae556b1ff6244d84e34450903f). That file is still on the coordinator's branch, and
+    `fleet/CRITIC_PANEL.md` refers to it. The file at that path on this branch is now the r5-base round file, md5
+    b8caae6714fcdeb7f580ac328f7d58a6. Always identify it by md5.
