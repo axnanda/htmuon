@@ -809,3 +809,5 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - best6 accepted; the same-base replay-time risk rule confirmed; test 23 kept.
   - r5b was handed to the user as `sol_seed_r5b2.cpp`, md5 b8caae6714fcdeb7f580ac328f7d58a6, to avoid the name collision.
     **A judge paste labelled r5b2 is state 23** (this branch keeps the name `sol_seed_r5b.cpp`).
+- **best6 judged (state 22, paste21.txt): 910.7831.** That is the sum of the 25 paste lines; the builder's 910.7840 used
+  3-decimal banked values on four v5-era rows. 25/25 rows exact (`r2cal/readback22.log`); test 23 completed at 4.343 s.

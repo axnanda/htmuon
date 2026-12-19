@@ -5839,7 +5839,7 @@
      ]
     ]
    ],
-   "note": " Accepted by the coordinator (.text = best5, 6 rows = r5a outputs on forced rows); handed to the user."
+   "note": " Accepted by the coordinator (.text = best5, 6 rows = r5a outputs on forced rows); handed to the user. Judge (uploaded as best6): 910.7831 (sum of the 25 paste lines; 910.7840 was the builder sum with 3-decimal banked values), 25/25 rows exact (test 23 completed at 4.343 s)."
   },
   {
    "k": 23,
