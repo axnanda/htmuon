@@ -1,2 +1,2 @@
 # time-based r5 draws on the judge (sol_final_r5 unknown path inside finals: test unlisted in the table)
-19 40.3571762875 40.3681530397
+19 40.3571762875 40.3681530397 40.1971626028

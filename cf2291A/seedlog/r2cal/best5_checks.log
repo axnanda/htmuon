@@ -1,0 +1,72 @@
+# best5 (state 20, r5 base, md5 97d56a12baa339130c45b849412711c6, 53218 B) checks
+## rows: best4's 24 rows unchanged (same order) + test 19 = r9 seed 9 v20 mul 1.07728 in r2 mode (vr 220): banked 40.3246 at 3.75 s, worst 40.3246 >= E 40.3075 (mean of 3 time-based r5 draws 40.3572 40.3682 40.1972); r6's 40.3253 read up to 4.80 s, so the risk rule takes the r9 run
+## unknown path vs sol_final_r5
+best5: time-based path (virtual clock) identical 162/162 
+MAXIT=1500000 : identical outputs 162/162
+MAXIT=300000 SEED=37: identical outputs 162/162
+## forced-row replays vs best4 (r2cal/bestpair.py 16 20)
+guards off: state 16 vs state 20 on stand-in s1: identical 24/24
+guards off: state 16 vs state 20 on stand-in s2: identical 24/24
+test  1  vr 100 -> 100  CPU 2.914 -> 2.889  IDENTICAL
+test  2  vr 100 -> 100  CPU 2.441 -> 2.432  IDENTICAL
+test  3  vr 300 -> 300  CPU 2.864 -> 2.804  IDENTICAL
+test  4  vr 100 -> 100  CPU 2.489 -> 2.510  IDENTICAL
+test  5  vr 100 -> 100  CPU 2.490 -> 2.409  IDENTICAL
+test  6  vr 200 -> 200  CPU 2.602 -> 2.575  IDENTICAL
+test  7  vr 300 -> 300  CPU 3.673 -> 3.694  IDENTICAL
+test  8  vr 200 -> 200  CPU 2.506 -> 2.404  IDENTICAL
+test  9  vr 200 -> 200  CPU 2.675 -> 2.701  IDENTICAL
+test 10  vr 200 -> 200  CPU 3.158 -> 3.059  IDENTICAL
+test 11  vr 100 -> 100  CPU 3.243 -> 3.366  IDENTICAL
+test 12  vr 200 -> 200  CPU 2.503 -> 2.473  IDENTICAL
+test 13  vr 200 -> 200  CPU 2.337 -> 2.728  IDENTICAL
+test 14  vr 100 -> 100  CPU 3.074 -> 3.166  IDENTICAL
+test 15  vr 200 -> 200  CPU 3.157 -> 3.586  IDENTICAL
+test 16  vr 200 -> 200  CPU 3.149 -> 3.169  IDENTICAL
+test 17  vr 200 -> 200  CPU 2.998 -> 3.240  IDENTICAL
+test 18  vr 200 -> 200  CPU 2.530 -> 2.509  IDENTICAL
+test 20  vr 100 -> 100  CPU 2.992 -> 3.005  IDENTICAL
+test 21  vr 300 -> 300  CPU 2.663 -> 2.723  IDENTICAL
+test 22  vr 300 -> 300  CPU 2.956 -> 2.928  IDENTICAL
+test 23  vr 100 -> 100  CPU 2.963 -> 2.823  IDENTICAL
+test 24  vr 100 -> 100  CPU 3.294 -> 3.288  IDENTICAL
+test 25  vr 200 -> 200  CPU 2.685 -> 2.708  IDENTICAL
+real guards: state 16 vs state 20 on stand-in s1: identical 24/24
+## test 19 vs its origin run (r2cal/bestpair.py 9 20; tests 15 and 25 also come from round 9; the other rows are different runs)
+test 15  vr   0 -> 200  CPU 3.391 -> 3.283  IDENTICAL
+test 19  vr  20 -> 220  CPU 2.637 -> 2.621  IDENTICAL
+test 25  vr   0 -> 200  CPU 3.120 -> 2.738  IDENTICAL
+guards off: state 9 vs state 20 on stand-in s1: identical 5/25
+test 15  vr   0 -> 200  CPU 3.551 -> 3.363  IDENTICAL
+test 19  vr  20 -> 220  CPU 2.609 -> 2.747  IDENTICAL
+test 25  vr   0 -> 200  CPU 3.071 -> 2.533  IDENTICAL
+guards off: state 9 vs state 20 on stand-in s2: identical 4/25
+test 15  vr   0 -> 200  CPU 3.148 -> 3.163  IDENTICAL
+test 19  vr  20 -> 220  CPU 2.582 -> 2.693  IDENTICAL
+test 25  vr   0 -> 200  CPU 3.132 -> 2.617  IDENTICAL
+real guards: state 9 vs state 20 on stand-in s1: identical 5/25
+v20 changes the trajectory on p19_s1..s4 (VR 200 vs 220, MAXIT 1.5M, SEED 9): the identity exercises the v20 path
+## gates
+size 53218 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.755 s (p01_s1.txt), max user 4.754, max wall 4.79 s, max RSS 87 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3640.554
+small: 60 runs, sum 1778.057
+## Codeforces command line (MinGW 13): exit 0, 0 errors
+## minifier: VERIFY PASSED (identical asm and executables, g++ and MinGW)
+## machine code (static g++ -O2 builds, per function, addresses normalised)
+best4 vs best5: 4752 of 4756 identical; main 16855 -> 16853 insns (table bound 24 -> 25 rows of 28 B; 16737 insns in equal blocks, 84 small register-allocation hunks), 3 libc routines same length (relocated data)
+sol_final_r5 vs best5: 4698 identical, the same 46-function difference list as best4 (main, bBeam/bBeamG layout, assignment 1 insn, libc internals)
+## speed best4/best5 on the unknown path (r2cal/pairspeed.py, MAXIT 3M, simultaneous pairs)
+p13_s3.txt CPU(A)/CPU(B) mean 0.9421 se 0.0180 n 8 | A 0.805 s  B 0.856 s
+p05_s3.txt CPU(A)/CPU(B) mean 0.9910 se 0.0100 n 8 | A 0.476 s  B 0.480 s
+p21_s3.txt CPU(A)/CPU(B) mean 1.0003 se 0.0053 n 8 | A 1.525 s  B 1.525 s
+p01_s3.txt CPU(A)/CPU(B) mean 1.0142 se 0.0080 n 8 | A 0.692 s  B 0.683 s
+p18_s3.txt CPU(A)/CPU(B) mean 1.0122 se 0.0037 n 8 | A 0.495 s  B 0.489 s
+p07_s3.txt CPU(A)/CPU(B) mean 1.0021 se 0.0065 n 8 | A 0.427 s  B 0.427 s
+all: mean 0.9937 se 0.0052 n 48
+p13_s3.txt CPU(A)/CPU(B) mean 1.0304 se 0.0182 n 16 | A 0.843 s  B 0.819 s
+p13_s1.txt CPU(A)/CPU(B) mean 1.0342 se 0.0173 n 16 | A 0.800 s  B 0.775 s
+p13_s4.txt CPU(A)/CPU(B) mean 1.0084 se 0.0085 n 16 | A 0.798 s  B 0.792 s
+all: mean 1.0243 se 0.0088 n 48

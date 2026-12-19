@@ -739,3 +739,21 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     reading 40.3246 < E 40.3627, the mean of the 2 r5 draws.
   - `r2cal/simfinal_r5.py` (fake r5a readings in a temp state): r5a rows are picked as mode-0 rows (v24 kept on test 15), and
     the final replays them byte for byte against the round file, 9/9 (beam tests 21 and 25 included).
+- **best4b (state 19) = best4 + a comment line, resubmitted: 910.475.**
+  - All 24 rows exact (test 13 at 3.45 s).
+  - Test 19 (time-based r5) drew 40.1972. The r5 draws on 19 are now 40.3572, 40.3682 and 40.1972 (mean 40.3075).
+- **best5 = `sol_seed_best5.cpp` (FINAL, state 20; md5 97d56a12baa339130c45b849412711c6, 53,218 B).**
+  - Rows: best4's 24 rows, unchanged and in order, plus test 19 = r9 seed 9 v20 mul 1.07728 in r2 mode (vr 220).
+    - Banked 40.3246 at 3.75 s; worst reading 40.3246 >= E 40.3075.
+    - r6's 40.3253 read up to 4.80 s, so the risk rule takes the r9 run.
+    - r3a's 40.3319 (4.72 s, possibly truncated) is not a candidate.
+  - Built by `final5 ... ../sol_final_r5_readable.cpp ... r5ref=r5_tb_draws.txt` (D table, rref, pool=1).
+  - Checks (`r2cal/best5_checks.log`):
+    - Unknown path vs sol_final_r5: identical 162/162 x 3 (virtual clock, MAXIT 1.5M, MAXIT 300k SEED 37).
+    - Forced rows vs best4: 24/24 (s1 and s2 guards off; s1 real guards).
+    - Test 19 vs its round-9 origin on the r2 base: identical (s1 and s2 guards off; s1 real guards). v20 is active on p19, so
+      this exercises its path.
+    - Gates: 0 invalid / 162, max CPU 4.755 s, RSS 87 MB.
+    - Codeforces command line clean; minifier VERIFY PASSED.
+    - Machine code vs best4: only main's table bound and register choices (99.3 % of main in equal blocks). Paired CPU
+      best4/best5 on the unknown path: 0.994 +- 0.005, then 1.024 +- 0.009 on p13: no difference.
