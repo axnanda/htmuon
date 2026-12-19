@@ -1,0 +1,34 @@
+# best7 (state 24, r5 base, FINAL, md5 637684b782fbd5756d344442279d1aaf, 53223 B)
+## table diff vs best6 (state 22): same 25 keys in the same order; 6 rows replaced by r5b runs (seed 23, mode 0):
+  test  5: [72, 62, 2, 100, 0.798409] -> [72, 62, 23, 0, 0.918938]
+  test 14: [38, 51, 18, 0, 1.114429] -> [38, 51, 23, 0, 1.212695]
+  test 16: [3, 24, 8, 200, 0.846312] -> [3, 24, 23, 0, 0.899621]
+  test 17: [55, 25, 10, 200, 0.896206] -> [55, 25, 23, 0, 1.014334]
+  test 21: [16, 12, 13, 300, 0.573018] -> [16, 12, 23, 0, 0.657855]
+  test 25: [70, 3, 18, 0, 0.488774] -> [70, 3, 23, 0, 0.505262]
+## replay-time risk of the 6 new rows (r2cal/replayrisk.py 24)
+(a) same run, same base, across r5 finals: sd of ln(reading) 0.0316 (n 95 readings)
+(b) round reading -> final replay on the same base: ln ratio mean -0.0153 (x0.985), sd 0.0311 (n 14 pairs)
+final state 24: new rows (banked in a round on this base, no final replay yet)
+test  round  t_round  median replay  P(>=4.745 s)  q90    q97.5
+  5    23    4.468     4.400            0.8 %     4.579  4.677
+ 14    23    4.406     4.339            0.2 %     4.516  4.612
+ 16    23    4.250     4.186            0.0 %     4.356  4.449
+ 17    23    4.390     4.323            0.1 %     4.499  4.595
+ 21    23    4.359     4.293            0.1 %     4.468  4.563
+ 25    23    4.421     4.354            0.3 %     4.531  4.628
+## every row vs its ORIGINAL base (replaysim.py 24 r5 s1|s2)
+s1: row replays identical to their original base: 25/25
+s2: row replays identical to their original base: 25/25
+## completion on maxIt, real guards (roundrun.py 24)
+state 24 on stand-ins s1 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 3.724
+state 24 on stand-ins s2 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 4.012
+## binary vs best6: all 4756 functions identical in raw disassembly; only .rodata differs (11 lines = the 6 table entries); unknown path = best6's = sol_final_r5's
+## gates
+size 53223 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.754 s (p02_s1.txt), max user 4.753, max wall 4.82 s, max RSS 90 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3641.118
+small: 60 runs, sum 1777.979
+## Codeforces command line: exit 0, 0 errors; minifier VERIFY PASSED

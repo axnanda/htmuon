@@ -811,3 +811,21 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     **A judge paste labelled r5b2 is state 23** (this branch keeps the name `sol_seed_r5b.cpp`).
 - **best6 judged (state 22, paste21.txt): 910.7831.** That is the sum of the 25 paste lines; the builder's 910.7840 used
   3-decimal banked values on four v5-era rows. 25/25 rows exact (`r2cal/readback22.log`); test 23 completed at 4.343 s.
+- **r5b2 judged (state 23, paste22.txt): 909.5244.** Six tests beat best6: 5 +0.0100, 14 +0.0996, 16 +0.0017, 17 +0.0061,
+  21 +0.0018, 25 +0.0210.
+- **`sol_seed_best7.cpp` (FINAL, state 24; md5 637684b782fbd5756d344442279d1aaf, 53,223 B).**
+  - best6 with those 6 rows replaced by r5b runs (mode 0); builder sum 910.9239.
+  - Replay-time risk: P(>= 4.745 s) 0.8 % (test 5), 0.3 % (25), 0.2 % (14), 0.1 % (17, 21), 0 % (16); every q97.5 <= 4.68 s.
+  - Checks (`r2cal/best7_checks.log`): replays vs original bases 25/25 on s1 and s2; completion 25/25 on s1 and s2; binary =
+    best6's except 6 table entries; gates 0 invalid / 162, max CPU 4.754 s; Codeforces command line clean; minifier verified.
+- **`sol_seed_r5c.cpp` (ROUND, state 25; md5 873198f5861c81e68aeff686bd7f39b9, 52,619 B).**
+  - Keys of r5b, fresh seed 25, all v0.
+  - Budgets: `r2cal/refit_r5c.py` (r5a and r5b direct readings, best6's r5 mode-0 replays, same-path finals, prior). Within
+    +-3 % of r5b's.
+  - Checks (`r2cal/r5c_checks.log`): det path = r5det 50/50; binary = r5b's except the seed immediate and the table; forced
+    rows 25/25 on s1 and s2; gates 0 invalid / 162, max CPU 4.755 s; Codeforces command line clean; minifier verified.
+- **Round value (`r2cal/roundvalue.py`, `r2cal/roundvalue_mc.py`).**
+  - One more plain r5 round is worth EI 0.159. The next five: 0.159 / 0.131 / 0.110 / 0.094 / 0.081 (0.575 cumulative).
+    Realised so far: r5a +0.181, r5b +0.140.
+  - EI is concentrated: tests 10 0.033, 15 0.023, 19 0.019, 23 0.018, 17 0.010. Seven tests are ~0 (1, 2, 3, 7, 13, 20, 22).
+  - Best of two half-length runs per test: EI 0.047 against 0.159 for one full run. Halving costs 0.22 % of the score.

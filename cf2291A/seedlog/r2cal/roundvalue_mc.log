@@ -1,0 +1,3 @@
+expected cumulative gain over the current best after 1..5 more plain r5 rounds: 1: 0.159  2: 0.289  3: 0.400  4: 0.494  5: 0.575
+marginal gain per round: 0.159  0.131  0.110  0.094  0.081
+one round, one full-length run per test: EI 0.1586;  best of two half-length runs per test: EI 0.0469

@@ -1,0 +1,14 @@
+# r5c (state 25, r5 base, ROUND, md5 873198f5861c81e68aeff686bd7f39b9, 52619 B): keys of r5b, seed 25, ALL v0, budgets refit_r5c
+## det path (guards lifted) vs verified r5det: MAXIT 1.5M SEED 13 VR 0, 25 families x s1/s2: identical 50/50
+## binary vs r5b: 4747/4748 functions identical; main differs only in the default-seed immediate (0x17 -> 0x19); .rodata table
+## forced rows, real guards (roundrun.py 25)
+state 25 on stand-ins s1 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 4.290
+state 25 on stand-ins s2 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 3.956
+## gates
+size 52619 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.755 s (p25_s2.txt), max user 4.738, max wall 4.78 s, max RSS 50 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3637.443
+small: 60 runs, sum 1777.813
+## Codeforces command line: exit 0, 0 errors; minifier VERIFY PASSED
