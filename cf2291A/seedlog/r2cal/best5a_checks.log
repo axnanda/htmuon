@@ -1,0 +1,21 @@
+# best5a (state 21, r5 base, md5 48311f08c1ef6992a8ea8c84ebcea354, 53215 B): best5 with test 19 = r3a's run (seed 13 v0, mode 3, mul 1.199711) instead of r9 v20
+r3a reading 40.3318625888 at 4.718 s (possibly truncated, so a lower bound of the full run). Predicted r5 judge replay: s0 + eff*rho3*s = 4.10 s (mean rate) .. 4.44 s (max rate); its own reading scaled by s(19)=0.924: 4.36 s
+## binary vs best5: all 4756 functions identical in raw disassembly (addresses included); loaded sections identical except one .rodata table entry (seed 9->13, vr 220->300, mul 1.07728->1.19971); unknown path therefore = best5's = sol_final_r5's
+## every row vs its original base
+s1: row replays identical to their original base: 25/25
+s2: row replays identical to their original base: 25/25
+test 19 var 300 IDENTICAL
+test 19 var 300 IDENTICAL
+## completion on maxIt, real guards
+test 19  row seed 13 vr 300 mul 1.199711  hit 1 maxIt 14791106 iters 14791168  CPU 2.767  points 40.2077
+test 19  row seed 13 vr 300 mul 1.199711  hit 1 maxIt 14813244 iters 14813440  CPU 2.907  points 39.6931
+state 21 on stand-ins s1 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 3.803
+state 21 on stand-ins s2 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 3.831
+## gates
+size 53215 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.755 s (c10_n200_2.txt), max user 4.755, max wall 4.80 s, max RSS 85 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3641.080
+small: 60 runs, sum 1778.066
+## Codeforces command line (MinGW 13): exit 0, 0 errors; minifier VERIFY PASSED

@@ -757,3 +757,17 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     - Codeforces command line clean; minifier VERIFY PASSED.
     - Machine code vs best4: only main's table bound and register choices (99.3 % of main in equal blocks). Paired CPU
       best4/best5 on the unknown path: 0.994 +- 0.005, then 1.024 +- 0.009 on p13: no difference.
+  - Orchestrator's check list, done directly:
+    - Every row vs its ORIGINAL base: `r2cal/replaysim.py 20 <r5> 1|2` (stand-in argument added), 25/25 on s1 and 25/25 on s2.
+    - Completion on maxIt with real guards: `r2cal/roundrun.py 20 stand=1|2`, 25/25 on s1. On s2, test 15 stopped at 4.752 s in
+      the 4-parallel run but completes alone (3.60 / 3.68 s); its judge readings on r5 are 4.27-4.39 s.
+- **Alternative `sol_seed_best5a.cpp` (FINAL, state 21, md5 48311f08c1ef6992a8ea8c84ebcea354, 53,215 B; not uploaded).**
+  - best5 with test 19 = r3a's run (seed 13 v0, mode 3, mul 1.199711): read 40.3319 at 4.718 s on r3.
+    - Possibly truncated, so 40.3319 is a lower bound of the full run.
+    - Predicted r5 judge replay: 4.10 s (mean rate) to 4.44 s (max rate, counting the T reading as 4.80 s); its own reading
+      scaled by s(19) gives 4.36 s.
+  - Binary = best5's except one `.rodata` table entry: all 4,756 functions identical in raw disassembly, so the unknown path
+    is unchanged.
+  - Checks: replays vs original bases 25/25 on s1 and s2 (test 19 vs r3); completion 25/25 on s1 and s2 with real guards;
+    gates 0 invalid / 162, max CPU 4.755 s; Codeforces command line clean; minifier VERIFY PASSED.
+  - Rows on r3a's test-19 run: `r2cal/best5a_checks.log`.

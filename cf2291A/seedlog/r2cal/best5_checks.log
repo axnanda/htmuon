@@ -70,3 +70,10 @@ p13_s3.txt CPU(A)/CPU(B) mean 1.0304 se 0.0182 n 16 | A 0.843 s  B 0.819 s
 p13_s1.txt CPU(A)/CPU(B) mean 1.0342 se 0.0173 n 16 | A 0.800 s  B 0.775 s
 p13_s4.txt CPU(A)/CPU(B) mean 1.0084 se 0.0085 n 16 | A 0.798 s  B 0.792 s
 all: mean 1.0243 se 0.0088 n 48
+## every row vs its ORIGINAL base (r2cal/replaysim.py 20 r5 s1|s2; guards off; v5 rows through base_merge_v5 + mk_seed.patch, r2 rows patch_r2 on r2, mode-3 rows on r3)
+s1: row replays identical to their original base: 25/25
+s2: row replays identical to their original base: 25/25
+## completion on maxIt, real guards (r2cal/roundrun.py 20 stand=1|2, SDV iteration counts)
+state 20 on stand-ins s1 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 3.629
+state 20 on stand-ins s2 (real guards): 25 runs, invalid 0 [], ended before maxIt 1 [15], max CPU 4.752
+s2 test 15 rerun alone (no other load), twice: maxIt 12312237 iters 12312320, CPU 3.678 / 3.602 s -> the parallel-run guard stop was VM contention; judge readings of this row on r5: 4.359 / 4.265 / 4.390 s, all exact

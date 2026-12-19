@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # replaysim.py : end-to-end row replay check for a final5 file. Each of the 25 rows of the final (state round FINALK) is
-# re-keyed to its own test's stand-in sib/pNN_s1 (b1,b2 from the stand-in's bytes, N,M from the stand-in) and built as a
+# re-keyed to its own test's stand-in sib/pNN_s<SN> (argument 3, default 1) (b1,b2 from the stand-in's bytes, N,M from the stand-in) and built as a
 # final-type det build (wide key, ALLDET=0, guards off). The reference is the row's original base with the same row in a
 # narrow-key table: r2 rows -> patch_r2 at the round's variant level; v5-mode rows -> base_merge_v5 through mk_seed.patch.
 # Outputs on the stand-in must be byte-identical.
 import sys, os, json, subprocess, concurrent.futures as cf
 sys.path.insert(0, '/home/user/htmuon/cf2291A/seedlog'); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 import mk_seed_r2 as R, mk_seed as M
-W = '/tmp/claude-0/s/426902832024/scratchpad'; D = W + '/rsim'; os.makedirs(D, exist_ok=True); SL = '/home/user/htmuon/cf2291A/seedlog'
+W = '/tmp/claude-0/s/426902832024/scratchpad'; D = W + '/rsim' + (sys.argv[3] if len(sys.argv) > 3 else ''); os.makedirs(D, exist_ok=True); SL = '/home/user/htmuon/cf2291A/seedlog'
 FINALK = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 FBASE = sys.argv[2] if len(sys.argv) > 2 else '/home/user/htmuon/cf2291A/sol_final_r2.cpp'
+SN = int(sys.argv[3]) if len(sys.argv) > 3 else 1   # stand-in index: sib/pNN_s<SN>
 st = json.load(open(SL + '/seedstate.json')); rd = [r for r in st['rounds'] if r['k'] == FINALK][0]
 K = M.knowledge(st, M.readlog(SL + '/seedlog.tsv'))
 key2test = {(T['b1'], T['b2']): i for i, T in K.items()}
@@ -23,7 +24,7 @@ rows_final, rows_r2, rows_v5, rows_r3, tests = [], [], [], [], []
 R3F = R.is_r3(open(FBASE).read()) and not R.is_r4p(open(FBASE).read())   # mode 0 = r3 only on an r3 final
 nm = {}
 for r in rd['rows']:
-    i = key2test[(r[0], r[1])]; f = W + '/sib/p%02d_s1.txt' % i; b1, b2 = fpb(f); n, m = nm_of(f)
+    i = key2test[(r[0], r[1])]; f = W + '/sib/p%02d_s%d.txt' % (i, SN); b1, b2 = fpb(f); n, m = nm_of(f)
     rows_final.append((b1, b2, r[2], r[3], r[4])); nm[(b1, b2)] = (n, m); tests.append((i, f, r[3]))
     if 100 <= r[3] < 200: rows_v5.append((b1, b2, r[2], r[3] - 100, r[4]))
     elif r[3] < 100 and R3F: rows_r3.append((b1, b2, r[2], r[3], r[4]))     # mode 0 of an r3 final: a banked r3 run
