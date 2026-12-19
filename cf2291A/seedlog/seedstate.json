@@ -4948,7 +4948,8 @@
       4960
      ]
     ]
-   ]
+   ],
+   "note": "Judge (uploaded as best5): 910.6022, 25/25 rows exact (test 19 r9 v20 replay 40.3246 at 3.95 s)."
   },
   {
    "k": 21,
@@ -5393,7 +5394,7 @@
      ]
     ]
    ],
-   "note": "best5a (final, r5 base): best5 (state 20) with test 19 = r3a's run (seed 13 v0, mode 3) instead of r9 v20: banked 40.3319 at 4.718 s (possibly truncated: a lower bound of the full run); predicted r5 replay 4.10-4.44 s. Alternative for the coordinator; not uploaded unless chosen."
+   "note": "best5a (final, r5 base): best5 (state 20) with test 19 = r3a's run (seed 13 v0, mode 3) instead of r9 v20: banked 40.3319 at 4.718 s (possibly truncated: a lower bound of the full run); predicted r5 replay 4.10-4.44 s. Alternative; NOT chosen by the coordinator (guard risk), never uploaded."
   }
  ]
 }

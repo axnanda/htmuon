@@ -771,3 +771,7 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - Checks: replays vs original bases 25/25 on s1 and s2 (test 19 vs r3); completion 25/25 on s1 and s2 with real guards;
     gates 0 invalid / 162, max CPU 4.755 s; Codeforces command line clean; minifier VERIFY PASSED.
   - Rows on r3a's test-19 run: `r2cal/best5a_checks.log`.
+- **best5 judged (state 20, paste19.txt): 910.6022.**
+  - 25/25 rows exact (`r2cal/readback20.log`); test 19's new row replayed r9 v20: 40.3246 at 3.95 s.
+  - The coordinator chose best5 over best5a (guard risk); best5a (state 21) was never uploaded.
+  - r5a (state 18) stays queued as the next round file.
