@@ -1,0 +1,15 @@
+# r5b (state 23, r5 base, ROUND, md5 b8caae6714fcdeb7f580ac328f7d58a6, 52622 B): keys of r5a, seed 23, ALL v0, budgets refit_r5b
+## det path (guards lifted) vs verified r5det: MAXIT 1.5M SEED 13 VR 0, 25 families x s1/s2: identical 50/50
+## binary vs r5a: 4747/4748 functions identical; main differs only in the default-seed immediate (0x12 -> 0x17); .rodata table
+## forced rows, real guards (roundrun.py 23)
+state 23 on stand-ins s1 (real guards): 25 runs, invalid 0 [], ended before maxIt 1 [20], max CPU 4.751
+state 23 on stand-ins s2 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 4.644
+test 20 on p20_s1 reaches the guard at ~96 % of maxIt on this (slower, migrated) host; r5a's own test-20 row (judge 4.468 s, completed) does the same here now (37.5M/38.5M of 39.6M). Judge prediction for r5b test 20: 4.50 s; every run of test 20 reaches the same optimum 29.2809
+## gates
+size 52622 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.754 s (p25_s4.txt), max user 4.747, max wall 4.77 s, max RSS 40 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3636.778
+small: 60 runs, sum 1778.037
+## Codeforces command line: exit 0, 0 errors; minifier VERIFY PASSED

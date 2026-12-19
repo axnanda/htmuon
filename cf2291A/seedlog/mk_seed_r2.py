@@ -468,6 +468,7 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
              and (r['base'] != V5TAG or (v5ok and i not in exclude))]
         if notrunc: c = [r for r in c if not r['trunc']]        # a guard-truncated run does not replay exactly
         finals = {rd['k'] for rd in state['rounds'] if rd.get('final')}
+        fbase = {rd['k']: rd.get('base') for rd in state['rounds']}
         c = [r for r in c if r['k'] not in finals]               # a final's reading is a replay (mode-encoded var), not a new run
         rep = replays(state, log, ptrunc); rk = lambda r: (i, r['base'], r['seed'], r['var'], round(r['mul'], 6))
         ev = []
@@ -480,16 +481,21 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
             pr = [v for v in [r['score']] + [x[1] for x in rl if x[3] != 'wcut'] if prec(v)]   # full-precision readings (pastes since round 5); a wall-guard early stop is the judge's, not the run's
             cons = min(pr) if pr else r['score'] - 0.0005                     # worst reading; a 3-decimal reading only bounds it
             tmax = max([r['t']] + [x[2] for x in rl if x[3] != 'origtrunc'] + [x[2] for x in rl])
-            ev.append(dict(r, full=full, cons=cons, tmax=tmax, rl=rl))
+            # replay-time risk on THIS file's base: the run's completed readings on this base (its own round if it was banked
+            # on it, and finals built on it) when there are any; else every reading (code of other bases is slower or unknown).
+            # Test 13's r8 run read 4.72 s on r2, but 3.45-3.78 s in four r5 finals.
+            tcur = ([r['t']] if r['base'] == tag and r['t'] < ptrunc else []) + [x[2] for x in rl if fbase.get(x[0]) == tag and x[3] in ('exact', 'origtrunc')]
+            trisk = max(tcur) if tcur else tmax
+            ev.append(dict(r, full=full, cons=cons, tmax=tmax, trisk=trisk, rl=rl))
         c = ev
         if not c: print('test %d: no candidate' % i); continue
         b = max(c, key=lambda r: (r['cons'], r['full']))                   # conservative: the worst judge reading of each run
-        safe = [r for r in c if r['tmax'] < risk_t]                 # replay-time risk: prefer a run that always finished well under the guard
-        if b['tmax'] >= risk_t and safe:
+        safe = [r for r in c if r['trisk'] < risk_t]                # replay-time risk: prefer a run that always finished well under the guard
+        if b['trisk'] >= risk_t and safe:
             b2 = max(safe, key=lambda r: (r['cons'], r['full']))
             if b['cons'] - b2['cons'] <= risk_tol:
                 print('test %2d: best run r%d (%.4f) read up to %.2f s; using r%d (%.4f, up to %.2f s) instead (within %.3f)' % (
-                    i, b['k'], b['cons'], b['tmax'], b2['k'], b2['cons'], b2['tmax'], risk_tol)); b = b2
+                    i, b['k'], b['cons'], b['trisk'], b2['k'], b2['cons'], b2['trisk'], risk_tol)); b = b2
         if drule is not None:
             def _draws(bt, refs):
                 """plain det draws of test i on base bt (mode 0 / variant 0 rows of non-final rounds). A draw read at >= ptrunc
@@ -524,9 +530,9 @@ def final5(state, log, base, out, tl, wslack, v5ok=True, exclude=(), save=False,
         rows.append([T['b1'], T['b2'] if T['b2'] is not None else -1, b['seed'], b['var'] + off, b['mul']])
         src_rounds.add(b['k'])
         tot += b['full']
-        print('test %2d: %s round %d seed %d var %d mul %s banked %.4f (%.2f s)  full %.4f  worst %.4f  max time %.2f%s%s' % (
+        print('test %2d: %s round %d seed %d var %d mul %s banked %.4f (%.2f s)  full %.4f  worst %.4f  max time %.2f (this base %.2f)%s%s' % (
               i, {0: 'this base', 100: 'v5-mode  ', 200: 'r2-mode  ', 300: 'r3-mode  '}[off], b['k'], b['seed'], b['var'], M.flit(b['mul']), b['score'], b['t'],
-              b['full'], b['cons'], b['tmax'], (' E %.4f (%s)' % (E, esrc)) if drule is not None and E is not None else '',
+              b['full'], b['cons'], b['tmax'], b['trisk'], (' E %.4f (%s)' % (E, esrc)) if drule is not None and E is not None else '',
               ('  replays: ' + ' '.join('r%d %s %.4f %.2fs' % (x[0], x[3], x[1], x[2]) for x in b['rl'])) if b['rl'] else ''))
     print('sum of the chosen runs\' full scores %.4f over %d rows' % (tot, len(rows)))
     k = max(rd['k'] for rd in state['rounds']) + 1

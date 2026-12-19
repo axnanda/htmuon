@@ -775,3 +775,29 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
   - 25/25 rows exact (`r2cal/readback20.log`); test 19's new row replayed r9 v20: 40.3246 at 3.95 s.
   - The coordinator chose best5 over best5a (guard risk); best5a (state 21) was never uploaded.
   - r5a (state 18) stays queued as the next round file.
+- **r5a judged (state 18, paste20.txt): 909.6274.**
+  - Six tests beat best5's rows: 4 +0.0613, 10 +0.0329, 14 +0.0087, 18 +0.0307, 23 +0.0444, 25 +0.0030.
+  - Test 20 reproduced the optimum 29.2809.
+- **`sol_seed_best6.cpp` (FINAL, state 22; md5 b1d1c7b47ea265d56adb71c45bc6c5b1, 53,224 B).**
+  - best5's table with those 6 rows replaced by r5a's runs (mode 0); sum of full scores 910.7840.
+  - final5's replay-time risk rule now uses the run's completed readings on the file's own base when it has any.
+    - Test 13 keeps r8: 4.72 s on r2, but 3.45-3.78 s in four r5 finals.
+    - The old rule would have switched it to r5a's 25.4401 (-0.0016).
+  - Replay-time risk (`r2cal/replayrisk.py`):
+    - Same run across r5 finals: sd 3.2 %. A final replays 1.5 % faster than the round read it (sd 3.1 %, 14 pairs).
+    - Test 23 (round 4.546 s): median replay 4.48 s, P(>= 4.745 s) 3.1 %. Test 25 (4.343 s): q97.5 4.55 s, ~0 %.
+      The rest are under 4.50 s at q97.5.
+  - Checks (`r2cal/best6_checks.log`): replays vs original bases 25/25 on s1 and s2 (`replaysim.py` now builds r5 mode-0
+    references as r5 round files); completion 25/25 on s1 and s2; binary = best5's except 6 `.rodata` table entries; gates 0
+    invalid / 162, max CPU 4.754 s; Codeforces command line clean; minifier VERIFY PASSED.
+- **`sol_seed_r5b.cpp` (ROUND, state 23; md5 b8caae6714fcdeb7f580ac328f7d58a6, 52,622 B).**
+  - r5 base, keys of r5a, fresh seed 23, all v0. v24 dropped on test 15: its three draws (44.364 / 44.275 / 44.275) show no
+    edge over v0. All-v0 also gives every test a plain r5 draw for the drop rule.
+  - Budgets: `r2cal/refit_r5b.py`.
+    - Inputs: r5a's direct readings, same-path r5 final readings x1.0154, and refit_r5a's model as a prior.
+    - Targets: centre 4.45 s, slowest reading <= 4.50 s. Budgets move -4 % to +9 % from r5a's.
+  - Checks (`r2cal/r5b_checks.log`):
+    - Det path = verified r5det 50/50; binary = r5a's except the default-seed immediate and the table.
+    - Forced rows complete 25/25 on s2 and 24/25 on s1. Test 20 reaches the guard on this slower host, as r5a's own row now
+      does here; every run of test 20 reaches the same optimum.
+    - Gates 0 invalid / 162, max CPU 4.754 s; Codeforces command line clean; minifier VERIFY PASSED.

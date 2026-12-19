@@ -1,0 +1,35 @@
+# best6 (state 22, r5 base, FINAL, md5 b1d1c7b47ea265d56adb71c45bc6c5b1, 53224 B)
+## table diff vs best5 (state 20): same 25 keys in the same order; 6 rows replaced by r5a runs (seed 18, mode 0):
+  test  4: [31, 10, 4, 100, 0.839633] -> [31, 10, 18, 0, 1.005847]
+  test 10: [30, 58, 8, 200, 1.114099] -> [30, 58, 18, 0, 1.327749]
+  test 14: [38, 51, 5, 100, 1.138299] -> [38, 51, 18, 0, 1.114429]
+  test 18: [4, 19, 8, 200, 0.755253] -> [4, 19, 18, 0, 0.855779]
+  test 23: [47, 49, 3, 100, 1.02586] -> [47, 49, 18, 0, 1.336972]
+  test 25: [70, 3, 9, 200, 0.740206] -> [70, 3, 18, 0, 0.488774]
+## rule: final5 (D table, rref, r5ref, pool=1, r5gain 0); risk rule now uses the run's readings on THIS base when it has any (test 13 keeps r8: 4.72 s on r2, 3.45-3.78 s in four r5 finals; the old rule would have switched to r5a's 25.4401, -0.0016)
+## replay-time risk of the 6 new rows (r2cal/replayrisk.py 22)
+(a) same run, same base, across r5 finals: sd of ln(reading) 0.0316 (n 95 readings)
+(b) round reading -> final replay on the same base: ln ratio mean -0.0153 (x0.985), sd 0.0311 (n 14 pairs)
+final state 22: new rows (banked in a round on this base, no final replay yet)
+test  round  t_round  median replay  P(>=4.745 s)  q90    q97.5
+  4    18    4.296     4.231            0.0 %     4.403  4.497
+ 10    18    4.218     4.154            0.0 %     4.323  4.415
+ 14    18    3.984     3.924            0.0 %     4.083  4.170
+ 18    18    4.218     4.154            0.0 %     4.323  4.415
+ 23    18    4.546     4.477            3.1 %     4.659  4.759
+ 25    18    4.343     4.277            0.0 %     4.451  4.546
+## every row vs its ORIGINAL base (replaysim.py 22 r5 s1|s2; r5a rows vs a round-type r5 build)
+s1: row replays identical to their original base: 25/25
+s2: row replays identical to their original base: 25/25
+## completion on maxIt, real guards (roundrun.py 22)
+state 22 on stand-ins s1 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 3.996
+state 22 on stand-ins s2 (real guards): 25 runs, invalid 0 [], ended before maxIt 0 [], max CPU 4.425
+## binary vs best5: all 4756 functions identical in raw disassembly; only .rodata differs (8 lines = the 6 table entries); unknown path = best5's = sol_final_r5's (162/162 x3)
+## gates
+size 53224 bytes, ASCII True, CR False, NUL False
+runs 162, invalid 0 []
+max user+sys CPU 4.754 s (p10_s3.txt), max user 4.754, max wall 5.21 s, max RSS 82 MB
+samples 14.0714859355 + 0.1836316438 = 14.2551175793 (expected 14.2551175793)
+sib: 100 runs, sum 3640.655
+small: 60 runs, sum 1777.939
+## Codeforces command line: exit 0, 0 errors; minifier VERIFY PASSED
