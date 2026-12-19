@@ -805,3 +805,7 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     (commit eae4bd9, md5 7ee7c3ae556b1ff6244d84e34450903f). That file is still on the coordinator's branch, and
     `fleet/CRITIC_PANEL.md` refers to it. The file at that path on this branch is now the r5-base round file, md5
     b8caae6714fcdeb7f580ac328f7d58a6. Always identify it by md5.
+- **Coordinator, 19 Dec.**
+  - best6 accepted; the same-base replay-time risk rule confirmed; test 23 kept.
+  - r5b was handed to the user as `sol_seed_r5b2.cpp`, md5 b8caae6714fcdeb7f580ac328f7d58a6, to avoid the name collision.
+    **A judge paste labelled r5b2 is state 23** (this branch keeps the name `sol_seed_r5b.cpp`).

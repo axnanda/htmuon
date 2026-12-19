@@ -5838,7 +5838,8 @@
       4960
      ]
     ]
-   ]
+   ],
+   "note": " Accepted by the coordinator (.text = best5, 6 rows = r5a outputs on forced rows); handed to the user."
   },
   {
    "k": 23,
@@ -6028,7 +6029,7 @@
    ],
    "variants": 4,
    "v5mode": true,
-   "note": "r5b (round file, r5 base, mode 0, ALL v0): keys of r5a (state 18), fresh seed 23, budgets refit_r5b (r5a direct readings + same-path r5 final readings x1.0154 + refit_r5a model prior; centre 4.45 s, slowest reading <= 4.50 s). v24 dropped on test 15 (3 v24 draws 44.364/44.275/44.275 show no edge over v0); all-v0 gives every test a plain r5 draw for the drop rule."
+   "note": "r5b (round file, r5 base, mode 0, ALL v0): keys of r5a (state 18), fresh seed 23, budgets refit_r5b (r5a direct readings + same-path r5 final readings x1.0154 + refit_r5a model prior; centre 4.45 s, slowest reading <= 4.50 s). v24 dropped on test 15 (3 v24 draws 44.364/44.275/44.275 show no edge over v0); all-v0 gives every test a plain r5 draw for the drop rule. On the coordinator branch and to the user as sol_seed_r5b2.cpp (same md5 b8caae6714fcdeb7f580ac328f7d58a6): a paste labelled r5b2 is this state 23."
   }
  ]
 }
