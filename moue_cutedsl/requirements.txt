@@ -1,0 +1,4 @@
+torch>=2.4
+nvidia-cutlass-dsl==4.9.0
+apache-tvm-ffi
+pytest
