@@ -655,10 +655,14 @@ HDR_FINAL = ('// FINAL FILE (ALLDET=0): the 25 known inputs (wide key: b1,b2 + N
              '// input runs the unchanged time-based solver.\n')
 
 
+HDR_MASS = ('// MASS-ROUND FILE (ALLDET=0, safe as the last upload): the 25 known inputs run their table row (fresh det draws, replays of\n'
+            '// the current best on zero-EI tests, probes); every other input runs the unchanged time-based solver.\n')
+
+
 def mark_as(path, kind):
     s = open(path).read()
-    if s.startswith('// ROUND FILE') or s.startswith('// FINAL FILE'): return
-    open(path, 'w').write((HDR_ROUND if kind == 'round' else HDR_FINAL) + s)
+    if s.startswith('// ROUND FILE') or s.startswith('// FINAL FILE') or s.startswith('// MASS-ROUND FILE'): return
+    open(path, 'w').write({'round': HDR_ROUND, 'mass': HDR_MASS}.get(kind, HDR_FINAL) + s)
 
 
 if __name__ == '__main__':

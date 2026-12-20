@@ -829,3 +829,21 @@ Measured as rate(variant)/rate(v0) on the test's 4 stand-ins x 3 seeds, simultan
     Realised so far: r5a +0.181, r5b +0.140.
   - EI is concentrated: tests 10 0.033, 15 0.023, 19 0.019, 23 0.018, 17 0.010. Seven tests are ~0 (1, 2, 3, 7, 13, 20, 22).
   - Best of two half-length runs per test: EI 0.047 against 0.159 for one full run. Halving costs 0.22 % of the score.
+## Mass rounds (20 Dec): `sol_seed_m01.cpp` .. `sol_seed_m12.cpp` (states 26-37, labels m01-m12)
+- Built by `r2cal/mass.py 12`. Each file is FINAL-TYPE (ALLDET=0, wide key, RSEED 1, best7's code), so any of them is safe as
+  the last upload.
+- Rows:
+  - Fresh det draws: the file's seed (101-112), mode 0, r5c's budgets.
+  - The 7 zero-EI tests (1 2 3 7 13 20 22) replay best7's rows.
+  - One probe per file, in rotation: test 3 in mode 3; test 19 in r2 mode v20; test 6 in r2 mode; test 2 in v5 mode. Probe
+    budgets come from the r5 finals' readings of the same mode.
+- They are ROUNDS in the state (final=False), so their fresh rows are new runs for final5. The replay rows carry their
+  mode-encoded vr, so a later final re-encodes them correctly, and they are not plain draws for E.
+- Checks (`r2cal/mass_checks.log`):
+  - m01: rows vs original bases 25/25; forced rows 25/25 on s1 and s2; gates 0 invalid / 162, max CPU 4.755 s; Codeforces
+    command line clean.
+  - All 12: minifier VERIFY PASSED; .text identical to m01's and to best7's.
+  - m02-m12 forced rows ran while the host was slow (the m01 control set also stopped 7 times then); every probe type
+    completes when run alone.
+- Batch readback: `r2cal/ingest.py m01=PASTE m02=PASTE ... [dry=1]`. It records each paste under its state, checks the
+  replay rows (EXACT/DIFF) and lists the new bests; then run `final5` as usual.
